@@ -1,12 +1,94 @@
 <div class="trace" data-trace>
-  <svg viewBox="0 0 220 70" aria-hidden="true"><path d="M0 28H82Q96 28 101 38T121 48H220" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="82" cy="28" r="3" fill="#315bd6"/></svg>
-  <div class="meta">73.42 hz / sound off</div>
-  <div class="cluster"><button class="quiet-button" data-trace-listen disabled>listen once ↗</button><a class="meta" href="/signal/" aria-label="Open Signal Field instrument">explore →</a></div>
+  <svg viewBox="0 0 260 110" data-wire-svg aria-hidden="true"><path data-wire d="M2 56 Q130 56 258 56" fill="none" stroke="currentColor" stroke-width="1.2"/><circle data-pulse cx="130" cy="56" r="4" fill="#315bd6"/><text x="2" y="96" class="state" data-state>73.42 hz · muted</text></svg>
+  <div class="meta" data-caption>73.42 hz / sound off</div>
+  <div class="cluster"><button class="quiet-button" data-trace-listen disabled>listen once ↗</button><button class="quiet-button" data-trace-pluck disabled>pluck</button><a class="meta" href="/signal/" aria-label="Open Signal Field instrument">explore →</a></div>
+  <noscript><p class="meta">a quiet signal line</p></noscript>
 </div>
 <script>
-  const root=document.querySelector<HTMLElement>('[data-trace]');
-  if(root){const button=root.querySelector<HTMLButtonElement>('button')!;button.disabled=false;button.addEventListener('click',async()=>{button.disabled=true;try{const {playTrace}=await import('../../lib/signal/runtime');await playTrace('73F2');root.querySelector('.meta')!.textContent='73.42 hz / one gentle event';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)root.querySelector('circle')!.animate([{opacity:1},{opacity:.3},{opacity:1}],{duration:700});}catch{root.querySelector('.meta')!.textContent='sound could not start';}finally{button.disabled=false;}});}
+  const root = document.querySelector<HTMLElement>('[data-trace]');
+  if (root) {
+    const svg = root.querySelector('svg')!;
+    const wire = root.querySelector<SVGPathElement>('[data-wire]')!;
+    const pulse = root.querySelector<SVGCircleElement>('[data-pulse]')!;
+    const stateText = root.querySelector('[data-state]')!;
+    const caption = root.querySelector('[data-caption]')!;
+    const listenBtn = root.querySelector<HTMLButtonElement>('[data-trace-listen]')!;
+    const pluckBtn = root.querySelector<HTMLButtonElement>('[data-trace-pluck]')!;
+    listenBtn.disabled = false;
+    pluckBtn.disabled = false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let y = 0, velocity = 0, dragging = false, dragId = -1, last = performance.now();
+    let listened = false, visible = true, frame = 0;
+    const draw = (t: number) => {
+      const wobble = reduced.matches || dragging ? 0 : Math.sin(t / 2100) * 0.65;
+      wire.setAttribute('d', `M2 56 Q130 ${56 + (y + wobble) * 2} 258 56`);
+      pulse.setAttribute('cy', String(56 + y + wobble));
+    };
+    const tick = (t: number) => {
+      frame = 0;
+      if (!visible || document.hidden || reduced.matches) return;
+      const dt = Math.min(0.032, (t - last) / 1000);
+      last = t;
+      if (!dragging) {
+        velocity += (-90 * y - 11 * velocity) * dt;
+        y += velocity * dt;
+        if (Math.abs(y) < 0.01 && Math.abs(velocity) < 0.01) { y = 0; velocity = 0; }
+      }
+      draw(t);
+      frame = requestAnimationFrame(tick);
+    };
+    const kick = () => {
+      if (reduced.matches || frame || !visible || document.hidden) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    const pluckVisual = (strength = 0.55) => {
+      if (reduced.matches) return;
+      y = Math.max(-28, Math.min(28, y || strength * 25));
+      velocity = -strength * 90;
+      kick();
+    };
+    const ping = async (strength = 0.55) => {
+      pluckVisual(strength);
+      try {
+        const { playTrace } = await import('../../lib/signal/runtime');
+        await playTrace('73F2');
+        listened = true;
+        stateText.textContent = '73.42 hz · listening';
+        caption.textContent = '73.42 hz / one gentle event';
+      } catch {
+        caption.textContent = 'sound could not start';
+      }
+    };
+    listenBtn.addEventListener('click', () => { void ping(0.35); });
+    pluckBtn.addEventListener('click', async () => {
+      if (!listened) { pluckVisual(); caption.textContent = '73.42 hz / silent pluck — listen first for sound'; return; }
+      await ping();
+    });
+    svg.addEventListener('pointerdown', (event) => { dragging = true; dragId = event.pointerId; svg.setPointerCapture(event.pointerId); velocity = 0; kick(); });
+    svg.addEventListener('pointermove', (event) => {
+      if (!dragging || event.pointerId !== dragId) return;
+      const box = svg.getBoundingClientRect();
+      y = Math.max(-30, Math.min(30, ((event.clientY - box.top) / box.height) * 110 - 56));
+    });
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== dragId) return;
+      dragging = false; dragId = -1;
+      const strength = Math.max(0.15, Math.abs(y) / 30);
+      if (listened) void ping(strength); else pluckVisual(strength);
+    };
+    svg.addEventListener('pointerup', release);
+    svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; y = 0; velocity = 0; });
+    new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      if (visible) kick();
+      else if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    }).observe(root);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) kick(); });
+    reduced.addEventListener?.('change', () => { y = 0; velocity = 0; draw(performance.now()); });
+    draw(performance.now());
+  }
 </script>
 <style>
-  .trace{width:220px;align-self:end;padding-bottom:55px}.trace svg{display:block;width:100%;height:70px}.trace .meta{font-size:.65rem}.trace .cluster{gap:24px}.trace button{font-size:.65rem}@media(max-width:760px){.trace{width:190px;padding:0;margin:35px 0 0 auto}}
+  .trace{width:260px;align-self:end;padding-bottom:55px}.trace svg{display:block;width:100%;height:110px;overflow:visible;touch-action:pan-y;cursor:grab}.trace svg:active{cursor:grabbing}.trace .state{font:12px var(--font-mono);fill:var(--ink-soft)}.trace .meta{font-size:.65rem}.trace .cluster{gap:24px}.trace button{font-size:.65rem}@media(max-width:760px){.trace{width:100%;max-width:300px;padding:0;margin:35px 0 0 auto}}
 </style>

@@ -30,7 +30,7 @@
       const dt = Math.min(0.032, (t - last) / 1000);
       last = t;
       if (!dragging) {
-        velocity += (-90 * y - 11 * velocity) * dt;
+        velocity += (-65 * y - 13.5 * velocity) * dt;
         y += velocity * dt;
         if (Math.abs(y) < 0.01 && Math.abs(velocity) < 0.01) { y = 0; velocity = 0; }
       }
@@ -44,8 +44,8 @@
     };
     const pluckVisual = (strength = 0.55) => {
       if (reduced.matches) return;
-      y = Math.max(-28, Math.min(28, y || strength * 25));
-      velocity = -strength * 90;
+      y = Math.max(-28, Math.min(28, y || strength * 30));
+      velocity = -strength * 55;
       kick();
     };
     const ping = async (strength = 0.55) => {
@@ -65,7 +65,12 @@
       if (!listened) { pluckVisual(); caption.textContent = '73.42 hz / silent pluck — listen first for sound'; return; }
       await ping();
     });
-    svg.addEventListener('pointerdown', (event) => { dragging = true; dragId = event.pointerId; svg.setPointerCapture(event.pointerId); velocity = 0; kick(); });
+    svg.addEventListener('pointerdown', (event) => {
+      if (dragging) return;
+      dragging = true; dragId = event.pointerId;
+      try { svg.setPointerCapture(event.pointerId); } catch { /* pointer already released */ }
+      velocity = 0; kick();
+    });
     svg.addEventListener('pointermove', (event) => {
       if (!dragging || event.pointerId !== dragId) return;
       const box = svg.getBoundingClientRect();
@@ -78,14 +83,15 @@
       if (listened) void ping(strength); else pluckVisual(strength);
     };
     svg.addEventListener('pointerup', release);
-    svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; y = 0; velocity = 0; });
+    svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; y = 0; velocity = 0; draw(performance.now()); });
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
       if (visible) kick();
       else if (frame) { cancelAnimationFrame(frame); frame = 0; }
     }).observe(root);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) kick(); });
-    reduced.addEventListener?.('change', () => { y = 0; velocity = 0; draw(performance.now()); });
+    const stopLoop = () => { if (frame) { cancelAnimationFrame(frame); frame = 0; } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (visible) kick(); });
+    reduced.addEventListener?.('change', () => { y = 0; velocity = 0; stopLoop(); draw(performance.now()); });
     draw(performance.now());
   }
 </script>

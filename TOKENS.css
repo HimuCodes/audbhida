@@ -1,0 +1,62 @@
+:root {
+  /* Surface */
+  --paper: #f2f0e9;
+  --paper-2: #e9e7df;
+  --ink: #171714;
+  --ink-soft: #5f5d56;
+  --hairline: color-mix(in srgb, var(--ink) 16%, transparent);
+
+  /* Signal accents — never use all at full strength together */
+  --signal: #315bd6;
+  --mint: #a8c4ad;
+  --rose: #c6a4a6;
+  --amber: #b58a4a;
+
+  /* Typography */
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --text-xs: 0.72rem;
+  --text-sm: 0.86rem;
+  --text-md: 1rem;
+  --text-lg: clamp(1.35rem, 2vw, 1.75rem);
+  --text-display: clamp(2.2rem, 5vw, 5rem);
+
+  /* Geometry */
+  --page-pad: clamp(1.25rem, 5vw, 4.5rem);
+  --measure: 42rem;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --line: 1px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.2,.75,.25,1);
+  --ease-signal: cubic-bezier(.16,.68,.25,1);
+  --fast: 140ms;
+  --medium: 320ms;
+  --slow: 700ms;
+
+  /* Layering */
+  --z-base: 0;
+  --z-artifact: 10;
+  --z-popover: 30;
+  --z-modal: 50;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-auto-theme="true"] {
+    --paper: #11110f;
+    --paper-2: #181815;
+    --ink: #ece9df;
+    --ink-soft: #9f9b90;
+    --hairline: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+    --medium: 0ms;
+    --slow: 0ms;
+  }
+}

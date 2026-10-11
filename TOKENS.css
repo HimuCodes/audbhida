@@ -4,6 +4,7 @@
   --paper-2: #e9e7df;
   --ink: #171714;
   --ink-soft: #5f5d56;
+  --soft: #6b685f;
   --hairline: color-mix(in srgb, var(--ink) 16%, transparent);
 
   /* Signal accents — never use all at full strength together */
@@ -49,6 +50,7 @@
     --paper-2: #181815;
     --ink: #ece9df;
     --ink-soft: #9f9b90;
+    --soft: #a6a296;
     --hairline: color-mix(in srgb, var(--ink) 18%, transparent);
   }
 }

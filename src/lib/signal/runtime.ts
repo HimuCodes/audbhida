@@ -4,6 +4,7 @@ import { initialState, layers } from './store.ts';
 import { normalizeSeed } from './prng.ts';
 import { drawScore, position, scoreSVG } from './visual.ts';
 let owner:(()=>void)|undefined;
+export function muteTrace(){ audio.mute(); }
 export async function playTrace(seed:string) {
   owner?.();await audio.enable();
   const state=initialState(seed),clock=new SignalClock(state,()=>audio.context!.currentTime,()=>{});

@@ -2,7 +2,7 @@
   <svg viewBox="0 0 260 110" data-wire-svg aria-hidden="true"><path data-wire d="M2 56 Q130 56 258 56" fill="none" stroke="currentColor" stroke-width="1.2"/><circle data-pulse cx="130" cy="56" r="4" fill="#315bd6"/><text x="2" y="96" class="state" data-state>73.42 hz · muted</text></svg>
   <div class="meta" data-caption>73.42 hz / sound off</div>
   <div class="cluster"><button class="quiet-button" data-trace-listen disabled>listen once ↗</button><button class="quiet-button" data-trace-pluck disabled>pluck</button><a class="meta" href="/signal/" aria-label="Open Signal Field instrument">explore →</a></div>
-  <noscript><p class="meta">a quiet signal line</p></noscript>
+  <noscript><p class="meta">a quiet signal</p></noscript>
 </div>
 <script>
   const root = document.querySelector<HTMLElement>('[data-trace]');
@@ -17,38 +17,46 @@
     listenBtn.disabled = false;
     pluckBtn.disabled = false;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let y = 0, velocity = 0, dragging = false, dragId = -1, last = performance.now();
+    // Reference model (prototype-home.html): one quick out-and-back morph,
+    // ~800ms, ease-out on both legs, plus the pulse dot popping 1 -> 2.4 -> 1.
+    const MORPH_MS = 760, OUT_AT = .38, PEAK = 30, SCALE_PEAK = 1.4;
+    const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
+    let y = 0, dragging = false, dragId = -1, morphStart = -1, morphAmp = 0;
     let listened = false, visible = true, frame = 0;
-    const draw = (t: number) => {
-      const wobble = reduced.matches || dragging ? 0 : Math.sin(t / 2100) * 0.65;
-      wire.setAttribute('d', `M2 56 Q130 ${56 + (y + wobble) * 2} 258 56`);
-      pulse.setAttribute('cy', String(56 + y + wobble));
+    const shape = (p: number) => p < OUT_AT ? easeOut(p / OUT_AT) : 1 - easeOut((p - OUT_AT) / (1 - OUT_AT));
+    const draw = (t: number, bend: number, pop: number) => {
+      const wobble = reduced.matches || dragging ? 0 : Math.sin(t / 2600) * .5;
+      const off = bend + wobble;
+      wire.setAttribute('d', `M2 56 Q130 ${56 + off * 2} 258 56`);
+      pulse.setAttribute('cy', String(56 + off));
+      pulse.setAttribute('r', String(4 * (1 + pop * SCALE_PEAK)));
     };
     const tick = (t: number) => {
       frame = 0;
       if (!visible || document.hidden || reduced.matches) return;
-      const dt = Math.min(0.032, (t - last) / 1000);
-      last = t;
+      if (morphStart < 0 && !dragging) { draw(t, 0, 0); return; }
+      let bend = 0, pop = 0;
       if (!dragging) {
-        velocity += (-65 * y - 13.5 * velocity) * dt;
-        y += velocity * dt;
-        if (Math.abs(y) < 0.01 && Math.abs(velocity) < 0.01) { y = 0; velocity = 0; }
+        const p = (t - morphStart) / MORPH_MS;
+        if (p >= 1) { morphStart = -1; morphAmp = 0; draw(t, 0, 0); return; }
+        const s = shape(Math.max(0, p));
+        bend = morphAmp * s;
+        pop = s;
       }
-      draw(t);
+      draw(t, bend, pop);
       frame = requestAnimationFrame(tick);
     };
     const kick = () => {
       if (reduced.matches || frame || !visible || document.hidden) return;
-      last = performance.now();
       frame = requestAnimationFrame(tick);
     };
-    const pluckVisual = (strength = 0.55) => {
+    const pluckVisual = (strength = .55) => {
       if (reduced.matches) return;
-      y = Math.max(-28, Math.min(28, y || strength * 30));
-      velocity = -strength * 55;
+      morphAmp = Math.max(10, Math.min(PEAK, strength * PEAK));
+      morphStart = performance.now();
       kick();
     };
-    const ping = async (strength = 0.55) => {
+    const ping = async (strength = .55) => {
       pluckVisual(strength);
       try {
         const { playTrace } = await import('../../lib/signal/runtime');
@@ -60,39 +68,40 @@
         caption.textContent = 'sound could not start';
       }
     };
-    listenBtn.addEventListener('click', () => { void ping(0.35); });
-    pluckBtn.addEventListener('click', async () => {
+    listenBtn.addEventListener('click', () => { void ping(.35); });
+    pluckBtn.addEventListener('click', () => {
       if (!listened) { pluckVisual(); caption.textContent = '73.42 hz / silent pluck — listen first for sound'; return; }
-      await ping();
+      void ping();
     });
     svg.addEventListener('pointerdown', (event) => {
       if (dragging) return;
-      dragging = true; dragId = event.pointerId;
+      dragging = true; dragId = event.pointerId; morphStart = -1; morphAmp = 0;
       try { svg.setPointerCapture(event.pointerId); } catch { /* pointer already released */ }
-      velocity = 0; kick();
+      kick();
     });
     svg.addEventListener('pointermove', (event) => {
       if (!dragging || event.pointerId !== dragId) return;
       const box = svg.getBoundingClientRect();
-      y = Math.max(-30, Math.min(30, ((event.clientY - box.top) / box.height) * 110 - 56));
+      y = Math.max(-PEAK, Math.min(PEAK, ((event.clientY - box.top) / box.height) * 110 - 56));
+      draw(performance.now(), y, 0);
     });
     const release = (event: PointerEvent) => {
       if (event.pointerId !== dragId) return;
       dragging = false; dragId = -1;
-      const strength = Math.max(0.15, Math.abs(y) / 30);
+      const strength = Math.max(.35, Math.abs(y) / PEAK);
+      y = 0;
       if (listened) void ping(strength); else pluckVisual(strength);
     };
     svg.addEventListener('pointerup', release);
-    svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; y = 0; velocity = 0; draw(performance.now()); });
+    svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; y = 0; morphStart = -1; morphAmp = 0; draw(performance.now(), 0, 0); });
+    const stopLoop = () => { if (frame) { cancelAnimationFrame(frame); frame = 0; } };
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
-      if (visible) kick();
-      else if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      if (visible) kick(); else stopLoop();
     }).observe(root);
-    const stopLoop = () => { if (frame) { cancelAnimationFrame(frame); frame = 0; } };
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (visible) kick(); });
-    reduced.addEventListener?.('change', () => { y = 0; velocity = 0; stopLoop(); draw(performance.now()); });
-    draw(performance.now());
+    reduced.addEventListener?.('change', () => { y = 0; morphStart = -1; morphAmp = 0; stopLoop(); draw(performance.now(), 0, 0); });
+    draw(performance.now(), 0, 0);
   }
 </script>
 <style>

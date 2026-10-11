@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { generatePhrase } from '../src/lib/signal/generator.ts';
 import { initialState } from '../src/lib/signal/store.ts';
 import { SignalClock } from '../src/lib/signal/clock.ts';
@@ -60,4 +61,32 @@ test('word counts handle whitespace, line endings, and Unicode',()=>{
 test('control output has a dead zone and independent directional axes',()=>{
   assert.equal(trackingOutput(50,50),'HOLD');assert.equal(trackingOutput(72,35),'RIGHT + UP');
   assert.equal(trackingOutput(20,80),'LEFT + DOWN');assert.equal(trackingOutput(50,20),'UP');
+});
+test('growth unlocks flowers deterministically without changing the score',()=>{
+  const seed='73F2';
+  const bare=generatePhrase({...initialState(seed),growth:0},3);
+  assert.ok(bare.every(e=>!('flower' in e)));
+  const g1=generatePhrase({...initialState(seed),growth:1},3);
+  const g4=generatePhrase({...initialState(seed),growth:4},3);
+  assert.deepEqual(generatePhrase({...initialState(seed),growth:4},3),g4);
+  assert.notDeepEqual(g4,bare);
+  const blooms=(phrase:typeof bare)=>phrase.filter(e=>e.flower==='bloom').length;
+  assert.ok(blooms(g1)>0);assert.ok(blooms(g4)>=blooms(g1));
+  assert.ok(g4.some(e=>e.flower==='sprout'));
+  assert.ok(g1.every(e=>e.flower!=='sprout'));
+  const strip=(phrase:typeof bare)=>phrase.map(({flower,...rest})=>rest);
+  assert.deepEqual(strip(g4),strip(bare));
+});
+test('bloom and sprout morph without changing vocabulary or NaNs',()=>{
+  for(const glyph of ['bloom','sprout'] as const){
+    const rigid=glyphGeometry(glyph,0),organic=glyphGeometry(glyph,1,Array(18).fill(.3));
+    assert.equal(rigid.length,organic.length);assert.notDeepEqual(rigid,organic);
+    assert.ok(organic.every(mark=>!mark.d.includes('NaN')));
+  }
+});
+test('hero trace creates no audio at import and respects reduced motion',()=>{
+  const source=readFileSync('src/components/signal/Trace.astro','utf8');
+  assert.ok(!source.includes('new AudioContext'));
+  assert.ok(source.includes('prefers-reduced-motion'));
+  assert.ok(source.includes('../../lib/signal/runtime'));
 });

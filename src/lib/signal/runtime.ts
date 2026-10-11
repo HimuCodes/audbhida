@@ -31,12 +31,12 @@ export function mountInstrument(root:HTMLElement) {
     if(signature===lastEventSignature)return;
     lastEventSignature=signature;
     const list=get('[data-events]');list.replaceChildren();
-    clock.events.forEach((event,index)=>{const button=document.createElement('button');button.textContent=`${event.layer} / ${Math.floor(event.step/16)+1}.${event.step%16+1}`;button.addEventListener('click',()=>select(index));list.append(button);});
+    clock.events.forEach((event,index)=>{const button=document.createElement('button');button.textContent=`${event.layer}${event.flower?`:`+event.flower:''} / ${Math.floor(event.step/16)+1}.${event.step%16+1}`;button.addEventListener('click',()=>select(index));list.append(button);});
   };
   const render=()=>drawScore(canvas,clock.events,state,clock.step,selected,reduced.matches);
   const select=(index:number)=>{
     selected=index;const event=clock.events[index];if(!event)return;
-    if(!compact){get('[data-selection]').textContent=`${event.layer} / step ${event.step+1} · MIDI ${event.midi} · velocity ${event.velocity.toFixed(2)}`;get<HTMLButtonElement>('[data-retrigger]').disabled=false;}
+    if(!compact){get('[data-selection]').textContent=`${event.layer}${event.flower?`:`+event.flower:''} / step ${event.step+1} · MIDI ${event.midi} · velocity ${event.velocity.toFixed(2)}`;get<HTMLButtonElement>('[data-retrigger]').disabled=false;}
     render();
   };
   const refresh=()=>{audio.cancel();clock.refresh();selected=-1;eventList();render();};
@@ -48,8 +48,9 @@ export function mountInstrument(root:HTMLElement) {
   };
   const startVisual=()=>{if(frame)cancelAnimationFrame(frame);frame=0;render();if(visible&&!document.hidden&&state.playing&&!reduced.matches)frame=requestAnimationFrame(loop);};
   const restart=()=>{audio.cancel();clock.reset();if(!state.playing)clock.stop();selected=-1;eventList();startVisual();};
-  const seedLabel=()=>{get('[data-seed-label]').textContent=state.seed;get('[data-bpm]').textContent=`${state.bpm} bpm`;};
-  const toggleAudio=async()=>{
+  const growthNames=['seed','first bloom','seed-heads','grasses','wild'];
+  const updateGrowth=()=>{if(compact)return;get('[data-growth]').textContent=`growth ${String(state.growth).padStart(2,'0')} / ${growthNames[state.growth]}`;};
+  const seedLabel=()=>{get('[data-seed-label]').textContent=state.seed;get('[data-bpm]').textContent=`${state.bpm} bpm`;updateGrowth();};  const toggleAudio=async()=>{
     if(state.audioEnabled){stopAudio();return;}
     try{owner?.();await audio.enable();owner=stopAudio;state.audioEnabled=true;state.playing=true;restart();updateButtons();}
     catch{state.audioEnabled=false;updateButtons();status('Sound could not start. Try listen again.');}
@@ -61,7 +62,11 @@ export function mountInstrument(root:HTMLElement) {
   if(!compact){
     const entropy=get<HTMLInputElement>('[data-entropy]');
     entropy.addEventListener('input',()=>{state.entropy=Number(entropy.value)/100;get('[data-entropy-value]').textContent=state.entropy.toFixed(2);refresh();});
-    get('[data-new]').addEventListener('click',()=>{const bytes=crypto.getRandomValues(new Uint16Array(1));state.seed=bytes[0].toString(16).toUpperCase().padStart(4,'0');state.bpm=initialState(state.seed).bpm;const url=new URL(location.href);url.searchParams.set('seed',state.seed);history.replaceState(null,'',url);seedLabel();restart();});
+    get('[data-new]').addEventListener('click',()=>{const bytes=crypto.getRandomValues(new Uint16Array(1));state.seed=bytes[0].toString(16).toUpperCase().padStart(4,'0');state.bpm=initialState(state.seed).bpm;state.growth=0;const url=new URL(location.href);url.searchParams.set('seed',state.seed);history.replaceState(null,'',url);seedLabel();restart();});
+    get('[data-grow]').addEventListener('click',()=>{
+      if(state.growth>=4){status('Fully grown — wild. New seed to start over.');return;}
+      state.growth++;refresh();updateGrowth();status(`Grew to ${growthNames[state.growth]}. Same seed, new flowers.`);
+    });
     get('[data-hold]').addEventListener('click',()=>{state.held=!state.held;updateButtons();});
     get('[data-pause]').addEventListener('click',()=>{state.playing=!state.playing;if(state.playing){clock.resume();startVisual();}else{clock.stop();audio.cancel();startVisual();}updateButtons();});
     root.querySelectorAll<HTMLInputElement>('[data-setting]').forEach(input=>input.addEventListener('input',()=>{const setting=input.dataset.setting as 'density'|'mutation'|'memory';state[setting]=Number(input.value);get(`[data-value=${setting}]`).textContent=input.value;refresh();}));
@@ -70,7 +75,7 @@ export function mountInstrument(root:HTMLElement) {
       state.activeLayers[layer]=!state.activeLayers[layer];button.setAttribute('aria-pressed',String(state.activeLayers[layer]));button.querySelector('span')!.textContent=state.activeLayers[layer]?' ●':' ○';refresh();
     }));
     get('[data-copy]').addEventListener('click',async()=>{const url=new URL('/signal/',location.origin);url.searchParams.set('seed',state.seed);try{await navigator.clipboard.writeText(url.href);status('Seed link copied.');}catch{status(`Copy this link: ${url.href}`);}});
-    get('[data-reset]').addEventListener('click',restart);
+    get('[data-reset]').addEventListener('click',()=>{state.growth=0;restart();updateGrowth();});
     get('[data-export]').addEventListener('click',()=>{const blob=new Blob([scoreSVG(clock.events,state)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`signal-${state.seed}.svg`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
     const dialog=get<HTMLDialogElement>('[data-help-dialog]');get('[data-help]').addEventListener('click',()=>dialog.showModal());
     get<HTMLInputElement>('[data-grain]').addEventListener('change',async event=>{
@@ -82,7 +87,7 @@ export function mountInstrument(root:HTMLElement) {
     canvas.addEventListener('click',event=>{const box=canvas.getBoundingClientRect(),bars=box.width<600?2:4,page=bars===2?Math.floor(clock.step/32):0;let closest=-1,distance=25;clock.events.forEach((item,index)=>{if(item.step<page*bars*16||item.step>=(page+1)*bars*16)return;const p=position(item,box.width,box.height,state.entropy,bars,page);const d=Math.hypot(event.clientX-box.left-p.x,event.clientY-box.top-p.y);if(d<distance){distance=d;closest=index;}});if(closest>=0){select(closest);if(state.audioEnabled)audio.schedule(clock.events[closest],audio.context!.currentTime+.02);}});
     document.addEventListener('keydown',event=>{
       if(event.ctrlKey||event.metaKey||event.altKey||dialog.open||(event.target instanceof HTMLElement&&event.target.closest('input,textarea,select,button,a,summary,[contenteditable]')))return;
-      const map:Record<string,string>={m:'[data-listen]',n:'[data-new]',h:'[data-hold]',r:'[data-reset]',' ':'[data-pause]','?':'[data-help]'};
+      const map:Record<string,string>={m:'[data-listen]',n:'[data-new]',g:'[data-grow]',h:'[data-hold]',r:'[data-reset]',' ':'[data-pause]','?':'[data-help]'};
       if(map[event.key.toLowerCase()]){event.preventDefault();get(map[event.key.toLowerCase()]).click();}
       if('1234'.includes(event.key)&&event.key.length===1)get(`[data-layer=${layers[Number(event.key)-1]}]`).click();
       if(event.key==='['||event.key===']'){event.preventDefault();entropy.value=String(Math.max(0,Math.min(100,Number(entropy.value)+(event.key===']'?5:-5))));entropy.dispatchEvent(new Event('input'));}

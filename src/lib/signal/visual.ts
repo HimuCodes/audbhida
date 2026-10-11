@@ -2,6 +2,8 @@ import { glyphGeometry } from './glyphs.ts';
 import type { SignalEvent } from './generator.ts';
 import type { SignalState } from './store.ts';
 const color = (event: SignalEvent, entropy: number) => event.layer==='body' && entropy>.35 ? '#a67f82' : event.layer==='grain' && entropy>.55 ? '#6b8a70' : event.layer==='pulse' ? '#315bd6' : '#171714';
+const flowerGlyph = (event: SignalEvent): 'bloom' | 'sprout' | undefined => event.flower;
+const markType = (event: SignalEvent) => flowerGlyph(event) ?? (event.layer==='grain'?'packet':event.layer==='air'?'noise':event.layer);
 export function position(event: SignalEvent, width:number, height:number, entropy:number, bars=4, page=0) {
   const step = event.step-page*bars*16;
   const x = 24+(step+.5)/(bars*16)*(width-56);
@@ -13,10 +15,10 @@ export function scoreSVG(events:SignalEvent[], state:SignalState, width=900,heig
   const guides=Array.from({length:4},(_,i)=>`<path d="M${24+i*(width-48)/4} 25V${height-20}" stroke="#171714" opacity=".08"/><text x="${24+i*(width-48)/4}" y="15" font-family="monospace" font-size="10" fill="#5f5d56">0${i+1}</text>`).join('');
   const marks=events.map(event=>{
     const {x,y}=position(event,width,height,state.entropy);
-    const type=event.layer==='grain'?'packet':event.layer==='air'?'noise':event.layer;
+    const type=markType(event);
     return `<g transform="translate(${x-12} ${y-12})" stroke="${color(event,state.entropy)}" stroke-width="1.25" fill="none">${glyphGeometry(type,state.entropy,event.offsets).map(m=>`<path d="${m.d}" ${m.fill?'fill="currentColor"':''} color="${color(event,state.entropy)}" opacity="${m.opacity??1}"/>`).join('')}</g>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="A sparse four-bar score of pulse, body, and air events">${guides}${marks}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="A sparse four-bar score of pulse, body, air, and grown flowers">${guides}${marks}</svg>`;
 }
 export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:SignalState, step:number, selected=-1, reduced=false) {
   const g=canvas.getContext('2d'); if(!g)return;
@@ -47,7 +49,13 @@ export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:
       const gradient=g.createRadialGradient(x,y,2,x,y,35+state.entropy*30);gradient.addColorStop(0,'#c6a4a640');gradient.addColorStop(1,'#c6a4a600');g.fillStyle=gradient;g.fillRect(x-70,y-70,140,140);g.fillStyle=g.strokeStyle;
     }
     g.translate(x-12,y-12);
-    const glyph=event.layer==='grain'?'packet':event.layer==='air'?'noise':event.layer;
+    const glyph=markType(event);
+    if(event.flower==='bloom'){
+      g.globalAlpha*=.32;g.beginPath();g.moveTo(12,20);g.bezierCurveTo(12+event.bend*14,28,12-event.bend*10,34,12+event.bend*8,44);g.stroke();g.globalAlpha/=.32;
+    }
+    if(event.flower==='sprout'){
+      g.globalAlpha*=.3;g.beginPath();g.moveTo(12,22);g.lineTo(12+event.bend*10,32);g.stroke();g.globalAlpha/=.3;
+    }
     for(const mark of glyphGeometry(glyph,state.entropy,event.offsets)){const alpha=g.globalAlpha;g.globalAlpha*=mark.opacity??1;const path=new Path2D(mark.d);mark.fill?g.fill(path):g.stroke(path);g.globalAlpha=alpha;}
     if(strike||index===selected){g.beginPath();g.arc(12,12,index===selected?19:15,0,Math.PI*2);g.stroke();}
     if(state.memory>3&&delta>1&&delta<state.memory*5){g.globalAlpha*=.18;g.translate(8+state.entropy*10,6);g.stroke(new Path2D(glyphGeometry('echo',state.entropy)[0].d));}

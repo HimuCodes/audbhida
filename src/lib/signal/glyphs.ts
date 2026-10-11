@@ -1,4 +1,4 @@
-export type Glyph = 'pulse' | 'anchor' | 'packet' | 'gate' | 'body' | 'echo' | 'noise';
+export type Glyph = 'pulse' | 'anchor' | 'packet' | 'gate' | 'body' | 'echo' | 'noise' | 'bloom' | 'sprout';
 export interface GlyphMark { d: string; fill?: boolean; opacity?: number; }
 export function glyphGeometry(type: Glyph, entropy = 0, offsets: number[] = []): GlyphMark[] {
   const e = Math.max(0,Math.min(1,entropy));
@@ -10,5 +10,15 @@ export function glyphGeometry(type: Glyph, entropy = 0, offsets: number[] = []):
   if(type==='gate') return [{d:box(5,5,14,14,e*4),opacity:1-e*.5},{d:`M7 7Q${12+e*6} 12 17 17M17 7Q${12-e*6} 12 7 17`}];
   if(type==='body') return [{d:box(2-e*9,6-e*3,20+e*18,12+e*6,1+e*8),fill:true,opacity:.35-e*.15}];
   if(type==='echo') return [{d:box(3,5,11,11,e*4)},{d:box(9+e*6,10+e*5,11,11,e*4),opacity:.35}];
+  if(type==='bloom') {
+    const petal=(dx:number,dy:number,wob:number)=>`M12 12C${12+dx*.4+wob*e} ${12+dy*.4-wob*e} ${12+dx*.8-wob*e} ${12+dy*.8+wob*e} ${12+dx} ${12+dy}`;
+    return [{d:dot(12,12,2+e),fill:true},
+      {d:petal(-6,-7,(offsets[0]??0)*4)},{d:petal(6,-7,(offsets[1]??0)*4)},
+      {d:petal(6,7,(offsets[2]??0)*4)},{d:petal(-6,7,(offsets[3]??0)*4)}];
+  }
+  if(type==='sprout') {
+    const blade=(x:number,i:number)=>{const lean=(offsets[i]??0)*6+e*(i-1)*2;return `M${x} 20Q${x+lean} 13 ${x+lean*1.6} ${6+e*2+((offsets[i+3]??0)*2)}`;};
+    return [{d:dot(12,20,1.2+e*.6),fill:true},{d:blade(7,0)},{d:blade(12,1)},{d:blade(17,2)}];
+  }
   return Array.from({length:4},(_,i)=>({d:`M${3+i*4} 19Q${8+i*4+e*8} ${11-e*5} ${11+i*4} 5`,opacity:.5}));
 }

@@ -6,8 +6,7 @@ import { initialState } from '../src/lib/signal/store.ts';
 import { SignalClock } from '../src/lib/signal/clock.ts';
 import { normalizeSeed } from '../src/lib/signal/prng.ts';
 import { glyphGeometry } from '../src/lib/signal/glyphs.ts';
-import { scoreSVG } from '../src/lib/signal/visual.ts';
-import { countText, trackingOutput } from '../src/lib/artifacts.ts';
+import { scoreSVG, spineY, position } from '../src/lib/signal/visual.ts';import { countText, trackingOutput } from '../src/lib/artifacts.ts';
 
 test('a share seed reconstructs the same musical and visual events',()=>{
   const state=initialState('73F2');
@@ -89,4 +88,20 @@ test('hero trace creates no audio at import and respects reduced motion',()=>{
   assert.ok(!source.includes('new AudioContext'));
   assert.ok(source.includes('prefers-reduced-motion'));
   assert.ok(source.includes('../../lib/signal/runtime'));
+});
+test('spine vine is deterministic, finite, and seed-sensitive',()=>{
+  for(const seed of ['73F2','A19C'])for(const entropy of [0,.31,1]){
+    const a=Array.from({length:65},(_,s)=>spineY(s,320,entropy,seed));
+    assert.ok(a.every(y=>Number.isFinite(y)&&y>60&&y<280));
+    assert.deepEqual(a,Array.from({length:65},(_,s)=>spineY(s,320,entropy,seed)));
+  }
+  assert.notDeepEqual(
+    Array.from({length:65},(_,s)=>spineY(s,320,.31,'73F2')),
+    Array.from({length:65},(_,s)=>spineY(s,320,.31,'A19C')));
+  const state=initialState('73F2');
+  for(const e of generatePhrase(state,0)){
+    const p=position(e,900,320,state.entropy,4,0,state.seed);
+    assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.vine));
+    assert.ok(p.x>=0&&p.x<=900&&p.y>=-40&&p.y<=360);
+  }
 });

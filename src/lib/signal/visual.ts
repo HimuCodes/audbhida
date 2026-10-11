@@ -14,10 +14,12 @@ export function spineY(stepAbs:number, height:number, entropy:number, seed:strin
     + Math.sin(t*Math.PI*2*1.17+p1)*height*(.045+entropy*.06)
     + Math.sin(t*Math.PI*2*2.43+p2)*height*(.018+entropy*.035);
 }
+export function spinePoint(stepAbs:number, width:number, height:number, entropy:number, seed:string, bars=4, page=0) {
+  const s = stepAbs-page*bars*16;
+  return { x: 24+(s+.5)/(bars*16)*(width-56), y: spineY(stepAbs,height,entropy,seed) };
+}
 export function position(event: SignalEvent, width:number, height:number, entropy:number, bars=4, page=0, seed='73F2') {
-  const step = event.step-page*bars*16;
-  const x = 24+(step+.5)/(bars*16)*(width-56);
-  const vine = spineY(event.step,height,entropy,seed);
+  const {x, y:vine} = spinePoint(event.step,width,height,entropy,seed,bars,page);
   const off = event.layer==='pulse' ? (66-event.midi)*height*.012+event.bend*entropy*height*.12
     : event.layer==='body' ? height*.15
     : event.layer==='grain' ? -height*.2 : -height*.11;
@@ -26,14 +28,24 @@ export function position(event: SignalEvent, width:number, height:number, entrop
 function spinePath(width:number,height:number,entropy:number,seed:string,bars:number,page:number) {
   const pts:string[] = [];
   for(let i=0;i<=bars*16;i+=2){
-    const abs = page*bars*16+i;
-    const x = 24+(i+.5)/(bars*16)*(width-56);
-    pts.push(`${i===0?'M':'L'}${x.toFixed(1)} ${spineY(abs,height,entropy,seed).toFixed(1)}`);
+    const p = spinePoint(page*bars*16+i,width,height,entropy,seed,bars,page);
+    pts.push(`${i===0?'M':'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
   }
   return pts.join(' ');
 }
+// Soft washes behind each bar give the field depth. They used to be gated
+// behind entropy > .5 while the default is .31, so they never rendered.
+function washes(width:number,height:number,entropy:number,seed:string,bars:number,page:number) {
+  return Array.from({length:bars},(_,i)=>{
+    const a = spinePoint(page*bars*16+i*16+.2,width,height,entropy,seed,bars,page);
+    const b = spinePoint(page*bars*16+(i+1)*16-.2,width,height,entropy,seed,bars,page);
+    return { cx:(a.x+b.x)/2, cy:(a.y+b.y)/2, rx:Math.max(60,(b.x-a.x)*.55), rose:i%2===0, alpha:(.6+entropy*.8) };
+  });
+}
 export function scoreSVG(events:SignalEvent[], state:SignalState, width=900,height=320) {
   const ticks=Array.from({length:5},(_,i)=>{const x=24+i*(width-48)/4;return `<path d="M${x} ${height-24}V${height-14}" stroke="#171714" opacity=".25"/>${i<4?`<text x="${x-4}" y="${height-2}" font-family="monospace" font-size="10" fill="#5f5d56">0${i+1}</text>`:''}`;}).join('');
+  const fields=washes(width,height,state.entropy,state.seed,4,0).map((w,i)=>`<ellipse cx="${w.cx.toFixed(1)}" cy="${w.cy.toFixed(1)}" rx="${w.rx.toFixed(1)}" ry="${(height*.12).toFixed(1)}" fill="url(#wash${i})"/>`).join('');
+  const defs=`<defs>${washes(width,height,state.entropy,state.seed,4,0).map((w,i)=>`<radialGradient id="wash${i}"><stop offset="0" stop-color="${w.rose?'#caa7a0':'#a8c4b5'}" stop-opacity="${(.1*w.alpha).toFixed(3)}"/><stop offset="1" stop-color="#f2f0e9" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
   const vine=`<path d="${spinePath(width,height,state.entropy,state.seed,4,0)}" stroke="#171714" opacity=".55" stroke-width="1.1" fill="none"/>`;
   const marks=events.map(event=>{
     const {x,y,vine:vy}=position(event,width,height,state.entropy,4,0,state.seed);
@@ -41,7 +53,7 @@ export function scoreSVG(events:SignalEvent[], state:SignalState, width=900,heig
     const branch=`<path d="M${x.toFixed(1)} ${vy.toFixed(1)}C${x.toFixed(1)} ${((vy+y)/2).toFixed(1)} ${x.toFixed(1)} ${((vy+y)/2).toFixed(1)} ${x.toFixed(1)} ${(y-8).toFixed(1)}" stroke="${color(event,state.entropy)}" opacity=".3" fill="none"/>`;
     return `${branch}<g transform="translate(${(x-12).toFixed(1)} ${(y-12).toFixed(1)})" stroke="${color(event,state.entropy)}" stroke-width="1.25" fill="none">${glyphGeometry(type,state.entropy,event.offsets).map(m=>`<path d="${m.d}" ${m.fill?'fill="currentColor"':''} color="${color(event,state.entropy)}" opacity="${m.opacity??1}"/>`).join('')}</g>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="A four-bar signal garden: a spine vine carrying pulse, body, air, and grown flowers">${ticks}${vine}${marks}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="A four-bar signal garden: a spine vine carrying pulse, body, air, and grown flowers">${defs}${ticks}${fields}${vine}${marks}</svg>`;
 }
 export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:SignalState, step:number, selected=-1, reduced=false) {
   const g=canvas.getContext('2d'); if(!g)return;
@@ -55,6 +67,13 @@ export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:
     const x=24+i*(width-48)/bars;
     g.strokeStyle='rgba(23,23,20,.25)';g.lineWidth=1;g.beginPath();g.moveTo(x,height-24);g.lineTo(x,height-14);g.stroke();
     if(i<bars)g.fillText(`0${i+page*2+1}`,x-4,height-2);
+  }
+  for(const w of washes(width,height,state.entropy,state.seed,bars,page)){
+    const grad=g.createRadialGradient(w.cx,w.cy,2,w.cx,w.cy,w.rx);
+    grad.addColorStop(0,`rgba(${w.rose?'202,167,160':'168,196,181'},${(.1*w.alpha).toFixed(3)})`);
+    grad.addColorStop(1,'rgba(242,240,233,0)');
+    g.fillStyle=grad;
+    g.beginPath();g.ellipse(w.cx,w.cy,w.rx,height*.12,0,0,Math.PI*2);g.fill();
   }
   g.strokeStyle='rgba(23,23,20,.55)';g.lineWidth=1.1;g.beginPath();
   for(let i=0;i<=bars*16;i+=1){
@@ -74,9 +93,6 @@ export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:
     g.strokeStyle=color(event,state.entropy);g.fillStyle=g.strokeStyle;g.lineWidth=strike?1.8:1.25;
     g.globalAlpha*=.32;g.beginPath();g.moveTo(x,vine);
     g.bezierCurveTo(x,y+(vine-y)*.15+state.entropy*8,x,y-(y-vine)*.2-state.entropy*8,x,y-8);g.stroke();g.globalAlpha/=.32;
-    if(state.entropy>.5&&event.layer==='body'){
-      const gradient=g.createRadialGradient(x,y,2,x,y,35+state.entropy*30);gradient.addColorStop(0,'#c6a4a640');gradient.addColorStop(1,'#c6a4a600');g.fillStyle=gradient;g.fillRect(x-70,y-70,140,140);g.fillStyle=g.strokeStyle;
-    }
     g.translate(x-12,y-12);
     const glyph=markType(event);
     for(const mark of glyphGeometry(glyph,state.entropy,event.offsets)){const alpha=g.globalAlpha;g.globalAlpha*=mark.opacity??1;const path=new Path2D(mark.d);mark.fill?g.fill(path):g.stroke(path);g.globalAlpha=alpha;}

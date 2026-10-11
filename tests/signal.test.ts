@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generatePhrase } from '../src/lib/signal/generator.ts';
+import { initialState } from '../src/lib/signal/store.ts';
+import { SignalClock } from '../src/lib/signal/clock.ts';
+import { normalizeSeed } from '../src/lib/signal/prng.ts';
+import { glyphGeometry } from '../src/lib/signal/glyphs.ts';
+import { scoreSVG } from '../src/lib/signal/visual.ts';
+import { countText, trackingOutput } from '../src/lib/artifacts.ts';
+
+test('a share seed reconstructs the same musical and visual events',()=>{
+  const state=initialState('73F2');
+  const phrase=generatePhrase(state,3);
+  assert.deepEqual(generatePhrase(initialState('73F2'),3),phrase);
+  assert.notDeepEqual(generatePhrase(initialState('A19C'),3),phrase);
+  assert.equal(scoreSVG(phrase,state),scoreSVG(generatePhrase(state,3),state));
+  assert.equal(normalizeSeed('a19c'),'A19C');assert.equal(normalizeSeed('<script>'),'73F2');
+});
+test('three minutes of clock scheduling stays on the musical grid without duplicates',()=>{
+  const state=initialState('73F2');let now=0;
+  const scheduled:{id:string;at:number}[]=[];
+  const clock=new SignalClock(state,()=>now,(event,at)=>scheduled.push({id:event.id,at}));
+  clock.start();
+  for(now=.025;now<180;now+=.025)clock.tick();
+  assert.ok(scheduled.length>80);assert.ok(scheduled.length<500);
+  const keys=scheduled.map(event=>`${event.id}@${event.at.toFixed(5)}`);
+  assert.equal(new Set(keys).size,keys.length);
+  for(const event of scheduled){const step=(event.at-.12)/clock.stepDuration;assert.ok(Math.abs(step-Math.round(step))<.000001);}
+  clock.stop();
+});
+test('hold repeats a phrase while the playhead keeps advancing',()=>{
+  const state=initialState('73F2');state.held=true;let now=0;
+  const clock=new SignalClock(state,()=>now,()=>{});clock.start();
+  const original=clock.events;
+  for(now=.025;now<180;now+=.025)clock.tick();
+  assert.deepEqual(clock.events,original);assert.ok(clock.step>0);
+  clock.stop();
+});
+test('pause freezes position, and resume continues from that position',()=>{
+  const state=initialState();let now=0;
+  const clock=new SignalClock(state,()=>now,()=>{});clock.start();now=3;clock.tick();
+  const position=clock.step;clock.stop();now=9;assert.equal(clock.step,position);
+  clock.resume();assert.ok(Math.abs(clock.step-position)<.000001);now+=.3;assert.ok(clock.step>position);clock.stop();
+});
+test('muting every layer produces silence in the shared event stream',()=>{
+  const state=initialState();state.activeLayers={pulse:false,body:false,grain:false,air:false};
+  assert.deepEqual(generatePhrase(state),[]);
+});
+test('entropy morphs the same glyph without changing its vocabulary',()=>{
+  for(const glyph of ['pulse','anchor','packet','gate','body','echo','noise'] as const){
+    const rigid=glyphGeometry(glyph,0),organic=glyphGeometry(glyph,1,Array(18).fill(.3));
+    assert.equal(rigid.length,organic.length);assert.notDeepEqual(rigid,organic);
+    assert.ok(organic.every(mark=>!mark.d.includes('NaN')));
+  }
+});
+test('word counts handle whitespace, line endings, and Unicode',()=>{
+  assert.deepEqual(countText(''),{words:0,lines:0,characters:0});
+  assert.deepEqual(countText('  hello\r\nworld 🌱'),{words:3,lines:2,characters:16});
+});
+test('control output has a dead zone and independent directional axes',()=>{
+  assert.equal(trackingOutput(50,50),'HOLD');assert.equal(trackingOutput(72,35),'RIGHT + UP');
+  assert.equal(trackingOutput(20,80),'LEFT + DOWN');assert.equal(trackingOutput(50,20),'UP');
+});

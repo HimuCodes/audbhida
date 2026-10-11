@@ -1,4 +1,4 @@
-export type Glyph = 'pulse' | 'anchor' | 'packet' | 'gate' | 'body' | 'echo' | 'noise' | 'bloom' | 'sprout';
+export type Glyph = 'pulse' | 'anchor' | 'packet' | 'gate' | 'body' | 'echo' | 'noise' | 'bloom' | 'sprout' | 'plant';
 export interface GlyphMark { d: string; fill?: boolean; opacity?: number; }
 export function glyphGeometry(type: Glyph, entropy = 0, offsets: number[] = []): GlyphMark[] {
   const e = Math.max(0,Math.min(1,entropy));
@@ -19,6 +19,12 @@ export function glyphGeometry(type: Glyph, entropy = 0, offsets: number[] = []):
   if(type==='sprout') {
     const blade=(x:number,i:number)=>{const lean=(offsets[i]??0)*6+e*(i-1)*2;return `M${x} 20Q${x+lean} 13 ${x+lean*1.6} ${6+e*2+((offsets[i+3]??0)*2)}`;};
     return [{d:dot(12,20,1.2+e*.6),fill:true},{d:blade(7,0)},{d:blade(12,1)},{d:blade(17,2)}];
+  }
+  if(type==='plant') {
+    const lean=(offsets[0]??0)*3+e*3;
+    return [{d:dot(12,21,2.2+e*.8),fill:true},
+      {d:`M12 21Q${(12.5+lean).toFixed(2)} 12 ${(14+lean).toFixed(2)} ${(4+e*1.5).toFixed(2)}`},
+      {d:`M${(13+lean*.8).toFixed(2)} 10Q${(17+lean).toFixed(2)} 5.5 ${(20+lean).toFixed(2)} 8.5Q${(16+lean*.8).toFixed(2)} 12.5 ${(13+lean*.8).toFixed(2)} 10Z`}];
   }
   return Array.from({length:4},(_,i)=>({d:`M${3+i*4} 19Q${8+i*4+e*8} ${11-e*5} ${11+i*4} 5`,opacity:.5}));
 }

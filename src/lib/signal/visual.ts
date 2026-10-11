@@ -4,7 +4,7 @@ import type { SignalEvent } from './generator.ts';
 import type { SignalState } from './store.ts';
 const color = (event: SignalEvent, entropy: number) => event.layer==='body' && entropy>.35 ? '#a67f82' : event.layer==='grain' && entropy>.55 ? '#6b8a70' : event.layer==='pulse' ? '#315bd6' : '#171714';
 const flowerGlyph = (event: SignalEvent): 'bloom' | 'sprout' | undefined => event.flower;
-const markType = (event: SignalEvent) => flowerGlyph(event) ?? (event.layer==='grain'?'packet':event.layer==='air'?'noise':event.layer);
+const markType = (event: SignalEvent) => event.plant ? 'plant' : (event.layer==='grain'?'packet':event.layer==='air'?'noise':event.layer);
 // The garden vine. Phases come from a pure hash of the seed: deterministic,
 // shared by canvas + SVG, and rendering never advances the PRNG stream.
 export function spineY(stepAbs:number, height:number, entropy:number, seed:string) {
@@ -80,6 +80,11 @@ export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:
     g.translate(x-12,y-12);
     const glyph=markType(event);
     for(const mark of glyphGeometry(glyph,state.entropy,event.offsets)){const alpha=g.globalAlpha;g.globalAlpha*=mark.opacity??1;const path=new Path2D(mark.d);mark.fill?g.fill(path):g.stroke(path);g.globalAlpha=alpha;}
+    // A grown flower rides alongside its layer mark instead of replacing it.
+    const flower=flowerGlyph(event);
+    if(flower){g.save();g.translate(0,-13);g.globalAlpha*=.85;g.strokeStyle='#6b8a70';g.fillStyle=g.strokeStyle;
+      for(const mark of glyphGeometry(flower,state.entropy,event.offsets)){const a=g.globalAlpha;g.globalAlpha*=mark.opacity??1;const p2=new Path2D(mark.d);mark.fill?g.fill(p2):g.stroke(p2);g.globalAlpha=a;}
+      g.restore();}
     if(strike||index===selected){g.beginPath();g.arc(12,12,index===selected?19:15,0,Math.PI*2);g.stroke();}
     if(state.memory>3&&delta>1&&delta<state.memory*5){g.globalAlpha*=.18;g.translate(8+state.entropy*10,6);g.stroke(new Path2D(glyphGeometry('echo',state.entropy)[0].d));}
     g.restore();

@@ -1,7 +1,7 @@
 import { hash, random } from './prng.ts';
 import type { Layer, SignalState } from './store.ts';
 export interface SignalEvent {
-  id: string; step: number; layer: Layer; midi: number; velocity: number; duration: number; pan: number; entropy: number; bend: number; offsets: number[]; flower?: 'bloom' | 'sprout';
+  id: string; step: number; layer: Layer; midi: number; velocity: number; duration: number; pan: number; entropy: number; bend: number; offsets: number[]; flower?: 'bloom' | 'sprout'; plant?: boolean;
 }
 const scales = [[0,2,5,7,9], [0,2,3,5,7,9,10], [0,2,4,7,9]];
 // Each four-bar phrase is addressed independently. Rendering never advances the PRNG.

@@ -2,6 +2,8 @@ import { generatePhrase, type SignalEvent } from './generator.ts';
 import type { SignalState } from './store.ts';
 export class SignalClock {
   events:SignalEvent[]=[];
+  /** Visitor plants. Survive variation bumps; never touch the PRNG stream. */
+  plants:SignalEvent[]=[];
   private timer?:ReturnType<typeof setInterval>;
   private startAt=0;
   private nextStep=0;
@@ -13,13 +15,16 @@ export class SignalClock {
   private now:()=>number;
   private dispatch:(event:SignalEvent,at:number)=>void;
   constructor(state:SignalState,now:()=>number,dispatch:(event:SignalEvent,at:number)=>void){this.state=state;this.now=now;this.dispatch=dispatch;this.events=generatePhrase(state);}
+  private compose(){this.events=[...generatePhrase(this.state,this.variation),...this.plants].sort((a,b)=>a.step-b.step);}
+  addPlant(plant:SignalEvent){if(this.plants.length>=48)return false;this.plants.push(plant);this.compose();return true;}
+  clearPlants(){if(!this.plants.length)return;this.plants=[];this.compose();}
   get stepDuration(){return 60/this.state.bpm/4;}
   get step(){return (this.running?Math.max(0,(this.now()-this.startAt)/this.stepDuration):this.frozenSteps)%64;}
   start(){this.stop();this.frozenSteps=0;this.nextStep=0;this.cycle=-1;this.startAt=this.now()+.12;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
   stop(){if(this.running)this.frozenSteps=Math.max(0,(this.now()-this.startAt)/this.stepDuration);this.running=false;if(this.timer)clearInterval(this.timer);this.timer=undefined;}
   resume(){this.startAt=this.now()-this.frozenSteps*this.stepDuration;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
-  reset(){this.variation=0;this.events=generatePhrase(this.state);this.start();}
-  refresh(){this.events=generatePhrase(this.state,this.variation);}
+  reset(){this.variation=0;this.plants=[];this.compose();this.start();}
+  refresh(){this.compose();}
   tick(){
     const now=this.now();
     // Avoid replaying a backlog after the OS sleeps or throttles this tab.

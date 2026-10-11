@@ -1,8 +1,9 @@
 import { audio } from './audio.ts';
 import { SignalClock } from './clock.ts';
 import { initialState, layers } from './store.ts';
-import { normalizeSeed } from './prng.ts';
-import { drawScore, position, scoreSVG } from './visual.ts';
+import { normalizeSeed, hash } from './prng.ts';
+import { drawScore, position, scoreSVG, spineY } from './visual.ts';
+import type { SignalEvent } from './generator.ts';
 let owner:(()=>void)|undefined;
 export function muteTrace(){ audio.mute(); }
 export async function playTrace(seed:string) {
@@ -85,7 +86,20 @@ export function mountInstrument(root:HTMLElement) {
       try{const consent=state.audioEnabled;await audio.loadGrain(file);if(!consent)audio.mute();status(`Recording ready: ${file.name}. Enable the grain layer to use it.`);}catch{status('This recording could not be decoded. Try WAV or MP3.');}
     });
     get('[data-retrigger]').addEventListener('click',()=>{const event=clock.events[selected];if(event&&state.audioEnabled)audio.schedule(event,audio.context!.currentTime+.02);render();});
-    canvas.addEventListener('click',event=>{const box=canvas.getBoundingClientRect(),bars=box.width<600?2:4,page=bars===2?Math.floor(clock.step/32):0;let closest=-1,distance=25;clock.events.forEach((item,index)=>{if(item.step<page*bars*16||item.step>=(page+1)*bars*16)return;const p=position(item,box.width,box.height,state.entropy,bars,page,state.seed);const d=Math.hypot(event.clientX-box.left-p.x,event.clientY-box.top-p.y);if(d<distance){distance=d;closest=index;}});if(closest>=0){select(closest);if(state.audioEnabled)audio.schedule(clock.events[closest],audio.context!.currentTime+.02);}});
+    canvas.addEventListener('click',event=>{const box=canvas.getBoundingClientRect(),bars=box.width<600?2:4,page=bars===2?Math.floor(clock.step/32):0;let closest=-1,distance=25;clock.events.forEach((item,index)=>{if(item.step<page*bars*16||item.step>=(page+1)*bars*16)return;const p=position(item,box.width,box.height,state.entropy,bars,page,state.seed);const d=Math.hypot(event.clientX-box.left-p.x,event.clientY-box.top-p.y);if(d<distance){distance=d;closest=index;}});
+      if(closest>=0){select(closest);if(state.audioEnabled)audio.schedule(clock.events[closest],audio.context!.currentTime+.02);return;}
+      // Empty ground: plant a note. x -> when it sounds, y -> how high it sounds.
+      const step=Math.max(0,Math.min(63,Math.round((event.clientX-box.left-24)/(box.width-56)*64)));
+      const vine=spineY(step,box.height,state.entropy,state.seed);
+      const midi=Math.max(50,Math.min(88,72+Math.round((vine-(event.clientY-box.top))/22)));
+      const index=clock.plants.length;
+      // Pure hash: consumes no PRNG draws, so planting never disturbs the score.
+      const jitter=(k:number)=>hash(`${state.seed}:plant:${index}:${k}`)/4294967296-.5;
+      const plant:SignalEvent={id:`plant:${index}`,step,layer:'pulse',midi,duration:.55,velocity:.48,pan:0,entropy:state.entropy,bend:Math.max(-1,Math.min(1,(event.clientY-box.top-vine)/30)),offsets:Array.from({length:18},(_,k)=>jitter(k)),plant:true};
+      if(clock.addPlant(plant)){selected=-1;eventList();render();status(`Planted at bar ${Math.floor(step/16)+1} · MIDI ${midi}. Sound stays ${state.audioEnabled?'on':'off'}.`);if(state.audioEnabled)audio.schedule(plant,audio.context!.currentTime+.02);}
+      else status('The garden is full — clear plants or reset to start again.');
+    });
+    get('[data-clear]')?.addEventListener('click',()=>{clock.clearPlants();selected=-1;eventList();render();status('Plants cleared. The score is untouched.');});
     document.addEventListener('keydown',event=>{
       if(event.ctrlKey||event.metaKey||event.altKey||dialog.open||(event.target instanceof HTMLElement&&event.target.closest('input,textarea,select,button,a,summary,[contenteditable]')))return;
       const map:Record<string,string>={m:'[data-listen]',n:'[data-new]',g:'[data-grow]',h:'[data-hold]',r:'[data-reset]',' ':'[data-pause]','?':'[data-help]'};

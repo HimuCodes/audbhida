@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { generatePhrase } from '../src/lib/signal/generator.ts';
+import { generatePhrase, type SignalEvent } from '../src/lib/signal/generator.ts';
 import { initialState } from '../src/lib/signal/store.ts';
 import { SignalClock } from '../src/lib/signal/clock.ts';
-import { normalizeSeed } from '../src/lib/signal/prng.ts';
+import { normalizeSeed, hash } from '../src/lib/signal/prng.ts';
 import { glyphGeometry } from '../src/lib/signal/glyphs.ts';
 import { scoreSVG, spineY, position } from '../src/lib/signal/visual.ts';import { countText, trackingOutput } from '../src/lib/artifacts.ts';
 
@@ -88,6 +88,26 @@ test('hero trace creates no audio at import and respects reduced motion',()=>{
   assert.ok(!source.includes('new AudioContext'));
   assert.ok(source.includes('prefers-reduced-motion'));
   assert.ok(source.includes('../../lib/signal/runtime'));
+});
+test('planting is reproducible and never disturbs the generated score',()=>{
+  const makePlant=(index:number,step:number,midi:number):SignalEvent=>({id:`plant:${index}`,step,layer:'pulse',midi,duration:.55,velocity:.48,pan:0,entropy:.31,bend:.2,offsets:Array.from({length:18},(_,k)=>hash(`73F2:plant:${index}:${k}`)/4294967296-.5),plant:true});
+  const build=(plants:SignalEvent[])=>{const state=initialState('73F2');const clock=new SignalClock(state,()=>0,()=>{});plants.forEach(p=>clock.addPlant(p));return clock.events;};
+  const a=build([makePlant(0,10,74),makePlant(1,42,67)]);
+  const b=build([makePlant(0,10,74),makePlant(1,42,67)]);
+  assert.deepEqual(a,b);
+  const bare=build([]);
+  assert.deepEqual(a.filter(e=>!e.plant),bare);
+  assert.equal(a.filter(e=>e.plant).length,2);
+  // order is musical, and plants share the step space with the score
+  assert.deepEqual(a.map(e=>e.step),[...a].sort((p,q)=>p.step-q.step).map(e=>e.step));
+  assert.equal(new Set(a.map(e=>e.id)).size,a.length);
+});
+test('plant glyph renders and survives entropy morph',()=>{
+  for(const entropy of [0,.31,1]){
+    const marks=glyphGeometry('plant',entropy,Array(18).fill(.2));
+    assert.ok(marks.length>=2);
+    assert.ok(marks.every(m=>!m.d.includes('NaN')));
+  }
 });
 test('spine vine is deterministic, finite, and seed-sensitive',()=>{
   for(const seed of ['73F2','A19C'])for(const entropy of [0,.31,1]){

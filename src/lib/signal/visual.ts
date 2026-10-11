@@ -19,11 +19,17 @@ export function spinePoint(stepAbs:number, width:number, height:number, entropy:
   return { x: 24+(s+.5)/(bars*16)*(width-56), y: spineY(stepAbs,height,entropy,seed) };
 }
 export function position(event: SignalEvent, width:number, height:number, entropy:number, bars=4, page=0, seed='73F2') {
-  const {x, y:vine} = spinePoint(event.step,width,height,entropy,seed,bars,page);
-  const off = event.layer==='pulse' ? (66-event.midi)*height*.012+event.bend*entropy*height*.12
-    : event.layer==='body' ? height*.15
-    : event.layer==='grain' ? -height*.2 : -height*.11;
-  return {x,y:vine+off,vine};
+  const anchor = spinePoint(event.step,width,height,entropy,seed,bars,page);
+  // Branches lean, alternate direction, and are far shorter than a flat tick.
+  // phase comes from offsets we already have, so this costs no extra randomness.
+  const phase = (event.offsets[0] ?? 0) + .5;
+  const organic = .35 + entropy * .8;
+  const polarity = event.layer==='body' ? 1 : event.layer==='air' ? -1 : (phase > .5 ? 1 : -1);
+  const len = event.layer==='body' ? 26 : event.layer==='air' ? 46 : event.layer==='grain' ? 34 : 26;
+  const pitch = event.layer==='pulse' ? (66-event.midi)*height*.006 : 0;
+  const dy = polarity*len*organic + pitch + event.bend*entropy*10;
+  const dx = Math.cos(phase*5.2)*len*.45*organic;
+  return {x:anchor.x+dx, y:anchor.y+dy, vine:anchor.y, ax:anchor.x};
 }
 function spinePath(width:number,height:number,entropy:number,seed:string,bars:number,page:number) {
   const pts:string[] = [];
@@ -48,9 +54,10 @@ export function scoreSVG(events:SignalEvent[], state:SignalState, width=900,heig
   const defs=`<defs>${washes(width,height,state.entropy,state.seed,4,0).map((w,i)=>`<radialGradient id="wash${i}"><stop offset="0" stop-color="${w.rose?'#caa7a0':'#a8c4b5'}" stop-opacity="${(.1*w.alpha).toFixed(3)}"/><stop offset="1" stop-color="#f2f0e9" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
   const vine=`<path d="${spinePath(width,height,state.entropy,state.seed,4,0)}" stroke="#171714" opacity=".55" stroke-width="1.1" fill="none"/>`;
   const marks=events.map(event=>{
-    const {x,y,vine:vy}=position(event,width,height,state.entropy,4,0,state.seed);
+    const {x,y,vine:vy,ax}=position(event,width,height,state.entropy,4,0,state.seed);
     const type=markType(event);
-    const branch=`<path d="M${x.toFixed(1)} ${vy.toFixed(1)}C${x.toFixed(1)} ${((vy+y)/2).toFixed(1)} ${x.toFixed(1)} ${((vy+y)/2).toFixed(1)} ${x.toFixed(1)} ${(y-8).toFixed(1)}" stroke="${color(event,state.entropy)}" opacity=".3" fill="none"/>`;
+    const b1y=(vy+(y-vy)*.1*state.entropy), b2y=(y-(y-vy)*.18*state.entropy);
+    const branch=`<path d="M${ax.toFixed(1)} ${vy.toFixed(1)}C${(ax+(x-ax)*.35).toFixed(1)} ${b1y.toFixed(1)} ${(ax+(x-ax)*.72).toFixed(1)} ${b2y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}" stroke="${color(event,state.entropy)}" opacity=".3" fill="none"/>`;
     return `${branch}<g transform="translate(${(x-12).toFixed(1)} ${(y-12).toFixed(1)})" stroke="${color(event,state.entropy)}" stroke-width="1.25" fill="none">${glyphGeometry(type,state.entropy,event.offsets).map(m=>`<path d="${m.d}" ${m.fill?'fill="currentColor"':''} color="${color(event,state.entropy)}" opacity="${m.opacity??1}"/>`).join('')}</g>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="A four-bar signal garden: a spine vine carrying pulse, body, air, and grown flowers">${defs}${ticks}${fields}${vine}${marks}</svg>`;
@@ -85,14 +92,14 @@ export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:
   g.stroke();
   events.forEach((event,index)=>{
     if(event.step<page*bars*16||event.step>=(page+1)*bars*16)return;
-    const {x,y,vine}=position(event,width,height,state.entropy,bars,page,state.seed);
+    const {x,y,vine,ax}=position(event,width,height,state.entropy,bars,page,state.seed);
     const delta=step-event.step;
     const strike=!reduced&&state.playing&&delta>=0&&delta<.8;
     const memory = Math.max(.23,1-Math.max(0,delta)/(12+state.memory*8));
     g.save();g.globalAlpha=delta<-.8?.26:delta<0?.45:memory;
     g.strokeStyle=color(event,state.entropy);g.fillStyle=g.strokeStyle;g.lineWidth=strike?1.8:1.25;
-    g.globalAlpha*=.32;g.beginPath();g.moveTo(x,vine);
-    g.bezierCurveTo(x,y+(vine-y)*.15+state.entropy*8,x,y-(y-vine)*.2-state.entropy*8,x,y-8);g.stroke();g.globalAlpha/=.32;
+    g.globalAlpha*=.32;g.beginPath();g.moveTo(ax,vine);
+    g.bezierCurveTo(ax+(x-ax)*.35,vine+(y-vine)*.1*state.entropy,ax+(x-ax)*.72,y-(y-vine)*.18*state.entropy,x,y);g.stroke();g.globalAlpha/=.32;
     g.translate(x-12,y-12);
     const glyph=markType(event);
     for(const mark of glyphGeometry(glyph,state.entropy,event.offsets)){const alpha=g.globalAlpha;g.globalAlpha*=mark.opacity??1;const path=new Path2D(mark.d);mark.fill?g.fill(path):g.stroke(path);g.globalAlpha=alpha;}

@@ -102,6 +102,25 @@ test('planting is reproducible and never disturbs the generated score',()=>{
   assert.deepEqual(a.map(e=>e.step),[...a].sort((p,q)=>p.step-q.step).map(e=>e.step));
   assert.equal(new Set(a.map(e=>e.id)).size,a.length);
 });
+test('branches lean, alternate direction, and stay short',()=>{
+  const state=initialState('73F2');
+  const events=generatePhrase(state,2);
+  const xs=new Set(), dirs=new Set();
+  let maxOff=0;
+  for(const e of events){
+    const p=position(e,900,320,.31,4,0,'73F2');
+    const dx=Math.abs(p.x-p.ax), dy=Math.abs(p.y-p.vine);
+    assert.ok(Number.isFinite(dx)&&Number.isFinite(dy));
+    // branches must actually leave the spine horizontally
+    if(dx>.5)xs.add(p.x.toFixed(2));
+    if(e.layer!=='body'&&e.layer!=='air')dirs.add(Math.sign(p.y-p.vine));
+    maxOff=Math.max(maxOff,dy);
+  }
+  assert.ok(xs.size>3,'expected branches to fan across several x positions');
+  assert.ok(dirs.has(1)&&dirs.has(-1),'expected branches to alternate direction');
+  // and stay far shorter than the old flat tick (which reached ~64px)
+  assert.ok(maxOff<45,`branch too long: ${maxOff}`);
+});
 test('plant glyph renders and survives entropy morph',()=>{
   for(const entropy of [0,.31,1]){
     const marks=glyphGeometry('plant',entropy,Array(18).fill(.2));

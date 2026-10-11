@@ -1,0 +1,26 @@
+---
+import { countText } from '../../lib/artifacts';
+const sample = 'I build systems, write things down,\nand make a little noise.';
+const count = countText(sample);
+---
+<div class="ginti artifact" data-ginti>
+  <div class="terminal-top mono"><span>ginti / thoughts.txt</span><span aria-hidden="true">—</span></div>
+  <label class="mono" for="ginti-text">$ ginti thoughts.txt <span class="meta">/ edit below</span></label>
+  <textarea id="ginti-text" spellcheck="false" rows="3" aria-describedby="ginti-help">{sample}</textarea>
+  <dl class="counts mono"><div><dt>words</dt><dd data-count="words">{count.words}</dd></div><div><dt>lines</dt><dd data-count="lines">{count.lines}</dd></div><div><dt>characters</dt><dd data-count="characters">{count.characters}</dd></div></dl>
+  <p id="ginti-help" class="meta">A browser study of the Go command-line tool. <span class="fallback-only">Enable JavaScript for live counts.</span></p>
+</div>
+<script>
+  import { countText } from '../../lib/artifacts';
+  document.querySelectorAll<HTMLElement>('[data-ginti]').forEach(root => {
+    root.classList.add('js-ready');
+    const input = root.querySelector('textarea')!;
+    input.addEventListener('input', () => {
+      const counts = countText(input.value);
+      for (const key of ['words', 'lines', 'characters'] as const) root.querySelector(`[data-count=${key}]`)!.textContent = String(counts[key]);
+    });
+  });
+</script>
+<style>
+  .ginti{background:var(--paper-2);padding:0 26px 22px;border-top:2px solid var(--ink);min-width:0}.terminal-top{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--hairline);margin-bottom:24px;color:var(--ink-soft)}label{display:block}textarea{display:block;resize:vertical;width:100%;background:transparent;border:0;border-bottom:1px solid var(--hairline);padding:18px 0 12px;font:13px/1.8 var(--font-mono);border-radius:0;min-height:105px}.counts{margin:20px 0}.counts>div{display:grid;grid-template-columns:1fr 1fr;max-width:220px}.counts dd{margin:0;text-align:right}.ginti p{margin:0;font-size:.65rem}
+</style>

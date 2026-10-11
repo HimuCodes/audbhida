@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const projects=await getCollection('projects');
+---
+<Base title="made / himu"><header class="inner-header"><p class="eyebrow">a few things with a purpose</p><h1>made.</h1><p>Light into information. Information into motion. A file into a few numbers.</p></header><div class="listing">{projects.sort((a,b)=>b.data.year-a.data.year).map(project=><article class="list-entry"><div><h2><a href={`/made/${project.id}/`}>{project.data.title} →</a></h2><p>{project.data.description}</p><p class="meta" style="margin-top:18px">{project.data.tags.join(' / ')}</p></div><span class="meta">{project.data.year}</span></article>)}</div><p class="meta" style="margin-top:50px">Smaller experiments live in the <a href="/lab/">lab</a>.</p></Base>

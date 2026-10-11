@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#f2f0e9"/>
+<style>
+  .t{font-family:Arial,sans-serif;fill:#171714}.m{font-family:monospace;fill:#5f5d56;font-size:14px}
+  .g{stroke:#171714;stroke-width:2;fill:none;stroke-linecap:square;stroke-linejoin:miter}
+  .fill{fill:#171714}.dot{fill:#315bd6}.box{fill:none;stroke:#d2cfc4;stroke-width:1}
+</style>
+<text x="60" y="70" class="t" font-size="34">Himu Signal Glyphs</text>
+<text x="60" y="102" class="m">v0.3 / rigid-state construction sheet</text>
+
+<!-- row 1 -->
+<g transform="translate(70 155)"><rect class="box" width="150" height="150" rx="18"/><rect x="48" y="54" width="36" height="36" class="g"/><path d="M84 72 H116" class="g"/><circle cx="66" cy="72" r="4" class="dot"/><text x="12" y="132" class="m">01 PULSE</text></g>
+<g transform="translate(250 155)"><rect class="box" width="150" height="150" rx="18"/><rect x="46" y="50" width="50" height="42" class="g"/><circle cx="71" cy="71" r="7" class="fill"/><text x="12" y="132" class="m">02 ANCHOR</text></g>
+<g transform="translate(430 155)"><rect class="box" width="150" height="150" rx="18"/><g class="dot"><circle cx="56" cy="58" r="3"/><circle cx="71" cy="58" r="3"/><circle cx="86" cy="58" r="3"/><circle cx="56" cy="73" r="3"/><circle cx="71" cy="73" r="3"/><circle cx="86" cy="73" r="3"/><circle cx="56" cy="88" r="3"/><circle cx="71" cy="88" r="3"/><circle cx="86" cy="88" r="3"/></g><text x="12" y="132" class="m">03 PACKET</text></g>
+<g transform="translate(610 155)"><rect class="box" width="150" height="150" rx="18"/><rect x="49" y="49" width="46" height="46" class="g"/><path d="M58 58 L86 86 M86 58 L58 86" class="g"/><text x="12" y="132" class="m">04 GATE</text></g>
+<g transform="translate(790 155)"><rect class="box" width="150" height="150" rx="18"/><path d="M59 50 V94 M78 50 V94 M59 72 H78" class="g"/><text x="12" y="132" class="m">05 RELAY</text></g>
+<g transform="translate(970 155)"><rect class="box" width="150" height="150" rx="18"/><rect x="48" y="53" width="52" height="38" rx="2" class="fill"/><text x="12" y="132" class="m">06 BODY</text></g>
+
+<!-- row 2 -->
+<g transform="translate(70 340)"><rect class="box" width="150" height="150" rx="18"/><rect x="45" y="53" width="38" height="38" class="g"/><rect x="63" y="65" width="38" height="38" class="g" opacity=".45"/><text x="12" y="132" class="m">07 ECHO</text></g>
+<g transform="translate(250 340)"><rect class="box" width="150" height="150" rx="18"/><g class="g"><path d="M48 92 L78 52"/><path d="M61 96 L91 56"/><path d="M74 96 L102 59"/></g><text x="12" y="132" class="m">08 NOISE</text></g>
+<g transform="translate(430 340)"><rect class="box" width="150" height="150" rx="18"/><path d="M46 73 H95 M95 73 L83 62 M95 73 L83 84" class="g"/><text x="12" y="132" class="m">09 VECTOR</text></g>
+<g transform="translate(610 340)"><rect class="box" width="150" height="150" rx="18"/><path d="M48 53 H92 V95 H53 V90" class="g"/><path d="M58 60 L84 86 M84 60 L58 86" class="g"/><text x="12" y="132" class="m">10 ERROR</text></g>
+<g transform="translate(790 340)"><rect class="box" width="150" height="150" rx="18"/><circle cx="73" cy="75" r="5" class="dot"/><path d="M73 75 C52 64 48 49 52 41 M73 75 C93 63 101 48 98 39 M73 75 C92 85 98 99 94 111 M73 75 C55 88 48 99 52 111" class="g"/><text x="12" y="132" class="m">11 BLOOM</text></g>
+<g transform="translate(970 340)"><rect class="box" width="150" height="150" rx="18"/><path d="M58 50 V96 M86 50 V96 M58 64 H65 M79 82 H86" class="g"/><text x="12" y="132" class="m">12 HOLD</text></g>
+
+<text x="70" y="575" class="t" font-size="20">Rule: these are construction primitives, not a finished icon pack.</text>
+<text x="70" y="610" class="m">In Signal Field, entropy morphs rigid geometry into curved / drifting / branching geometry.</text>
+<text x="70" y="638" class="m">The score must remain readable in monochrome before accent colors are introduced.</text>
+</svg>

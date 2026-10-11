@@ -1,0 +1,40 @@
+<div class="tracker artifact" data-tracker>
+  <div class="row mono tracker-top"><span>camera 01 / control study</span><span>LIVE INPUT</span></div>
+  <div class="tracking-field" role="group" aria-label="Fire position control">
+    <span class="crosshair" aria-hidden="true"></span>
+    <span class="zone" aria-hidden="true"></span>
+    <button class="target" aria-label="Fire target. Use arrow keys to move; Home centres it." style="left:72%;top:35%" disabled><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C16 10 23 12 22 20C21 32 2 31 2 20C2 14 8 11 8 7C12 12 14 15 14 18C18 12 12 8 12 1Z" fill="currentColor"/></svg></button>
+    <span class="axis axis-x mono" aria-hidden="true">x</span><span class="axis axis-y mono" aria-hidden="true">y</span>
+  </div>
+  <div class="tracker-bottom mono"><span data-coordinates>x +22 / y −15</span><strong data-output>PLC → RIGHT + UP</strong></div>
+  <p class="meta">Move the target. Watch the machine’s direction. <span class="fallback-only">Enable JavaScript to try it.</span><span class="enhanced">Drag, tap the field, or use the target’s arrow keys.</span></p>
+</div>
+<script>
+  import { trackingOutput } from '../../lib/artifacts';
+  document.querySelectorAll<HTMLElement>('[data-tracker]').forEach(root => {
+    root.classList.add('js-ready');
+    const field = root.querySelector<HTMLElement>('.tracking-field')!;
+    const target = root.querySelector<HTMLButtonElement>('.target')!;
+    target.disabled = false;
+    let x = 72, y = 35, dragging = false;
+    const move = (nx: number, ny: number) => {
+      x = Math.max(6, Math.min(94, nx)); y = Math.max(8, Math.min(92, ny));
+      target.style.left = `${x}%`; target.style.top = `${y}%`;
+      root.querySelector('[data-coordinates]')!.textContent = `x ${x >= 50 ? '+' : '−'}${Math.abs(Math.round(x - 50)).toString().padStart(2,'0')} / y ${y >= 50 ? '+' : '−'}${Math.abs(Math.round(y - 50)).toString().padStart(2,'0')}`;
+      root.querySelector('[data-output]')!.textContent = `PLC → ${trackingOutput(x, y)}`;
+    };
+    const pointer = (event: PointerEvent) => { const box = field.getBoundingClientRect(); move((event.clientX-box.left)/box.width*100,(event.clientY-box.top)/box.height*100); };
+    field.addEventListener('pointerdown', event => { dragging = true; field.setPointerCapture(event.pointerId); pointer(event); target.focus({preventScroll:true}); });
+    field.addEventListener('pointermove', event => { if (dragging) pointer(event); });
+    field.addEventListener('pointerup', () => { dragging = false; });
+    field.addEventListener('pointercancel', () => { dragging = false; });
+    target.addEventListener('keydown', event => {
+      const directions: Record<string,[number,number]> = { ArrowLeft: [-3,0], ArrowRight: [3,0], ArrowUp: [0,-3], ArrowDown: [0,3] };
+      if (directions[event.key]) { event.preventDefault(); const [dx,dy] = directions[event.key]; move(x+dx,y+dy); }
+      if (event.key==='Home') { event.preventDefault(); move(50,50); }
+    });
+  });
+</script>
+<style>
+  .tracker{border:1px solid var(--hairline);padding:18px 22px 15px}.tracker-top{font-size:.62rem;color:var(--ink-soft)}.tracking-field{height:210px;position:relative;margin:15px 0;touch-action:none;background-image:linear-gradient(var(--hairline) 1px,transparent 1px),linear-gradient(90deg,var(--hairline) 1px,transparent 1px);background-size:25% 25%;background-position:center;isolation:isolate}.tracking-field::after{content:'';position:absolute;inset:0;background:var(--paper);opacity:.68;z-index:-1}.crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}.crosshair::before,.crosshair::after{content:'';position:absolute;background:var(--ink-soft)}.crosshair::before{left:10px;top:0;width:1px;height:22px}.crosshair::after{left:0;top:10px;width:22px;height:1px}.zone{position:absolute;width:10%;height:10%;left:45%;top:45%;border:1px dashed var(--hairline)}.target{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:0;padding:10px;touch-action:none;color:#93666a;opacity:1;cursor:grab}.target:active{cursor:grabbing}.target svg{width:24px;height:30px}.axis{position:absolute;color:var(--ink-soft);font-size:.6rem}.axis-x{right:2px;top:51%}.axis-y{top:0;left:51%}.tracker-bottom{display:flex;justify-content:space-between;gap:10px;font-size:.66rem}.tracker-bottom strong{font-weight:400}.tracker p{font-size:.65rem;margin:14px 0 0}.tracker .enhanced{font-size:.65rem}
+</style>

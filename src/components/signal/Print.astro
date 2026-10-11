@@ -1,0 +1,9 @@
+---
+import { initialState } from '../../lib/signal/store';
+import { generatePhrase } from '../../lib/signal/generator';
+import { scoreSVG } from '../../lib/signal/visual';
+interface Props { seed?: string; entropy?: number; }
+const {seed='73F2',entropy=.31}=Astro.props;
+const state=initialState(seed);state.entropy=entropy;
+---
+<Fragment set:html={scoreSVG(generatePhrase(state),state)} />

@@ -1,0 +1,35 @@
+import { generatePhrase, type SignalEvent } from './generator.ts';
+import type { SignalState } from './store.ts';
+export class SignalClock {
+  events:SignalEvent[]=[];
+  private timer?:ReturnType<typeof setInterval>;
+  private startAt=0;
+  private nextStep=0;
+  private cycle=-1;
+  private variation=0;
+  private running=false;
+  private frozenSteps=0;
+  state:SignalState;
+  private now:()=>number;
+  private dispatch:(event:SignalEvent,at:number)=>void;
+  constructor(state:SignalState,now:()=>number,dispatch:(event:SignalEvent,at:number)=>void){this.state=state;this.now=now;this.dispatch=dispatch;this.events=generatePhrase(state);}
+  get stepDuration(){return 60/this.state.bpm/4;}
+  get step(){return (this.running?Math.max(0,(this.now()-this.startAt)/this.stepDuration):this.frozenSteps)%64;}
+  start(){this.stop();this.frozenSteps=0;this.nextStep=0;this.cycle=-1;this.startAt=this.now()+.12;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
+  stop(){if(this.running)this.frozenSteps=Math.max(0,(this.now()-this.startAt)/this.stepDuration);this.running=false;if(this.timer)clearInterval(this.timer);this.timer=undefined;}
+  resume(){this.startAt=this.now()-this.frozenSteps*this.stepDuration;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
+  reset(){this.variation=0;this.events=generatePhrase(this.state);this.start();}
+  refresh(){this.events=generatePhrase(this.state,this.variation);}
+  tick(){
+    const now=this.now();
+    // Avoid replaying a backlog after the OS sleeps or throttles this tab.
+    if(this.startAt+this.nextStep*this.stepDuration<now-.25)this.nextStep=Math.ceil((now-this.startAt)/this.stepDuration);
+    while(this.startAt+this.nextStep*this.stepDuration<now+.15){
+      const cycle=Math.floor(this.nextStep/64);
+      if(cycle!==this.cycle){if(this.cycle>=0&&!this.state.held&&this.state.mutation>0&&cycle%Math.max(1,5-this.state.mutation)===0)this.variation++;this.cycle=cycle;this.refresh();}
+      const step=this.nextStep%64,at=this.startAt+this.nextStep*this.stepDuration;
+      for(const event of this.events)if(event.step===step)this.dispatch(event,at);
+      this.nextStep++;
+    }
+  }
+}

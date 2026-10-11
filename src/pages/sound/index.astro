@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro';
+import Instrument from '../../components/signal/Instrument.astro';
+import { getCollection, render } from 'astro:content';
+const sounds=await getCollection('sound');
+---
+<Base title="sound / himu"><header class="inner-header"><p class="eyebrow">a little noise, with room around it</p><h1>sound.</h1><p>For now, a small generated sketch.</p></header>{await Promise.all(sounds.map(async entry=>{const {Content}=await render(entry);return <article style="max-width:850px"><h2>{entry.data.title}</h2><div class="prose"><Content/></div><Instrument compact seed={entry.data.seed}/></article>;}))}<p class="meta" style="margin-top:40px">Open the <a href="/signal/">instrument</a> to change the pattern or add a recording of your own.</p></Base>

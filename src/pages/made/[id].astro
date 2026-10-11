@@ -1,0 +1,10 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Ginti from '../../components/artifacts/Ginti.astro';
+import Tracker from '../../components/artifacts/Tracker.astro';
+export async function getStaticPaths(){return (await getCollection('projects')).map(entry=>({params:{id:entry.id},props:{entry}}));}
+const {entry}=Astro.props;
+const {Content}=await render(entry);
+---
+<Base title={`${entry.data.title} / himu`} description={entry.data.description}><header class="inner-header"><a class="text-link meta" href="/made/">← made</a><p class="eyebrow" style="margin-top:45px">{entry.data.year} / {entry.data.tags.join(' · ')}</p><h1>{entry.data.title}</h1><p>{entry.data.description}</p></header><div class="prose"><Content/></div><div style="max-width:650px;margin-top:55px">{entry.data.artifact==='terminal'?<Ginti/>:<Tracker/>}</div><p class="meta" style="margin-top:40px">An interactive study from the <a href="/lab/">lab</a>.</p></Base>

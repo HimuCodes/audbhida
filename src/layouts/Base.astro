@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string; }
+const { title = 'himu — systems, words, a little noise', description = 'I build systems, write things down, and make a little noise.' } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f2f0e9" />
+    <title>{title}</title>
+    <link rel="alternate" type="application/rss+xml" title="himu / notes" href="/rss.xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">skip to content</a>
+    <div class="page">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="brand" href="/">himu<span aria-hidden="true">.</span></a>
+        <div class="nav-links">
+          {['made', 'notes', 'sound', 'lab'].map(page => <a href={`/${page}/`} aria-current={pathname.startsWith(`/${page}`) ? 'page' : undefined}>{page}</a>)}
+          <details class="utility"><summary aria-label="More places">•</summary><div class="utility-menu"><a href="/drawer/">drawer</a><a href="/about/">about</a><a href="/signal/">signal</a><a href="https://himu.me">himu.me ↗</a></div></details>
+        </div>
+      </nav>
+      <main id="main"><slot /></main>
+      <footer class="site-footer">
+        <div class="row"><a class="text-link" href="https://himu.me">himu.me ↗</a><div class="cluster mono"><a href="/about/">about</a><a href="/rss.xml">rss</a><span>2026</span></div></div>
+        <p class="footer-thought">life is just dreams, stuttering into entropy.</p>
+      </footer>
+    </div>
+    <script>
+      document.querySelectorAll<HTMLDetailsElement>('.utility').forEach(menu => {
+        document.addEventListener('click', event => { if (!menu.contains(event.target as Node)) menu.open = false; });
+        document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
+      });
+    </script>
+  </body>
+</html>

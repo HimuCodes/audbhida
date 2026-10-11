@@ -105,7 +105,7 @@ export function drawScore(canvas:HTMLCanvasElement, events:SignalEvent[], state:
     for(const mark of glyphGeometry(glyph,state.entropy,event.offsets)){const alpha=g.globalAlpha;g.globalAlpha*=mark.opacity??1;const path=new Path2D(mark.d);mark.fill?g.fill(path):g.stroke(path);g.globalAlpha=alpha;}
     // A grown flower rides alongside its layer mark instead of replacing it.
     const flower=flowerGlyph(event);
-    if(flower){g.save();g.translate(0,-13);g.globalAlpha*=.85;g.strokeStyle='#6b8a70';g.fillStyle=g.strokeStyle;
+    if(flower){g.save();g.translate(0,-13);const gs=.6+state.growth*.2;g.scale(gs,gs);g.globalAlpha*=.85;g.strokeStyle='#6b8a70';g.fillStyle=g.strokeStyle;
       for(const mark of glyphGeometry(flower,state.entropy,event.offsets)){const a=g.globalAlpha;g.globalAlpha*=mark.opacity??1;const p2=new Path2D(mark.d);mark.fill?g.fill(p2):g.stroke(p2);g.globalAlpha=a;}
       g.restore();}
     if(strike||index===selected){g.beginPath();g.arc(12,12,index===selected?19:15,0,Math.PI*2);g.stroke();}

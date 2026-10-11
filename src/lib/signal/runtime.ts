@@ -2,7 +2,7 @@ import { audio } from './audio.ts';
 import { SignalClock } from './clock.ts';
 import { initialState, layers } from './store.ts';
 import { normalizeSeed, hash } from './prng.ts';
-import { drawScore, position, scoreSVG, spineY } from './visual.ts';
+import { drawScore, position, scoreSVG, spineY, spinePoint } from './visual.ts';
 import type { SignalEvent } from './generator.ts';
 let owner:(()=>void)|undefined;
 export function muteTrace(){ audio.mute(); }
@@ -14,6 +14,7 @@ export async function playTrace(seed:string) {
 export function mountInstrument(root:HTMLElement) {
   const compact=root.dataset.compact==='true';
   const state=initialState(normalizeSeed(compact?root.dataset.seed??null:new URLSearchParams(location.search).get('seed')));
+  if(!compact){const g=Number(new URLSearchParams(location.search).get('growth'));if(Number.isFinite(g)&&g>=0&&g<=4)state.growth=Math.round(g);}
   const canvas=root.querySelector('canvas')!, reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
   const status=(text:string)=>{get('[data-status]').textContent=text;};
@@ -67,7 +68,7 @@ export function mountInstrument(root:HTMLElement) {
     get('[data-new]').addEventListener('click',()=>{const bytes=crypto.getRandomValues(new Uint16Array(1));state.seed=bytes[0].toString(16).toUpperCase().padStart(4,'0');state.bpm=initialState(state.seed).bpm;state.growth=0;const url=new URL(location.href);url.searchParams.set('seed',state.seed);history.replaceState(null,'',url);seedLabel();restart();});
     get('[data-grow]').addEventListener('click',()=>{
       if(state.growth>=4){status('Fully grown — wild. New seed to start over.');return;}
-      state.growth++;refresh();updateGrowth();status(`Grew to ${growthNames[state.growth]}. Same seed, new flowers.`);
+      state.growth++;refresh();updateGrowth();const u=new URL(location.href);u.searchParams.set('growth',String(state.growth));history.replaceState(null,'',u);status(`Grew to ${growthNames[state.growth]}. Melody held, harmony moved.`);
     });
     get('[data-hold]').addEventListener('click',()=>{state.held=!state.held;updateButtons();});
     get('[data-pause]').addEventListener('click',()=>{state.playing=!state.playing;if(state.playing){clock.resume();startVisual();}else{clock.stop();audio.cancel();startVisual();}updateButtons();});
@@ -76,7 +77,7 @@ export function mountInstrument(root:HTMLElement) {
       const layer=button.dataset.layer as typeof layers[number];if(layer==='grain'&&!audio.hasGrain){status('Add your recording under tune to use grain.');return;}
       state.activeLayers[layer]=!state.activeLayers[layer];button.setAttribute('aria-pressed',String(state.activeLayers[layer]));button.querySelector('span')!.textContent=state.activeLayers[layer]?' ●':' ○';refresh();
     }));
-    get('[data-copy]').addEventListener('click',async()=>{const url=new URL('/signal/',location.origin);url.searchParams.set('seed',state.seed);try{await navigator.clipboard.writeText(url.href);status('Seed link copied.');}catch{status(`Copy this link: ${url.href}`);}});
+    get('[data-copy]').addEventListener('click',async()=>{const url=new URL('/signal/',location.origin);url.searchParams.set('seed',state.seed);if(state.growth)url.searchParams.set('growth',String(state.growth));try{await navigator.clipboard.writeText(url.href);status('Seed link copied.');}catch{status(`Copy this link: ${url.href}`);}});
     get('[data-reset]').addEventListener('click',()=>{state.growth=0;restart();updateGrowth();});
     get('[data-export]').addEventListener('click',()=>{const blob=new Blob([scoreSVG(clock.events,state)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`signal-${state.seed}.svg`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
     const dialog=get<HTMLDialogElement>('[data-help-dialog]');get('[data-help]').addEventListener('click',()=>dialog.showModal());
@@ -86,18 +87,44 @@ export function mountInstrument(root:HTMLElement) {
       try{const consent=state.audioEnabled;await audio.loadGrain(file);if(!consent)audio.mute();status(`Recording ready: ${file.name}. Enable the grain layer to use it.`);}catch{status('This recording could not be decoded. Try WAV or MP3.');}
     });
     get('[data-retrigger]').addEventListener('click',()=>{const event=clock.events[selected];if(event&&state.audioEnabled)audio.schedule(event,audio.context!.currentTime+.02);render();});
+    canvas.tabIndex=0;
+    canvas.setAttribute('role','application');
+    canvas.setAttribute('aria-label','Signal garden. Click to plant a note, or focus this field and use the arrow keys to aim and Enter to plant.');
+    // Keyboard planting: arrows aim along the vine, Enter plants. Same mapping as the pointer.
+    const aim={step:0,midi:72};
+    canvas.addEventListener('keydown',ev=>{
+      const box=canvas.getBoundingClientRect(),bars=box.width<600?2:4,page=bars===2?Math.floor(clock.step/32):0;
+      const moved=(()=>{
+        if(ev.key==='ArrowLeft'){aim.step=Math.max(0,aim.step-1);return true;}
+        if(ev.key==='ArrowRight'){aim.step=Math.min(63,aim.step+1);return true;}
+        if(ev.key==='ArrowUp'){aim.midi=Math.min(88,aim.midi+1);return true;}
+        if(ev.key==='ArrowDown'){aim.midi=Math.max(50,aim.midi-1);return true;}
+        return false;
+      })();
+      if(moved){
+        ev.preventDefault();
+        const a=spinePoint(aim.step,box.width,box.height,state.entropy,state.seed,bars,page);
+        const g=canvas.getContext('2d');
+        if(g){g.save();g.strokeStyle='#315bd6';g.lineWidth=1.4;g.globalAlpha=.9;g.beginPath();g.arc(a.x,a.y,13,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(a.x-19,a.y);g.lineTo(a.x-15,a.y);g.moveTo(a.x+15,a.y);g.lineTo(a.x+19,a.y);g.stroke();g.restore();}
+        status(`aim: bar ${Math.floor(aim.step/16)+1} · MIDI ${aim.midi} — Enter to plant`);
+        return;
+      }
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();plantAt(aim.step,aim.midi,0);}
+    });
+    canvas.addEventListener('blur',()=>render());
+    function plantAt(step:number,midi:number,bend:number){
+      const index=clock.plants.length;
+      const jitter=(k:number)=>hash(`${state.seed}:plant:${index}:${k}`)/4294967296-.5;
+      const plant:SignalEvent={id:`plant:${index}`,step,layer:'pulse',midi,duration:.55,velocity:.48,pan:0,entropy:state.entropy,bend:Math.max(-1,Math.min(1,bend/30)),offsets:Array.from({length:18},(_,k)=>jitter(k)),plant:true};
+      if(clock.addPlant(plant)){selected=-1;eventList();render();status(`Planted at bar ${Math.floor(step/16)+1} · MIDI ${midi}. Sound stays ${state.audioEnabled?'on':'off'}.`);if(state.audioEnabled)audio.schedule(plant,audio.context!.currentTime+.02);}
+      else status('The garden is full — clear plants or reset to start again.');
+    }
     canvas.addEventListener('click',event=>{const box=canvas.getBoundingClientRect(),bars=box.width<600?2:4,page=bars===2?Math.floor(clock.step/32):0;let closest=-1,distance=25;clock.events.forEach((item,index)=>{if(item.step<page*bars*16||item.step>=(page+1)*bars*16)return;const p=position(item,box.width,box.height,state.entropy,bars,page,state.seed);const d=Math.hypot(event.clientX-box.left-p.x,event.clientY-box.top-p.y);if(d<distance){distance=d;closest=index;}});
       if(closest>=0){select(closest);if(state.audioEnabled)audio.schedule(clock.events[closest],audio.context!.currentTime+.02);return;}
-      // Empty ground: plant a note. x -> when it sounds, y -> how high it sounds.
       const step=Math.max(0,Math.min(63,Math.round((event.clientX-box.left-24)/(box.width-56)*64)));
       const vine=spineY(step,box.height,state.entropy,state.seed);
       const midi=Math.max(50,Math.min(88,72+Math.round((vine-(event.clientY-box.top))/22)));
-      const index=clock.plants.length;
-      // Pure hash: consumes no PRNG draws, so planting never disturbs the score.
-      const jitter=(k:number)=>hash(`${state.seed}:plant:${index}:${k}`)/4294967296-.5;
-      const plant:SignalEvent={id:`plant:${index}`,step,layer:'pulse',midi,duration:.55,velocity:.48,pan:0,entropy:state.entropy,bend:Math.max(-1,Math.min(1,(event.clientY-box.top-vine)/30)),offsets:Array.from({length:18},(_,k)=>jitter(k)),plant:true};
-      if(clock.addPlant(plant)){selected=-1;eventList();render();status(`Planted at bar ${Math.floor(step/16)+1} · MIDI ${midi}. Sound stays ${state.audioEnabled?'on':'off'}.`);if(state.audioEnabled)audio.schedule(plant,audio.context!.currentTime+.02);}
-      else status('The garden is full — clear plants or reset to start again.');
+      plantAt(step,midi,event.clientY-box.top-vine);
     });
     get('[data-clear]')?.addEventListener('click',()=>{clock.clearPlants();selected=-1;eventList();render();status('Plants cleared. The score is untouched.');});
     document.addEventListener('keydown',event=>{

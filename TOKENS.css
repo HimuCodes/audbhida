@@ -24,6 +24,7 @@
 
   /* Geometry */
   --page-pad: clamp(1.25rem, 5vw, 4.5rem);
+  --section-gap: clamp(90px, 14vh, 180px);
   --measure: 42rem;
   --radius-sm: 8px;
   --radius-md: 16px;
@@ -52,6 +53,12 @@
     --ink-soft: #9f9b90;
     --soft: #a6a296;
     --hairline: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --section-gap: clamp(64px, 10vh, 110px);
   }
 }
 

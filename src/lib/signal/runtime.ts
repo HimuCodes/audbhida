@@ -158,7 +158,7 @@ export function mountInstrument(root: HTMLElement) {
       const file = (event.currentTarget as HTMLInputElement).files?.[0]; if (!file) return;
       if (file.size > 15 * 1024 * 1024) { status('Choose a recording under 15 MB.'); return; }
       try { await audio.loadGrain(file); status(`Recording ready: ${file.name}. ${state.audioEnabled ? 'Grain will use it.' : 'Listen to hear it.'}`); }
-      catch { status('This recording could not be decoded. Try WAV or MP3.'); }
+      catch { status('Choose a WAV or MP3 recording of 30 seconds or less.'); }
     });
     const retrigger = () => { const event = clock.events[selected]; if (event && state.audioEnabled) audio.schedule(event, audio.context!.currentTime + .02); render(); };
     get('[data-retrigger]').addEventListener('click', retrigger);

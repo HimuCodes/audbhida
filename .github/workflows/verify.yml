@@ -15,6 +15,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:audio:loading
+      - run: pnpm test:audio
       - run: pnpm test:browser
       - uses: actions/upload-artifact@v4
         if: failure()

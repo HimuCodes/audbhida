@@ -64,17 +64,14 @@ const social = new URL('/social.png', Astro.site);
       });
       restoreSound();
       document.querySelectorAll<HTMLAudioElement>('[data-sound-clip]').forEach(clip => {
-        let visible = false, played = false;
         const stop = () => { clip.pause(); releaseSound(stop); };
         const follow = () => {
           const sound = soundState();
           if (!sound.wanted || document.hidden) { stop(); return; }
-          if (sound.enabled && visible && !played) { claimSound(stop); void clip.play().catch(() => {}); }
         };
         clip.volume = .45;
-        clip.addEventListener('play', () => { played = true; claimSound(stop); if (!soundState().enabled) void enableSound(); });
+        clip.addEventListener('play', () => { claimSound(stop); if (!soundState().enabled) void enableSound(); });
         clip.addEventListener('ended', () => releaseSound(stop));
-        new IntersectionObserver(entries => { visible = entries[0].isIntersecting; follow(); }).observe(clip);
         subscribeSound(follow);
         document.addEventListener('visibilitychange', follow);
       });

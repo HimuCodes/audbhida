@@ -23,8 +23,11 @@ for(const file of files.filter(file=>!file.endsWith(path.sep+'404.html'))){
   const canonical=readFileSync(file,'utf8').match(/rel="canonical" href="([^"]+)"/);
   if(!canonical||!sitemap.includes(`<loc>${canonical[1]}</loc>`))throw new Error(`Page absent from sitemap: ${file}`);
 }
-for(const asset of ['social.png','robots.txt','audio/sources.json'])if(!existsSync(path.join(base,asset)))throw new Error(`Missing release asset: ${asset}`);
-const sampleBytes=readdirSync(path.join(base,'audio')).filter(file=>file.endsWith('.wav')).reduce((sum,file)=>sum+statSync(path.join(base,'audio',file)).size,0);
-if(sampleBytes>1024*1024)throw new Error('Default grain bank exceeds 1 MB');
+for(const asset of ['social.png','robots.txt','audio/oddity/sources.json'])if(!existsSync(path.join(base,asset)))throw new Error(`Missing release asset: ${asset}`);
+const sounds=JSON.parse(readFileSync(path.join(base,'audio/oddity/sources.json'),'utf8')).samples;
+if(sounds.length!==10)throw new Error('The Oddity palette must contain ten whole sounds');
+const sampleBytes=sounds.reduce((sum,sample)=>sum+statSync(path.join(base,sample.file)).size,0);
+if(sampleBytes>2*1024*1024)throw new Error('Complete Oddity palette exceeds 2 MB');
+if(!readFileSync(path.join(base,'drawer/index.html'),'utf8').includes('id="himu-bench"'))throw new Error('Photograph must link to a stable Drawer object');
 if(walk(path.join(base,'_astro')).filter(file=>file.endsWith('.woff2')).length<2)throw new Error('Fonts were not bundled');
 console.log(`Verified ${files.length} static pages and ${count} local links/assets. Homepage content and SVG score exist before JavaScript.`);

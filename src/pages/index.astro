@@ -19,7 +19,7 @@ const ginti = projects.find(project => project.id === 'ginti')!;
   <section class="transmissions" id="transmissions" aria-labelledby="transmissions-title">
     <h2 class="eyebrow" id="transmissions-title">transmissions</h2>
     {await Promise.all(transmissions.map(async entry => { const {Content} = await render(entry); return <article class="transmission"><Content/><a class="text-link meta" href={entry.data.href}>{entry.data.label} →</a></article>; }))}
-    <figure class="photo-frame"><a href="/drawer/#main"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
+    <figure class="photo-frame"><a href="/drawer/#himu-bench"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
   </section>
   <section class="home-made" aria-label="Things I’ve been making">
     <article class="project project-fire"><div><p class="meta">{nirvanagni.data.year} / vision · controls · plc</p><h2><a href="/made/nirvanagni/">Nirvanagni</a></h2><p class="project-description">{nirvanagni.data.description}</p><a class="text-link meta" href="/made/nirvanagni/">follow the control loop →</a></div><Tracker/></article>
@@ -31,7 +31,7 @@ const ginti = projects.find(project => project.id === 'ginti')!;
     <div class="row"><h2 class="eyebrow" id="lab-title">from the lab</h2><a class="text-link meta" href="/lab/">two experiments →</a></div>
     <div class="lab-shelf"><a class="specimen-signal" href="/signal/"><Print entropy={.75}/><span class="mono">01 / signal field ↗</span><p>One seed. Plucked strings.<br/>A few branches left behind.</p></a><a class="specimen-rhythm" href="/lab/rhythm/"><div class="mono rhythm-print" aria-hidden="true">× · · · × · · ×<br/>· · × · · × · ·</div><span class="mono">02 / rhythm spacing →</span><p>Five pulses.<br/>Sixteen places to put them.</p></a></div>
   </section>
-  <section class="home-drawer" aria-labelledby="drawer-title"><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/">himu-bench.jpg <span>↗</span></a><a href="/drawer/">fibre.wav <span>↗</span></a><a href="/drawer/">signal-glyphs.svg <span>↗</span></a></div></section>
+  <section class="home-drawer" aria-labelledby="drawer-title"><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/#himu-bench">himu-bench.jpg <span>↗</span></a><a href="/drawer/#jeju-at-night">jeju-at-night.mp3 <span>↗</span></a><a href="/drawer/#grain-freeze">grain-freeze.mp3 <span>↗</span></a></div></section>
   <section class="about-fragment"><p class="eyebrow">on the other end of this</p><h2>hey, i’m himu.</h2><p>Engineer by profession, musician when my brain cooperates, and a writer mostly because I forget things.</p><p>I like systems, strange interfaces, sound, films, and going too far down research rabbit holes.</p><a class="text-link meta" href="/about/">a little more →</a></section>
 </Base>
 <style>

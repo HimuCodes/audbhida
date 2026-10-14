@@ -4,8 +4,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const mode = process.argv.includes('--dev') ? 'development' : 'production';
 const origin = process.env.PREVIEW_URL || 'http://127.0.0.1:4325';
-const server = process.env.PREVIEW_URL ? undefined : spawn(process.execPath, ['node_modules/astro/astro.js', 'dev', '--host', '127.0.0.1', '--port', '4325'], { stdio: 'ignore', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
+const server = process.env.PREVIEW_URL ? undefined : spawn(process.execPath, ['node_modules/astro/astro.js', mode === 'production' ? 'preview' : 'dev', '--host', '127.0.0.1', '--port', '4325'], { stdio: 'ignore', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
 let browser;
 await mkdir('.verification', { recursive: true });
 try {
@@ -22,7 +23,7 @@ try {
   await page.goto(`${origin}/signal/`);
   await page.waitForSelector('[data-instrument].js-ready');
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
-  assert.ok(!requests.some(url => /\/audio\/.*\.wav/.test(url)), 'no audio assets before consent');
+  assert.ok(!requests.some(url => /\/audio\/.*\.(?:wav|mp3)/.test(url)), 'no audio assets before consent');
   await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 12);
   await page.locator('[data-pause]').click();
   const paused = await page.locator('[data-instrument]').getAttribute('data-segments');
@@ -34,7 +35,7 @@ try {
   await page.locator('[data-export]').click();
   await page.locator('[data-sound-toggle]').click();
   await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  assert.ok(requests.some(url => url.endsWith('/audio/fibre.wav')));
+  assert.ok(requests.some(url => url.endsWith('/audio/oddity/glitch-07.mp3')));
   await page.locator('.brand').click();
   await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
   assert.match(await page.locator('[data-caption]').textContent(), /sound on|gentle event|pluck to hear/);
@@ -44,11 +45,15 @@ try {
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
   await page.goto(`${origin}/drawer/`);
   await page.waitForSelector('[data-sound-toggle]:enabled');
-  const clip = page.locator('[data-sound-clip]');
+  const clip = page.locator('[data-sound-clip]').first();
   await clip.evaluate(audio => { audio.dataset.plays = '0'; audio.addEventListener('play', () => audio.dataset.plays = String(Number(audio.dataset.plays) + 1)); });
   await page.locator('[data-sound-toggle]').click();
   await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
   await clip.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(350);
+  assert.equal(await clip.getAttribute('data-plays'), '0', 'Drawer recordings do not autoplay after consent');
+  assert.ok(await clip.evaluate(audio => audio.paused));
+  await clip.evaluate(audio => audio.play());
   await page.waitForFunction(() => Number(document.querySelector('[data-sound-clip]').dataset.plays) >= 1);
   await page.locator('[data-sound-toggle]').click();
   assert.ok(await clip.evaluate(audio => audio.paused));
@@ -58,22 +63,6 @@ try {
   assert.ok(await clip.evaluate(audio => audio.paused));
   await page.goto(`${origin}/signal/`);
   await page.waitForSelector('[data-instrument].js-ready');
-  const audioResult = await page.evaluate(async () => {
-    const { SignalAudioRenderer, grainFiles } = await import('/src/lib/signal/audio.ts');
-    const { generatePhrase } = await import('/src/lib/signal/generator.ts');
-    const { initialState } = await import('/src/lib/signal/store.ts');
-    const ctx = new OfflineAudioContext(2, 44100 * 8, 44100), renderer = new SignalAudioRenderer(ctx);
-    const bank = await Promise.all(grainFiles.map(async path => ctx.decodeAudioData(await (await fetch(path)).arrayBuffer())));
-    renderer.setBank(bank); renderer.unmute();
-    const state = initialState();
-    for (const event of generatePhrase(state)) if (event.step < 32) renderer.schedule(event, .1 + event.step * 60 / state.bpm / 4);
-    const buffer = await ctx.startRendering(), left = buffer.getChannelData(0), right = buffer.getChannelData(1);
-    let peak = 0, energy = 0;
-    for (const x of left) { peak = Math.max(peak, Math.abs(x)); energy += x * x; }
-    return { samples: bank.length, peak, rms: Math.sqrt(energy / left.length), stereo: left.some((x, i) => Math.abs(x - right[i]) > .0001), finite: left.every(Number.isFinite) };
-  });
-  assert.equal(audioResult.samples, 4); assert.ok(audioResult.finite && audioResult.stereo);
-  assert.ok(audioResult.peak > .01 && audioResult.peak < .95); assert.ok(audioResult.rms > .002);
   await page.screenshot({ path: '.verification/signal-desktop.png', fullPage: true });
   const growing = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await growing.goto(`${origin}/signal/?entropy=0.8`);
@@ -100,9 +89,12 @@ try {
     await plain.goto(origin + route); assert.ok(await plain.locator('h1').isVisible());
     assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow at ${route}`);
   }
+  await plain.goto(origin + '/notes/repetition/');
+  assert.ok(await plain.locator('.prose').evaluate(element=>parseFloat(getComputedStyle(element).lineHeight)/parseFloat(getComputedStyle(element).fontSize)>1.65));
   await plain.goto(origin); await plain.screenshot({ path: '.verification/home-no-js.png', fullPage: true });
   assert.deepEqual(errors, []);
-  const report = { audio: audioResult, checks: ['no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'global mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
-  await writeFile('.verification/browser.json', JSON.stringify(report, null, 2) + '\n');
+  if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')), 'production requests use built assets');
+  const report = { mode, checks: ['no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'global mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
+  await writeFile(`.verification/browser-${mode}.json`, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser?.close(); server?.kill(); }

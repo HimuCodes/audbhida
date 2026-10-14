@@ -1,6 +1,6 @@
 {
   "name": "himu-signal-garden",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,11 @@
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
     "test": "node --test tests/*.test.ts",
-    "test:browser": "node scripts/verify-browser.mjs",
+    "test:browser": "node scripts/verify-browser.mjs --prod",
+    "test:browser:dev": "node scripts/verify-browser.mjs --dev",
+    "test:audio": "node scripts/verify-audio.mjs",
+    "test:audio:loading": "node scripts/verify-audio-loading.mjs",
+    "prepare:sounds": "node scripts/prepare-oddity.mjs",
     "verify": "node scripts/verify.mjs",
     "social": "node scripts/generate-social.mjs"
   },

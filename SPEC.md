@@ -1,6 +1,6 @@
 # hey.himu.me — current specification
 
-Version 0.7.0. This document supersedes the historical design documents in
+Version 0.8.0. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
 
@@ -19,7 +19,7 @@ JavaScript.
 
 `/made` contains finished work. `/lab` contains experiments that visitors can
 try, currently Signal Field and rhythm spacing. `/drawer` contains kept
-material, currently a real photograph, a supplied sound excerpt, and earlier
+material, currently a real photograph, two complete Oddity sounds, and earlier
 website states. Old site versions are grouped below the scraps. Avoid adding
 fictional material to reach a content count.
 
@@ -31,8 +31,9 @@ validation rejects unregistered artifacts.
 
 A fresh tab starts with sound off. One global enable/mute control grants
 consent for that tab's visit. After consent, the visible instrument starts
-automatically, the trace plays a gentle event and responds to plucking, and a
-visible Drawer clip can play once. Components do not require separate consent.
+automatically, and the trace plays a gentle event and responds to plucking.
+Drawer clips wait for Play; they never start simply by entering the viewport.
+Components do not require separate sound-consent controls.
 Only one source owns playback at a time.
 
 Consent is stored in sessionStorage, with an in-memory fallback. Browser
@@ -71,6 +72,13 @@ Controls:
 - Growth rate: segment budget per event; it does not change harmony or melody.
 - Layers: Pulse, Body, Grain, Air.
 
+Motifs carry a pitch contour, onset contour, accent, register, and articulation.
+Each four-bar window states, repeats, varies, then answers. Bounded related
+members use drop, tail delay/repetition, octave, transposition, interval change,
+inversion, elongation, or a passing event. Variants return over multiple
+repetitions; Memory chooses familiar family members instead of new mutations.
+Actual melodic intervals travel in the shared events and guide branch direction.
+
 Share links encode seed, density, mutation, memory, entropy, growth rate, and
 layer choices. They reconstruct the starting rules; they do not serialize the
 elapsed garden or visitors' local recordings/notes. Reset clears the garden
@@ -80,12 +88,20 @@ and planted notes. SVG export captures the current growth.
 
 - Pulse: seeded noise excitation in a damped Karplus–Strong string.
 - Body: voice-led maj7, add9, sus2, or min7 notes, with softened detuned voices.
-- Grain: four short source excerpts supplied by Himu; optional local replacement.
-- Air: subtle seeded brown noise with a long envelope.
+- Grain: ten complete Oddity sounds supplied by Himu; optional local replacement
+  of up to 30 seconds. Three glitches, two melodies, and five tonal textures.
+- Air: quiet seeded noise through high-pass and moving band-pass filters, a long
+  envelope, and slow stereo motion.
 
 All voices use a shared dry path, filtered feedback delay, diffuse stereo
-convolution, gentle saturation, and limiting. The bank loads after consent.
-Failed sample loads retain a quiet physical fallback. No sound is created on
+convolution, gentle saturation, and limiting. Voice-specific sends keep Pulse
+dry and tactile, Body roomy, Grain varied by seed, and Air mostly in the room.
+All ten files load in parallel after consent, without delaying unmute. Each
+successful decode becomes usable independently of failed or pending files.
+Full sample duration and stereo image survive delivery encoding. Sparse
+sample events use key-aware playback rates, with a maximum of three overlapping
+sample voices. Supplied sources are not sliced. Failed loads retain a short
+physical fallback. No sound is created on
 ordinary navigation. Instrument timing never comes from the animation loop.
 
 ## Persistent growth
@@ -99,6 +115,10 @@ Body extends the primary structure. Pulse creates/extends buds, with pitch
 and velocity influencing their direction and energy. Grain makes small leaf
 and spore clusters. Air biases future curvature. Attractors, directional
 memory, tropism, deterministic curl, and neighbour repulsion guide growth.
+Three to five seeded, clustered territories give each seed a silhouette and
+leave negative space. Body reinforces existing pathways within a tapered width
+limit. Repeated pitches reinforce/continue; melodic ascent and descent bias
+growth upward and downward rather than using MIDI parity.
 Low entropy quantizes growth toward engineered directions; high entropy
 releases those directions. Existing branches are never warped by a slider.
 
@@ -106,7 +126,9 @@ Branches survive phrase changes and mature at a fixed budget: at most 1000
 nodes on desktop and 420 on narrow screens. Leaves are also bounded. Canvas
 device pixel ratio is capped at 2 (1.5 on narrow screens). Custom glyphs mark
 the root/instrumentation; they are not icons morphed into plants. Static SVG
-fallbacks and exports use the same topology as Canvas.
+fallbacks and Canvas share tangent-directed cubic segments. A curve-prefix
+subdivision reveals growth along the actual committed path. Curvature is
+stored at birth so moving entropy cannot reshape old branches.
 
 ## Accessibility and verification
 
@@ -120,8 +142,11 @@ event updates with sound. No continuous rendering runs. Metadata is available
 in the inspect list, rather than live-announcing every note. The rhythm study
 is silent and changes only on input.
 
-`pnpm verify` is the release gate. Browser checks additionally verify real
-audio output, no audio fetch before consent, shared consent across navigation,
-mute, growth, keyboard input, mobile, reduced motion, and no-JS readability.
+`pnpm verify` is the release gate. Default browser checks run against the built
+production preview and verify real assets, no audio fetch before consent,
+shared consent across navigation, manual Drawer playback, global mute, growth,
+keyboard input, mobile, reduced motion, and no-JS readability. Separate dev-only
+audio checks verify immediate enable under held network responses, ten parallel
+fetches, full-duration decoding/playback, and three offline composition renders.
 Canonical/Open Graph metadata, a generated social image, sitemap, and robots
 output are part of the static build.

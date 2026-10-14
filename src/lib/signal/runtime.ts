@@ -74,7 +74,7 @@ export function mountInstrument(root:HTMLElement) {
     get('[data-pause]').addEventListener('click',()=>{state.playing=!state.playing;if(state.playing){clock.resume();startVisual();}else{clock.stop();audio.cancel();startVisual();}updateButtons();});
     root.querySelectorAll<HTMLInputElement>('[data-setting]').forEach(input=>input.addEventListener('input',()=>{const setting=input.dataset.setting as 'density'|'mutation'|'memory';state[setting]=Number(input.value);get(`[data-value=${setting}]`).textContent=input.value;refresh();}));
     root.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach(button=>button.addEventListener('click',()=>{
-      const layer=button.dataset.layer as typeof layers[number];if(layer==='grain'&&!audio.hasGrain){status('Add your recording under tune to use grain.');return;}
+      const layer=button.dataset.layer as typeof layers[number];
       state.activeLayers[layer]=!state.activeLayers[layer];button.setAttribute('aria-pressed',String(state.activeLayers[layer]));button.querySelector('span')!.textContent=state.activeLayers[layer]?' ●':' ○';refresh();
     }));
     get('[data-copy]').addEventListener('click',async()=>{const url=new URL('/signal/',location.origin);url.searchParams.set('seed',state.seed);if(state.growth)url.searchParams.set('growth',String(state.growth));try{await navigator.clipboard.writeText(url.href);status('Seed link copied.');}catch{status(`Copy this link: ${url.href}`);}});

@@ -28,6 +28,15 @@ export class SignalClock {
   get absoluteStep(){return this.running?Math.max(0,(this.now()-this.startAt)/this.stepDuration):this.frozenSteps;}
   get phraseIndex(){return this.phrase;}
   refresh(){this.compose();}
+  /** Enter a running score with whole recordings, also after a delayed decode. */
+  joinSamples(ready:(id:string)=>boolean){
+    if(!this.running)return;
+    const step=this.step,beat=Math.ceil(this.absoluteStep/4)*4;
+    for(const role of ['bed','melody'] as const){
+      const event=this.events.filter(event=>event.sampleRole===role&&event.step<=step).at(-1);
+      if(event?.sampleId&&ready(event.sampleId))this.dispatch({...event,id:`join:${beat}:${event.id}`},Math.max(this.now()+.03,this.startAt+beat*this.stepDuration));
+    }
+  }
   tick(){
     const now=this.now();
     // Avoid replaying a backlog after the OS sleeps or throttles this tab.

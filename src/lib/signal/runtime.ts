@@ -93,7 +93,12 @@ export function mountInstrument(root: HTMLElement) {
     if (visible && !document.hidden && state.playing && !reduced.matches) frame = requestAnimationFrame(loop);
   };
   const suspend = () => { clock.stop(); if (state.audioEnabled) audio.cancel(); clearPending(); startVisual(); };
-  const resume = () => { if (state.playing && !document.hidden && (state.audioEnabled || visible && !reduced.matches)) clock.resume(); startVisual(); };
+  const joinSamples = () => {
+    if (state.audioEnabled && state.playing && visible && !document.hidden)
+      clock.joinSamples(id => audio.sampleReady(id) && !audio.samplePlaying(id));
+  };
+  const unsubscribeSamples = audio.onSampleReady(joinSamples);
+  const resume = () => { if (state.playing && !document.hidden && (state.audioEnabled || visible && !reduced.matches)) { clock.resume(); joinSamples(); } startVisual(); };
   const stopAudio = () => { if (!state.audioEnabled) return; suspend(); state.audioEnabled = false; releaseSound(stopAudio); resume(); updateButtons(); };
   const seedLabel = () => { get('[data-seed-label]').textContent = state.seed; get('[data-bpm]').textContent = `${state.bpm} bpm`; };
   const reset = () => {
@@ -107,7 +112,7 @@ export function mountInstrument(root: HTMLElement) {
     url.searchParams.set('layers', layers.filter(layer => state.activeLayers[layer]).join(',')); return url;
   };
   const saveURL = () => { if (!compact) history.replaceState(null, '', shareURL()); };
-  const refresh = () => { clearPending(); if (state.audioEnabled) audio.cancel(); clock.refresh(); selected = -1; signature = ''; eventList(); render(); saveURL(); };
+  const refresh = () => { clock.refresh(); selected = -1; signature = ''; eventList(); render(); saveURL(); };
   const followSound = () => {
     if (soundState().enabled && visible && !document.hidden) {
       if (!state.audioEnabled) { claimSound(stopAudio); suspend(); state.audioEnabled = true; audio.setTempo(state.bpm); resume(); updateButtons(); }
@@ -142,7 +147,7 @@ export function mountInstrument(root: HTMLElement) {
     root.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach(button => {
       const layer = button.dataset.layer as typeof layers[number];
       const update = () => { button.setAttribute('aria-pressed', String(state.activeLayers[layer])); button.querySelector('span')!.textContent = state.activeLayers[layer] ? ' ●' : ' ○'; };
-      update(); button.addEventListener('click', () => { state.activeLayers[layer] = !state.activeLayers[layer]; update(); refresh(); });
+      update(); button.addEventListener('click', () => { state.activeLayers[layer] = !state.activeLayers[layer]; if (!state.activeLayers[layer]) { if (state.audioEnabled) audio.cancel(layer); pending = pending.filter(item => item.event.layer !== layer); } update(); refresh(); joinSamples(); });
     });
     get('[data-copy]').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(shareURL().href); status('Seed and settings link copied.'); }
@@ -217,7 +222,7 @@ export function mountInstrument(root: HTMLElement) {
   }).observe(root);
   document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else { followSound(); resume(); updateButtons(); } });
   reduced.addEventListener('change', () => { if (reduced.matches && !state.audioEnabled) suspend(); else resume(); startVisual(); });
-  window.addEventListener('pagehide', () => { suspend(); if (frame) cancelAnimationFrame(frame); releaseSound(stopAudio); });
+  window.addEventListener('pagehide', () => { suspend(); unsubscribeSamples(); if (frame) cancelAnimationFrame(frame); releaseSound(stopAudio); });
   clock.start();
   if (reduced.matches) {
     clearPending(); clock.stop(); for (const event of clock.events) feedGarden(garden, event, 0, state);

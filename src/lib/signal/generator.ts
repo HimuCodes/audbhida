@@ -7,7 +7,7 @@ export interface SignalEvent {
   duration: number; pan: number; entropy: number; bend: number; offsets: number[];
   notes?: number[]; microtiming?: number; timbre?: number; sampleOffset?: number;
   plant?: boolean;
-  flower?: 'bloom' | 'sprout';
+  anchor?: {x: number; y: number};
 }
 export interface PhraseOptions { visualPoints?: number; }
 

@@ -23,9 +23,10 @@ export class SignalClock {
   get step(){return (this.running?Math.max(0,(this.now()-this.startAt)/this.stepDuration):this.frozenSteps)%64;}
   start(){this.stop();this.frozenSteps=0;this.nextStep=0;this.cycle=-1;this.startAt=this.now()+.12;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
   stop(){if(this.running)this.frozenSteps=Math.max(0,(this.now()-this.startAt)/this.stepDuration);this.running=false;if(this.timer)clearInterval(this.timer);this.timer=undefined;}
-  resume(){if(this.running)return;this.startAt=this.now()-this.frozenSteps*this.stepDuration;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
+  resume(){if(this.running)return;this.nextStep=Math.ceil(this.frozenSteps);this.startAt=this.now()-this.frozenSteps*this.stepDuration;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
   reset(){this.variation=0;this.phrase=0;this.plants=[];this.compose();this.start();}
   get absoluteStep(){return this.running?Math.max(0,(this.now()-this.startAt)/this.stepDuration):this.frozenSteps;}
+  get phraseIndex(){return this.phrase;}
   refresh(){this.compose();}
   tick(){
     const now=this.now();

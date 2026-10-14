@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdir, writeFile } from 'node:fs/promises';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}) });
+const origin = process.env.PREVIEW_URL || 'http://127.0.0.1:4321';
+await mkdir('.verification', { recursive: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [], requests = [];
+  page.on('pageerror', error => errors.push(error.message)); page.on('request', request => requests.push(request.url()));
+  await page.goto(`${origin}/signal/`);
+  await page.waitForSelector('[data-instrument].js-ready');
+  assert.equal(await page.locator('[data-listen]').getAttribute('aria-pressed'), 'false');
+  assert.ok(!requests.some(url => /\/audio\/.*\.wav/.test(url)), 'no audio assets before consent');
+  await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 12);
+  await page.locator('[data-pause]').click();
+  const paused = await page.locator('[data-instrument]').getAttribute('data-segments');
+  await page.waitForTimeout(450);
+  assert.equal(await page.locator('[data-instrument]').getAttribute('data-segments'), paused);
+  await page.locator('canvas').focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter');
+  assert.match(await page.locator('[data-status]').textContent(), /Planted/);
+  assert.equal(await page.locator('[data-listen]').getAttribute('aria-pressed'), 'false');
+  await page.locator('[data-export]').click();
+  await page.locator('[data-listen]').click();
+  await page.waitForFunction(() => document.querySelector('[data-listen]').getAttribute('aria-pressed') === 'true');
+  assert.ok(requests.some(url => url.endsWith('/audio/fibre.wav')));
+  await page.locator('[data-listen]').click();
+  assert.equal(await page.locator('[data-listen]').getAttribute('aria-pressed'), 'false');
+  const audioResult = await page.evaluate(async () => {
+    const { SignalAudioRenderer, grainFiles } = await import('/src/lib/signal/audio.ts');
+    const { generatePhrase } = await import('/src/lib/signal/generator.ts');
+    const { initialState } = await import('/src/lib/signal/store.ts');
+    const ctx = new OfflineAudioContext(2, 44100 * 8, 44100), renderer = new SignalAudioRenderer(ctx);
+    const bank = await Promise.all(grainFiles.map(async path => ctx.decodeAudioData(await (await fetch(path)).arrayBuffer())));
+    renderer.setBank(bank); renderer.unmute();
+    const state = initialState();
+    for (const event of generatePhrase(state)) if (event.step < 32) renderer.schedule(event, .1 + event.step * 60 / state.bpm / 4);
+    const buffer = await ctx.startRendering(), left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+    let peak = 0, energy = 0;
+    for (const x of left) { peak = Math.max(peak, Math.abs(x)); energy += x * x; }
+    return { samples: bank.length, peak, rms: Math.sqrt(energy / left.length), stereo: left.some((x, i) => Math.abs(x - right[i]) > .0001), finite: left.every(Number.isFinite) };
+  });
+  assert.equal(audioResult.samples, 4); assert.ok(audioResult.finite && audioResult.stereo);
+  assert.ok(audioResult.peak > .01 && audioResult.peak < .95); assert.ok(audioResult.rms > .002);
+  await page.screenshot({ path: '.verification/signal-desktop.png', fullPage: true });
+  const growing = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await growing.goto(`${origin}/signal/?entropy=0.8`);
+  await growing.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 160, { timeout: 35000 });
+  await growing.screenshot({ path: '.verification/signal-grown.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${origin}/signal/?seed=A19C&entropy=0.85&mutation=4&memory=2`);
+  await page.waitForSelector('[data-instrument].js-ready');
+  assert.equal(await page.locator('[data-entropy]').inputValue(), '85');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.waitForTimeout(1600); await page.screenshot({ path: '.verification/signal-mobile.png', fullPage: true });
+  const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  await reduced.goto(`${origin}/signal/`); await reduced.waitForSelector('[data-instrument].js-ready');
+  const staticCount = await reduced.locator('[data-instrument]').getAttribute('data-segments');
+  await reduced.waitForTimeout(500);
+  assert.equal(await reduced.locator('[data-instrument]').getAttribute('data-segments'), staticCount);
+  const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  for (const route of ['/', '/signal/', '/lab/', '/drawer/']) {
+    await plain.goto(origin + route); assert.ok(await plain.locator('h1').isVisible());
+    assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow at ${route}`);
+  }
+  await plain.goto(origin); await plain.screenshot({ path: '.verification/home-no-js.png', fullPage: true });
+  assert.deepEqual(errors, []);
+  const report = { audio: audioResult, checks: ['no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'listen/mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
+  await writeFile('.verification/browser.json', JSON.stringify(report, null, 2) + '\n');
+  console.log(JSON.stringify(report, null, 2));
+} finally { await browser.close(); }

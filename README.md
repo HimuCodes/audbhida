@@ -1,6 +1,6 @@
 # hey.himu.me
 
-Version 0.8.0. An Astro personal site with project-specific interfaces, notes,
+Version 0.8.1. An Astro personal site with project-specific interfaces, notes,
 a small archive, and Signal Field: a seeded audiovisual instrument whose
 musical events feed a persistent branching structure.
 
@@ -38,8 +38,10 @@ existing server of the chosen type. Results go into ignored `.verification/`.
 
 The separate audio checks use a temporary development server for source-module
 inspection. They hold all sample responses open to verify immediate enable
-and ten parallel requests, decode every full source, check long playback, and
-render three 24-second compositions through the real Web Audio graph. They
+and ten parallel requests, verify that delayed recordings join a running score,
+decode every full source, check long playback, and render three 48-second
+compositions through the real Web Audio graph. Separate recording and pluck
+stems check sustained coverage and mix balance. They
 also save listening previews and a multi-seed growth sheet. CI runs all three
 checks, and each temporary server shuts down on completion.
 
@@ -60,7 +62,15 @@ Their duration and stereo image are preserved in 96 kbps MP3 delivery copies.
 There is no temporal chopping or granular re-slicing. Source hashes, duration,
 and provenance are in [public/audio/oddity/sources.json](public/audio/oddity/sources.json).
 They fetch and decode in parallel after consent, while physical voices start
-immediately. Failed files use a short physical fallback individually.
+immediately. Delayed textures and melodies enter whole on the next beat when
+their selected file is ready; missing recordings never become extra clicks.
+
+Ambient recordings overlap every two bars with slow fades and stereo drift.
+Whole melodies enter each four-bar phrase; glitches and noisier textures are
+occasional quiet accents. Playback levels account for each source's RMS and
+peak while preserving its internal dynamics. The generated strings and chords
+sit behind the recordings. Changing motif settings leaves sustained sounds
+playing; mute, pause, and disabling Grain stop them.
 
 The supplied `audbhida/` source folder is kept locally and ignored by Git;
 only the ten selected delivery files are committed. To regenerate them:

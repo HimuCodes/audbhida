@@ -2,7 +2,8 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const server=spawn(process.execPath,['node_modules/astro/astro.js','dev','--host','127.0.0.1','--port','4336'],{stdio:'ignore',env:{...process.env,ASTRO_TELEMETRY_DISABLED:'1'}});
+// Offline renders outlive a normal HMR cycle. Keep this test page stable.
+const server=spawn(process.execPath,['--input-type=module','-e',"import {dev} from 'astro'; await dev({server:{host:'127.0.0.1',port:4336},vite:{server:{hmr:false}},devToolbar:{enabled:false}});"],{stdio:'ignore',env:{...process.env,ASTRO_TELEMETRY_DISABLED:'1'}});
 let browser;
 await mkdir('.verification',{recursive:true});
 try{
@@ -19,10 +20,10 @@ try{
     const decoder=new OfflineAudioContext(2,1,44100);
     const bank=await Promise.all(sampleCatalog.map(async sample=>({sample,buffer:await decoder.decodeAudioData(await(await fetch(sample.file)).arrayBuffer())})));
     const metrics=(buffer,from=0,to=buffer.duration)=>{
-      const left=buffer.getChannelData(0),right=buffer.getChannelData(1);let peak=0,energy=0;
+      const left=buffer.getChannelData(0),right=buffer.getChannelData(1);let peak=0,energy=0,finite=true,stereo=false;
       const start=Math.floor(from*buffer.sampleRate),end=Math.min(left.length,Math.floor(to*buffer.sampleRate));
-      for(let i=start;i<end;i++){peak=Math.max(peak,Math.abs(left[i]));energy+=left[i]**2;}
-      return{peak,rms:Math.sqrt(energy/Math.max(1,end-start)),finite:left.every(Number.isFinite),stereo:left.some((x,i)=>Math.abs(x-right[i])>.0001)};
+      for(let i=start;i<end;i++){peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));energy+=(left[i]**2+right[i]**2)/2;finite&&=Number.isFinite(left[i])&&Number.isFinite(right[i]);stereo||=Math.abs(left[i]-right[i])>.0001;}
+      return{peak,rms:Math.sqrt(energy/Math.max(1,end-start)),finite,stereo};
     };
     const wav=buffer=>{
       const bytes=new Uint8Array(44+buffer.length*4),view=new DataView(bytes.buffer),text=(at,s)=>[...s].forEach((c,i)=>view.setUint8(at+i,c.charCodeAt(0)));
@@ -32,14 +33,24 @@ try{
     };
     const previews=[];
     for(const seed of ['73F2','A19C','0B77']){
-      const state=initialState(seed),ctx=new OfflineAudioContext(2,44100*24,44100),renderer=new SignalAudioRenderer(ctx);
+      const state=initialState(seed),ctx=new OfflineAudioContext(2,44100*48,44100),renderer=new SignalAudioRenderer(ctx);
       bank.forEach(({sample,buffer})=>renderer.setSample(sample.id,buffer));renderer.setTempo(state.bpm);renderer.unmute();
-      let events=0;
-      for(let phrase=0;phrase<3;phrase++)for(const event of generatePhrase(state,phrase,phrase)){
+      let events=0;const score=[];
+      for(let phrase=0;phrase<5;phrase++)for(const event of generatePhrase(state,Math.floor(phrase/3),phrase)){
         const at=.12+(phrase*64+event.step)*60/state.bpm/4+(event.microtiming??0);
-        if(at<22){renderer.schedule(event,at);events++;}
+        if(at<46){renderer.schedule(event,at);score.push({event,at});events++;}
       }
-      const buffer=await ctx.startRendering();previews.push({seed,events,...metrics(buffer),wav:wav(buffer)});
+      const buffer=await ctx.startRendering();
+      const stems={};
+      for(const role of ['recordings','pulse']){
+        const stemContext=new OfflineAudioContext(2,44100*48,44100),stem=new SignalAudioRenderer(stemContext);
+        bank.forEach(({sample,buffer})=>stem.setSample(sample.id,buffer));stem.setTempo(state.bpm);stem.unmute();
+        for(const {event,at} of score)if(role==='pulse'?event.layer==='pulse':event.sampleRole==='bed'||event.sampleRole==='melody')stem.schedule(event,at);
+        const rendered=await stemContext.startRendering();let audible=0,total=0;
+        for(let from=2;from<44;from+=.5){total++;if(metrics(rendered,from,from+.5).rms>.003)audible++;}
+        stems[role]={...metrics(rendered,2,44),coverage:audible/total};
+      }
+      previews.push({seed,events,...metrics(buffer),stems,wav:wav(buffer)});
     }
     const ctx=new OfflineAudioContext(2,44100*12,44100),renderer=new SignalAudioRenderer(ctx),melody=bank.find(({sample})=>sample.id==='melody-06');
     renderer.setSample(melody.sample.id,melody.buffer);renderer.unmute();
@@ -53,6 +64,11 @@ try{
   for(const preview of result.previews){
     assert.ok(preview.finite&&preview.stereo&&preview.peak>.01&&preview.peak<.95&&preview.rms>.002);
     await writeFile(`.verification/preview-${preview.seed}.wav`,Buffer.from(preview.wav,'base64'));delete preview.wav;
+  }
+  await writeFile('.verification/audio.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result.previews,null,2));
+  for(const preview of result.previews){
+    assert.ok(preview.stems.recordings.coverage>.85,`${preview.seed}: whole recordings must remain audible between notes (coverage ${preview.stems.recordings.coverage})`);
+    assert.ok(preview.stems.recordings.rms>preview.stems.pulse.rms*1.5,`${preview.seed}: recordings must carry the mix, rather than pluck transients`);
   }
   const sheets=await page.evaluate(async()=>{
     const {createGarden,feedGarden}=await import('/src/lib/signal/garden.ts');

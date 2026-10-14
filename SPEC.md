@@ -1,6 +1,6 @@
 # hey.himu.me — current specification
 
-Version 0.8.0. This document supersedes the historical design documents in
+Version 0.8.1. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
 
@@ -55,8 +55,9 @@ family → rhythm → orchestration → microtiming → shared scheduled events.
 Named, addressed child streams isolate form, harmony, motif, rhythm,
 orchestration, humanization, visual environment, and growth. Changing visual
 point counts, enabling another layer, or changing entropy must not change a
-voice's musical decisions. Grain slices come from event parameters, never
-the wall clock. Body events carry their actual voice-led notes.
+voice's musical decisions. Whole-recording choices and key adjustment come
+from the seed and form, never the wall clock. Body events carry their actual
+voice-led notes.
 
 The transport schedules four-bar windows using the Web Audio clock, a 25 ms
 look-ahead tick, and a 150 ms horizon. Held phrases repeat while the playhead
@@ -98,11 +99,23 @@ convolution, gentle saturation, and limiting. Voice-specific sends keep Pulse
 dry and tactile, Body roomy, Grain varied by seed, and Air mostly in the room.
 All ten files load in parallel after consent, without delaying unmute. Each
 successful decode becomes usable independently of failed or pending files.
-Full sample duration and stereo image survive delivery encoding. Sparse
-sample events use key-aware playback rates, with a maximum of three overlapping
-sample voices. Supplied sources are not sliced. Failed loads retain a short
-physical fallback. No sound is created on
-ordinary navigation. Instrument timing never comes from the animation loop.
+Full sample duration and stereo image survive delivery encoding. Ambient beds
+enter every two bars with 1.8-second attacks, long releases, a gentle amplitude
+swell, and slow stereo drift. Melodies enter each four-bar phrase. Glitches
+and noisier textures are occasional quiet accents. Sample selection rotates
+deterministically through each role and uses key-aware playback rates. At most
+six recording voices overlap. Source RMS and peak calibrate playback gain
+without compressing each file's internal dynamics; recordings carry the mix,
+with generated strings and chords quieter underneath. Supplied sources are
+played from their beginning, never sliced.
+
+Joining a running instrument, resuming, or completing a delayed decode brings
+the current selected bed and melody in at the next beat, unless already
+playing. These catch-up events use the same audio/visual dispatch queue. Missing
+recordings stay silent while the synthesized layers continue. Motif settings
+do not cut sustained voices. Disabling a layer, pause, mute, seed reset, and
+hidden tabs cancel the appropriate voices. Instrument timing never comes from
+the animation loop.
 
 ## Persistent growth
 
@@ -147,6 +160,9 @@ production preview and verify real assets, no audio fetch before consent,
 shared consent across navigation, manual Drawer playback, global mute, growth,
 keyboard input, mobile, reduced motion, and no-JS readability. Separate dev-only
 audio checks verify immediate enable under held network responses, ten parallel
-fetches, full-duration decoding/playback, and three offline composition renders.
+fetches, delayed entry into a running score, full-duration decoding/playback,
+and three 48-second offline composition renders. Recording stems must remain
+audible through at least 85% of the settled render and have at least 1.5 times
+the pluck stem's RMS; this guards against exposing only clicks between textures.
 Canonical/Open Graph metadata, a generated social image, sitemap, and robots
 output are part of the static build.

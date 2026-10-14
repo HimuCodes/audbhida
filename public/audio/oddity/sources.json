@@ -1,0 +1,116 @@
+{
+  "credit": "Oddity sounds supplied by Himu, who confirmed these are his created sounds and permitted their use on the website.",
+  "processing": "Complete duration and stereo image; delivery encoding only, 96 kbps MP3 at 44.1 kHz. No temporal excerpts or granular slicing.",
+  "samples": [
+    {
+      "id": "glitch-07",
+      "title": "Glitch 07",
+      "source": "glitches/glitch7 Cmaj.wav",
+      "file": "/audio/oddity/glitch-07.mp3",
+      "kind": "glitch",
+      "seconds": 3.43,
+      "bytes": 42133,
+      "sourceSha256": "88dfda3b1c742e64fc06de8f086e1d9e0e503501aff78346ff4dc0f8f7d36fa0",
+      "sha256": "1e453e0e9a83675905d09ca41cf6d10f274795835581ac14e41f94c4bafd8bb1"
+    },
+    {
+      "id": "glitch-08",
+      "title": "Glitch 08",
+      "source": "glitches/glitch8 Cmaj.wav",
+      "file": "/audio/oddity/glitch-08.mp3",
+      "kind": "glitch",
+      "seconds": 4.79533,
+      "bytes": 58468,
+      "sourceSha256": "84a36f61071f68deea97bae30e216ca7ce56bb6efbcc94bfd3f19865aae77018",
+      "sha256": "ede97b6383ef9f74f82e9136c0b250ee61b9b832c054f5f83829cac4d34ede9f"
+    },
+    {
+      "id": "glitch-11",
+      "title": "Glitch 11",
+      "source": "glitches/glitch11 Cmaj.wav",
+      "file": "/audio/oddity/glitch-11.mp3",
+      "kind": "glitch",
+      "seconds": 5.478,
+      "bytes": 66550,
+      "sourceSha256": "b3b8824ab52fdacacddc9f5e228b31b02dc01d4efc5d3f838dfb3d116aeb9b69",
+      "sha256": "5f7deb06c2357ee1b1b0cd38a8fdcf7386b3b6c7959d91fafd63499580709013"
+    },
+    {
+      "id": "melody-06",
+      "title": "Melody 06",
+      "source": "melodies/melody6 Dmaj 86bpm.wav",
+      "file": "/audio/oddity/melody-06.mp3",
+      "kind": "melody",
+      "seconds": 11.15885,
+      "bytes": 134886,
+      "sourceSha256": "34fb74e792969c932f3f4bd2cdb0db69c2fce0b11b3051d6d54ea454661ad1e9",
+      "sha256": "c328093fec45f68d1ba647d472bdbf686db07b8cce06dc50508ba878257d7bed"
+    },
+    {
+      "id": "melody-08",
+      "title": "Melody 08",
+      "source": "melodies/melody8 Cmaj 70bpm.wav",
+      "file": "/audio/oddity/melody-08.mp3",
+      "kind": "melody",
+      "seconds": 13.71429,
+      "bytes": 165606,
+      "sourceSha256": "88e2d52b0851350039c5185b5ce8d0f498edb5e0e6df5b6ccca0a85ef37bbbbe",
+      "sha256": "e16c9809c439c30e08ec1a63c2b9c197899bc487641fdd58f810bfdcc1e42555"
+    },
+    {
+      "id": "jeju",
+      "title": "Jeju at night",
+      "source": "tonal_textures/MO_DT_100_tonal_texture_jeju_at_night.wav",
+      "file": "/audio/oddity/jeju.mp3",
+      "kind": "texture",
+      "seconds": 9.6,
+      "bytes": 116028,
+      "sourceSha256": "32d41eb676bef047ac7172ed98d8dd5956b4614ca3752a9596e2849f40b6edef",
+      "sha256": "60d0369703d92c0122ff43fb28c11ca6218ac48643f1e7b137da3e58f2959307"
+    },
+    {
+      "id": "grain-freeze",
+      "title": "Grain freeze",
+      "source": "tonal_textures/MO_DT_70_tonal_texture_grain_freeze_glitchy_Dmaj.wav",
+      "file": "/audio/oddity/grain-freeze.mp3",
+      "kind": "texture",
+      "seconds": 13.71429,
+      "bytes": 165243,
+      "sourceSha256": "0244306224918781a57e3b1166b81c761e478414a3776bc62ab974cac54990b3",
+      "sha256": "6c36b469e6479b77802e7a4809f58d64172db253379e37253ce79c63d440b8bf"
+    },
+    {
+      "id": "booku",
+      "title": "Booku",
+      "source": "tonal_textures/MO_DT_136_tonal_texture_booku_ambient_calming_Gmaj.wav",
+      "file": "/audio/oddity/booku.mp3",
+      "kind": "texture",
+      "seconds": 14.11766,
+      "bytes": 170258,
+      "sourceSha256": "d260cc511be60e9c968e4efce8b9625b4e466a32dca9e52f746fa5fe41cd160d",
+      "sha256": "5103249e79bda66deaedc33a4f0814766c4fd0b5f0ca2eac3e10854c6907cddd"
+    },
+    {
+      "id": "freeze",
+      "title": "Freeze",
+      "source": "tonal_textures/MO_DT_80_tonal_texture_freeze_heavenly_ambient_Bmaj.wav",
+      "file": "/audio/oddity/freeze.mp3",
+      "kind": "texture",
+      "seconds": 12,
+      "bytes": 144867,
+      "sourceSha256": "6fb32d46a1ed39085a9f415000f6a47e8f92417eb677f4fe2b88d55222298263",
+      "sha256": "e6bafe86079189413fd612cddce883d18f644543c4870b89ecc7c30124f22dea"
+    },
+    {
+      "id": "fax",
+      "title": "Fax machine",
+      "source": "tonal_textures/MO_DT_110_tonal_texture_fax_machine_glitchy_Amaj.wav",
+      "file": "/audio/oddity/fax.mp3",
+      "kind": "texture",
+      "seconds": 17.45456,
+      "bytes": 210383,
+      "sourceSha256": "bd53db39cd917c4e08b042ce98965fee03b1e1eaee9c7bde7d8e6f3fd1914817",
+      "sha256": "9da9909eaac0fb36b4998e5a9d5b6a60e91001030bc60ea952d658a7b7c53909"
+    }
+  ]
+}

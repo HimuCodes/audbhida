@@ -23,8 +23,9 @@ test('layer toggles cannot shift another instrument’s choices', () => {
 test('form returns, and the answer belongs to the original motif family', () => {
   const state = initialState(), plan = compose(state.seed);
   assert.ok([8, 16].includes(plan.bars));
-  assert.deepEqual(plan.rhythm.slice(0, -1), plan.answer.slice(0, -1));
-  assert.notDeepEqual(plan.rhythm, plan.answer);
+  const base=plan.motifFamily.base.notes, answer=plan.motifFamily.members[1].notes;
+  assert.deepEqual(base.slice(0,-1),answer.slice(0,-1));
+  assert.notDeepEqual(base,answer);
   assert.deepEqual(generatePhrase(state, 0, plan.bars / 4), generatePhrase(state));
   assert.notDeepEqual(generatePhrase(state, 0, 1).filter(e => e.layer === 'body').map(e => e.notes), generatePhrase(state).filter(e => e.layer === 'body').map(e => e.notes));
   assert.ok(plan.chords.every(chord => chord.notes.length === 4 && chord.notes.every(note => note >= 40 && note <= 81)));
@@ -32,12 +33,11 @@ test('form returns, and the answer belongs to the original motif family', () => 
 });
 test('mutation changes related motifs at zero entropy, and memory retains more of them', () => {
   const state = { ...initialState(), entropy: 0, mutation: 4 };
-  const melody = (memory: number, variation: number) => generatePhrase({ ...state, memory }, variation).filter(e => e.layer === 'pulse').map(e => e.midi);
+  const melody = (memory: number, variation: number) => generatePhrase({ ...state, memory }, variation).filter(e => e.layer === 'pulse');
   let low = 0, high = 0;
   for (let variation = 1; variation <= 24; variation++) {
-    const base = melody(0, 0);
-    low += melody(0, variation).filter((note, i) => note !== base[i]).length;
-    high += melody(7, variation).filter((note, i) => note !== base[i]).length;
+    low += melody(0, variation).filter(event=>event.motif?.startsWith('v')).length;
+    high += melody(7, variation).filter(event=>event.motif?.startsWith('v')).length;
   }
   assert.ok(low > 0); assert.ok(high < low);
 });

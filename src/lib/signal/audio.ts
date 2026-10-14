@@ -2,14 +2,15 @@ import { random } from './prng.ts';
 import { createEffects } from './effects.ts';
 import { frequency, pluckSamples } from './synthesis.ts';
 import type { SignalEvent } from './generator.ts';
+import { sampleCatalog } from './samples.ts';
 
-export const grainFiles = ['/audio/fibre.wav', '/audio/wood.wav', '/audio/drop.wav', '/audio/seed.wav'];
+export const grainFiles = sampleCatalog.map(sample => sample.file);
 type Voice = { amp: GainNode; layer: string };
 /** Also accepts OfflineAudioContext, so the actual signal path can be rendered in tests. */
 export class SignalAudioRenderer {
   private effects;
   private voices = new Map<AudioScheduledSourceNode, Voice>();
-  private bank: AudioBuffer[] = [];
+  private bank = new Map<string, AudioBuffer>();
   private grain?: AudioBuffer;
   private noise: AudioBuffer;
   constructor(private ctx: BaseAudioContext) {
@@ -19,7 +20,7 @@ export class SignalAudioRenderer {
     let last = 0;
     for (let i = 0; i < data.length; i++) { last = .985 * last + .015 * (r() * 2 - 1); data[i] = last * 3; }
   }
-  setBank(bank: AudioBuffer[]) { this.bank = bank; }
+  setSample(id: string, buffer: AudioBuffer) { this.bank.set(id, buffer); }
   setGrain(buffer: AudioBuffer) { this.grain = buffer; }
   setTempo(bpm: number) { this.effects.delay.delayTime.setTargetAtTime(60 / bpm * .5, this.ctx.currentTime, .08); }
   unmute() { this.effects.output.gain.cancelScheduledValues(this.ctx.currentTime); this.effects.output.gain.setTargetAtTime(.85, this.ctx.currentTime, .025); }
@@ -33,16 +34,23 @@ export class SignalAudioRenderer {
       try { source.stop(now + .035); } catch { /* already stopped */ }
     }
   }
-  private connect(source: AudioScheduledSourceNode, event: SignalEvent, at: number, duration: number, level: number, attack = .006, cutoff = 3800) {
+  private connect(source: AudioScheduledSourceNode, event: SignalEvent, at: number, duration: number, level: number, attack = .006, cutoff = 3800, natural = false) {
     const ctx = this.ctx, filter = ctx.createBiquadFilter(), amp = ctx.createGain(), pan = ctx.createStereoPanner();
-    filter.type = 'lowpass'; filter.frequency.value = cutoff; filter.Q.value = .5;
+    const highpass = ctx.createBiquadFilter(); highpass.type = 'highpass'; highpass.frequency.value = event.layer === 'air' ? 750 : 25;
+    filter.type = event.layer === 'air' ? 'bandpass' : 'lowpass'; filter.frequency.value = cutoff; filter.Q.value = .5;
+    if (event.layer === 'air') { filter.frequency.setValueAtTime(cutoff, at); filter.frequency.exponentialRampToValueAtTime(4200 - (event.timbre ?? .5) * 900, at + duration * .9); }
     pan.pan.value = Math.max(-1, Math.min(1, event.pan));
+    if (event.layer === 'air') { pan.pan.setValueAtTime(event.pan * .6, at); pan.pan.linearRampToValueAtTime(-event.pan * .6, at + duration); }
     amp.gain.setValueAtTime(.0001, at);
     amp.gain.exponentialRampToValueAtTime(Math.max(.0002, level), at + Math.min(attack, duration * .3));
+    if (natural) amp.gain.setValueAtTime(Math.max(.0002, level), at + Math.max(.01, duration - .05));
     amp.gain.exponentialRampToValueAtTime(.0001, at + duration);
-    source.connect(filter); filter.connect(amp); amp.connect(pan); pan.connect(this.effects.input);
+    source.connect(highpass); highpass.connect(filter); filter.connect(amp); amp.connect(pan);
+    const sends = event.layer === 'pulse' ? [.75,.25,.2] : event.layer === 'body' ? [.5,.08,.5] : event.layer === 'air' ? [.2,0,.75] : [.55,.08 + (event.timbre ?? .5) * .2,.38];
+    const buses = [this.effects.dry, this.effects.delay, this.effects.room];
+    const routes = sends.map((amount, index) => { const gain = ctx.createGain(); gain.gain.value = amount; pan.connect(gain); gain.connect(buses[index]); return gain; });
     this.voices.set(source, { amp, layer: event.layer });
-    source.onended = () => { this.voices.delete(source); source.disconnect(); filter.disconnect(); amp.disconnect(); pan.disconnect(); };
+    source.onended = () => { this.voices.delete(source); source.disconnect(); highpass.disconnect(); filter.disconnect(); amp.disconnect(); pan.disconnect(); routes.forEach(route => route.disconnect()); };
     source.start(at); source.stop(at + duration + .04);
   }
   schedule(event: SignalEvent, time: number) {
@@ -65,17 +73,16 @@ export class SignalAudioRenderer {
     } else if (event.layer === 'air') {
       const source = ctx.createBufferSource(); source.buffer = this.noise; source.loop = true;
       const moving = { ...event, pan: event.pan * .7 };
-      this.connect(source, moving, at, event.duration, event.velocity * .24, 1.1, 950 + timbre * 800);
+      this.connect(source, moving, at, event.duration, event.velocity * .35, 1.1, 2200 + timbre * 1300);
     } else {
-      const buffer = this.grain ?? this.bank[Math.min(this.bank.length - 1, Math.floor(timbre * this.bank.length))];
-      // The default bank is local and tiny. A failed fetch gets a quiet physical pluck.
-      if (!buffer) { this.schedule({ ...event, layer: 'pulse', velocity: event.velocity * .6 }, time); return; }
-      const source = ctx.createBufferSource(), slice = Math.min(buffer.duration, event.duration);
-      const offset = (event.sampleOffset ?? .5) * Math.max(0, buffer.duration - slice);
-      const cropped = ctx.createBuffer(buffer.numberOfChannels, Math.max(1, Math.floor(slice * buffer.sampleRate)), buffer.sampleRate);
-      for (let c = 0; c < buffer.numberOfChannels; c++) cropped.copyToChannel(buffer.getChannelData(c).subarray(Math.floor(offset * buffer.sampleRate), Math.floor(offset * buffer.sampleRate) + cropped.length), c);
-      source.buffer = cropped; source.playbackRate.value = .8 + timbre * .3;
-      this.connect(source, event, at, slice / source.playbackRate.value, event.velocity * .65, .009, 3000);
+      const sample = sampleCatalog.find(sample => sample.id === event.sampleId) ?? sampleCatalog[Math.floor(timbre * sampleCatalog.length) % sampleCatalog.length];
+      const buffer = this.grain ?? this.bank.get(sample.id);
+      // Keep the same selected sound as files arrive in any order. Missing files get a pluck.
+      if (!buffer) { this.schedule({ ...event, layer: 'pulse', duration: Math.min(.6, event.duration), velocity: event.velocity * .6 }, time); return; }
+      if ([...this.voices.values()].filter(voice => voice.layer === 'grain').length >= 3) return;
+      const source = ctx.createBufferSource(); source.buffer = buffer;
+      source.playbackRate.value = this.grain ? 1 : event.sampleRate ?? 1;
+      this.connect(source, event, at, buffer.duration / source.playbackRate.value, event.velocity * .65 * (this.grain ? 1 : sample.gain), .012, 12000, true);
     }
   }
 }
@@ -94,17 +101,20 @@ class AudioEngine {
     this.prepare(context);
     await this.context!.resume();
     this.renderer!.unmute();
-    this.loading ??= Promise.all(grainFiles.map(async file => {
-      const response = await fetch(file); if (!response.ok) throw new Error('Sample unavailable');
-      return this.context!.decodeAudioData(await response.arrayBuffer());
-    })).then(bank => this.renderer!.setBank(bank)).catch(() => { /* physical fallback remains playable */ });
+    this.loading ??= Promise.allSettled(sampleCatalog.map(async sample => {
+      const response = await fetch(sample.file); if (!response.ok) throw new Error('Sample unavailable');
+      const buffer = await this.context!.decodeAudioData(await response.arrayBuffer());
+      this.renderer!.setSample(sample.id, buffer);
+    })).then(() => {});
   }
   mute() { this.renderer?.mute(); }
   cancel(layer?: string) { this.renderer?.cancel(layer); }
   setTempo(bpm: number) { this.renderer?.setTempo(bpm); }
   async loadGrain(file: File) {
     const decoder = this.context ?? new OfflineAudioContext(1, 1, 44100);
-    this.grain = await decoder.decodeAudioData(await file.arrayBuffer());
+    const grain = await decoder.decodeAudioData(await file.arrayBuffer());
+    if (grain.duration > 30) throw new Error('Choose a recording of 30 seconds or less');
+    this.grain = grain;
     this.renderer?.setGrain(this.grain);
   }
   schedule(event: SignalEvent, time: number) { this.renderer?.schedule(event, time); }

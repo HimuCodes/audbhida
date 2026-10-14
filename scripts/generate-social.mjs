@@ -1,0 +1,13 @@
+import { createRequire } from 'node:module';
+import { initialState } from '../src/lib/signal/store.ts';
+import { generatePhrase } from '../src/lib/signal/generator.ts';
+import { createGarden, feedGarden } from '../src/lib/signal/garden.ts';
+import { gardenSVG } from '../src/lib/signal/visual.ts';
+const require = createRequire(import.meta.url), astroRequire = createRequire(require.resolve('astro/package.json'));
+const sharp = astroRequire('sharp');
+const state = { ...initialState(), entropy: .75 }, garden = createGarden(state.seed);
+for (let phrase = 0; phrase < 3; phrase++) for (const event of generatePhrase(state, 0, phrase)) feedGarden(garden, event, phrase * 16 + event.step / 4, state);
+const score = gardenSVG(garden).replace('<svg ', '<svg x="20" y="205" width="1140" height="400" ');
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f2f0e9"/><g fill="#171714" font-family="Arial, sans-serif"><text x="70" y="100" font-size="40" font-weight="700">himu.</text><text x="70" y="180" font-size="46">systems, words, a little noise.</text></g><text x="70" y="578" font-family="monospace" font-size="15" fill="#6b685f">hey.himu.me</text>${score}</svg>`;
+await sharp(Buffer.from(svg)).png().toFile('public/social.png');
+console.log('Generated public/social.png (1200 × 630) from the Signal event stream.');

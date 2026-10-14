@@ -1,4 +1,5 @@
 import { audio } from './audio.ts';
+import { claimSound, releaseSound, subscribeSound, soundState, toggleSound } from './session.ts';
 import { SignalClock } from './clock.ts';
 import { compose } from './composition.ts';
 import { initialState, layers } from './store.ts';
@@ -7,10 +8,9 @@ import { createGarden, feedGarden } from './garden.ts';
 import { drawGarden, gardenSVG, nodePosition } from './visual.ts';
 import type { SignalEvent } from './generator.ts';
 
-let owner: (() => void) | undefined;
-export function muteTrace() { audio.mute(); }
 export async function playTrace(seed: string) {
-  owner?.(); await audio.enable();
+  if (!soundState().enabled) return;
+  claimSound(() => audio.cancel());
   const state = initialState(seed), clock = new SignalClock(state, () => 0, () => {});
   audio.schedule(clock.events.find(event => event.layer === 'pulse')!, audio.context!.currentTime + .02);
 }
@@ -27,7 +27,7 @@ export function mountInstrument(root: HTMLElement) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const status = (text: string) => { get('[data-status]').textContent = text; };
   let garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
-  let selected = -1, frame = 0, visible = true, busy = false, lastBar = -1, signature = '', aiming = false;
+  let selected = -1, frame = 0, visible = true, lastBar = -1, signature = '', aiming = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const aim = { step: 0, midi: 72 };
   let pending: { event: SignalEvent; at: number }[] = [];
@@ -64,8 +64,7 @@ export function mountInstrument(root: HTMLElement) {
     });
   }
   const updateButtons = () => {
-    get('[data-listen]').textContent = state.audioEnabled ? 'mute ●' : 'listen ↗';
-    get('[data-listen]').setAttribute('aria-pressed', String(state.audioEnabled));
+    get('[data-sound-state]').textContent = state.audioEnabled ? 'sound on ●' : 'sound off';
     if (!compact) {
       get('[data-hold]').setAttribute('aria-pressed', String(state.held));
       get('[data-pause]').textContent = state.playing ? 'pause' : 'play';
@@ -93,12 +92,12 @@ export function mountInstrument(root: HTMLElement) {
     if (frame) cancelAnimationFrame(frame); frame = 0; render();
     if (visible && !document.hidden && state.playing && !reduced.matches) frame = requestAnimationFrame(loop);
   };
-  const suspend = () => { clock.stop(); audio.cancel(); clearPending(); startVisual(); };
+  const suspend = () => { clock.stop(); if (state.audioEnabled) audio.cancel(); clearPending(); startVisual(); };
   const resume = () => { if (state.playing && !document.hidden && (state.audioEnabled || visible && !reduced.matches)) clock.resume(); startVisual(); };
-  const stopAudio = () => { suspend(); state.audioEnabled = false; audio.mute(); resume(); updateButtons(); };
+  const stopAudio = () => { if (!state.audioEnabled) return; suspend(); state.audioEnabled = false; releaseSound(stopAudio); resume(); updateButtons(); };
   const seedLabel = () => { get('[data-seed-label]').textContent = state.seed; get('[data-bpm]').textContent = `${state.bpm} bpm`; };
   const reset = () => {
-    clearPending(); audio.cancel(); garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
+    clearPending(); if (state.audioEnabled) audio.cancel(); garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
     clock.reset(); if (!state.playing || reduced.matches && !state.audioEnabled) clock.stop();
     selected = -1; signature = ''; eventList(); seedLabel(); startVisual();
   };
@@ -108,23 +107,16 @@ export function mountInstrument(root: HTMLElement) {
     url.searchParams.set('layers', layers.filter(layer => state.activeLayers[layer]).join(',')); return url;
   };
   const saveURL = () => { if (!compact) history.replaceState(null, '', shareURL()); };
-  const refresh = () => { clearPending(); audio.cancel(); clock.refresh(); selected = -1; signature = ''; eventList(); render(); saveURL(); };
-  const toggleAudio = async () => {
-    if (busy) return;
-    if (state.audioEnabled) { stopAudio(); return; }
-    busy = true; get<HTMLButtonElement>('[data-listen]').disabled = true;
-    try {
-      owner?.(); suspend(); await audio.enable();
-      if (document.hidden) { audio.mute(); return; }
-      owner = stopAudio; state.audioEnabled = true; state.playing = true; audio.setTempo(state.bpm); resume(); updateButtons();
-    } catch { state.audioEnabled = false; resume(); updateButtons(); status('Sound could not start. Try listen again.'); }
-    finally { busy = false; get<HTMLButtonElement>('[data-listen]').disabled = false; }
+  const refresh = () => { clearPending(); if (state.audioEnabled) audio.cancel(); clock.refresh(); selected = -1; signature = ''; eventList(); render(); saveURL(); };
+  const followSound = () => {
+    if (soundState().enabled && visible && !document.hidden) {
+      if (!state.audioEnabled) { claimSound(stopAudio); suspend(); state.audioEnabled = true; audio.setTempo(state.bpm); resume(); updateButtons(); }
+    } else stopAudio();
   };
   root.classList.add('js-ready');
   root.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button,input').forEach(control => control.disabled = false);
   if (!compact) get<HTMLButtonElement>('[data-retrigger]').disabled = true;
   get('.static-print').hidden = true; canvas.hidden = false; canvas.removeAttribute('aria-hidden'); seedLabel();
-  get('[data-listen]').addEventListener('click', toggleAudio);
   if (!compact) {
     const entropy = get<HTMLInputElement>('[data-entropy]'); entropy.value = String(state.entropy * 100);
     get('[data-entropy-value]').textContent = state.entropy.toFixed(2);
@@ -158,7 +150,7 @@ export function mountInstrument(root: HTMLElement) {
     });
     get('[data-reset]').addEventListener('click', () => { state.growth = 0; reset(); saveURL(); updateButtons(); });
     get('[data-export]').addEventListener('click', () => {
-      const url = URL.createObjectURL(new Blob([gardenSVG(garden, age())], { type: 'image/svg+xml' })), a = document.createElement('a');
+      const url = URL.createObjectURL(new Blob([gardenSVG(garden, reduced.matches ? Infinity : age())], { type: 'image/svg+xml' })), a = document.createElement('a');
       a.href = url; a.download = `signal-${state.seed}.svg`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const dialog = get<HTMLDialogElement>('[data-help-dialog]'); get('[data-help]').addEventListener('click', () => dialog.showModal());
@@ -212,7 +204,8 @@ export function mountInstrument(root: HTMLElement) {
     get('[data-clear]').addEventListener('click', () => { clock.clearPlants(); eventList(); status('Planted notes cleared from future phrases. Grown branches remain.'); });
     document.addEventListener('keydown', event => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog.open || (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))) return;
-      const map: Record<string, string> = {m: '[data-listen]', n: '[data-new]', g: '[data-grow]', h: '[data-hold]', r: '[data-reset]', ' ': '[data-pause]', '?': '[data-help]'};
+      if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSound(); return; }
+      const map: Record<string, string> = { n: '[data-new]', g: '[data-grow]', h: '[data-hold]', r: '[data-reset]', ' ': '[data-pause]', '?': '[data-help]'};
       if (map[event.key.toLowerCase()]) { event.preventDefault(); get(map[event.key.toLowerCase()]).click(); }
       if (/^[1-4]$/.test(event.key)) get(`[data-layer=${layers[Number(event.key) - 1]}]`).click();
       if (event.key === '[' || event.key === ']') { event.preventDefault(); entropy.value = String(Math.max(0, Math.min(100, Number(entropy.value) + (event.key === ']' ? 5 : -5)))); entropy.dispatchEvent(new Event('input')); }
@@ -220,14 +213,15 @@ export function mountInstrument(root: HTMLElement) {
   }
   new ResizeObserver(startVisual).observe(canvas);
   new IntersectionObserver(entries => {
-    visible = entries[0].isIntersecting; if (!visible && !state.audioEnabled) suspend(); else resume();
+    visible = entries[0].isIntersecting; followSound(); if (!visible && !state.audioEnabled) suspend(); else resume();
   }).observe(root);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else { resume(); updateButtons(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else { followSound(); resume(); updateButtons(); } });
   reduced.addEventListener('change', () => { if (reduced.matches && !state.audioEnabled) suspend(); else resume(); startVisual(); });
-  window.addEventListener('pagehide', () => { suspend(); if (frame) cancelAnimationFrame(frame); audio.mute(); });
+  window.addEventListener('pagehide', () => { suspend(); if (frame) cancelAnimationFrame(frame); releaseSound(stopAudio); });
   clock.start();
   if (reduced.matches) {
     clearPending(); clock.stop(); for (const event of clock.events) feedGarden(garden, event, 0, state);
   }
   eventList(); updateButtons(); startVisual();
+  subscribeSound(followSound);
 }

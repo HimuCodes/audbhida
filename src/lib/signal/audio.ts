@@ -83,13 +83,15 @@ export class SignalAudioRenderer {
 class AudioEngine {
   context?: AudioContext;
   private renderer?: SignalAudioRenderer;
+  private grain?: AudioBuffer;
   private loading?: Promise<void>;
-  private prepare() {
+  private prepare(context?: AudioContext) {
     if (this.context) return;
-    this.context = new AudioContext(); this.renderer = new SignalAudioRenderer(this.context);
+    this.context = context ?? new AudioContext(); this.renderer = new SignalAudioRenderer(this.context);
+    if (this.grain) this.renderer.setGrain(this.grain);
   }
-  async enable() {
-    this.prepare();
+  async enable(context?: AudioContext) {
+    this.prepare(context);
     await this.context!.resume();
     this.loading ??= Promise.all(grainFiles.map(async file => {
       const response = await fetch(file); if (!response.ok) throw new Error('Sample unavailable');
@@ -102,8 +104,9 @@ class AudioEngine {
   cancel(layer?: string) { this.renderer?.cancel(layer); }
   setTempo(bpm: number) { this.renderer?.setTempo(bpm); }
   async loadGrain(file: File) {
-    this.prepare();
-    this.renderer!.setGrain(await this.context!.decodeAudioData(await file.arrayBuffer()));
+    const decoder = this.context ?? new OfflineAudioContext(1, 1, 44100);
+    this.grain = await decoder.decodeAudioData(await file.arrayBuffer());
+    this.renderer?.setGrain(this.grain);
   }
   schedule(event: SignalEvent, time: number) { this.renderer?.schedule(event, time); }
 }

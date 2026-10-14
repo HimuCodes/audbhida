@@ -3,6 +3,8 @@ import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const { title = 'himu — systems, words, a little noise', description = 'I build systems, write things down, and make a little noise.' } = Astro.props;
 const pathname = Astro.url.pathname;
+const canonical = new URL(pathname, Astro.site);
+const social = new URL('/social.png', Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -11,6 +13,21 @@ const pathname = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f2f0e9" />
+    <link rel="canonical" href={canonical.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="himu" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={social.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Himu — systems, words, a little noise. A branching signal drawing on warm paper." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={social.href} />
+    {pathname === '/404' && <meta name="robots" content="noindex"/>}
     <title>{title}</title>
     <link rel="alternate" type="application/rss+xml" title="himu / notes" href="/rss.xml" />
   </head>
@@ -24,6 +41,7 @@ const pathname = Astro.url.pathname;
           <details class="utility"><summary aria-label="More places">•</summary><div class="utility-menu"><a href="/drawer/">drawer</a><a href="/about/">about</a><a href="/signal/">signal</a><a href="https://himu.me">himu.me ↗</a></div></details>
         </div>
       </nav>
+      <div class="sound-setting"><button class="quiet-button" data-sound-toggle aria-pressed="false" disabled>enable sound ↗</button></div>
       <main id="main"><slot /></main>
       <footer class="site-footer">
         <div class="row"><a class="text-link" href="https://himu.me">himu.me ↗</a><div class="cluster mono"><a href="/about/">about</a><a href="/rss.xml">rss</a><span>2026</span></div></div>
@@ -31,6 +49,35 @@ const pathname = Astro.url.pathname;
       </footer>
     </div>
     <script>
+      import { subscribeSound, toggleSound, restoreSound, soundState, enableSound, claimSound, releaseSound } from '../lib/signal/session';
+      const soundButton = document.querySelector<HTMLButtonElement>('[data-sound-toggle]')!;
+      soundButton.disabled = false;
+      subscribeSound(({enabled, wanted, starting}) => {
+        soundButton.textContent = enabled ? 'sound on ● / mute' : starting ? 'starting sound…' : wanted ? 'resume sound ↗' : 'enable sound ↗';
+        soundButton.setAttribute('aria-pressed', String(enabled));
+        soundButton.setAttribute('aria-label', enabled ? 'Mute sound everywhere' : 'Enable sound for this visit');
+      });
+      soundButton.addEventListener('click', toggleSound);
+      document.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]') || (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))) return;
+        if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSound(); }
+      });
+      restoreSound();
+      document.querySelectorAll<HTMLAudioElement>('[data-sound-clip]').forEach(clip => {
+        let visible = false, played = false;
+        const stop = () => { clip.pause(); releaseSound(stop); };
+        const follow = () => {
+          const sound = soundState();
+          if (!sound.wanted || document.hidden) { stop(); return; }
+          if (sound.enabled && visible && !played) { claimSound(stop); void clip.play().catch(() => {}); }
+        };
+        clip.volume = .45;
+        clip.addEventListener('play', () => { played = true; claimSound(stop); if (!soundState().enabled) void enableSound(); });
+        clip.addEventListener('ended', () => releaseSound(stop));
+        new IntersectionObserver(entries => { visible = entries[0].isIntersecting; follow(); }).observe(clip);
+        subscribeSound(follow);
+        document.addEventListener('visibilitychange', follow);
+      });
       document.querySelectorAll<HTMLDetailsElement>('.utility').forEach(menu => {
         document.addEventListener('click', event => { if (!menu.contains(event.target as Node)) menu.open = false; });
         document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });

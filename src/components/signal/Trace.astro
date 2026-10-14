@@ -1,10 +1,11 @@
 <div class="trace" data-trace>
   <svg viewBox="0 0 260 110" data-wire-svg aria-hidden="true"><path data-wire d="M2 56 C72 56 95 56 126 56 S182 56 258 56" fill="none" stroke="currentColor" stroke-width="1.2"/><circle data-pulse cx="126" cy="56" r="4" fill="#315bd6"/><text x="2" y="100" class="state" data-state>signal 73f2 · muted</text></svg>
   <div class="meta" data-caption>signal 73f2 / sound off</div>
-  <div class="cluster"><button class="quiet-button" data-trace-listen disabled aria-pressed="false">listen ↗</button><button class="quiet-button" data-trace-pluck disabled>pluck</button><a class="meta" href="/signal/" aria-label="Open Signal Field instrument">explore →</a></div>
+  <div class="cluster"><button class="quiet-button" data-trace-pluck disabled>pluck</button><a class="meta" href="/signal/" aria-label="Open Signal Field instrument">explore →</a></div>
   <noscript><p class="meta">a quiet signal</p></noscript>
 </div>
 <script>
+  import { subscribeSound, soundState } from '../../lib/signal/session';
   const root = document.querySelector<HTMLElement>('[data-trace]');
   if (root) {
     const svg = root.querySelector('svg')!;
@@ -12,9 +13,7 @@
     const pulse = root.querySelector<SVGCircleElement>('[data-pulse]')!;
     const stateText = root.querySelector('[data-state]')!;
     const caption = root.querySelector('[data-caption]')!;
-    const listenBtn = root.querySelector<HTMLButtonElement>('[data-trace-listen]')!;
     const pluckBtn = root.querySelector<HTMLButtonElement>('[data-trace-pluck]')!;
-    listenBtn.disabled = false;
     pluckBtn.disabled = false;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     // Reference model (prototype-home.html ping()):
@@ -26,7 +25,8 @@
     const easeInCubic = (p: number) => p * p * p;
     const tri = (p: number) => p < .5 ? 2 * p : 2 - 2 * p;
     let amp = 0, start = -1, dragging = false, dragId = -1;
-    let listened = false, visible = true, frame = 0;
+    let visible = true, frame = 0;
+    let autoPlayed = false;
     const pathFor = (k: number) => `M2 56 C72 56 95 ${(56 - 31 * k).toFixed(2)} 126 56 S182 ${(56 + 30 * k).toFixed(2)} 258 56`;
     const rest = () => { wire.setAttribute('d', pathFor(0)); pulse.setAttribute('r', String(R0)); };
     const draw = (t: number) => {
@@ -58,28 +58,11 @@
       try {
         const { playTrace } = await import('../../lib/signal/runtime');
         await playTrace('73F2');
-        listened = true;
-        listenBtn.textContent = 'mute ●';
-        listenBtn.setAttribute('aria-pressed', 'true');
-        stateText.textContent = 'signal 73f2 · listening';
         caption.textContent = 'signal 73f2 / one gentle event';
       } catch { caption.textContent = 'sound could not start'; }
     };
-    listenBtn.addEventListener('click', async () => {
-      if (listened) {
-        const { muteTrace } = await import('../../lib/signal/runtime');
-        muteTrace();
-        listened = false;
-        listenBtn.textContent = 'listen ↗';
-        listenBtn.setAttribute('aria-pressed', 'false');
-        stateText.textContent = 'signal 73f2 · muted';
-        caption.textContent = 'signal 73f2 / sound off';
-        return;
-      }
-      await ping(.55);
-    });
     pluckBtn.addEventListener('click', () => {
-      if (!listened) { pluckVisual(.7); caption.textContent = 'signal 73f2 / silent pluck — listen first for sound'; return; }
+      if (!soundState().enabled) { pluckVisual(.7); caption.textContent = 'signal 73f2 / silent pluck — enable sound above'; return; }
       void ping();
     });
     svg.addEventListener('pointerdown', (event) => {
@@ -100,14 +83,20 @@
       dragging = false; dragId = -1;
       const k = Math.max(.35, amp);
       amp = 0; start = -1; rest();
-      if (listened) void ping(k); else pluckVisual(k);
+      if (soundState().enabled) void ping(k); else pluckVisual(k);
     };
     svg.addEventListener('pointerup', release);
     svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; amp = 0; start = -1; rest(); });
     const stopLoop = () => { if (frame) { cancelAnimationFrame(frame); frame = 0; } };
-    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; if (visible) kick(); else stopLoop(); }).observe(root);
+    const autoPluck = () => { if (visible && !autoPlayed && soundState().enabled && !document.hidden) { autoPlayed = true; void ping(.55); } };
+    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; if (visible) { kick(); autoPluck(); } else stopLoop(); }).observe(root);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (visible) kick(); });
     reduced.addEventListener?.('change', () => { amp = 0; start = -1; stopLoop(); rest(); });
+    subscribeSound(({enabled}) => {
+      stateText.textContent = enabled ? 'signal 73f2 · sound on' : 'signal 73f2 · muted';
+      caption.textContent = enabled ? 'signal 73f2 / pluck to hear' : 'signal 73f2 / sound off';
+      autoPluck();
+    });
     rest();
   }
 </script>

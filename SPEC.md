@@ -1,6 +1,6 @@
 # hey.himu.me — current specification
 
-Version 0.8.1. This document supersedes the historical design documents in
+Version 0.8.2. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
 
@@ -91,6 +91,7 @@ and planted notes. SVG export captures the current growth.
 - Body: voice-led maj7, add9, sus2, or min7 notes, with softened detuned voices.
 - Grain: ten complete Oddity sounds supplied by Himu; optional local replacement
   of up to 30 seconds. Three glitches, two melodies, and five tonal textures.
+  Afters replaces Jeju in both the instrument and Drawer.
 - Air: quiet seeded noise through high-pass and moving band-pass filters, a long
   envelope, and slow stereo motion.
 
@@ -166,3 +167,7 @@ audible through at least 85% of the settled render and have at least 1.5 times
 the pluck stem's RMS; this guards against exposing only clicks between textures.
 Canonical/Open Graph metadata, a generated social image, sitemap, and robots
 output are part of the static build.
+
+GitHub Actions publishes the verified `dist` artifact to GitHub Pages only on
+successful pushes to `main`. The deployment job depends on every build, audio,
+and browser check passing. The Pages custom domain is `hey.himu.me`.

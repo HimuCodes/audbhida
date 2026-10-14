@@ -58,15 +58,15 @@
       "sha256": "e16c9809c439c30e08ec1a63c2b9c197899bc487641fdd58f810bfdcc1e42555"
     },
     {
-      "id": "jeju",
-      "title": "Jeju at night",
-      "source": "tonal_textures/MO_DT_100_tonal_texture_jeju_at_night.wav",
-      "file": "/audio/oddity/jeju.mp3",
+      "id": "afters",
+      "title": "Afters",
+      "source": "tonal_textures/MO_DT_80_tonal_texture_afters_heavenly_D#maj.wav",
+      "file": "/audio/oddity/afters.mp3",
       "kind": "texture",
-      "seconds": 9.6,
-      "bytes": 116028,
-      "sourceSha256": "32d41eb676bef047ac7172ed98d8dd5956b4614ca3752a9596e2849f40b6edef",
-      "sha256": "60d0369703d92c0122ff43fb28c11ca6218ac48643f1e7b137da3e58f2959307"
+      "seconds": 12,
+      "bytes": 144867,
+      "sourceSha256": "a88b6b8cf8a9fc70889b2b9eab4e1fe8502d184daccc7c6d5c6d051df9f26f40",
+      "sha256": "11ae75cf360cb866ef746274654927493ef10680d2ccd9f8dcb9f63c4ea8a6f8"
     },
     {
       "id": "grain-freeze",

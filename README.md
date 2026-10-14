@@ -1,6 +1,6 @@
 # hey.himu.me
 
-Version 0.8.1. An Astro personal site with project-specific interfaces, notes,
+Version 0.8.2. An Astro personal site with project-specific interfaces, notes,
 a small archive, and Signal Field: a seeded audiovisual instrument whose
 musical events feed a persistent branching structure.
 
@@ -57,7 +57,7 @@ that blocks restoration displays one global resume action.
 Drawer recordings wait for an intentional Play action.
 
 The default palette contains ten **complete** Oddity sounds supplied by Himu:
-three glitches, two melodies, and five tonal textures, about 1.27 MB total.
+three glitches, two melodies, and five tonal textures, 1.30 MB total.
 Their duration and stereo image are preserved in 96 kbps MP3 delivery copies.
 There is no temporal chopping or granular re-slicing. Source hashes, duration,
 and provenance are in [public/audio/oddity/sources.json](public/audio/oddity/sources.json).
@@ -84,6 +84,15 @@ Visitors can replace Grain with a recording of up to 30 seconds; it stays in
 their tab. Seeded motif families repeat before answering with bounded changes
 to rhythm, interval, register, accents, or articulation. The sample choice and
 key adjustment are also deterministic.
+
+## Publish
+
+GitHub Actions runs the full verification suite on every push and pull request.
+A successful push to `main` uploads the verified `dist` directory and deploys
+it to GitHub Pages at `https://hey.himu.me`. Feature branches do not publish.
+The repository's Pages source must be GitHub Actions, with `hey.himu.me` as its
+custom domain. `public/CNAME` records the intended domain; the Pages setting
+controls the domain for Actions deployments.
 
 The homepage/Drawer photograph is supplied material. There are no invented
 notebook scans, project photographs, recording dates, or personal backstories.

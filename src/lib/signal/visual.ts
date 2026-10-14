@@ -2,6 +2,7 @@ import { createGarden, feedGarden, growthProgress, type GardenState } from './ga
 import { glyphGeometry } from './glyphs.ts';
 import type { SignalEvent } from './generator.ts';
 import type { SignalState } from './store.ts';
+import { branchCurve } from './curves.ts';
 
 const ink = '#171714';
 const tone = (layer: string) => layer === 'body' ? '#81736e' : layer === 'grain' ? '#6b8a70' : ink;
@@ -15,8 +16,8 @@ const f = (n: number) => n.toFixed(2);
 export function gardenSVG(garden: GardenState, at = Infinity): string {
   const segments = garden.nodes.slice(1).map(node => {
     const p = growthProgress(node, at); if (!p) return '';
-    const parent = garden.nodes[node.parent!], x = parent.x + (node.x - parent.x) * p, y = parent.y + (node.y - parent.y) * p;
-    return `<path d="M${f(parent.x)} ${f(parent.y)}L${f(x)} ${f(y)}" stroke="${tone(node.layer)}" stroke-width="${f(node.thickness)}"/>`;
+    const curve = branchCurve(garden.nodes[node.parent!], node, p);
+    return `<path d="M${f(curve.start.x)} ${f(curve.start.y)}C${f(curve.c1.x)} ${f(curve.c1.y)} ${f(curve.c2.x)} ${f(curve.c2.y)} ${f(curve.end.x)} ${f(curve.end.y)}" stroke="${tone(node.layer)}" stroke-width="${f(node.thickness)}"/>`;
   }).join('');
   const leaves = garden.leaves.filter(leaf => leaf.born <= at).map(leaf => {
     const node = garden.nodes[leaf.node], x = node.x + Math.cos(leaf.angle) * leaf.length, y = node.y + Math.sin(leaf.angle) * leaf.length;
@@ -46,12 +47,13 @@ export function drawGarden(canvas: HTMLCanvasElement, garden: GardenState, at: n
   garden.nodes.forEach((node, index) => {
     if (node.parent === null) return;
     const progress = growthProgress(node, at, reduced); if (!progress) return;
-    const from = garden.nodes[node.parent], a = point(from.x, from.y, width, height);
-    const b = point(from.x + (node.x - from.x) * progress, from.y + (node.y - from.y) * progress, width, height);
+    const curve = branchCurve(garden.nodes[node.parent], node, progress);
+    const a = point(curve.start.x, curve.start.y, width, height), b = point(curve.end.x, curve.end.y, width, height);
+    const c1 = point(curve.c1.x, curve.c1.y, width, height), c2 = point(curve.c2.x, curve.c2.y, width, height);
     ctx.strokeStyle = selectedEvent === node.eventId ? '#315bd6' : tone(node.layer);
     ctx.globalAlpha = node.trunk ? .7 : .78;
     ctx.lineWidth = Math.max(.65, node.thickness * (width < 600 ? .65 : .8));
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, b.x, b.y); ctx.stroke();
     if (!node.children && progress === 1) {
       ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(b.x, b.y, node.trunk ? 2.4 : 1.7, 0, Math.PI * 2); ctx.fill();
     }

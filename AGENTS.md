@@ -281,27 +281,14 @@ If yes, simplify or replace it.
 
 ---
 
-## v0.3 design lock
+## Current implementation contract
 
-Before implementing public UI, read:
-- `HOMEPAGE_WIREFRAME.md`;
-- `SIGNAL_INTERFACE.md`;
-- `GLYPH_SYSTEM.md`;
-- `COMPONENT_MAP_v0.3.md`;
-- `TOKENS.css`.
+Before changing public UI or the signal engine, read [SPEC.md](SPEC.md) and [TOKENS.css](TOKENS.css). SPEC.md supersedes the historical v0.1–v0.6 design documents in docs/archive/.
 
-The signature identity is now defined as **Signal Field**:
-- low entropy = procedural score / engineered structure;
-- high entropy = the same score becoming organic;
-- custom Himu glyphs are the shared visual vocabulary;
-- `/signal` is the concentrated generative instrument;
-- homepage only exposes a restrained trace and one small transmission.
+Signal Field uses persistent, event-fed growth. Low entropy produces engineered branching; high entropy changes the environment for future organic growth. Existing branches survive phrase changes. Musical mutation, density, and memory remain independent of visual entropy. Custom Himu glyphs are instrumentation at growth nodes.
 
-Do not introduce a new visual metaphor unless it fits this system.
-Do not use generic library icons inside the generated score.
-Do not use a component-library hero, floating dock, bento template, aurora background, or generic 3D card.
-Do not autoplay sound.
+Sound consent is shared for the current browser tab. One global enable/mute control governs all components. After consent, the visible instrument plays automatically; the trace and Drawer clip can sound without separate consent clicks. Keep one audible owner at a time and stop playback on hidden tabs.
 
-`/lab` means **I made this**.
-`/drawer` means **I kept this**.
-Preserve that distinction.
+The homepage exposes one restrained trace and one static Signal specimen. /lab means “I made this”; /drawer means “I kept this”. Preserve that distinction.
+
+Commit each completed, verified unit as you work, as requested by Himu. Keep unrelated working-tree changes out of those commits.

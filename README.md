@@ -1,120 +1,66 @@
-# Himu Signal Garden — Portfolio Direction
+# hey.himu.me
 
-Status: **working design brief / v0.1**
+Version 0.7.0. An Astro personal site with project-specific interfaces, notes,
+a small archive, and Signal Field: a seeded audiovisual instrument whose
+musical events feed a persistent branching structure.
 
-## Core idea
+Read [SPEC.md](SPEC.md) for the current design and implementation contract and
+[AGENTS.md](AGENTS.md) for contributor rules. Earlier briefs live in
+[docs/archive](docs/archive); preserved runnable prototypes live only in
+`public/archive`.
 
-`hey.himu.me` should feel less like a portfolio and more like a small, inhabited corner of the internet.
+## Run
 
-The internal concept is **Himu's Signal Garden**.
+Use the Node version in `.node-version` and the pnpm version in `package.json`.
 
-This is not a literal radio website and not a floral theme. It is a design system built from two forces:
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm verify
+```
 
-- **Signal** — engineering, electronics, precision, systems, telemetry, code, frequency, structure.
-- **Garden** — music, writing, photography, growth, accidents, unfinished work, emotion, texture, entropy.
+`verify` runs Astro check, the Node test suite, a production build, and static
+page/link/metadata verification. CI runs this command and the browser checks.
 
-The site is a receiver for things Himu is doing and thinking. Projects, notes, tracks, experiments, photos, unfinished fragments, and curiosities appear as **transmissions**.
+```sh
+pnpm exec playwright install chromium
+pnpm test:browser
+```
 
-The visitor should initially encounter a calm, extremely readable personal homepage. Curiosity reveals the stranger layers.
+The browser check starts its own local Astro server. Set `BROWSER_PATH` to an
+installed browser executable when needed, or `PREVIEW_URL` to use an existing
+**development** server. Screenshots and results go into ignored `.verification/`.
+It covers sound consent, consent across navigation, global mute, keyboard
+planting, pause, growth, exports, mobile, reduced motion, no-JS pages, and an
+offline render of the actual Web Audio graph.
 
-## Experience ratio
+On Windows, `powershell -File scripts/local.ps1 -Action verify` also works with
+the Codex bundled Node runtime if the active nvm shim is unavailable.
 
-The target balance is:
+## Sound and material
 
-- **60% quiet personal internet** — simple, textual, warm, human, current.
-- **25% tiny interactive artifacts** — each project or thought can have its own small interface.
-- **15% generative signal system** — the technically ambitious, memorable interaction.
+Sound starts off for a fresh browser tab. Enable it once at the top of any
+page; the setting carries across navigation in that tab. The visible instrument
+then plays automatically. The same global control mutes everything. A browser
+that blocks restoration displays one global resume action.
 
-The 15% should be concentrated, not sprayed everywhere. It should create one or two "how is this website doing that?" moments.
+The four default grains total about 110 KB and load after consent. They were
+prepared from the sound folder supplied by Himu, containing royalty-free
+Floral / bespoke material and his own sounds. Exact excerpt provenance is in
+[public/audio/sources.json](public/audio/sources.json). To prepare them again:
 
-## Product thesis
+```sh
+python scripts/prepare-samples.py "path/to/bespoke - Floral v.1"
+```
 
-> Do not design Himu. Document Himu.
+This offline script needs numpy. There is no Python dependency in the website.
+Visitors can replace Grain with a local recording; it stays in their tab.
 
-The website should not attempt to permanently define a personal brand. It should accumulate evidence of a person who makes things.
+The homepage/Drawer photograph is supplied material. There are no invented
+notebook scans, project photographs, recording dates, or personal backstories.
+Additional personal scraps can be added as Markdown entries in `src/content/drawer`.
 
-## Internal thesis
-
-> Himu is interested in systems that turn one thing into another: light into information, information into motion, electricity into sound, thoughts into words, randomness into patterns. The website is another such system.
-
-## What the visitor should feel
-
-First 10 seconds:
-
-> This is calm. This feels personal.
-
-After 30 seconds:
-
-> There are interesting little things everywhere.
-
-After 2 minutes:
-
-> Wait — this whole site is connected.
-
-After 5 minutes:
-
-> I found something I probably was not supposed to find.
-
-## Reference principles
-
-### Yuvich
-One memorable technical object can define the whole website. The black hole is not decoration; it demonstrates the author's interests.
-
-### Farza
-Personality can be the interface. Simple writing can carry more identity than elaborate visual design.
-
-### Shwn
-Tiny interfaces and micro-interactions can function as portfolio pieces themselves.
-
-### Yash Bhardwaj
-A personal website can combine current work, projects, writing, listening, and biography without behaving like a traditional portfolio.
-
-### ½8 / seq.halfof8.com
-A generative audio/visual experiment can be a self-contained object that visitors play rather than merely watch.
-
-## Non-goals
-
-This site should **not** become:
-
-- an Awwwards-style scroll animation reel;
-- a fake operating system;
-- a radio UI pasted over normal cards;
-- a wall of gradient blobs;
-- a cyberpunk terminal;
-- a giant WebGL demo with text attached;
-- a portfolio where every project uses the same card;
-- a résumé with better typography;
-- an always-on soundtrack;
-- a site that requires explanation before it becomes usable.
-
-## Pages / places
-
-The site can remain small:
-
-- `/` — **home / transmissions**
-- `/made` — selected finished work and useful project index
-- `/notes` — writing and research rabbit holes
-- `/sound` — tracks, patches, loops, sonic experiments
-- `/drawer` — photos, scraps, unfinished work, tiny files, experiments
-- `/signal` — the concentrated generative audio/visual instrument
-- clicking `himu` — compact personal/about layer
-
-These can cross-link heavily. They should not feel like isolated departments.
-
-## The strongest rule
-
-**Curiosity should be rewarded more than scrolling.**
-
-
-## v0.3 design package
-
-The concept is now translated into implementable artifacts:
-- `HOMEPAGE_WIREFRAME.md` — homepage sequence and behavior;
-- `SIGNAL_INTERFACE.md` — full `/signal` product/interaction specification;
-- `GLYPH_SYSTEM.md` — custom visual alphabet;
-- `COMPONENT_MAP_v0.3.md` — what remains custom vs what can borrow primitives;
-- `TOKENS.css` — initial visual/motion tokens;
-- `BUILD_SEQUENCE_v0.3.md` — implementation order;
-- `prototype-home.html` — static/interactive homepage direction preview;
-- `prototype-signal.html` — functional Signal Field concept prototype;
-- `signal-glyphs.svg` — first-pass glyph sheet.
+Inter and IBM Plex Mono are bundled locally. Their licenses are in
+`public/licenses`. `pnpm social` regenerates the 1200×630 social image from the
+same Signal event stream. Set `SITE_URL` at build time for a different canonical
+origin; the default is `https://hey.himu.me`.

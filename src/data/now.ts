@@ -2,6 +2,5 @@
 export const now = [
   ['learning', 'embedded rust'],
   ['making', 'small generative loops'],
-  ['listening', 'something on repeat'],
   ['thinking', 'mystery might be a feature'],
 ];

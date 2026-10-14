@@ -1,6 +1,6 @@
 <div class="trace" data-trace>
-  <svg viewBox="0 0 260 110" data-wire-svg aria-hidden="true"><path data-wire d="M2 56 C72 56 95 56 126 56 S182 56 258 56" fill="none" stroke="currentColor" stroke-width="1.2"/><circle data-pulse cx="126" cy="56" r="4" fill="#315bd6"/><text x="2" y="100" class="state" data-state>73.42 hz · muted</text></svg>
-  <div class="meta" data-caption>73.42 hz / sound off</div>
+  <svg viewBox="0 0 260 110" data-wire-svg aria-hidden="true"><path data-wire d="M2 56 C72 56 95 56 126 56 S182 56 258 56" fill="none" stroke="currentColor" stroke-width="1.2"/><circle data-pulse cx="126" cy="56" r="4" fill="#315bd6"/><text x="2" y="100" class="state" data-state>signal 73f2 · muted</text></svg>
+  <div class="meta" data-caption>signal 73f2 / sound off</div>
   <div class="cluster"><button class="quiet-button" data-trace-listen disabled aria-pressed="false">listen ↗</button><button class="quiet-button" data-trace-pluck disabled>pluck</button><a class="meta" href="/signal/" aria-label="Open Signal Field instrument">explore →</a></div>
   <noscript><p class="meta">a quiet signal</p></noscript>
 </div>
@@ -61,8 +61,8 @@
         listened = true;
         listenBtn.textContent = 'mute ●';
         listenBtn.setAttribute('aria-pressed', 'true');
-        stateText.textContent = '73.42 hz · listening';
-        caption.textContent = '73.42 hz / one gentle event';
+        stateText.textContent = 'signal 73f2 · listening';
+        caption.textContent = 'signal 73f2 / one gentle event';
       } catch { caption.textContent = 'sound could not start'; }
     };
     listenBtn.addEventListener('click', async () => {
@@ -72,14 +72,14 @@
         listened = false;
         listenBtn.textContent = 'listen ↗';
         listenBtn.setAttribute('aria-pressed', 'false');
-        stateText.textContent = '73.42 hz · muted';
-        caption.textContent = '73.42 hz / sound off';
+        stateText.textContent = 'signal 73f2 · muted';
+        caption.textContent = 'signal 73f2 / sound off';
         return;
       }
       await ping(.55);
     });
     pluckBtn.addEventListener('click', () => {
-      if (!listened) { pluckVisual(.7); caption.textContent = '73.42 hz / silent pluck — listen first for sound'; return; }
+      if (!listened) { pluckVisual(.7); caption.textContent = 'signal 73f2 / silent pluck — listen first for sound'; return; }
       void ping();
     });
     svg.addEventListener('pointerdown', (event) => {

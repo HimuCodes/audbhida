@@ -13,3 +13,5 @@ export function random(seed: string): () => number {
   };
 }
 export const normalizeSeed = (value: string | null) => /^[a-f\d]{4}$/i.test(value ?? '') ? value!.toUpperCase() : '73F2';
+/** Child streams are addressed, never advanced by another subsystem. */
+export const stream = (seed: string, domain: string, address: string | number = '') => random(`${seed}:${domain}:${address}`);

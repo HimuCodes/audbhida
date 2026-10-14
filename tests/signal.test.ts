@@ -18,14 +18,14 @@ test('a share seed reconstructs the same musical and visual events',()=>{
 });
 test('three minutes of clock scheduling stays on the musical grid without duplicates',()=>{
   const state=initialState('73F2');let now=0;
-  const scheduled:{id:string;at:number}[]=[];
-  const clock=new SignalClock(state,()=>now,(event,at)=>scheduled.push({id:event.id,at}));
+  const scheduled:{id:string;at:number;offset:number}[]=[];
+  const clock=new SignalClock(state,()=>now,(event,at)=>scheduled.push({id:event.id,at,offset:event.microtiming??0}));
   clock.start();
   for(now=.025;now<180;now+=.025)clock.tick();
   assert.ok(scheduled.length>80);assert.ok(scheduled.length<500);
   const keys=scheduled.map(event=>`${event.id}@${event.at.toFixed(5)}`);
   assert.equal(new Set(keys).size,keys.length);
-  for(const event of scheduled){const step=(event.at-.12)/clock.stepDuration;assert.ok(Math.abs(step-Math.round(step))<.000001);}
+  for(const event of scheduled){const step=(event.at-event.offset-.12)/clock.stepDuration;assert.ok(Math.abs(step-Math.round(step))<.000001);}
   clock.stop();
 });
 test('hold repeats a phrase while the playhead keeps advancing',()=>{
@@ -61,26 +61,19 @@ test('control output has a dead zone and independent directional axes',()=>{
   assert.equal(trackingOutput(50,50),'HOLD');assert.equal(trackingOutput(72,35),'RIGHT + UP');
   assert.equal(trackingOutput(20,80),'LEFT + DOWN');assert.equal(trackingOutput(50,20),'UP');
 });
-test('growth thickens the garden and re-rolls harmony, but never the melody',()=>{
+test('growth never rewrites the composition',()=>{
   const seed='73F2';
   const bare=generatePhrase({...initialState(seed),growth:0},3);
   assert.ok(bare.every(e=>!('flower' in e)));
   const g1=generatePhrase({...initialState(seed),growth:1},3);
   const g4=generatePhrase({...initialState(seed),growth:4},3);
   assert.deepEqual(generatePhrase({...initialState(seed),growth:4},3),g4);
-  const blooms=(phrase:typeof bare)=>phrase.filter(e=>e.flower==='bloom').length;
-  // visible steps: roughly a quarter of pulses at growth 1, most of them at 4
-  assert.ok(blooms(g1)>=2,`growth 1 too sparse: ${blooms(g1)}`);
-  assert.ok(blooms(g4)>blooms(g1)*2,`growth 4 not much fuller: ${blooms(g4)} vs ${blooms(g1)}`);
-  assert.ok(g4.some(e=>e.flower==='sprout'));
-  assert.ok(g1.every(e=>e.flower!=='sprout'));
+  assert.deepEqual(g1,bare);
+  assert.deepEqual(g4,bare);
   // the melody is the identity of a seed and must survive any growth
   const melody=(phrase:typeof bare)=>phrase.filter(e=>e.layer==='pulse'&&!e.plant).map(e=>[e.step,e.midi,e.velocity]);
   assert.deepEqual(melody(g1),melody(bare));
   assert.deepEqual(melody(g4),melody(bare));
-  // harmony does move, otherwise growing is visually inert
-  const harmony=(phrase:typeof bare)=>phrase.filter(e=>e.layer==='body').map(e=>e.midi);
-  assert.notDeepEqual(harmony(g4),harmony(bare));
 });
 test('bloom and sprout morph without changing vocabulary or NaNs',()=>{
   for(const glyph of ['bloom','sprout'] as const){

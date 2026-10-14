@@ -6,5 +6,5 @@ export interface SignalState {
   playing: boolean; audioEnabled: boolean; held: boolean; activeLayers: Record<Layer, boolean>;
 }
 export function initialState(seed = '73F2'): SignalState {
-  return { seed, bpm: 72 + hash(seed) % 21, entropy: .31, density: 3, mutation: 2, memory: 5, growth: 0, playing: true, audioEnabled: false, held: false, activeLayers: { pulse: true, body: true, grain: false, air: true } };
+  return { seed, bpm: 72 + hash(seed) % 21, entropy: .31, density: 3, mutation: 2, memory: 5, growth: 0, playing: true, audioEnabled: false, held: false, activeLayers: { pulse: true, body: true, grain: true, air: true } };
 }

@@ -93,12 +93,11 @@ class AudioEngine {
   async enable(context?: AudioContext) {
     this.prepare(context);
     await this.context!.resume();
+    this.renderer!.unmute();
     this.loading ??= Promise.all(grainFiles.map(async file => {
       const response = await fetch(file); if (!response.ok) throw new Error('Sample unavailable');
       return this.context!.decodeAudioData(await response.arrayBuffer());
     })).then(bank => this.renderer!.setBank(bank)).catch(() => { /* physical fallback remains playable */ });
-    await this.loading;
-    this.renderer!.unmute();
   }
   mute() { this.renderer?.mute(); }
   cancel(layer?: string) { this.renderer?.cancel(layer); }

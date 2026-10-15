@@ -1,22 +1,24 @@
 # himu.me — current specification (staging: hey.himu.me)
 
-Version 0.8.3. This document supersedes the historical design documents in
+Version 0.9.0. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
 
 `HimuCodes/audbhida` will become the single canonical `himu.me` at v1;
 `hey.himu.me` is staging. `HimuCodes/himu.design` supplies legacy content and
 identity, and the older `HimuCodes/himu.me` supplies historical writing.
-The current staging origin and deployment remain unchanged. The v0.8.3 phase
-adds source/route inventories, shared identity/link data, and content schemas;
-it does not migrate content, redesign pages, or alter Signal.
+The current staging origin and deployment remain unchanged. v0.9 consolidates
+canonical content on the merged v0.8.3 foundation. The committed repository-safe
+[00A registry](docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md) supplies
+factual/editorial authority; its uncertainty labels remain in force. No v0.9.5
+Signal transition, infrastructure, redirects or domain cutover belongs here.
 
 The internal records are [SOURCE_MAP](docs/SOURCE_MAP.md),
 [CONTENT_INVENTORY](docs/CONTENT_INVENTORY.md), [ROUTE_MIGRATION](docs/ROUTE_MIGRATION.md),
 and [CONTENT_SCHEMAS](docs/CONTENT_SCHEMAS.md). Supplied writing is preserved
 verbatim in Git-ignored `local-sources/writing/`, outside the web root and content
 collections. Release verification checks inventory hashes and rejects writing
-copies in public/build output; Vite denies development-server access to
+raw copies in public/build output; Vite denies development-server access to
 `local-sources/`. There is no post-build source cleanup.
 
 ## Site
@@ -32,11 +34,33 @@ Signal appears as a small trace and one static Lab specimen. The full
 instrument belongs at `/signal`. Navigation and useful content work without
 JavaScript.
 
-`/made` contains finished work. `/lab` contains experiments that visitors can
-try, currently Signal Field and rhythm spacing. `/drawer` contains kept
-material, currently a real photograph, two complete Oddity sounds, and earlier
-website states. Old site versions are grouped below the scraps. Avoid adding
-fictional material to reach a content count.
+`/made` contains five primary systems: CableScope, Nirvanagni, LoRaPwn, Ginti,
+and Slipper Zero. The original Ginti terminal and Nirvanagni tracker remain.
+Three quieter side quests link to verified no-HAL STM32, Privacy Pi and
+Especially Safe material. Metrics retain their source and workload context;
+unconfirmed CableScope results and Nirvanagni claims remain excluded.
+
+`/sound` places the two known 2025 releases and five explicitly mapped tracks
+above the workbench: two Oddity fragments and the existing 73F2 instrument.
+Real covers and audio retain their legacy paths and bytes. A short Auralis →
+Signal Field lineage contains no private source or sample.
+
+`/notes` keeps Mystery and Repetition unchanged, adds the older original Why
+I Build Weird Things essay unchanged, and publishes twelve priority poems.
+Published poem wrappers are separate from the 23 untouched local originals;
+raw-body rendering preserves spelling, punctuation, spacing and line breaks,
+including terminal blank lines. Poems have no invented dates or descriptions.
+RSS includes all fifteen entries, with publication dates only for the three
+dated prose entries. The two ambiguous fragments and nine other originals
+remain held; the approved display title is “You're okay, take your time.”
+
+`/about` uses seven short canonical paragraphs and restrained links.
+`/lab` contains experiments that visitors can try, currently Signal Field and
+rhythm spacing. `/drawer` contains kept material: the bench photograph, two
+complete Oddity sounds, the real startup source and benchmark/UI screenshots,
+and two legacy flower photographs. Captions do not invent dates or backstories.
+Four earlier website artifacts are explicitly grouped in a secondary archive.
+Home keeps its two featured project artifacts and existing visual rhythm.
 
 Project artifact names are registered in `src/data/artifacts.ts`, with a
 matching component in `src/components/artifacts/registry.ts`. Content schema
@@ -47,7 +71,7 @@ validation rejects unregistered artifacts.
 A fresh tab starts with sound off. One global enable/mute control grants
 consent for that tab's visit. After consent, the visible instrument starts
 automatically, and the trace plays a gentle event and responds to plucking.
-Drawer clips wait for Play; they never start simply by entering the viewport.
+Sound tracks and Drawer clips wait for Play; they never start simply by entering the viewport.
 Components do not require separate sound-consent controls.
 Only one source owns playback at a time.
 
@@ -182,6 +206,14 @@ audible through at least 85% of the settled render and have at least 1.5 times
 the pluck stem's RMS; this guards against exposing only clicks between textures.
 Canonical/Open Graph metadata, a generated social image, sitemap, and robots
 output are part of the static build.
+
+Content checks verify all five project routes, twelve exact poem bodies in the
+browser, selected media hashes and paths, no private/substitute repository
+links, intentional undated RSS, mobile layouts and single-owner opt-in track
+playback. A normalized source-hash fixture guards Signal against changes from
+merged v0.8.3. `scripts/capture-content.mjs before|after` captures Home, Made,
+Sound, Notes, Drawer, About and Signal at desktop/mobile sizes in ignored
+`.verification/content-v09/`; Home and Signal must remain visually equivalent.
 
 GitHub Actions publishes the verified `dist` artifact to GitHub Pages only on
 successful pushes to `main`. The deployment job depends on every build, audio,

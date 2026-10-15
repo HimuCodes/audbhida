@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -24,8 +24,35 @@ try {
     assert.ok([403, 404].includes((await fetch(origin + route)).status), `unpublished source is unavailable: ${route}`);
   }
   browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}) });
+  const errors = [];
+  const music = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  music.on('pageerror', error => errors.push(error.message));
+  const musicRequests = [];
+  music.on('request', request => musicRequests.push(request.url()));
+  await music.goto(`${origin}/sound/`);
+  await music.waitForSelector('[data-sound-toggle]:enabled');
+  assert.equal(await music.locator('.releases audio').count(), 5, 'five verified tracks');
+  assert.ok(!musicRequests.some(url => /\.(mp3|wav)(?:[?#]|$)/.test(url)), 'no recordings fetched before consent or Play');
+  const firstTrack = music.locator('.releases audio').first(), secondTrack = music.locator('.releases audio').nth(1);
+  await firstTrack.evaluate(audio => audio.play());
+  await music.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
+  assert.ok(await firstTrack.evaluate(audio => !audio.paused));
+  await secondTrack.evaluate(audio => audio.play());
+  assert.ok(await firstTrack.evaluate(audio => audio.paused), 'only one recording owns playback');
+  assert.ok(await secondTrack.evaluate(audio => !audio.paused));
+  await music.locator('[data-sound-toggle]').click();
+  assert.ok(await secondTrack.evaluate(audio => audio.paused), 'global mute stops the track');
+  await secondTrack.evaluate(audio => audio.play());
+  await music.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
+  // Headless Chromium keeps pages visible; exercise the real hidden-state listener.
+  await music.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await music.waitForFunction(() => [...document.querySelectorAll('audio')].every(audio => audio.paused));
+  await music.close();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const errors = [], requests = [];
+  const requests = [];
   page.on('pageerror', error => errors.push(error.message)); page.on('request', request => requests.push(request.url()));
   await page.goto(`${origin}/signal/`);
   await page.waitForSelector('[data-instrument].js-ready');
@@ -92,16 +119,25 @@ try {
   assert.equal(await pulses.inputValue(), '6');
   assert.equal(await reduced.locator('[data-dots] circle[r="5"]').count(), 6);
   const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  for (const route of ['/', '/signal/', '/lab/', '/lab/rhythm/', '/drawer/']) {
+  for (const route of ['/', '/made/', '/sound/', '/notes/', '/about/', '/signal/', '/lab/', '/lab/rhythm/', '/drawer/', '/made/cablescope/', '/made/nirvanagni/', '/made/lorapwn/', '/made/ginti/', '/made/slipper-zero/', '/notes/why-i-build-weird-things/']) {
     await plain.goto(origin + route); assert.ok(await plain.locator('h1').isVisible());
     assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow at ${route}`);
+  }
+  const writing = JSON.parse(await readFile('src/data/writing-sources.json', 'utf8'));
+  for (const record of writing.filter(item => item.kind === 'poem')) {
+    await plain.goto(`${origin}/notes/${record.id}/`);
+    const source = await readFile(record.file, 'utf8');
+    const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+    assert.equal(await plain.locator('.poem-text').textContent(), body, `poem text and whitespace preserved: ${record.id}`);
+    assert.ok(!await plain.locator('time').count(), 'no invented poem date');
+    assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'poem has no mobile overflow');
   }
   await plain.goto(origin + '/notes/repetition/');
   assert.ok(await plain.locator('.prose').evaluate(element=>parseFloat(getComputedStyle(element).lineHeight)/parseFloat(getComputedStyle(element).fontSize)>1.65));
   await plain.goto(origin); await plain.screenshot({ path: '.verification/home-no-js.png', fullPage: true });
   assert.deepEqual(errors, []);
   if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')), 'production requests use built assets');
-  const report = { mode, checks: ['unpublished source URLs inaccessible', 'no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'global mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
+  const report = { mode, checks: ['unpublished source URLs inaccessible', 'five manual tracks / one audible owner / global mute / hidden-tab pause', 'exact undated poem rendering', 'no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'global mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
   await writeFile(`.verification/browser-${mode}.json`, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser?.close(); server?.kill(); }

@@ -2,4 +2,8 @@
 // The build origin remains hey.himu.me until the canonical release.
 export const links = {
   home: { href: 'https://himu.me', label: 'himu.me' },
+  github: { href: 'https://github.com/HimuCodes', label: 'GitHub' },
+  linkedin: { href: 'https://www.linkedin.com/in/himanshutiwari17/', label: 'LinkedIn' },
+  resume: { href: 'https://links.himu.me/resume.pdf', label: 'résumé' },
+  soundcloud: { href: 'https://soundcloud.com/himumusic', label: 'SoundCloud' },
 } as const;

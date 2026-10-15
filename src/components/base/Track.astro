@@ -1,0 +1,8 @@
+---
+interface Props { title: string; src: string; }
+const {title,src}=Astro.props;
+---
+<div class="track"><h3>{title}</h3><audio controls data-sound-clip data-track preload="none" src={src} aria-label={`Play ${title}`}>Your browser can <a href={src}>open this recording</a>.</audio></div>
+<style>
+  .track{padding:20px 0;border-top:1px solid var(--hairline)}.track h3{font-family:var(--font-sans);font-size:1rem;letter-spacing:-.015em;margin:0 0 14px}.track audio{display:block;width:100%;max-width:430px;height:40px}
+</style>

@@ -1,22 +1,23 @@
-# Content schemas / v0.8.3
+# Content schemas / v0.9.0
 
 The collections in `src/content.config.ts` use `src/data/content-schemas.ts`.
-No new content is imported by these schemas. Markdown bodies remain the source
+Schemas validate the selected canonical content. Markdown bodies remain the source
 text; metadata does not authorize publication or assert a paper was published.
 
 | Collection | Required | Optional / defaults |
 | --- | --- | --- |
 | projects | title, description (summary), year, status | date; type: system/tool/research/experiment; links: []; tags: []; source URL; DOI identifier; registered artifact |
 | notes | title | date; description; kind: fragment/note/essay/poem (default fragment) |
-| sound | title, description | year; date; local cover/preview; public links: []; relationship: signal/auralis |
-| drawer | title, href, description | date; kind: file/image/audio (default file); alt required for images |
+| sound | title, description | year; date; local cover/preview; public links: []; relationship: signal/auralis; releaseId |
+| drawer | title, href, description | date; kind: file/image/audio (default file); alt required for images; archive: false |
 | transmissions | date, href, label | unchanged |
 
 Sound has two branches: `kind: generated` requires a seed, while release, track,
 sketch, and recording do not. Existing seed-only entries default to generated.
-Only generated entries mount the existing instrument; release/player design
-belongs to the content phase. Optional year/date permits genuinely unknown
-recording metadata. No guessed timestamps are inserted.
+Only generated entries mount the existing instrument. Releases group tracks by
+explicit `releaseId`; an absent ID represents the selected standalone single.
+The five mappings are source-backed, not inferred by title. Optional year/date
+permits genuinely unknown recording metadata. No guessed timestamps are inserted.
 
 Dates use real `YYYY-MM-DD` calendar dates. Project years are integer years.
 Public links use `{ label, href }` with HTTP(S) URLs. `source` holds an optional
@@ -31,14 +32,23 @@ artifact caption. Registered artifact validation remains in force. Tags are
 retained for projects because the existing Made UI uses them; other collections
 do not gain speculative tag systems.
 
-Undated notes and Drawer entries sort after dated entries. Notes omit missing
-dates from their metadata and RSS omits unknown publication dates and summaries.
-Poems share `/notes/`; no new top-level route exists. This phase does not choose
-poem layout or transform line breaks. Original supplied files are not parsed
-into the collections. They live in Git-ignored `local-sources/writing/`, outside
+Drawer's explicit `archive` flag separates retained website history from kept
+source files/images/audio; `kind: file` alone does not make an item historical.
+
+Undated notes and Drawer entries sort after dated entries. Notes use title as a
+stable tie-breaker and omit missing dates from their metadata. RSS omits unknown
+publication dates and summaries.
+Poems share `/notes/`; no new top-level route exists. Twelve approved wrappers
+have `kind: poem`, a separate display title, and no date or invented summary.
+The page renders their raw source body as escaped text with `white-space: pre-wrap`,
+avoiding Markdown paragraph/line transformations and the content
+loader's terminal-whitespace trimming. Original supplied files are not parsed
+into collections. They live in Git-ignored `local-sources/writing/`, outside
 Astro's public directory, and retain their original bytes and relative filenames.
+`writing-sources.json` and source/browser checks verify exact body preservation.
+RSS includes all fifteen notes, with `pubDate` only on the three dated prose entries.
 
 Shared public copy is limited to genuinely repeated values in `identity.ts` and
-the repeated canonical-home destination in `links.ts`. Career copy, aliases,
-social destinations, and the permanent résumé URL remain in SOURCE_MAP until
-there is a public consumer for them. `now.ts` is still manually curated.
+canonical destinations in `links.ts`, now consumed by About and Sound as well
+as Home. Career prose remains in About and the canonical registry rather than
+becoming a speculative data model. `now.ts` is still manually curated.

@@ -1,0 +1,106 @@
+[
+  {
+    "file": "public/images/music/me-and-j.webp",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/images/music/me-and-j.webp",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "9e7d35f676d0da4e6332507a7341223114e102d5",
+    "sha256": "c2a25b883548ee69a4710413078f708cf24f46656c3969a6a16c092dc16bb721",
+    "bytes": 39148
+  },
+  {
+    "file": "public/images/music/avasab.webp",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/images/music/avasab.webp",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "d476fa6a6a2e4ea5c0fbd48efc6b94a3bceeac65",
+    "sha256": "9ddf6c3e7961a5d3568a3eda7783eb75fb465c043425aa6d8f8c12d66ba2dec0",
+    "bytes": 40326
+  },
+  {
+    "file": "public/songs/unfinished-reverie.mp3",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/songs/unfinished-reverie.mp3",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "e3cc56e6b39a99b3a4fb80c88bcc74f3d661280a",
+    "sha256": "5413e591dd940f874fd97849673744bc6bad7c34a701f67e4f1f1c6fa4b404cb",
+    "bytes": 7391149
+  },
+  {
+    "file": "public/songs/see-you-at-the-equator.mp3",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/songs/see-you-at-the-equator.mp3",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "e0b9943bcaff49fef083890426157e7fb7785a62",
+    "sha256": "d25305557e47ef1b15ae6bde9e3eef7e97f9933beda8f17e08aa2f33bc8719cb",
+    "bytes": 7338477
+  },
+  {
+    "file": "public/songs/tears-in-rain.mp3",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/songs/tears-in-rain.mp3",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "a9aae9659fe745fc113d55be1b5ec87868310df9",
+    "sha256": "00820518548290c7a8dcabc76ff6a7a50a74b3ce354c4ccd8a5ade35cb4391fe",
+    "bytes": 2804427
+  },
+  {
+    "file": "public/songs/233.mp3",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/songs/233.mp3",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "f6e755ad2440db5e9e240663eb8d9b156b07dd87",
+    "sha256": "973b32f81404c73425a40c280ac93280ef53d8a60251941aeabdef0cf8207e10",
+    "bytes": 5712593
+  },
+  {
+    "file": "public/songs/found-your-peace.mp3",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/songs/found-your-peace.mp3",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "f5371dfeddbafa9b0667a6a5cb2d41f119096329",
+    "sha256": "f58fd6192109e36b0ea6e412d55da11ba73875dccd52158c2d84cf2161d454ab",
+    "bytes": 4968993
+  },
+  {
+    "file": "public/photos/photo-01.jpg",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/photos/photo-01.jpg",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "3363e41efb69b730bb3c9ad3f4a4c9ce504852dc",
+    "sha256": "00f81ef1979da8c653e945b49a637d9f79e427cc4ba9a7db7f6e1949762c1194",
+    "bytes": 69995
+  },
+  {
+    "file": "public/photos/photo-03.jpg",
+    "sourceRepo": "HimuCodes/himu.design",
+    "sourcePath": "public/photos/photo-03.jpg",
+    "revision": "55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82",
+    "blobSha": "2a47eee42292ac825c88cc2621e446937fbf16f5",
+    "sha256": "f19365f379453204db55c06a2a0b4d29d6205dc6a33285b3f51eda3f684de9df",
+    "bytes": 110560
+  },
+  {
+    "file": "public/artifacts/ginti-benchmark.png",
+    "source": "https://github.com/user-attachments/assets/5c93197e-228f-43da-8540-60d5bafbf4fa",
+    "credit": "HimuCodes/ginti README benchmark image",
+    "sha256": "d7b1f4d7d0257c50abf8260813bbd122404a77626f21d1af6ef8a7b247be9a5b",
+    "bytes": 224746
+  },
+  {
+    "file": "public/artifacts/slipper-ui.png",
+    "source": "https://github.com/HimuCodes/Slipper-Zero/assets/110077858/dd2774c0-cb54-472e-a946-e1901a7b40a9",
+    "credit": "Slipper Zero README; borrowed UI credited to WiFiManager and risinek",
+    "sha256": "17ff42a7d7d7b6e969a14235142814de30d6eeaf1175ce01779fe19693299744",
+    "bytes": 29171
+  },
+  {
+    "file": "public/artifacts/startup.rs",
+    "sourceRepo": "HimuCodes/nucleo-f303re-no-hal",
+    "sourcePath": "src/startup.rs",
+    "revision": "e5bfe3d24f60dde066d9be47512240ff9d26d0db",
+    "blobSha": "a58f00cccda14f0e7c508b39b32cda6e82868004",
+    "sha256": "a4a9f82c4a34ee960e9cadece51a828777e5a1a8e34bfe378885fa059c66a5a8",
+    "bytes": 8455
+  }
+]

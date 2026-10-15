@@ -1,31 +1,32 @@
-# Content inventory / v0.8.3
+# Content inventory / v0.9.0
 
-Inventory date: 2026-10-16. This records current material and future candidates;
-it does not publish, import, rewrite, or promise to migrate every item.
-See SOURCE_MAP for evidence and visibility. Current public content is left intact.
+Inventory date: 2026-10-16. This records selected v0.9 content and held candidates;
+it does not promise to migrate every item. See SOURCE_MAP for evidence and visibility.
 
 ## Buckets and editorial disposition
 
-| Bucket | Material / source | Present destination | Foundation disposition |
+| Bucket | Material / source | Present destination | v0.9 disposition |
 | --- | --- | --- | --- |
-| Canonical project | Nirvanagni, Ginti: src/content/projects/*.md | Existing made + two Home artifacts | Preserve current prose/interfaces |
-| Canonical project | CableScope, LoRaPwn, Slipper Zero | Future made candidates | Inventory only; no new pages; source/privacy/conflict rules in SOURCE_MAP |
-| Smaller system / side quest | no-HAL STM32, Privacy Pi, Especially Safe | Future drawer / smaller systems candidates | Primary sources inspected; no pages/assets migrated |
+| Canonical project | Nirvanagni, Ginti: src/content/projects/*.md | Expanded made + two unchanged Home artifacts | Source-backed project depth; preserve artifact components and homepage summaries |
+| Canonical project | CableScope, LoRaPwn, Slipper Zero | Three new made pages | Selected primary projects; source/privacy/conflict rules in SOURCE_MAP |
+| Smaller system / side quest | no-HAL STM32, Privacy Pi, Especially Safe | Restrained smaller systems below Made; startup in Drawer | Verified links; no repo wall or extra full pages |
 | Smaller system / side quest | Selene, FreqSync, Paletify/Rangvarna, TRAC, P&ID Vision, Dirac LSP, Samsara/dotfiles, AbleSnatch, voice-control robot | Registry-only candidates | Inspect source/context/permission before choosing placement; do not assume portfolio value |
 | Note/essay | mystery.md, repetition.md: src/content/notes | Existing notes | Preserve both unchanged |
-| Note/essay | Why I Build Weird Things; About My Blog | Legacy/older writing; future notes candidates | Record source/version; no prose edits or migration |
-| Poem | Supplied 23-file writing set below | Local originals only | Preserve bytes, titles and line breaks; form/title ambiguities recorded |
+| Note/essay | Why I Build Weird Things; About My Blog | Original older essay in Notes; About My Blog held | Preserve original essay body/footnotes, no adaptation blend |
+| Poem | Supplied 23-file writing set below | All originals local; twelve priority poems in Notes | Separate wrappers, exact bodies; eleven originals held |
 | Poem (borrowed) | Do not go gentle into that good night | Legacy blog/creative poetry | Explicit Dylan Thomas attribution; decision required, not Himu's poem |
-| Release/track | Two named 2025 releases + ten audio files below | Legacy creative/music | Inventory only; no audio/covers copied; taxonomy/assignments partly unresolved |
+| Release/track | Two named 2025 releases + ten audio files below | Two covers and five mapped tracks in Sound | Other five tracks held; release taxonomy unresolved; original paths/bytes preserved |
 | Sound sketch | src/content/sound/73f2.md | Existing sound, generated 73F2 sketch | Preserve unchanged |
-| Sound sketch | Auralis sample/output.ogg + private Rust source | Future sound/lab lineage candidate | Tree/source inspected; private material requires deliberate publication decision |
+| Sound sketch | Auralis sample/output.ogg + private Rust source | Prose-only lineage in Sound | Private source/sample neither copied nor linked |
 | Field/personal recording | Ten supplied complete Oddity sounds, sources.json | Existing Signal palette; Afters/Grain Freeze in Drawer | Preserve delivery/provenance. Not labeled field recordings; dates/locations unknown |
 | Field/personal recording | Future approved recordings | None supplied for migration | Empty bucket; no invented material |
 | Lab experiment | Signal Field + rhythm spacing | Existing lab/signal + lab/rhythm | Preserve unchanged; no Signal work |
 | Drawer artifact | bench.md → himu-bench.jpg | Existing Home/Drawer photo | Preserve; entry date is not proof of capture date |
 | Drawer artifact | afters.md, grain-freeze.md | Existing Drawer whole sounds | Preserve; no recording-date inference |
+| Drawer artifact | Public startup.rs, Ginti benchmark, credited Slipper UI | Three new Drawer materials | Exact public evidence; UI credit retained; no fake prototype imagery |
+| Drawer artifact | Legacy photo-01.jpg and photo-03.jpg | Two new Drawer flower photographs | Visible-subject captions only; no guessed capture metadata |
 | Historical/archive only | glyph-sheet.md, home-prototype.md, signal-prototype.md, original-demo.md | Existing Drawer archive / public/archive | Preserve grouped site history |
-| Historical/archive only | Legacy cinema favourites; public/photos/photo-01.jpg–photo-03.jpg | Legacy creative/cinema / source tree | No new film page/gallery; current relevance/photo context requires decision |
+| Historical/archive only | Legacy cinema favourites; public/photos/photo-02.jpg | Legacy creative/cinema / source tree | Held; no new film page/gallery |
 | Historical/archive only | CareFusion award, TPO history, older portfolio iterations, coursework/learning repositories | Registry only | Not automatic project pages; missing technical scope stays unknown |
 | Reject/do not migrate | Legacy pipeline-test.md | Legacy blog/pipeline-test | Test fixture says delete after testing; do not publish as a real note |
 | Reject/do not migrate | Client/operational role material, trackers, accounts, private counts/screenshots | Private professional archives | Exclude from public content |
@@ -45,11 +46,14 @@ Dates, setting, addressees, publication history and intended display titles are
 unknown unless stated otherwise. Filesystem timestamps are not editorial dates.
 The `most imp ones` folder is a supplied grouping, not a ranking invented here.
 
-All are **held for a later content phase**, including the two short fragments
-whose note/poem form is unresolved. No spelling, punctuation, spacing, line
+Twelve entries from the supplied priority folder are **published as poems** in
+separate collection wrappers; eleven remain held, including the two short
+fragments whose note/poem form is unresolved. No spelling, punctuation, spacing, line
 breaks, or trailing whitespace has been normalized. In particular the filename
-`You_re okay, take your time..md` stays exactly as supplied. Metadata decisions
-will not require modifying the source files.
+`You_re okay, take your time..md` stays exactly as supplied. Himu separately
+approved its display title as **You're okay, take your time.** Metadata decisions
+do not modify the source files. The table below remains the original byte inventory;
+publication disposition is recorded separately in `src/data/writing-sources.json`.
 
 | Filename-derived label | Exact source path | Provisional bucket | Metadata / context | SHA-256 of original bytes |
 | --- | --- | --- | --- | --- |
@@ -75,7 +79,7 @@ will not require modifying the source files.
 | Unfinished Reverie | `local-sources/writing/most imp ones/Unfinished Reverie.md` | poem candidate | Same title as a track; relationship unknown | `2fb47e0a6560e0b4b52adec3cec6a05d044a7dedecb26fc12e8152510f90f054` |
 | We Live In Time | `local-sources/writing/most imp ones/We Live In Time.md` | poem candidate | No date/context metadata | `3cc266e964282e956a9986c8cc9857c8923d69810568a81c1580807aa3f5aeb0` |
 | Whole new dimension | `local-sources/writing/most imp ones/Whole new dimension.md` | short note / poem fragment; form unresolved | No date/context metadata | `0a2d993f6e80a78640c2109c0a6b7e246094eb42c01ce645d4491e6acf88747f` |
-| You_re okay, take your time. | `local-sources/writing/most imp ones/You_re okay, take your time..md` | poem candidate | Filename punctuation retained; display title unresolved | `59c3edc33884e4dd793273a3a7d79eee063d5ce0d5cd1eaab2ef90e942b52b32` |
+| You_re okay, take your time. | `local-sources/writing/most imp ones/You_re okay, take your time..md` | poem candidate | Filename retained; approved display title: You're okay, take your time. | `59c3edc33884e4dd793273a3a7d79eee063d5ce0d5cd1eaab2ef90e942b52b32` |
 
 The folder is Git-ignored and outside the web root and content collections.
 The originals were relocated from `public/to be published as is/` without changing
@@ -93,24 +97,28 @@ local originals verifies the location/output rules without fabricating sources.
 Browser verification checks that the former public URL, the new source URL,
 and Vite's filesystem URL return 403/404 in production and development modes.
 
-## Existing public source files / unchanged
+## Existing public material and selected additions
 
-- Projects: `src/content/projects/ginti.md`, `nirvanagni.md`.
+- Projects: Ginti and Nirvanagni expanded; homepage summaries and both interfaces unchanged.
 - Notes: `src/content/notes/mystery.md`, `repetition.md`.
 - Transmission: `src/content/transmissions/repetition.md`.
 - Sound: `src/content/sound/73f2.md`.
 - Drawer: `src/content/drawer/bench.md`, `afters.md`, `grain-freeze.md`,
   `glyph-sheet.md`, `home-prototype.md`, `signal-prototype.md`, `original-demo.md`.
 
-These are the current inventory, not a request to reinterpret their copy.
-`src/data/now.ts` is also preserved; no new current-role material is published.
+Mystery, Repetition, the transmission, 73F2, bench and Oddity captions remain
+unchanged. The four historical Drawer items gain explicit `archive: true`
+metadata; new kept files no longer become archive entries merely by being files.
+`src/data/now.ts` is preserved. About uses seven public-safe canonical paragraphs.
 
-## Legacy music / source-only inventory
+## Legacy music / selected delivery and held inventory
 
 Inspected source: HimuCodes/himu.design at
 `55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82`;
 `src/pages/creative/music.astro`, `src/components/dual/Sounds.astro`,
-and the recursive file tree. The source is private; no audio was downloaded.
+and the recursive file tree. The source is private; the user's v0.9 instruction
+authorizes the two real covers and five explicitly mapped tracks below. These
+were copied unchanged; exact provenance is in `src/data/media-sources.json`.
 
 | Release name | Source metadata | Cover path | Pending |
 | --- | --- | --- | --- |
@@ -130,6 +138,11 @@ and the recursive file tree. The source is private; no audio was downloaded.
 | demo coda me.wav | public/songs/demo-coda-me-wav.mp3 | Unknown |
 | 22 march | public/songs/22-march.mp3 | Unknown |
 
+The five rows with explicit mappings are published; unknown mappings remain
+held and those files are not copied. Found Your Peace stays a single without
+an inferred release year. Native controls use `preload="none"` and the existing
+global sound owner; no hover/autoplay or old turntable interface is introduced.
+
 The music page repeats a generic `me & j · 2025` track label; it is not evidence
 that every track belongs to one release. Per-track dates, durations, BPM, credits,
 rights and final release URLs are not established by this inventory. The
@@ -141,15 +154,17 @@ Older `himu.me/notes/posts/Why I Build Weird Things.md` contains the longer
 title and Markdown footnotes, date 2025-08-31, slug why-i-build-weird-things.
 Legacy `himu.design/src/content/blog/why-i-build-weird-things.md` has an adapted
 title/HTML footnotes and the same date/slug. Prefer the original for voice,
-but resolve the version explicitly during migration; neither source is edited.
+and v0.9 explicitly uses the older original, including its full title and
+Markdown footnotes. Its body is unchanged; neither upstream source is edited.
 
 `about-my-blog.md` is dated 2025-08-19 in the legacy source. It is a candidate,
 not mandatory new-site copy. `do-not-go-gentle-into-that-good-night.md` and
 `pipeline-test.md` use legacy entry date 2026-08-10; that is not the borrowed
 poem's original composition date or proof of Himu authorship.
 
-Later review must choose what to publish, resolve short-fragment form and exact
-display titles where ambiguous, confirm music metadata/asset permissions,
-and decide how borrowed writing and rejected/test URLs are handled.
-No About rewrite, content migration, or Signal work begins here.
+Later review must resolve short-fragment form, unassigned music and release
+taxonomy, remaining archive candidates, borrowed writing and rejected/test URL
+treatment. The poem/track title Unfinished Reverie does not establish a shared
+story. No Signal work, redirects, infrastructure or canonical-domain cutover
+is included in this content consolidation.
 

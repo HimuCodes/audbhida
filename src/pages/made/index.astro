@@ -1,6 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-const projects=await getCollection('projects');
+import { sideQuests } from '../../data/side-quests';
+const order=['cablescope','nirvanagni','lorapwn','ginti','slipper-zero'];
+const projects=(await getCollection('projects')).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 ---
-<Base title="made / himu"><header class="inner-header"><p class="eyebrow">a few things with a purpose</p><h1>made.</h1><p>Light into information. Information into motion. A file into a few numbers.</p></header><div class="listing">{projects.sort((a,b)=>b.data.year-a.data.year).map(project=><article class="list-entry"><div><h2><a href={`/made/${project.id}/`}>{project.data.title} →</a></h2><p>{project.data.description}</p><p class="meta" style="margin-top:18px">{project.data.tags.join(' / ')}</p></div><span class="meta">{project.data.year}</span></article>)}</div><p class="meta" style="margin-top:50px">Smaller experiments live in the <a href="/lab/">lab</a>.</p></Base>
+<Base title="made / himu"><header class="inner-header"><p class="eyebrow">a few things with a purpose</p><h1>made.</h1><p>Light into information. Information into motion. A file into a few numbers.</p></header><div class="listing">{projects.map(project=><article class="list-entry"><div><h2><a href={`/made/${project.id}/`}>{project.data.title} →</a></h2><p>{project.data.description}</p><p class="meta" style="margin-top:18px">{project.data.tags.join(' / ')}</p></div><span class="meta">{project.data.year}</span></article>)}</div><section class="side-quests" aria-labelledby="side-quests-title"><h2 id="side-quests-title">underneath, and along the way.</h2><dl>{sideQuests.map(item=><div><dt><a class="text-link" href={item.href}>{item.title} ↗</a></dt><dd>{item.description}</dd></div>)}</dl></section><p class="meta" style="margin-top:50px">Small experiments you can try live in the <a href="/lab/">lab</a>.</p></Base>
+<style>
+  .side-quests{max-width:720px;margin-top:90px}.side-quests h2{font-size:1.5rem}.side-quests dl>div{margin:30px 0}.side-quests dt{margin-bottom:10px}.side-quests dd{margin:0;color:var(--ink-soft);font-size:.95rem;max-width:600px}
+</style>

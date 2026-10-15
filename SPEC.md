@@ -1,8 +1,20 @@
-# hey.himu.me — current specification
+# himu.me — current specification (staging: hey.himu.me)
 
-Version 0.8.2. This document supersedes the historical design documents in
+Version 0.8.3. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
+
+`HimuCodes/audbhida` will become the single canonical `himu.me` at v1;
+`hey.himu.me` is staging. `HimuCodes/himu.design` supplies legacy content and
+identity, and the older `HimuCodes/himu.me` supplies historical writing.
+The current staging origin and deployment remain unchanged. The v0.8.3 phase
+adds source/route inventories, shared identity/link data, and content schemas;
+it does not migrate content, redesign pages, or alter Signal.
+
+The internal records are [SOURCE_MAP](docs/SOURCE_MAP.md),
+[CONTENT_INVENTORY](docs/CONTENT_INVENTORY.md), [ROUTE_MIGRATION](docs/ROUTE_MIGRATION.md),
+and [CONTENT_SCHEMAS](docs/CONTENT_SCHEMAS.md). Supplied writing is preserved
+verbatim outside the content collections and excluded from production output.
 
 ## Site
 

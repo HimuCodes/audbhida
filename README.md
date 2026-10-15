@@ -1,6 +1,6 @@
-# hey.himu.me
+# himu.me / staging at hey.himu.me
 
-Version 0.8.2. An Astro personal site with project-specific interfaces, notes,
+Version 0.8.3. An Astro personal site with project-specific interfaces, notes,
 a small archive, and Signal Field: a seeded audiovisual instrument whose
 musical events feed a persistent branching structure.
 
@@ -8,6 +8,25 @@ Read [SPEC.md](SPEC.md) for the current design and implementation contract and
 [AGENTS.md](AGENTS.md) for contributor rules. Earlier briefs live in
 [docs/archive](docs/archive); preserved runnable prototypes live only in
 `public/archive`.
+
+`HimuCodes/audbhida` is the implementation that will become the single canonical
+`https://himu.me` at v1. `https://hey.himu.me` is staging during the rebuild.
+`HimuCodes/himu.design` is the legacy site and content/identity source; the older
+`HimuCodes/himu.me` repository is a writing/history source. They are not parallel
+long-term personal sites. The staging domain, metadata origin, and deployment
+configuration stay as they are until the canonical release.
+
+The v0.8.3 foundation records sources and future decisions without migrating
+content or changing Signal. See [source map](docs/SOURCE_MAP.md),
+[content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
+and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identity
+and homepage links live in `src/data/identity.ts` and `src/data/links.ts`;
+the manually curated `src/data/now.ts` remains unchanged.
+
+Supplied originals in `public/to be published as is/` remain local and untouched.
+The folder is Git-ignored and excluded from production build output. It is not
+a content collection. Do not deploy the development server, which serves local
+public files. Publication and editorial decisions belong to the content phase.
 
 ## Run
 

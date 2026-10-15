@@ -5,6 +5,6 @@ import { artifactComponents } from '../../components/artifacts/registry';
 export async function getStaticPaths(){return (await getCollection('projects')).map(entry=>({params:{id:entry.id},props:{entry}}));}
 const {entry}=Astro.props;
 const {Content}=await render(entry);
-const Artifact=artifactComponents[entry.data.artifact];
+const Artifact=entry.data.artifact ? artifactComponents[entry.data.artifact] : undefined;
 ---
-<Base title={`${entry.data.title} / himu`} description={entry.data.description}><header class="inner-header"><a class="text-link meta" href="/made/">← made</a><p class="eyebrow" style="margin-top:45px">{entry.data.year} / {entry.data.tags.join(' · ')}</p><h1>{entry.data.title}</h1><p>{entry.data.description}</p></header><div class="prose"><Content/></div><div style="max-width:650px;margin-top:55px"><Artifact/></div><p class="meta" style="margin-top:40px">A small interface for the project’s underlying logic.</p></Base>
+<Base title={`${entry.data.title} / himu`} description={entry.data.description}><header class="inner-header"><a class="text-link meta" href="/made/">← made</a><p class="eyebrow" style="margin-top:45px">{entry.data.year} / {entry.data.tags.join(' · ')}</p><h1>{entry.data.title}</h1><p>{entry.data.description}</p></header><div class="prose"><Content/></div>{Artifact && <><div style="max-width:650px;margin-top:55px"><Artifact/></div><p class="meta" style="margin-top:40px">A small interface for the project’s underlying logic.</p></>}</Base>

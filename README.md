@@ -1,6 +1,6 @@
-# hey.himu.me
+# himu.me / staging at hey.himu.me
 
-Version 0.8.2. An Astro personal site with project-specific interfaces, notes,
+Version 0.8.3. An Astro personal site with project-specific interfaces, notes,
 a small archive, and Signal Field: a seeded audiovisual instrument whose
 musical events feed a persistent branching structure.
 
@@ -8,6 +8,33 @@ Read [SPEC.md](SPEC.md) for the current design and implementation contract and
 [AGENTS.md](AGENTS.md) for contributor rules. Earlier briefs live in
 [docs/archive](docs/archive); preserved runnable prototypes live only in
 `public/archive`.
+
+`HimuCodes/audbhida` is the implementation that will become the single canonical
+`https://himu.me` at v1. `https://hey.himu.me` is staging during the rebuild.
+`HimuCodes/himu.design` is the legacy site and content/identity source; the older
+`HimuCodes/himu.me` repository is a writing/history source. They are not parallel
+long-term personal sites. The staging domain, metadata origin, and deployment
+configuration stay as they are until the canonical release.
+
+The v0.8.3 foundation records sources and future decisions without migrating
+content or changing Signal. See [source map](docs/SOURCE_MAP.md),
+[content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
+and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identity
+and homepage links live in `src/data/identity.ts` and `src/data/links.ts`;
+the manually curated `src/data/now.ts` remains unchanged.
+
+Supplied originals live in Git-ignored `local-sources/writing/`, outside the web
+root and content collections. Their filenames, relative folders, and bytes are
+preserved. Vite's filesystem deny rule also blocks development-server access to
+`local-sources/`. Astro does not copy them; no post-build deletion is needed.
+The release checks verify the inventory hashes when local originals are present
+and reject copies in `public/` or `dist/`. CI can run without the private originals.
+Publication and editorial decisions belong to the content phase.
+
+The canonical 00A registry is still a supplied, untracked document. Its proposed
+version-controlled location and the required privacy review are recorded in
+[SOURCE_MAP](docs/SOURCE_MAP.md#canonical-registry-location-proposal); the proposed
+registry has not been created or populated.
 
 ## Run
 

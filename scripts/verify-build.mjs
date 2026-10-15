@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
+import './verify-writing.mjs';
 const base=path.resolve('dist');
 const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(dir,entry.name)):[path.join(dir,entry.name)]);
 const files=walk(base).filter(file=>file.endsWith('.html')&&!file.includes(path.sep+'archive'+path.sep));

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-const items = (await getCollection('drawer')).sort((a,b) => b.data.date.localeCompare(a.data.date));
+const items = (await getCollection('drawer')).sort((a,b) => (b.data.date ?? '').localeCompare(a.data.date ?? ''));
 const scraps = items.filter(item => item.data.kind !== 'file'), versions = items.filter(item => item.data.kind === 'file');
 const objectId = (title:string) => title.replace(/\.[^.]+$/, '').replace(/[^a-z\d]+/gi, '-').toLowerCase();
 ---

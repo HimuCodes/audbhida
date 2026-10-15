@@ -16,6 +16,13 @@ try {
     if (reachable) break; await new Promise(resolve => setTimeout(resolve, 250));
   }
   assert.ok(reachable, 'local Astro server started');
+  for (const route of [
+    '/to%20be%20published%20as%20is/Antimatter.md',
+    '/local-sources/writing/Antimatter.md',
+    encodeURI('/@fs/' + process.cwd().replaceAll('\\', '/') + '/local-sources/writing/Antimatter.md'),
+  ]) {
+    assert.ok([403, 404].includes((await fetch(origin + route)).status), `unpublished source is unavailable: ${route}`);
+  }
   browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}) });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [], requests = [];
@@ -94,7 +101,7 @@ try {
   await plain.goto(origin); await plain.screenshot({ path: '.verification/home-no-js.png', fullPage: true });
   assert.deepEqual(errors, []);
   if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')), 'production requests use built assets');
-  const report = { mode, checks: ['no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'global mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
+  const report = { mode, checks: ['unpublished source URLs inaccessible', 'no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'global mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
   await writeFile(`.verification/browser-${mode}.json`, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser?.close(); server?.kill(); }

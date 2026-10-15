@@ -8,3 +8,4 @@ dist/
 .qa/
 /audbhida/
 __pycache__/
+/local-sources/

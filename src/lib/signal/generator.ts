@@ -1,7 +1,8 @@
 import { compose } from './composition.ts';
 import { stream } from './prng.ts';
 import { chooseMotif, motifPitch } from './motif.ts';
-import { sampleCatalog, sampleRateForKey, type SampleRole } from './samples.ts';
+import type { SampleRole } from './samples.ts';
+import { selectMaterials } from './materials.ts';
 import type { Layer, SignalState } from './store.ts';
 import type { GlyphKind } from './glyphs.ts';
 
@@ -23,6 +24,7 @@ export function generatePhrase(state: SignalState, variation = 0, phrase = 0, op
   const result: SignalEvent[] = [];
   let previousPitch: number | undefined;
   const selected = chooseMotif(state.seed, composition.motifFamily, variation, state.memory, state.mutation);
+  const materials = selectMaterials({ seed: state.seed, tonic: composition.tonic, minor: composition.scale[2] === 3, bpm: state.bpm });
   const add = (step: number, layer: Layer, midi: number, duration: number, velocity: number, details: Partial<SignalEvent> = {}) => {
     const id = `${variation}:${phrase % (composition.bars / 4)}:${step}:${layer}`;
     const human = stream(state.seed, 'humanize', id), orchestration = stream(state.seed, 'orchestration', id);
@@ -36,14 +38,12 @@ export function generatePhrase(state: SignalState, variation = 0, phrase = 0, op
     });
   };
   const addSample = (step: number, role: SampleRole) => {
-    const r = stream(state.seed, 'sample-choice', role);
-    const minor = composition.scale[2] === 3;
-    const pool = sampleCatalog.filter(sample => sample.role === role);
+    const pool = materials[role];
+    if (!pool.length) return; // The generated voices continue when no recording fits.
     // Rotate whole recordings through the form; adjacent beds are different.
     const window = phrase % (composition.bars / 4);
     const position = role === 'bed' ? window * 2 + Math.floor(step / 32) : window;
-    const sample = pool[(Math.floor(r() * pool.length) + position + variation) % pool.length];
-    const rate = sampleRateForKey(sample, composition.tonic, minor);
+    const {sample, rate} = pool[(position + variation) % pool.length];
     add(step, 'grain', composition.tonic + 24, sample.seconds / rate, role === 'bed' ? .8 : role === 'melody' ? .62 : .19, { sampleId: sample.id, sampleRate: rate, sampleRole: role });
   };
   for (let bar = 0; bar < 4; bar++) {

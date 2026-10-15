@@ -3,9 +3,11 @@ export type SampleRole = 'bed' | 'melody' | 'accent';
 export interface SoundSample {
   id: string; title: string; source: string; file: string; kind: SampleKind;
   root: number | null; bpm: number; seconds: number; role: SampleRole;
+  family?: 'self' | 'world' | 'other';
+  provenance?: string;
 }
 /** Complete sounds: duration and texture survive delivery compression. */
-export const sampleCatalog: SoundSample[] = [
+const suppliedSounds: SoundSample[] = [
   { id:'glitch-07', title:'Glitch 07', source:'glitches/glitch7 Cmaj.wav', file:'/audio/oddity/glitch-07.mp3', kind:'glitch', root:0, bpm:0, seconds:3.43, role:'accent' },
   { id:'glitch-08', title:'Glitch 08', source:'glitches/glitch8 Cmaj.wav', file:'/audio/oddity/glitch-08.mp3', kind:'glitch', root:0, bpm:0, seconds:4.8, role:'accent' },
   { id:'glitch-11', title:'Glitch 11', source:'glitches/glitch11 Cmaj.wav', file:'/audio/oddity/glitch-11.mp3', kind:'glitch', root:0, bpm:0, seconds:5.48, role:'accent' },
@@ -17,6 +19,8 @@ export const sampleCatalog: SoundSample[] = [
   { id:'freeze', title:'Freeze', source:'tonal_textures/MO_DT_80_tonal_texture_freeze_heavenly_ambient_Bmaj.wav', file:'/audio/oddity/freeze.mp3', kind:'texture', root:11, bpm:80, seconds:12, role:'bed' },
   { id:'fax', title:'Fax machine', source:'tonal_textures/MO_DT_110_tonal_texture_fax_machine_glitchy_Amaj.wav', file:'/audio/oddity/fax.mp3', kind:'texture', root:9, bpm:110, seconds:17.45, role:'accent' },
 ];
+// Supplied material does not establish that Himu recorded or authored it.
+export const sampleCatalog: SoundSample[] = suppliedSounds.map(sample => ({ ...sample, family: 'other', provenance: 'Supplied Oddity folder; source filenames and delivery hashes in /audio/oddity/sources.json.' }));
 export function sampleRateForKey(sample: SoundSample, tonic: number, minor = false): number {
   if (sample.root === null) return 1;
   const target = (tonic + (minor ? 3 : 0)) % 12;

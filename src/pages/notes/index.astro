@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-const notes=(await getCollection('notes')).sort((a,b)=>b.data.date.localeCompare(a.data.date));
+const notes=(await getCollection('notes')).sort((a,b)=>(b.data.date ?? '').localeCompare(a.data.date ?? ''));
 ---
-<Base title="notes / himu"><header class="inner-header"><p class="eyebrow">mostly because I forget things</p><h1>notes.</h1><p>A few thoughts, kept before they got away.</p></header><div class="listing">{notes.map(note=><article class="list-entry"><div><p class="meta">{note.data.kind} / {note.data.date}</p><h2><a href={`/notes/${note.id}/`}>{note.data.title} →</a></h2><p>{note.data.description}</p></div></article>)}</div></Base>
+<Base title="notes / himu"><header class="inner-header"><p class="eyebrow">mostly because I forget things</p><h1>notes.</h1><p>A few thoughts, kept before they got away.</p></header><div class="listing">{notes.map(note=><article class="list-entry"><div><p class="meta">{[note.data.kind, note.data.date].filter(Boolean).join(' / ')}</p><h2><a href={`/notes/${note.id}/`}>{note.data.title} →</a></h2><p>{note.data.description}</p></div></article>)}</div></Base>

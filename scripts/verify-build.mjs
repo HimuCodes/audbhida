@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 const base=path.resolve('dist');
+if(existsSync(path.join(base,'to be published as is')))throw new Error('Unpublished writing must not enter the release build');
 const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(dir,entry.name)):[path.join(dir,entry.name)]);
 const files=walk(base).filter(file=>file.endsWith('.html')&&!file.includes(path.sep+'archive'+path.sep));
 let count=0;

@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
+import { identity } from '../data/identity';
+import { links } from '../data/links';
 interface Props { title?: string; description?: string; }
-const { title = 'himu — systems, words, a little noise', description = 'I build systems, write things down, and make a little noise.' } = Astro.props;
+const { title = identity.title, description = identity.description } = Astro.props;
 const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site);
 const social = new URL('/social.png', Astro.site);
@@ -15,7 +17,7 @@ const social = new URL('/social.png', Astro.site);
     <meta name="theme-color" content="#f2f0e9" />
     <link rel="canonical" href={canonical.href} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="himu" />
+    <meta property="og:site_name" content={identity.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
@@ -29,22 +31,22 @@ const social = new URL('/social.png', Astro.site);
     <meta name="twitter:image" content={social.href} />
     {pathname === '/404' && <meta name="robots" content="noindex"/>}
     <title>{title}</title>
-    <link rel="alternate" type="application/rss+xml" title="himu / notes" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${identity.name} / notes`} href="/rss.xml" />
   </head>
   <body>
     <a class="skip" href="#main">skip to content</a>
     <div class="page">
       <nav class="site-nav" aria-label="Main navigation">
-        <a class="brand" href="/">himu<span aria-hidden="true">.</span></a>
+        <a class="brand" href="/">{identity.name}<span aria-hidden="true">.</span></a>
         <div class="nav-links">
           {['made', 'notes', 'sound', 'lab'].map(page => <a href={`/${page}/`} aria-current={pathname.startsWith(`/${page}`) ? 'page' : undefined}>{page}</a>)}
-          <details class="utility"><summary aria-label="More places">•</summary><div class="utility-menu"><a href="/drawer/">drawer</a><a href="/about/">about</a><a href="/signal/">signal</a><a href="https://himu.me">himu.me ↗</a></div></details>
+          <details class="utility"><summary aria-label="More places">•</summary><div class="utility-menu"><a href="/drawer/">drawer</a><a href="/about/">about</a><a href="/signal/">signal</a><a href={links.home.href}>{links.home.label} ↗</a></div></details>
         </div>
       </nav>
       <div class="sound-setting"><button class="quiet-button" data-sound-toggle aria-pressed="false" disabled>enable sound ↗</button></div>
       <main id="main"><slot /></main>
       <footer class="site-footer">
-        <div class="row"><a class="text-link" href="https://himu.me">himu.me ↗</a><div class="cluster mono"><a href="/about/">about</a><a href="/rss.xml">rss</a><span>2026</span></div></div>
+        <div class="row"><a class="text-link" href={links.home.href}>{links.home.label} ↗</a><div class="cluster mono"><a href="/about/">about</a><a href="/rss.xml">rss</a><span>2026</span></div></div>
         <p class="footer-thought">life is just dreams, stuttering into entropy.</p>
       </footer>
     </div>

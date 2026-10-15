@@ -1,6 +1,6 @@
 # himu.me / staging at hey.himu.me
 
-Version 0.8.3. An Astro personal site with project-specific interfaces, notes,
+Version 0.9.0. An Astro personal site with project-specific interfaces, notes,
 a small archive, and Signal Field: a seeded audiovisual instrument whose
 musical events feed a persistent branching structure.
 
@@ -16,8 +16,11 @@ Read [SPEC.md](SPEC.md) for the current design and implementation contract and
 long-term personal sites. The staging domain, metadata origin, and deployment
 configuration stay as they are until the canonical release.
 
-The v0.8.3 foundation records sources and future decisions without migrating
-content or changing Signal. See [source map](docs/SOURCE_MAP.md),
+The v0.9 consolidation builds on the merged v0.8.3 foundation: five primary
+Made projects, two releases with five verified tracks, twelve poems and the
+original Why I Build Weird Things essay, five additional Drawer artifacts,
+and a grounded About. Home, Lab and Signal retain their existing architecture.
+See [source map](docs/SOURCE_MAP.md),
 [content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
 and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identity
 and homepage links live in `src/data/identity.ts` and `src/data/links.ts`;
@@ -29,12 +32,15 @@ preserved. Vite's filesystem deny rule also blocks development-server access to
 `local-sources/`. Astro does not copy them; no post-build deletion is needed.
 The release checks verify the inventory hashes when local originals are present
 and reject copies in `public/` or `dist/`. CI can run without the private originals.
-Publication and editorial decisions belong to the content phase.
+Twelve priority poems have separate collection wrappers; their bodies retain
+every original byte. The other eleven originals remain unpublished. The two
+form-ambiguous entries remain held, and no composition dates are invented.
 
-The canonical 00A registry is still a supplied, untracked document. Its proposed
-version-controlled location and the required privacy review are recorded in
-[SOURCE_MAP](docs/SOURCE_MAP.md#canonical-registry-location-proposal); the proposed
-registry has not been created or populated.
+The repository-safe [canonical 00A registry](docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md)
+is the persistent factual/editorial source for future phases. It preserves
+confidence labels and unresolved conflicts while excluding private operations,
+contacts, accounts and raw evidence. The supplied root original stays unchanged
+and Git-ignored; only the safe edition belongs in version control.
 
 ## Run
 
@@ -59,7 +65,10 @@ pnpm test:audio
 The default browser check starts `astro preview` against the production build.
 It covers navigation, real built assets, consent across pages, global mute,
 manual Drawer playback, keyboard planting, pause, growth, exports, mobile,
-reduced motion, and no-JS pages. `test:browser:dev` is available for development.
+reduced motion, and no-JS pages. It also checks all twelve poems against their
+exact published text, mobile project pages, and the five tracks' opt-in playback.
+Static checks verify media hashes, undated RSS, private-link exclusions, the
+homepage structure and unchanged Signal sources. `test:browser:dev` is available for development.
 Set `BROWSER_PATH` for an installed browser executable or `PREVIEW_URL` for an
 existing server of the chosen type. Results go into ignored `.verification/`.
 
@@ -81,7 +90,10 @@ Sound starts off for a fresh browser tab. Enable it once at the top of any
 page; the setting carries across navigation in that tab. The visible instrument
 then plays automatically. The same global control mutes everything. A browser
 that blocks restoration displays one global resume action.
-Drawer recordings wait for an intentional Play action.
+Sound tracks and Drawer recordings wait for an intentional Play action. The
+five legacy tracks keep their filenames and original bytes; `preload="none"`
+avoids fetching them before playback. Covers and track mappings come from the
+legacy source; unassigned tracks and release taxonomy remain unresolved.
 
 The default palette contains ten **complete** Oddity sounds supplied by Himu:
 three glitches, two melodies, and five tonal textures, 1.30 MB total.

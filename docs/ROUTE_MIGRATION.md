@@ -1,6 +1,6 @@
-# Route migration inventory / v0.8.3
+# Route migration inventory / v0.9.0
 
-**Proposal only. No redirects, compatibility pages, navigation changes, or
+**Proposal only. No redirects, compatibility pages, legacy navigation restoration, or
 domain cutover are implemented in this phase.** The final host is himu.me;
 hey.himu.me remains staging.
 
@@ -14,7 +14,8 @@ The source uses `trailingSlash: always`. This accounts for **14 HTML routes**
 (including the four generated blog routes and 404) and **one RSS endpoint**.
 This is source coverage, not a claim to have crawled deployed traffic/history.
 
-A proposed destination is not necessarily built yet. Routes without migrated
+A proposed destination is not necessarily built yet. v0.9 makes selected
+destinations exist; it activates no redirects. Routes without migrated
 content must stay on the decision list; do not redirect an omitted article to
 an unrelated page just to make a URL return 200.
 
@@ -23,20 +24,20 @@ an unrelated page just to make a URL return 200.
 | Old himu.me route | Source | Proposed destination | Status / required decision |
 | --- | --- | --- | --- |
 | / | src/pages/index.astro | / | Same route; keep quiet current homepage |
-| /about/ | src/pages/about.astro | /about/ | Same route; future grounded copy, no rewrite here |
+| /about/ | src/pages/about.astro | /about/ | Same route; canonical grounded copy now exists |
 | /now/ | src/pages/now.astro | / (curated lately) | Decision required: snapshot/archive vs new destination; current lately has no stable fragment |
 | /creative/ | src/pages/creative/index.astro | / or /about/ | Decision required: old umbrella spans sound, notes, lab, drawer; no new top-level nav |
-| /creative/music/ | src/pages/creative/music.astro | /sound/ | Proposed after releases/tracks exist; do not redirect prematurely |
+| /creative/music/ | src/pages/creative/music.astro | /sound/ | Destination now has two releases/five mapped tracks; redirect still deferred to v1 |
 | /creative/experiments/ | src/pages/creative/experiments.astro | /lab/ | Proposed; Auralis needs its own deliberate lineage/archive placement |
-| /creative/poetry/ | src/pages/creative/poetry.astro | /notes/ | Proposed; preserve authorship and decide whether a poetry filter/anchor is useful later |
+| /creative/poetry/ | src/pages/creative/poetry.astro | /notes/ | Twelve original poems now exist at /notes/#poems-title; borrowed legacy poetry requires separate treatment |
 | /creative/cinema/ | src/pages/creative/cinema.astro | Decision required | No new cinema route by default; choose an appropriate note/Drawer item or deliberate archival treatment; current Letterboxd destination is in SOURCE_MAP |
 | /blog/ | src/pages/blog/index.astro | /notes/ | Proposed after retained posts migrate |
-| /blog/why-i-build-weird-things/ | src/content/blog/why-i-build-weird-things.md | /notes/why-i-build-weird-things/ | Proposed, not currently built; original vs adapted source choice required |
+| /blog/why-i-build-weird-things/ | src/content/blog/why-i-build-weird-things.md | /notes/why-i-build-weird-things/ | Built from older original himu.me essay, unchanged body/footnotes; no redirect yet |
 | /blog/about-my-blog/ | src/content/blog/about-my-blog.md | /notes/about-my-blog/ or archive | Decision required: editorial relevance; not automatically migrated |
 | /blog/do-not-go-gentle-into-that-good-night/ | src/content/blog/do-not-go-gentle-into-that-good-night.md | Decision required | Borrowed Dylan Thomas poem; do not relabel as Himu's work or redirect to an unrelated personal poem |
 | /blog/pipeline-test/ | src/content/blog/pipeline-test.md | Decision required | Reject as test content; explicit archival/removal/HTTP-status decision before cutover, not silent deletion |
 | /404.html | src/pages/404.astro | /404.html | Utility/error page; keep proper 404 response semantics rather than a redirect |
-| /rss.xml | src/pages/rss.xml.js | /rss.xml | Same endpoint; legacy feed excludes poems, current Notes feed does not filter by kind; review feed contents during content migration |
+| /rss.xml | src/pages/rss.xml.js | /rss.xml | Same endpoint; current feed includes three dated prose entries and twelve undated poems without fabricated pubDate |
 
 Legacy schema IDs come from Markdown filenames via `glob`, and
 `getStaticPaths()` uses `post.id`. All four source blog filenames above are
@@ -74,9 +75,9 @@ legacy deployment:
 
 | Family / URL | Evidence | Proposed disposition |
 | --- | --- | --- |
-| /songs/{ten filenames}.mp3 | Legacy public/songs tree; exact list in CONTENT_INVENTORY | Preserve URLs or map retained tracks explicitly after audio/rights review |
-| /images/music/me-and-j.webp, /images/music/avasab.webp | Legacy public tree / music pages | Preserve or explicitly map when covers migrate; no copy yet |
-| /photos/photo-01.jpg, /photos/photo-02.jpg, /photos/photo-03.jpg | Legacy public tree / Machines component | Decision required: subjects/context/approval unknown |
+| /songs/{ten filenames}.mp3 | Legacy public/songs tree; exact list in CONTENT_INVENTORY | Five selected tracks now retain exact paths/bytes; other five remain held |
+| /images/music/me-and-j.webp, /images/music/avasab.webp | Legacy public tree / music pages | Both now retain exact paths/bytes |
+| /photos/photo-01.jpg, /photos/photo-02.jpg, /photos/photo-03.jpg | Legacy public tree / Machines component | photo-01/photo-03 retained as subject-only Drawer photographs; photo-02 remains held; no date/place inference |
 | /images/cinema/{interstellar,close,before-sunrise,arrival}.webp | Legacy cinema source/tree | Decision required with cinema archival treatment |
 | /og.png, /logo.svg | Legacy public tree | Social/identity asset compatibility decision; current build uses /social.png |
 | /robots.txt | Legacy public file; current generated robots endpoint | Same path; review canonical host only at release |
@@ -100,5 +101,5 @@ About links to that permanent URL.
 - Preserve query strings where meaningful; account for slashless historic links,
   homepage fragments, article footnotes, feeds and direct media URLs.
 - Verify real HTTP statuses, canonical metadata, RSS and sitemap on himu.me after
-  cutover. Keep staging deploy configuration unchanged in v0.8.3.
+  cutover. Keep staging deploy configuration unchanged throughout v0.9.
 

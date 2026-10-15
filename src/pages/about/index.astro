@@ -1,5 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { identity } from '../../data/identity';
+import { links } from '../../data/links';
 ---
-<Base title="about / himu"><header class="inner-header"><p class="eyebrow">on the other end of this</p><h1>{identity.greeting}</h1></header><div class="prose"><p>{identity.introduction}</p><p>{identity.interests}</p><p>I’m interested in systems that turn one thing into another: light into information, information into motion, electricity into sound, thoughts into words, randomness into patterns.</p></div><p class="meta" style="margin-top:60px"><a href="/made/">things I made</a> / <a href="/drawer/">things I kept</a></p></Base>
+<Base title="about / himu"><header class="inner-header"><p class="eyebrow">on the other end of this</p><h1>{identity.greeting}</h1></header><div class="prose">
+  <p>I'm an electronics and telecommunications engineer who tends to follow systems further than I intended. Right now I work in network deployment at StarTech Networks, coordinating telecom modernization work across US markets from field execution and documentation through testing, asset reconciliation, and closeout.</p>
+  <p>Before that I spent more time close to the metal. At Université d'Avignon's LIA Lab I was technical lead on <a href="/made/lorapwn/">LoRaPwn</a>, a LoRaWAN security and auditing research project built around low-level Rust/C++ work, direct PHY control, and cryptography for constrained systems.</p>
+  <p>At Pravideon I led embedded-systems work across edge AI, industrial automation, computer vision, sensors, and hardware/software integration. <a href="/made/nirvanagni/">Nirvanagni</a> was part of that work: making what a camera saw become something a machine could act on.</p>
+  <p>I studied Electronics &amp; Telecommunications at the University of Mumbai. A lot of the projects I care about came from wanting to understand the layer below the one I was supposed to use: writing STM32 startup code before finishing <a href="/made/cablescope/">CableScope</a> firmware, building <a href="/made/ginti/">Ginti</a> to learn Go deeply enough for a serial gateway, or writing a tiny Lua interpreter because the execution model sounded strange enough to chase.</p>
+  <p>Outside work I make electronic music, write things down, watch films too closely, take photos, and build experiments that don't always need a reason. <a href="/sound/#auralis">Auralis</a> started in 2024 as a Rust procedural-music project around music theory and cellular automata. Signal Field is a later continuation of the same question: what happens when rules, repetition and randomness are given enough room to become musical?</p>
+  <p>I keep coming back to systems that turn one thing into another: light into information, information into motion, electricity into sound, thoughts into words, randomness into patterns.</p>
+  <p>The rest of this site is a record of those rabbit holes.</p>
+</div><nav class="cluster meta about-links" aria-label="More about Himu"><a class="text-link" href="/made/">made</a><a class="text-link" href="/notes/">notes</a><a class="text-link" href="/sound/">sound</a>{[links.github,links.resume,links.linkedin].map(link=><a class="text-link" href={link.href}>{link.label} ↗</a>)}</nav></Base>
+<style>.about-links{margin-top:60px;gap:22px}.prose a{text-decoration:underline}</style>

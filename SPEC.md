@@ -14,7 +14,10 @@ it does not migrate content, redesign pages, or alter Signal.
 The internal records are [SOURCE_MAP](docs/SOURCE_MAP.md),
 [CONTENT_INVENTORY](docs/CONTENT_INVENTORY.md), [ROUTE_MIGRATION](docs/ROUTE_MIGRATION.md),
 and [CONTENT_SCHEMAS](docs/CONTENT_SCHEMAS.md). Supplied writing is preserved
-verbatim outside the content collections and excluded from production output.
+verbatim in Git-ignored `local-sources/writing/`, outside the web root and content
+collections. Release verification checks inventory hashes and rejects writing
+copies in public/build output; Vite denies development-server access to
+`local-sources/`. There is no post-build source cleanup.
 
 ## Site
 

@@ -35,7 +35,7 @@ benchmarks rerun in this phase.
 | HimuCodes/himu.design | Legacy portfolio at himu.me: music covers, track names/audio, creative copy, cinema/poetry/experiments, photos, Auralis presentation, old routes | Private default branch master; tree `55f314a905e5ba8bc0cbca5fdf2596fdde8e3c82`; page/content files inspected | Internal source reference only; inspect asset rights before copying |
 | [older himu.me](https://github.com/HimuCodes/himu.me) | Historical About, narrative voice, rabbit-hole history; Why I Build Weird Things → notes candidate | Tree `0054ae6fa81c12131f1ed2107294335cc830918a`; original essay inspected | Public source; historical prose is not current role evidence |
 | [links](https://github.com/HimuCodes/links) | Canonical calling-card identity and external destinations | Tree `7e32f6226d683b3e64342637e6dab275a1771147`; index.html inspected | Public; contains resume.pdf; no metrics |
-| Supplied writing folder | 23 originals, future notes/poems; exact paths/hashes in CONTENT_INVENTORY | Read locally; no frontmatter; user identifies these as their writing | Preserve byte-for-byte; not a release asset or collection |
+| Supplied writing folder: local-sources/writing/ | 23 originals, future notes/poems; exact paths/hashes in CONTENT_INVENTORY | Read locally; no frontmatter; user identifies these as their writing | Preserve byte-for-byte; Git-ignored, outside web root; not a release asset or collection |
 
 The one-site plan is audbhida → **himu.me**, with **hey.himu.me as staging**.
 The legacy site remains the live content source until the final release;
@@ -96,17 +96,43 @@ not new public award sections. No new career metrics are approved here.
 | Display name | Intended destination | Authority / verification | Public link allowed? | Metrics / publication policy |
 | --- | --- | --- | --- | --- |
 | CableScope | Future primary made | Private cablescope README inspected, blob `ef1aaffe3f5a23be37616c50a5419864fa7975d7`; STM32 Rust/Embassy → Go gateway → Python/FastAPI/PyTorch → Next.js, Raspberry Pi 5 | Private repo: no new public source link | README reports >95% confidence; not validation accuracy. Manuscript's 96.25% / <240 ms are registry-only and require final-results confirmation. cablescope-paper is not publication proof |
-| Nirvanagni / F.L.A.M.E. | Existing made + Home tracker; future fuller story | Private flame System-Design.md inspected at `7394396353dc84d56c9802b7daf8e36ba3593340`; private Nirvanagni companion; Pi/Hailo YOLO + GStreamer + Modbus TCP PLC control | Private repos: no new public source links | TensorFlow / 150K images conflict with current docs; patent / Fire India Expo claims unconfirmed. No metrics added |
+| Nirvanagni / F.L.A.M.E. | Existing made + Home tracker; future fuller story | Private flame/Writerside/topics/System-Design.md inspected, blob `2d7f12bf743206c7519bf4c43d7f8ac2969093d8` (revision `7394396353dc84d56c9802b7daf8e36ba3593340`); private Nirvanagni companion; Pi/Hailo YOLO + GStreamer + Modbus TCP PLC control | Private repos: no new public source links | TensorFlow / 150K images conflict with current docs; patent / Fire India Expo claims unconfirmed. No metrics added |
 | LoRaPwn | Future primary made research | Registry + referenced LinkedIn/résumé; no canonical dedicated repo identified | No source link approved; laf is not LoRaPwn | Professional sources report 10× execution / 90% lower cryptographic energy for relevant operations, not entire-system speedup. Registry-only, no new metric published |
 | [Ginti](https://github.com/HimuCodes/ginti) | Existing made + Home terminal | README inspected, blob `08cfe50503069befadfd3b9b7ccdbf0362b6e51a`; Go wc alternative, mmap/concurrency | Yes, public repo | Source-backed 1.1 GB workload, 0.25 s vs GNU wc 2.70 s, README-reported ~10.58× on Ryzen 5 5600H / NVMe / 16 GB / Arch / Go 1.24+. Rounded timings do not reproduce the reported ratio exactly; do not generalize |
 | [Slipper Zero](https://github.com/HimuCodes/Slipper-Zero) | Future primary made | README inspected, blob `1a1a7809d53cbd70ed598494db25346247e22b61`; ESP32 Wi-Fi capture/testing prototype; credited upstream inspirations/UI | Yes, public repo; DOI is public | DOI `10.1109/GCWOT63882.2024.10805625`, IEEE/GCWOT 2024 publication from registry and historical essay; publisher metadata not rechecked. Do not claim all framework/UI code as original |
 | Auralis | Future sound lineage / lab specimen | Private Rust source tree `f10c0d63977c7a0c28d7e0dd22bbafef1eb0984d`, src/bin/pmusic.rs inspected; chord/rhythm/sheet generation, ADSR, playback/WAV output; sample/output.ogg in tree | No private source/sample publication by default | Buildspace/collaboration/cellular-automata history from registry. UI/WASM plans are not shipped features |
-| [no-HAL STM32F303RE](https://github.com/HimuCodes/nucleo-f303re-no-hal) | Future drawer / CableScope sub-story | startup.rs inspected at `e5bfe3d24f60dde066d9be47512240ff9d26d0db`; custom reset/data/BSS work and manual vector table | Yes, public repo | 101-entry table is directly source-backed; no performance metric |
+| [no-HAL STM32F303RE](https://github.com/HimuCodes/nucleo-f303re-no-hal) | Future drawer / CableScope sub-story | nucleo-f303re-no-hal/src/startup.rs inspected, blob `a58f00cccda14f0e7c508b39b32cda6e82868004` (revision `e5bfe3d24f60dde066d9be47512240ff9d26d0db`); custom reset/data/BSS work and manual vector table | Yes, public repo | 101-entry table is directly source-backed; no performance metric |
 | [Privacy Pi](https://github.com/HimuCodes/Privacy-Pi) | Smaller system / drawer candidate | build-branch README inspected, blob `f07497103fabf12ff49c610803d06d8c9f39b7f3`; Pi-hole/Unbound/WireGuard/Tor/Privoxy, Compose, dashboard, Go TUI | Yes, public repo | Smart-contract history is unverified by current README; do not migrate that claim or RAM estimates as tested results |
 | [Especially Safe](https://github.com/HimuCodes/Especially-Safe) | Early system / drawer history | README inspected, blob `e5ce4bfdfc9052b05fcece8b81d6ac61ad0d2a03`; ESP32 WiFiClientSecure + root CA verification | Yes, public repo | WPA2/WPA3 are assumptions; optional client-certificate authentication explicitly unimplemented. Award remains registry-backed |
 
 No other repository is promoted based solely on its name or presence in 00A.
 Other side quests are candidate inventory entries with verification still due.
+
+The two file blob SHAs above were re-fetched from GitHub at their recorded
+revisions during the v0.8.3 correction. A revision identifies the source tree;
+the separately labeled blob SHA identifies the exact file. This correction
+does not change the supported technical descriptions or metric policies.
+
+## Canonical registry location proposal
+
+**Proposed, not created:** `docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md`,
+version-controlled in this repository, outside `public/` and the content loaders.
+This would give future phase checkouts a stable editorial reference instead of
+depending on the currently supplied, untracked root document.
+
+Before adopting that location, Himu should review a repo-safe edition of the
+actual supplied registry: retain its sourced facts, confidence labels, unresolved
+conflicts and source references; omit private operational/client details, private
+contacts and raw evidence that should not enter repository history. Non-web docs
+are still visible to anyone with repository access. Private supporting originals
+can remain in Git-ignored `local-sources/`, with their availability stated clearly.
+
+No registry file or substitute profile is added in this phase. The original
+root 00A remains untouched and untracked. This proposal does not resolve its
+future availability by itself: approval and an actual reviewed canonical edition
+are prerequisites before later phases can rely on the proposed path. Until
+then, SOURCE_MAP remains the committed evidence/decision record; missing facts
+must not be reconstructed or promoted from registry-only status.
 
 ## Creative assets and writing evidence
 

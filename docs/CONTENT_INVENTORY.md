@@ -37,7 +37,7 @@ deduplicate them as if they were accidental copies.
 
 ## Supplied originals / 23 files
 
-Source directory: `public/to be published as is/`, including `most imp ones/`.
+Source directory: `local-sources/writing/`, including `most imp ones/`.
 The user identifies these as their poems/written work and requests unchanged
 preservation. All 23 files were read; none has frontmatter, an explicit author,
 or a publication date. Inventory labels below come **only from filenames**.
@@ -53,34 +53,45 @@ will not require modifying the source files.
 
 | Filename-derived label | Exact source path | Provisional bucket | Metadata / context | SHA-256 of original bytes |
 | --- | --- | --- | --- | --- |
-| A Call Across Time | `public/to be published as is/A Call Across Time.md` | poem candidate | No date/context metadata | `8823924bb3d8c1107160ba2fbefbf513412020056cc2f83f3f536486d089d594` |
-| Antimatter | `public/to be published as is/Antimatter.md` | poem candidate | No date/context metadata | `a383ee1429c218fd1a074efbda61cc0cca6ea5dd50d27e7dcc6289c6664e2d47` |
-| Faint Signal | `public/to be published as is/Faint Signal.md` | poem candidate | No date/context metadata | `3e264f9fce834f0ccf5197c88198b122533d6efe342c2023b0b2747e48c27027` |
-| French Kiwi Juice and The Garden Of Words | `public/to be published as is/French Kiwi Juice and The Garden Of Words.md` | poem candidate | No date/context metadata | `eb07dac88723290c45e589f17ff530d61aefbf019c8c81a5c232d649c317a69e` |
-| Life Finds A Way | `public/to be published as is/Life Finds A Way.md` | poem candidate | No date/context metadata | `e16b6270532ba35d355d1287bc051a7c3bf917a241e3eadab512a9a87248f6f4` |
-| The harmonics of your soul | `public/to be published as is/The harmonics of your soul.md` | poem candidate | No date/context metadata | `532219c2a32fedb2deb23b6c520e1fede996d37d329851376adf6e841c5e9c14` |
-| The Life Journal | `public/to be published as is/The Life Journal.md` | poem candidate | No date/context metadata | `ec7da183abda26043d35d897fc940c5af63d10883492016a6d35d660cc907fc6` |
-| The most human thing | `public/to be published as is/The most human thing.md` | short note / poem fragment; form unresolved | No date/context metadata | `32b3aa33d1355fd7839e017423015c0e98ea658d6a7198095aa01c31c96461a5` |
-| The Shape Of Love | `public/to be published as is/The Shape Of Love.md` | poem candidate | No date/context metadata | `c80d053c4df44b696f2c888661172ccaf51d81118cb41760a3f0fd0912adedc4` |
-| The sun | `public/to be published as is/The sun.md` | poem candidate | No date/context metadata | `4c22cdec33c420af78352241f0342657e4960f21116c92c27d4bbf662912b8b9` |
-| A Cosmic Day | `public/to be published as is/most imp ones/A Cosmic Day.md` | poem candidate | Do not infer birthday/date from body | `1c785e7fac771af2a1c756cbf3faae11d8546767e20bed1d110e4164f03c2754` |
-| Dimensions of love | `public/to be published as is/most imp ones/Dimensions of love.md` | poem candidate | No date/context metadata | `b5919ddc13f5c0e4e98c48209a9ceca904a1c3564042128b683f910ab26e0263` |
-| Drown In You | `public/to be published as is/most imp ones/Drown In You.md` | poem candidate | No date/context metadata | `a257528b8383ed2c1c2af6d029967dc9af78cb4554268c038c718dcb3f4dd814` |
-| Echoes Of A Forgotten Quiet | `public/to be published as is/most imp ones/Echoes Of A Forgotten Quiet.md` | poem candidate | No date/context metadata | `a1301fdc485235797809387bf857b3b50845c3b9f2faec5aba85a182dcb4ea9f` |
-| Familiar Ghost | `public/to be published as is/most imp ones/Familiar Ghost.md` | poem candidate | No date/context metadata | `f4b4f365f3aed5216aecac0e760d91de8f47cf2e0a2b237260a1a3d77a2249d7` |
-| Hiatus | `public/to be published as is/most imp ones/Hiatus.md` | poem candidate | No date/context metadata | `252114f18c1c9f3f1cd10f001bc94c2ce0781693609f834bdd2b797db82e400f` |
-| I guess | `public/to be published as is/most imp ones/I guess.md` | poem candidate | No date/context metadata | `d535c600cacddbb25de9476493b13bcedf0ee86e5d2b7e9e14060e844eff9017` |
-| Innerbloom | `public/to be published as is/most imp ones/Innerbloom.md` | poem candidate | No date/context metadata | `3c011fec7affdbfdcffbf90832ba93f9f95276d5502eb9102bf0feec4b81970e` |
-| May ninth | `public/to be published as is/most imp ones/May ninth.md` | poem candidate | Title is not a publication date | `3b0e98f0c579cbc7d4dc908082320f0967bb3263477fa0e4b44989bbbd5120d6` |
-| Unfinished Reverie | `public/to be published as is/most imp ones/Unfinished Reverie.md` | poem candidate | Same title as a track; relationship unknown | `2fb47e0a6560e0b4b52adec3cec6a05d044a7dedecb26fc12e8152510f90f054` |
-| We Live In Time | `public/to be published as is/most imp ones/We Live In Time.md` | poem candidate | No date/context metadata | `3cc266e964282e956a9986c8cc9857c8923d69810568a81c1580807aa3f5aeb0` |
-| Whole new dimension | `public/to be published as is/most imp ones/Whole new dimension.md` | short note / poem fragment; form unresolved | No date/context metadata | `0a2d993f6e80a78640c2109c0a6b7e246094eb42c01ce645d4491e6acf88747f` |
-| You_re okay, take your time. | `public/to be published as is/most imp ones/You_re okay, take your time..md` | poem candidate | Filename punctuation retained; display title unresolved | `59c3edc33884e4dd793273a3a7d79eee063d5ce0d5cd1eaab2ef90e942b52b32` |
+| A Call Across Time | `local-sources/writing/A Call Across Time.md` | poem candidate | No date/context metadata | `8823924bb3d8c1107160ba2fbefbf513412020056cc2f83f3f536486d089d594` |
+| Antimatter | `local-sources/writing/Antimatter.md` | poem candidate | No date/context metadata | `a383ee1429c218fd1a074efbda61cc0cca6ea5dd50d27e7dcc6289c6664e2d47` |
+| Faint Signal | `local-sources/writing/Faint Signal.md` | poem candidate | No date/context metadata | `3e264f9fce834f0ccf5197c88198b122533d6efe342c2023b0b2747e48c27027` |
+| French Kiwi Juice and The Garden Of Words | `local-sources/writing/French Kiwi Juice and The Garden Of Words.md` | poem candidate | No date/context metadata | `eb07dac88723290c45e589f17ff530d61aefbf019c8c81a5c232d649c317a69e` |
+| Life Finds A Way | `local-sources/writing/Life Finds A Way.md` | poem candidate | No date/context metadata | `e16b6270532ba35d355d1287bc051a7c3bf917a241e3eadab512a9a87248f6f4` |
+| The harmonics of your soul | `local-sources/writing/The harmonics of your soul.md` | poem candidate | No date/context metadata | `532219c2a32fedb2deb23b6c520e1fede996d37d329851376adf6e841c5e9c14` |
+| The Life Journal | `local-sources/writing/The Life Journal.md` | poem candidate | No date/context metadata | `ec7da183abda26043d35d897fc940c5af63d10883492016a6d35d660cc907fc6` |
+| The most human thing | `local-sources/writing/The most human thing.md` | short note / poem fragment; form unresolved | No date/context metadata | `32b3aa33d1355fd7839e017423015c0e98ea658d6a7198095aa01c31c96461a5` |
+| The Shape Of Love | `local-sources/writing/The Shape Of Love.md` | poem candidate | No date/context metadata | `c80d053c4df44b696f2c888661172ccaf51d81118cb41760a3f0fd0912adedc4` |
+| The sun | `local-sources/writing/The sun.md` | poem candidate | No date/context metadata | `4c22cdec33c420af78352241f0342657e4960f21116c92c27d4bbf662912b8b9` |
+| A Cosmic Day | `local-sources/writing/most imp ones/A Cosmic Day.md` | poem candidate | Do not infer birthday/date from body | `1c785e7fac771af2a1c756cbf3faae11d8546767e20bed1d110e4164f03c2754` |
+| Dimensions of love | `local-sources/writing/most imp ones/Dimensions of love.md` | poem candidate | No date/context metadata | `b5919ddc13f5c0e4e98c48209a9ceca904a1c3564042128b683f910ab26e0263` |
+| Drown In You | `local-sources/writing/most imp ones/Drown In You.md` | poem candidate | No date/context metadata | `a257528b8383ed2c1c2af6d029967dc9af78cb4554268c038c718dcb3f4dd814` |
+| Echoes Of A Forgotten Quiet | `local-sources/writing/most imp ones/Echoes Of A Forgotten Quiet.md` | poem candidate | No date/context metadata | `a1301fdc485235797809387bf857b3b50845c3b9f2faec5aba85a182dcb4ea9f` |
+| Familiar Ghost | `local-sources/writing/most imp ones/Familiar Ghost.md` | poem candidate | No date/context metadata | `f4b4f365f3aed5216aecac0e760d91de8f47cf2e0a2b237260a1a3d77a2249d7` |
+| Hiatus | `local-sources/writing/most imp ones/Hiatus.md` | poem candidate | No date/context metadata | `252114f18c1c9f3f1cd10f001bc94c2ce0781693609f834bdd2b797db82e400f` |
+| I guess | `local-sources/writing/most imp ones/I guess.md` | poem candidate | No date/context metadata | `d535c600cacddbb25de9476493b13bcedf0ee86e5d2b7e9e14060e844eff9017` |
+| Innerbloom | `local-sources/writing/most imp ones/Innerbloom.md` | poem candidate | No date/context metadata | `3c011fec7affdbfdcffbf90832ba93f9f95276d5502eb9102bf0feec4b81970e` |
+| May ninth | `local-sources/writing/most imp ones/May ninth.md` | poem candidate | Title is not a publication date | `3b0e98f0c579cbc7d4dc908082320f0967bb3263477fa0e4b44989bbbd5120d6` |
+| Unfinished Reverie | `local-sources/writing/most imp ones/Unfinished Reverie.md` | poem candidate | Same title as a track; relationship unknown | `2fb47e0a6560e0b4b52adec3cec6a05d044a7dedecb26fc12e8152510f90f054` |
+| We Live In Time | `local-sources/writing/most imp ones/We Live In Time.md` | poem candidate | No date/context metadata | `3cc266e964282e956a9986c8cc9857c8923d69810568a81c1580807aa3f5aeb0` |
+| Whole new dimension | `local-sources/writing/most imp ones/Whole new dimension.md` | short note / poem fragment; form unresolved | No date/context metadata | `0a2d993f6e80a78640c2109c0a6b7e246094eb42c01ce645d4491e6acf88747f` |
+| You_re okay, take your time. | `local-sources/writing/most imp ones/You_re okay, take your time..md` | poem candidate | Filename punctuation retained; display title unresolved | `59c3edc33884e4dd793273a3a7d79eee063d5ce0d5cd1eaab2ef90e942b52b32` |
 
-The folder is Git-ignored so raw writing does not enter this foundation PR.
-Astro's build hook removes only its copied output from the release directory,
-not the originals. Development still serves local public files; deployment uses
-the production build. No future editorial permission is inferred from a filename.
+The folder is Git-ignored and outside the web root and content collections.
+The originals were relocated from `public/to be published as is/` without changing
+filenames, relative subfolders, or bytes. Astro does not copy them; Vite's
+filesystem deny rule blocks development-server access to `local-sources/`,
+including filesystem URLs. No post-build deletion is used. No future editorial
+permission is inferred from a filename.
+
+`scripts/verify-writing.mjs`, included in the static release check, reads these
+23 inventory rows, confirms their paths are Git-ignored, verifies all local
+originals against the recorded hashes when present, and rejects byte-identical
+copies anywhere in `public/` or `dist/` even if renamed. It also rejects the old
+public folder and a leaked `local-sources/` folder. A clean CI checkout without
+local originals verifies the location/output rules without fabricating sources.
+Browser verification checks that the former public URL, the new source URL,
+and Vite's filesystem URL return 403/404 in production and development modes.
 
 ## Existing public source files / unchanged
 

@@ -23,10 +23,18 @@ and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identit
 and homepage links live in `src/data/identity.ts` and `src/data/links.ts`;
 the manually curated `src/data/now.ts` remains unchanged.
 
-Supplied originals in `public/to be published as is/` remain local and untouched.
-The folder is Git-ignored and excluded from production build output. It is not
-a content collection. Do not deploy the development server, which serves local
-public files. Publication and editorial decisions belong to the content phase.
+Supplied originals live in Git-ignored `local-sources/writing/`, outside the web
+root and content collections. Their filenames, relative folders, and bytes are
+preserved. Vite's filesystem deny rule also blocks development-server access to
+`local-sources/`. Astro does not copy them; no post-build deletion is needed.
+The release checks verify the inventory hashes when local originals are present
+and reject copies in `public/` or `dist/`. CI can run without the private originals.
+Publication and editorial decisions belong to the content phase.
+
+The canonical 00A registry is still a supplied, untracked document. Its proposed
+version-controlled location and the required privacy review are recorded in
+[SOURCE_MAP](docs/SOURCE_MAP.md#canonical-registry-location-proposal); the proposed
+registry has not been created or populated.
 
 ## Run
 

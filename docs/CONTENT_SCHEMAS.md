@@ -35,7 +35,8 @@ Undated notes and Drawer entries sort after dated entries. Notes omit missing
 dates from their metadata and RSS omits unknown publication dates and summaries.
 Poems share `/notes/`; no new top-level route exists. This phase does not choose
 poem layout or transform line breaks. Original supplied files are not parsed
-into the collections.
+into the collections. They live in Git-ignored `local-sources/writing/`, outside
+Astro's public directory, and retain their original bytes and relative filenames.
 
 Shared public copy is limited to genuinely repeated values in `identity.ts` and
 the repeated canonical-home destination in `links.ts`. Career copy, aliases,

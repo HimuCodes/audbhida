@@ -52,10 +52,11 @@ const social = new URL('/social.png', Astro.site);
     </div>
     <script>
       import { subscribeSound, toggleSound, restoreSound, soundState, enableSound, claimSound, releaseSound } from '../lib/signal/session';
+      import { installAudbhida } from '../lib/signal/entry';
       const soundButton = document.querySelector<HTMLButtonElement>('[data-sound-toggle]')!;
       soundButton.disabled = false;
       subscribeSound(({enabled, wanted, starting}) => {
-        soundButton.textContent = enabled ? 'sound on ● / mute' : starting ? 'starting sound…' : wanted ? 'resume sound ↗' : 'enable sound ↗';
+        soundButton.textContent = soundButton.closest('[data-audbhida]') ? enabled ? 'sound ●' : starting ? 'sound …' : wanted ? 'resume sound ○' : 'sound ○' : enabled ? 'sound on ● / mute' : starting ? 'starting sound…' : wanted ? 'resume sound ↗' : 'enable sound ↗';
         soundButton.setAttribute('aria-pressed', String(enabled));
         soundButton.setAttribute('aria-label', enabled ? 'Mute sound everywhere' : 'Enable sound for this visit');
       });
@@ -65,6 +66,7 @@ const social = new URL('/social.png', Astro.site);
         if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSound(); }
       });
       restoreSound();
+      installAudbhida();
       document.querySelectorAll<HTMLAudioElement>('[data-sound-clip]').forEach(clip => {
         const stop = () => { clip.pause(); releaseSound(stop); };
         const follow = () => {

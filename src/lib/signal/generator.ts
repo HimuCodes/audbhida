@@ -3,6 +3,7 @@ import { stream } from './prng.ts';
 import { chooseMotif, motifPitch } from './motif.ts';
 import { sampleCatalog, sampleRateForKey, type SampleRole } from './samples.ts';
 import type { Layer, SignalState } from './store.ts';
+import type { GlyphKind } from './glyphs.ts';
 
 export interface SignalEvent {
   id: string; step: number; layer: Layer; midi: number; velocity: number;
@@ -11,6 +12,8 @@ export interface SignalEvent {
   interval?: number; motif?: string; sampleId?: string; sampleRate?: number; sampleRole?: SampleRole;
   plant?: boolean;
   anchor?: {x: number; y: number};
+  intent?: GlyphKind;
+  gesture?: 'start' | 'move' | 'end';
 }
 export interface PhraseOptions { visualPoints?: number; }
 

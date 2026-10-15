@@ -1,4 +1,6 @@
 export type Glyph = 'pulse' | 'anchor' | 'packet' | 'gate' | 'body' | 'echo' | 'noise' | 'bloom' | 'sprout' | 'plant';
+export { canonicalGlyphs, glyphSource } from './glyph-source.ts';
+export type { GlyphKind, GlyphPrimitive } from './glyph-source.ts';
 export interface GlyphMark { d: string; fill?: boolean; opacity?: number; }
 export function glyphGeometry(type: Glyph, entropy = 0, offsets: number[] = []): GlyphMark[] {
   const e = Math.max(0,Math.min(1,entropy));

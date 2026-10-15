@@ -1,0 +1,106 @@
+[
+  {
+    "id": "a-cosmic-day",
+    "title": "A Cosmic Day",
+    "kind": "poem",
+    "file": "src/content/notes/a-cosmic-day.md",
+    "source": "local-sources/writing/most imp ones/A Cosmic Day.md",
+    "bodySha256": "1c785e7fac771af2a1c756cbf3faae11d8546767e20bed1d110e4164f03c2754"
+  },
+  {
+    "id": "dimensions-of-love",
+    "title": "Dimensions of love",
+    "kind": "poem",
+    "file": "src/content/notes/dimensions-of-love.md",
+    "source": "local-sources/writing/most imp ones/Dimensions of love.md",
+    "bodySha256": "b5919ddc13f5c0e4e98c48209a9ceca904a1c3564042128b683f910ab26e0263"
+  },
+  {
+    "id": "drown-in-you",
+    "title": "Drown In You",
+    "kind": "poem",
+    "file": "src/content/notes/drown-in-you.md",
+    "source": "local-sources/writing/most imp ones/Drown In You.md",
+    "bodySha256": "a257528b8383ed2c1c2af6d029967dc9af78cb4554268c038c718dcb3f4dd814"
+  },
+  {
+    "id": "echoes-of-a-forgotten-quiet",
+    "title": "Echoes Of A Forgotten Quiet",
+    "kind": "poem",
+    "file": "src/content/notes/echoes-of-a-forgotten-quiet.md",
+    "source": "local-sources/writing/most imp ones/Echoes Of A Forgotten Quiet.md",
+    "bodySha256": "a1301fdc485235797809387bf857b3b50845c3b9f2faec5aba85a182dcb4ea9f"
+  },
+  {
+    "id": "familiar-ghost",
+    "title": "Familiar Ghost",
+    "kind": "poem",
+    "file": "src/content/notes/familiar-ghost.md",
+    "source": "local-sources/writing/most imp ones/Familiar Ghost.md",
+    "bodySha256": "f4b4f365f3aed5216aecac0e760d91de8f47cf2e0a2b237260a1a3d77a2249d7"
+  },
+  {
+    "id": "hiatus",
+    "title": "Hiatus",
+    "kind": "poem",
+    "file": "src/content/notes/hiatus.md",
+    "source": "local-sources/writing/most imp ones/Hiatus.md",
+    "bodySha256": "252114f18c1c9f3f1cd10f001bc94c2ce0781693609f834bdd2b797db82e400f"
+  },
+  {
+    "id": "i-guess",
+    "title": "I guess",
+    "kind": "poem",
+    "file": "src/content/notes/i-guess.md",
+    "source": "local-sources/writing/most imp ones/I guess.md",
+    "bodySha256": "d535c600cacddbb25de9476493b13bcedf0ee86e5d2b7e9e14060e844eff9017"
+  },
+  {
+    "id": "innerbloom",
+    "title": "Innerbloom",
+    "kind": "poem",
+    "file": "src/content/notes/innerbloom.md",
+    "source": "local-sources/writing/most imp ones/Innerbloom.md",
+    "bodySha256": "3c011fec7affdbfdcffbf90832ba93f9f95276d5502eb9102bf0feec4b81970e"
+  },
+  {
+    "id": "may-ninth",
+    "title": "May ninth",
+    "kind": "poem",
+    "file": "src/content/notes/may-ninth.md",
+    "source": "local-sources/writing/most imp ones/May ninth.md",
+    "bodySha256": "3b0e98f0c579cbc7d4dc908082320f0967bb3263477fa0e4b44989bbbd5120d6"
+  },
+  {
+    "id": "unfinished-reverie",
+    "title": "Unfinished Reverie",
+    "kind": "poem",
+    "file": "src/content/notes/unfinished-reverie.md",
+    "source": "local-sources/writing/most imp ones/Unfinished Reverie.md",
+    "bodySha256": "2fb47e0a6560e0b4b52adec3cec6a05d044a7dedecb26fc12e8152510f90f054"
+  },
+  {
+    "id": "we-live-in-time",
+    "title": "We Live In Time",
+    "kind": "poem",
+    "file": "src/content/notes/we-live-in-time.md",
+    "source": "local-sources/writing/most imp ones/We Live In Time.md",
+    "bodySha256": "3cc266e964282e956a9986c8cc9857c8923d69810568a81c1580807aa3f5aeb0"
+  },
+  {
+    "id": "youre-okay-take-your-time",
+    "title": "You're okay, take your time.",
+    "kind": "poem",
+    "file": "src/content/notes/youre-okay-take-your-time.md",
+    "source": "local-sources/writing/most imp ones/You_re okay, take your time..md",
+    "bodySha256": "59c3edc33884e4dd793273a3a7d79eee063d5ce0d5cd1eaab2ef90e942b52b32"
+  },
+  {
+    "id": "why-i-build-weird-things",
+    "kind": "essay",
+    "file": "src/content/notes/why-i-build-weird-things.md",
+    "source": "HimuCodes/himu.me/notes/posts/Why I Build Weird Things.md",
+    "blobSha": "bdf9d93ba4721e14eb8e2d0339c331c917657cb9",
+    "bodySha256": "0436d879bc3bf0964b032b21547ef447d22440679a6ab1bebdad0533971a29c5"
+  }
+]

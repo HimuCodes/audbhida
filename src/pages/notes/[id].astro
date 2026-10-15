@@ -3,5 +3,12 @@ import Base from '../../layouts/Base.astro';
 import { getCollection,render } from 'astro:content';
 export async function getStaticPaths(){return (await getCollection('notes')).map(entry=>({params:{id:entry.id},props:{entry}}));}
 const {entry}=Astro.props;const {Content}=await render(entry);
+const poem=entry.data.kind==='poem';
+// The content loader trims terminal whitespace; published poems keep their exact source body.
+const noteSources=import.meta.glob<string>('../../content/notes/*.md',{query:'?raw',import:'default',eager:true});
+const poemBody=poem?noteSources[`../../content/notes/${entry.id}.md`].replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,''):undefined;
 ---
-<Base title={`${entry.data.title} / himu`} description={entry.data.description}><header class="inner-header"><a class="text-link meta" href="/notes/">← notes</a><p class="eyebrow" style="margin-top:50px">{[entry.data.date, entry.data.kind].filter(Boolean).join(' / ')}</p><h1>{entry.data.title}</h1></header><article class="prose"><Content/></article><p class="meta" style="margin-top:70px">{entry.id==='repetition'?<a href="/signal/?seed=73F2">listen to a little repetition →</a>:<a href="/drawer/">a few things kept in the drawer →</a>}</p></Base>
+<Base title={`${entry.data.title} / himu`} description={entry.data.description ?? (poem ? `A poem by Himu: ${entry.data.title}` : undefined)}><header class="inner-header"><a class="text-link meta" href="/notes/">← notes</a><p class="eyebrow" style="margin-top:50px">{[entry.data.date, entry.data.kind].filter(Boolean).join(' / ')}</p><h1>{entry.data.title}</h1></header><article class="prose note-copy">{poem ? <div class="poem-text">{poemBody}</div> : <Content/>}</article><p class="meta" style="margin-top:70px">{poem?<a href="/notes/#poems-title">more poems →</a>:entry.id==='repetition'?<a href="/signal/?seed=73F2">listen to a little repetition →</a>:<a href="/drawer/">a few things kept in the drawer →</a>}</p></Base>
+<style>
+  .note-copy{overflow-wrap:anywhere}.poem-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;max-width:42rem}.note-copy :global(a){text-decoration:underline}.note-copy :global(li){margin-bottom:16px}.note-copy :global(blockquote){border-left:1px solid var(--hairline);padding-left:24px;margin:35px 0}.note-copy :global(.footnotes){font-size:.85rem;margin-top:70px}.note-copy :global(sup){font-size:.7em}
+</style>

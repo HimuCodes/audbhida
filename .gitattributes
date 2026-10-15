@@ -1,0 +1,15 @@
+# Preserve published writing bodies and the source artifact byte-for-byte.
+src/content/notes/a-cosmic-day.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/dimensions-of-love.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/drown-in-you.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/echoes-of-a-forgotten-quiet.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/familiar-ghost.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/hiatus.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/i-guess.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/innerbloom.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/may-ninth.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/unfinished-reverie.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/we-live-in-time.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/youre-okay-take-your-time.md -text whitespace=-blank-at-eol,-blank-at-eof
+src/content/notes/why-i-build-weird-things.md -text whitespace=-blank-at-eol,-blank-at-eof
+public/artifacts/startup.rs -text

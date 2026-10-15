@@ -113,26 +113,19 @@ revisions during the v0.8.3 correction. A revision identifies the source tree;
 the separately labeled blob SHA identifies the exact file. This correction
 does not change the supported technical descriptions or metric policies.
 
-## Canonical registry location proposal
+## Canonical registry location
 
-**Proposed, not created:** `docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md`,
-version-controlled in this repository, outside `public/` and the content loaders.
-This would give future phase checkouts a stable editorial reference instead of
-depending on the currently supplied, untracked root document.
+For v0.9, Himu authorized the repository-safe edition at
+[docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md](identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md).
+It is derived from the actual supplied 00A snapshot, retaining source precedence,
+confidence labels, timeline, project/creative facts, conflicts and editorial rules.
+It omits private operational/client details, counts, contacts, account data and
+raw private evidence. The supplied root original remains untouched and untracked.
 
-Before adopting that location, Himu should review a repo-safe edition of the
-actual supplied registry: retain its sourced facts, confidence labels, unresolved
-conflicts and source references; omit private operational/client details, private
-contacts and raw evidence that should not enter repository history. Non-web docs
-are still visible to anyone with repository access. Private supporting originals
-can remain in Git-ignored `local-sources/`, with their availability stated clearly.
-
-No registry file or substitute profile is added in this phase. The original
-root 00A remains untouched and untracked. This proposal does not resolve its
-future availability by itself: approval and an actual reviewed canonical edition
-are prerequisites before later phases can rely on the proposed path. Until
-then, SOURCE_MAP remains the committed evidence/decision record; missing facts
-must not be reconstructed or promoted from registry-only status.
+Future phases read the committed edition. Named professional archives remain
+source references rather than files claimed to be available in the checkout;
+missing evidence stays missing and registry-only facts are not silently promoted.
+Private supporting originals remain in Git-ignored `local-sources/`.
 
 ## Creative assets and writing evidence
 

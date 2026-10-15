@@ -46,9 +46,19 @@ it is not a second long-term identity product. Domain/deployment changes are def
 ## Identity and canonical destinations
 
 Current name: **Himanshu Tiwari**; internet name: **himu**; GitHub: **HimuCodes**.
-The calling card says `engineer, musician, writer.` The historical alias
-`audbhida` remains in repository/Instagram identity; do not replace public
-copy wholesale with it. Name/alias/pronouns are supported by the supplied
+The calling card says `engineer, musician, writer.` Latest explicit user
+clarification (2026-10-16) establishes **Himu** as a childhood nickname from
+his father, still used mainly by loved ones, and his long-running primary
+public identity online. “Everyone calls me Himu” is inaccurate.
+
+**Audbhida / औद्भिद** is a distinct, more personal creative identity predating
+the website: Instagram, Twitter/X, an older Botanica piece, and inward/experimental
+work. These facts and the meaning (“springing forth, sprouting, breaking through
+from the earth, or issuing from”; *ud-bhid*, “to split open / sprout”) come from
+the user, not a newly verified etymological source. Exact song URL/date/metadata
+remain unresolved; no guessed link or new song sample is published. `/signal/`
+keeps its route and internal Signal names while the public artwork becomes
+Audbhida. Name/alias/pronouns are supported by the supplied
 registry; name/handles also appear in the inspected calling card.
 
 | Destination | Canonical URL / source | Verification / decision |

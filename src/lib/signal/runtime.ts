@@ -14,6 +14,7 @@ export interface InstrumentArtwork {
   feed(event: SignalEvent, garden: GardenState, at: number, state: SignalState): void;
   draw(canvas: HTMLCanvasElement, garden: GardenState, at: number, reduced: boolean, aim?: {step:number;midi:number}): void;
   reset(seed: string): void;
+  exportSVG?(garden: GardenState, at: number): string;
 }
 export interface InstrumentController {
   readonly state: SignalState;
@@ -39,6 +40,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   let active = !options.managed, disposed = false;
   const compact = root.dataset.compact === 'true', params = new URLSearchParams(options.search ?? location.search);
   const state = initialState(normalizeSeed(compact ? root.dataset.seed ?? null : params.get('seed')));
+  if (options.managed && !params.has('entropy')) state.entropy = .75;
   for (const [name, min, max] of [['growth', 0, 4], ['density', 1, 5], ['mutation', 0, 4], ['memory', 0, 7]] as const) {
     const value = params.get(name); if (!compact && value !== null && Number.isFinite(Number(value))) state[name] = Math.max(min, Math.min(max, Math.round(Number(value))));
   }
@@ -59,7 +61,10 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     pending.push({ event, at }); pending.sort((a, b) => a.at - b.at); armEvents();
   });
   const age = () => clock.absoluteStep * clock.stepDuration;
-  if (options.managed) for (const event of clock.events) feedGarden(garden, event, (event.step - 64) * clock.stepDuration, state);
+  if (options.managed) {
+    garden.nodes[0].born = -64 * clock.stepDuration;
+    for (const event of clock.events) feedGarden(garden, event, (event.step - 64) * clock.stepDuration, state);
+  }
   const clearPending = () => { pending = []; if (timer) clearTimeout(timer); timer = undefined; };
   const render = () => {
     if (!active || disposed) return;
@@ -182,7 +187,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     });
     get('[data-reset]').addEventListener('click', () => { state.growth = 0; reset(); saveURL(); updateButtons(); });
     get('[data-export]').addEventListener('click', () => {
-      const url = URL.createObjectURL(new Blob([gardenSVG(garden, reduced.matches ? Infinity : age())], { type: 'image/svg+xml' })), a = document.createElement('a');
+      const drawing = options.artwork?.exportSVG?.(garden, age()) ?? gardenSVG(garden, reduced.matches ? Infinity : age());
+      const url = URL.createObjectURL(new Blob([drawing], { type: 'image/svg+xml' })), a = document.createElement('a');
       a.href = url; a.download = `signal-${state.seed}.svg`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const dialog = get<HTMLDialogElement>('[data-help-dialog]'); get('[data-help]').addEventListener('click', () => dialog.showModal());

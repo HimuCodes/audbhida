@@ -1,0 +1,88 @@
+import { branchCurve } from './curves.ts';
+import { growthProgress } from './garden.ts';
+import { canonicalGlyphs, type GlyphPrimitive, type GlyphKind } from './glyphs.ts';
+import { createEcology, feedGlyphs, expireGlyphs } from './glyph-events.ts';
+import { glyphPosition, projectPoint } from './glyph-motion.ts';
+import type { InstrumentArtwork } from './runtime.ts';
+import { flowerPetals } from './bloom.ts';
+import { artworkSVG } from './audbhida-export.ts';
+
+const paths=new Map<string,Path2D>();
+function primitive(ctx:CanvasRenderingContext2D,mark:GlyphPrimitive){
+  ctx.beginPath();
+  if(mark.shape==='rect')ctx.roundRect(mark.x!,mark.y!,mark.width!,mark.height!,mark.rx??0);
+  else if(mark.shape==='circle')ctx.arc(mark.cx!,mark.cy!,mark.r!,0,Math.PI*2);
+  else{let path=paths.get(mark.d!);if(!path){path=new Path2D(mark.d!);paths.set(mark.d!,path);}mark.fill?ctx.fill(path):ctx.stroke(path);return;}
+  mark.fill?ctx.fill():ctx.stroke();
+}
+function drawGlyph(ctx:CanvasRenderingContext2D,kind:GlyphKind,x:number,y:number,colour:string,scale=.28,angle=0){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.translate(-75,-75);ctx.lineWidth=2;ctx.lineCap='square';ctx.lineJoin='miter';ctx.fillStyle=ctx.strokeStyle=colour;
+  for(const mark of canonicalGlyphs[kind]){ctx.save();ctx.globalAlpha*=mark.opacity??1;primitive(ctx,mark);ctx.restore();}ctx.restore();
+}
+
+export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentArtwork{
+  let ecology=createEcology(seed,innerWidth<650?24:40);
+  const tokens=getComputedStyle(document.documentElement);
+  const palette={ink:tokens.getPropertyValue('--ink').trim(),signal:tokens.getPropertyValue('--signal').trim(),rose:tokens.getPropertyValue('--rose').trim(),mint:tokens.getPropertyValue('--mint').trim(),amber:tokens.getPropertyValue('--amber').trim()};
+  return{
+    reset(next){ecology=createEcology(next,innerWidth<650?24:40);},
+    exportSVG(garden,at){return artworkSVG(garden,ecology,at,palette);},
+    feed(event,garden,at,state){feedGlyphs(ecology,garden,event,at,state);},
+    draw(canvas,garden,at,reduced,aim){
+      expireGlyphs(ecology,at);
+      const ctx=canvas.getContext('2d');if(!ctx)return;
+      const {width,height}=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,width<650?1.5:2);
+      if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+      const project=(point:{x:number;y:number})=>projectPoint(point,width,height);
+      ctx.lineCap='round';ctx.strokeStyle=palette.ink;
+      for(const node of garden.nodes){
+        if(node.parent===null)continue;
+        const progress=growthProgress(node,at,reduced);if(!progress)continue;
+        const curve=branchCurve(garden.nodes[node.parent],node,progress),a=project(curve.start),b=project(curve.end),c1=project(curve.c1),c2=project(curve.c2);
+        ctx.globalAlpha=node.trunk?.25:.19;ctx.lineWidth=Math.max(.5,Math.min(1.35,node.thickness*.55));
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,b.x,b.y);ctx.stroke();
+        if(!node.children){ctx.globalAlpha=.35;ctx.fillStyle=palette.ink;ctx.beginPath();ctx.arc(b.x,b.y,1.3,0,Math.PI*2);ctx.fill();}
+      }
+      ctx.globalAlpha=.45;
+      const origin=project(garden.nodes[0]);drawGlyph(ctx,'anchor',origin.x,origin.y,palette.ink,.2);
+      for(const leaf of garden.leaves.filter(leaf=>leaf.kind==='spore'&&at>=leaf.born&&at-leaf.born<3).slice(-4)){
+        const node=garden.nodes[leaf.node],travel=reduced?1:Math.min(1,(at-leaf.born)/3),point=project({x:node.x+Math.cos(leaf.angle)*leaf.length*travel,y:node.y+Math.sin(leaf.angle)*leaf.length*travel});
+        ctx.globalAlpha=(1-travel)*.5;ctx.fillStyle=palette.mint;ctx.beginPath();ctx.arc(point.x,point.y,1.2,0,Math.PI*2);ctx.fill();
+      }
+      for(const glyph of ecology.glyphs){
+        if(glyph.kind==='bloom')continue;
+        const life=Math.max(0,(at-glyph.born)/glyph.lifetime),fade=Math.min(1,(1-life)*4);
+        ctx.globalAlpha=fade*(glyph.kind==='body'?.48:.8);
+        const point=project(glyphPosition(glyph,garden,at,reduced));
+        if(glyph.kind==='packet'){
+          // The canonical nine dots queue individually along the shared branch.
+          for(const [index,mark]of canonicalGlyphs.packet.entries()){
+            const dot=project(glyphPosition(glyph,garden,at,reduced,index*.09));
+            ctx.fillStyle=palette.signal;ctx.beginPath();ctx.arc(dot.x+(mark.cx!-71)*.16,dot.y+(mark.cy!-73)*.16,1.1,0,Math.PI*2);ctx.fill();
+          }
+        }else{
+          const start=project(garden.nodes[glyph.path[0]]),end=project(garden.nodes[glyph.path.at(-1)!]);
+          const angle=glyph.kind==='vector'?Math.atan2(end.y-start.y,end.x-start.x):glyph.kind==='error'?Math.PI:0;
+          drawGlyph(ctx,glyph.kind,point.x,point.y,palette[glyph.colour],glyph.kind==='body'?.34:.28,angle);
+        }
+      }
+      for(const flower of ecology.flowers){
+        const point=project(garden.nodes[flower.node]),open=reduced?1:Math.min(1,Math.max(0,(at-flower.born)/5));
+        ctx.globalAlpha=.7;drawGlyph(ctx,'bloom',point.x,point.y,flower.pollen?palette.amber:palette.rose,.2+open*.08,flower.angle);
+        if(open>0){
+          ctx.save();ctx.translate(point.x,point.y);ctx.rotate(flower.angle);ctx.strokeStyle=palette.rose;ctx.fillStyle=palette.rose;ctx.lineWidth=.8;
+          for(const geometry of flowerPetals(flower,open)){
+            const path=new Path2D(geometry);ctx.globalAlpha=.12;ctx.fill(path);ctx.globalAlpha=.55;ctx.stroke(path);
+          }
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha=1;
+      if(aim){const point=project({x:65+aim.step/63*850,y:280-(aim.midi-72)*8});ctx.strokeStyle=palette.signal;ctx.lineWidth=1;ctx.beginPath();ctx.arc(point.x,point.y,9,0,Math.PI*2);ctx.stroke();}
+      root.dataset.glyphs=String(ecology.glyphs.length);root.dataset.flowers=String(ecology.flowers.length);root.dataset.semanticEvents=String(ecology.events);
+      root.dataset.holding=String(ecology.glyphs.filter(glyph=>glyph.held).length);
+      root.dataset.renderCount=String(Number(root.dataset.renderCount??0)+1);
+    },
+  };
+}

@@ -9,7 +9,7 @@ const { compact=false, seed='73F2', immersive=false }=Astro.props;
     <span class="meta" data-sound-state>sound off</span>
   </div>
   <div class="field">
-    <div class="static-print"><Print seed={seed}/></div>
+    <div class="static-print"><Print seed={seed} entropy={immersive?.75:.31}/></div>
     <canvas aria-hidden="true" hidden></canvas>
     <span class="field-caption meta">notes feed new growth · click or use the arrow keys to plant</span>
   </div>

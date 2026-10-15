@@ -3,6 +3,7 @@ import type { InstrumentController } from './runtime.ts';
 
 let shell = document.querySelector<HTMLElement>('[data-audbhida]');
 let instrument: InstrumentController | undefined;
+let disposeGestures: (()=>void) | undefined;
 let opening: AbortController | undefined;
 let entered = false, direct = false;
 let context: { source: HTMLElement; scroll: number; title: string } | undefined;
@@ -38,7 +39,7 @@ function requestExit() {
 
 async function prepare(url: URL, signal: AbortSignal) {
   if (instrument && url.searchParams.has('seed') && instrument.state.seed !== url.searchParams.get('seed')) {
-    instrument.dispose(); instrument = undefined; shell?.remove(); shell = null;
+    disposeGestures?.(); instrument.dispose(); instrument = undefined; shell?.remove(); shell = null;
   }
   if (!shell) {
     const response = await fetch(url, { signal });
@@ -64,8 +65,9 @@ async function prepare(url: URL, signal: AbortSignal) {
     const oldTune = controls.querySelector<HTMLDetailsElement>('.tune');
     if (oldTune) { oldTune.open = true; oldTune.querySelector('summary')!.hidden = true; }
     panel.append(controls); root.append(panel);
-    const { mountInstrument } = await import('./runtime.ts');
-    signal.throwIfAborted(); instrument = mountInstrument(root, { managed: true, search: url.search });
+    const [{ mountInstrument }, { createAudbhidaArtwork }, { bindGestures }] = await Promise.all([import('./runtime.ts'),import('./audbhida-visual.ts'),import('./gestures.ts')]);
+    signal.throwIfAborted(); instrument = mountInstrument(root, { managed: true, search: url.search, artwork:createAudbhidaArtwork(url.searchParams.get('seed')??'73F2',root) });
+    disposeGestures=bindGestures(root,instrument);
     shell.querySelector('[data-audbhida-exit]')!.addEventListener('click', event => { event.preventDefault(); requestExit(); });
     root.querySelector('canvas')!.addEventListener('pointerdown', () => shell!.dataset.touched = 'true');
   }

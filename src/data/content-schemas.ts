@@ -40,6 +40,7 @@ const soundMetadata = z.object({
   preview: localAsset.optional(),
   links: publicLinks,
   relationship: z.enum(['signal', 'auralis']).optional(),
+  releaseId: text.optional(),
 });
 
 export const soundSchema = z.union([
@@ -55,4 +56,5 @@ export const drawerSchema = z.object({
   description: text,
   kind: z.enum(['file', 'image', 'audio']).default('file'),
   alt: text.optional(),
+  archive: z.boolean().default(false),
 }).refine(item => item.kind !== 'image' || Boolean(item.alt?.trim()), 'Images need alt text');

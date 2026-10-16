@@ -50,24 +50,12 @@ const social = new URL('/social.png', Astro.site);
       </footer>
     </div>
     <script>
-      import { subscribeSound, restoreSound, soundState, enableSound, claimSound, releaseSound } from '../lib/signal/session';
+      import { restoreSound } from '../lib/signal/session';
       import { bindSoundControl } from '../lib/signal/sound-control';
       import { installAudbhida } from '../lib/signal/entry';
       document.querySelectorAll<HTMLElement>('[data-sound-toggle]').forEach(bindSoundControl);
       restoreSound(false);
       installAudbhida();
-      document.querySelectorAll<HTMLAudioElement>('[data-sound-clip]').forEach(clip => {
-        const stop = () => { clip.pause(); releaseSound(stop); };
-        const follow = () => {
-          const sound = soundState();
-          if (!sound.wanted || document.hidden) { stop(); return; }
-        };
-        clip.volume = .45;
-        clip.addEventListener('play', () => { claimSound(stop); if (!soundState().enabled) void enableSound(); });
-        clip.addEventListener('ended', () => releaseSound(stop));
-        subscribeSound(follow);
-        document.addEventListener('visibilitychange', follow);
-      });
       document.querySelectorAll<HTMLDetailsElement>('.utility').forEach(menu => {
         document.addEventListener('click', event => { if (!event.defaultPrevented && !document.body.dataset.audbhidaOpen && !menu.contains(event.target as Node)) menu.open = false; });
         document.addEventListener('keydown', event => { if (!event.defaultPrevented && !document.body.dataset.audbhidaOpen && event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });

@@ -20,7 +20,7 @@ try {
     AudioBufferSourceNode.prototype.stop=function(...args){if(this.buffer?.duration>6&&args[0]-this.context.currentTime<.1)window.wholeStops.push(this.buffer.duration);return stop.apply(this,args);};
   });
   await page.route('**/audio/**',async route=>{await held;await route.continue().catch(()=>{});});
-  await page.goto('http://127.0.0.1:4335/signal/');
+  await page.goto('http://127.0.0.1:4335/');await page.locator('.specimen-signal').click();
   await page.waitForSelector('[data-audbhida][data-stage="open"]');
   await page.waitForSelector('[data-sound-toggle]:enabled');
   // Join after the initial sample onset has passed, as a visitor normally would.
@@ -61,5 +61,19 @@ try {
   assert.equal(fallback.ids.length,0);assert.equal(fallback.failed.length,selectedIds.length);
   await failed.waitForFunction(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics().voices>0;});
   assert.equal(await failed.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'true','missing recordings do not prevent generated playback');
+  // Repeated seed changes must evict unused decodes, retain one listener and release on exit.
+  const banks=[];
+  await page.locator('[data-layer=grain]').click();await page.locator('[data-sound-toggle]').click();
+  for(let i=0;i<6;i++){
+    await page.locator('[data-new]').click();
+    await page.waitForFunction(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics().pending===0;});
+    const stats=await page.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
+    assert.ok(stats.ids.length<=4&&stats.selected.length<=4&&stats.decodedBytes<24*1024*1024,'decoded bank stays bounded');
+    assert.equal(stats.listeners,1,'one active sample-ready listener');banks.push(stats.decodedBytes);
+  }
+  await page.locator('[data-audbhida-exit]').click();await page.waitForURL('http://127.0.0.1:4335/');
+  const clean=await page.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
+  assert.equal(clean.decodedBytes??0,0);assert.equal(clean.pending,0);
+  console.log('Decoded bank bytes across six seeds:',banks.join(', '));
   console.log('PASS: immediate enable, selected parallel fetches, delayed entry, sustained settings, layer stop, mute during loading and missing-sample fallback');
 }finally{release();await browser?.close();server.kill();}

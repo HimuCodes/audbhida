@@ -9,9 +9,24 @@ try{
   for(let i=0;i<60;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(resolve=>setTimeout(resolve,250));}
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
   const errors=[];
+  const cold=await browser.newPage();let releaseCold;const waiting=new Promise(resolve=>releaseCold=resolve);
+  cold.on('pageerror',error=>errors.push(error.message));
+  await cold.route('**/runtime.*.js',async route=>{await waiting;await route.continue().catch(()=>{});});
+  await cold.goto(origin);const delayed=cold.waitForRequest(request=>/\/runtime\.[^/]+\.js$/.test(request.url()));
+  await cold.locator('.specimen-signal').click();await delayed;await cold.keyboard.press('Escape');releaseCold();
+  await cold.waitForTimeout(350);assert.equal(await cold.locator('.audbhida-surface').count(),0);
+  await cold.locator('.specimen-signal').click();await cold.waitForSelector('[data-audbhida][data-stage="open"]');
+  assert.equal(await cold.locator('[data-audbhida-tune]').count(),1,'cold-load interruption must not duplicate controls');await cold.close();
   for(const [name,options] of [['desktop',{viewport:{width:1280,height:900}}],['mobile',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],['reduced',{viewport:{width:1280,height:900},reducedMotion:'reduce'}]]){
     console.log(`Checking ${name} entry and return.`);
     const page=await browser.newPage(options);page.on('pageerror',error=>errors.push(error.message));const requests=[];page.on('request',request=>requests.push(request.url()));
+    await page.addInitScript(()=>{
+      window.createdContexts=0;const Context=window.AudioContext;window.AudioContext=new Proxy(Context,{construct(target,args){window.createdContexts++;return Reflect.construct(target,args);}});
+      const add=EventTarget.prototype.addEventListener,remove=EventTarget.prototype.removeEventListener,records=[];
+      window.globalListeners=()=>records.length;
+      EventTarget.prototype.addEventListener=function(type,listener,options){if(this===document||this===window){if(!records.some(item=>item.target===this&&item.type===type&&item.listener===listener)){const item={target:this,type,listener};records.push(item);if(options?.signal)add.call(options.signal,'abort',()=>{const i=records.indexOf(item);if(i>=0)records.splice(i,1);},{once:true});}}return add.call(this,type,listener,options);};
+      EventTarget.prototype.removeEventListener=function(type,listener,options){const i=records.findIndex(item=>item.target===this&&item.type===type&&item.listener===listener);if(i>=0)records.splice(i,1);return remove.call(this,type,listener,options);};
+    });
     await page.goto(origin);await page.waitForSelector('[data-sound-toggle]:enabled');
     assert.ok(!requests.some(url=>/runtime\.|\.(mp3|wav)(?:[?#]|$)/.test(url)),'ordinary Home does not initialize the full engine or recordings');
     const source=page.locator('.specimen-signal');await source.scrollIntoViewIfNeeded();const scroll=await page.evaluate(()=>scrollY);
@@ -22,6 +37,8 @@ try{
     assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false');
     assert.ok(!requests.some(url=>/\.(mp3|wav)(?:[?#]|$)/.test(url)),'sound-off entry fetches no recordings');
     const root=page.locator('[data-audbhida] [data-instrument]');assert.equal(await root.getAttribute('data-active'),'true');
+    assert.equal(await page.locator(name==='mobile'?'.touch-hint':'.pointer-hint').isVisible(),true,'input hint fits the current screen');
+    assert.ok(await page.evaluate(()=>document.fonts.check('16px "Noto Sans Devanagari"','औद्भिद')),'the local name font is available');
     const canvas=root.locator('canvas'),box=await canvas.boundingBox();
     assert.ok(Math.abs(box.width-options.viewport.width)<2&&Math.abs(box.height-options.viewport.height)<2,`field fills the viewport: ${JSON.stringify(box)}`);
     const point={x:box.x+box.width*.5,y:box.y+box.height*.6};
@@ -35,6 +52,14 @@ try{
       await page.mouse.move(point.x+80,point.y-50,{steps:8});await page.mouse.up();
       assert.equal(await root.getAttribute('data-holding'),'0','release/drag terminates local holds');
     }
+    if(name==='mobile'){
+      const touch=await page.context().newCDPSession(page);
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});await page.waitForTimeout(450);
+      assert.ok(Number(await root.getAttribute('data-holding'))>0,'touch hold joins the shared event stream');
+      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+55,y:point.y-60}]});
+      await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      assert.equal(await root.getAttribute('data-holding'),'0','touch release leaves no held glyph');await touch.detach();
+    }
     await page.locator('[data-audbhida-tune]>summary').click();assert.notEqual(await page.locator('[data-audbhida-tune]').getAttribute('open'),null);
     if(name==='desktop'){const downloaded=page.waitForEvent('download');await root.locator('[data-export]').click();const drawing=await downloaded;await drawing.saveAs('.verification/audbhida/artwork.svg');assert.ok((await readFile('.verification/audbhida/artwork.svg','utf8')).includes('Audbhida, seed 73F2'));}
     await page.locator('[data-audbhida-tune]>summary').click();
@@ -44,6 +69,20 @@ try{
     await source.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');await page.locator('[data-audbhida-exit]').click();await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);await page.waitForURL(origin+'/');
     await source.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');await page.goBack();await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);
     assert.equal(await root.getAttribute('data-mounts'),'1','reopening reuses one engine');assert.equal(await root.getAttribute('data-active'),'false');
+    await page.goForward();await page.waitForSelector('[data-audbhida][data-stage="open"]');
+    await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+    const rendered=await root.getAttribute('data-render-count');await page.waitForTimeout(300);assert.equal(await root.getAttribute('data-render-count'),rendered,'exit stops the artwork frame loop');
+    // Consent already on when entering: keep the same global control and AudioContext.
+    await page.locator('[data-sound-toggle]').click();await page.waitForFunction(()=>document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true');
+    const listeners=await page.evaluate(()=>window.globalListeners());
+    for(let cycle=0;cycle<4;cycle++){
+      await source.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');
+      assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'true','sound-on entry retains consent');
+      await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+      assert.equal(await page.evaluate(()=>window.globalListeners()),listeners,'repeated entry does not accumulate global listeners');
+      assert.equal(await page.evaluate(()=>window.createdContexts),1,'one shared AudioContext');
+    }
+    await page.locator('[data-sound-toggle]').click();
     await source.click();await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);assert.equal(await page.locator('.audbhida-surface').count(),0,'interrupted transition cleans its surface');
     await page.close();
   }

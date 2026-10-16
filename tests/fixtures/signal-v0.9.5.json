@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "0a6166f935146aeb0ae31ab4e2619c8aaa2dc4e8",
+  "implementationBase": "cb64853746b146f9a8610e3f00f472c5156b7fe9",
+  "note": "Only these intentional changes supersede the retained v0.8.3 hashes; unchanged sources are still checked against that fixture. See composition-v0.9.json for exact music fingerprints.",
+  "sources": {
+    "src/lib/signal/audio.ts": {
+      "sha256": "9c087656ec81ba8be8453c9518f980d469990e60dade1cb5a8c229db4140e235",
+      "reason": "Selected-only asynchronous loading, eviction, aborts and diagnostics; the original synthesis/effects remain unchanged."
+    },
+    "src/lib/signal/generator.ts": {
+      "sha256": "9e236295805882960747b23e870aa67b6c2ed528b2571a9ee09b93b10ad3d2ae",
+      "reason": "Typed gesture/intent seam and compatible sample assignment; synthesized score fingerprints remain exactly v0.9."
+    },
+    "src/lib/signal/glyphs.ts": {
+      "sha256": "362e145cf74d7fa64d54a659b769df7d12276e3853814337a03196536bdf1b18",
+      "reason": "Exports canonical primitives while preserving legacy glyph geometry."
+    },
+    "src/lib/signal/runtime.ts": {
+      "sha256": "045b6560b612c0e8cdcfab0cd81e15a7a5ec16601361a97ba105271d053fb276",
+      "reason": "Managed immersive lifecycle, shared event/growth seam, gestures, selected samples and bounded cleanup."
+    },
+    "src/lib/signal/samples.ts": {
+      "sha256": "bba9d3e3ee2c68b28fc19340d8f3d8e7f7682a502965e5e5741a4605daf82309",
+      "reason": "Explicit catalog family/provenance and tempo compatibility metadata; no source sound bytes changed."
+    },
+    "src/components/signal/Instrument.astro": {
+      "sha256": "5a7a97b57d577ee7912e20283e76cdfd79ffe062cdc16e3ebc28811aef18776e",
+      "reason": "Optional immersive mount, retained controls behind Tune and public entry naming."
+    },
+    "src/pages/signal/index.astro": {
+      "sha256": "84e3e0352a42e13622cf6757f8616ffe5f47fb0fced93897f4ecdbe81495e496",
+      "reason": "Audbhida full-viewport progressive shell and public metadata."
+    }
+  }
+}

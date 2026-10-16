@@ -20,6 +20,8 @@ try {
     '/to%20be%20published%20as%20is/Antimatter.md',
     '/local-sources/writing/Antimatter.md',
     encodeURI('/@fs/' + process.cwd().replaceAll('\\', '/') + '/local-sources/writing/Antimatter.md'),
+    encodeURI('/@fs/' + process.cwd().replaceAll('\\', '/') + '/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md'),
+    encodeURI('/@fs/' + process.cwd().replaceAll('\\', '/') + '/.verification/audio.json'),
   ]) {
     assert.ok([403, 404].includes((await fetch(origin + route)).status), `unpublished source is unavailable: ${route}`);
   }
@@ -56,6 +58,8 @@ try {
   page.on('pageerror', error => errors.push(error.message)); page.on('request', request => requests.push(request.url()));
   await page.goto(`${origin}/signal/`);
   await page.waitForSelector('[data-instrument].js-ready');
+  await page.waitForSelector('[data-audbhida][data-stage="open"]');
+  await page.locator('[data-audbhida-tune]>summary').click();
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
   assert.ok(!requests.some(url => /\/audio\/.*\.(?:wav|mp3)/.test(url)), 'no audio assets before consent');
   await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 12);
@@ -67,13 +71,16 @@ try {
   assert.match(await page.locator('[data-status]').textContent(), /Planted/);
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
   await page.locator('[data-export]').click();
+  await page.locator('[data-pause]').click();
   await page.locator('[data-sound-toggle]').click();
   await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  assert.ok(requests.some(url => url.endsWith('/audio/oddity/glitch-07.mp3')));
-  await page.locator('.brand').click();
+  const selectedRequests=requests.filter(url=>url.includes('/audio/oddity/'));
+  assert.ok(selectedRequests.length>0&&selectedRequests.length<=4,'only the compatible selected material set loads');
+  await page.locator('[data-audbhida-exit]').click();
   await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
   assert.match(await page.locator('[data-caption]').textContent(), /sound on|gentle event|pluck to hear/);
   await page.locator('[data-trace] a').click();
+  await page.waitForSelector('[data-audbhida][data-stage="open"]');
   await page.waitForFunction(() => document.querySelector('[data-sound-state]')?.textContent === 'sound on ●');
   await page.locator('[data-sound-toggle]').click();
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
@@ -110,9 +117,10 @@ try {
   await page.waitForTimeout(1600); await page.screenshot({ path: '.verification/signal-mobile.png', fullPage: true });
   const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   await reduced.goto(`${origin}/signal/`); await reduced.waitForSelector('[data-instrument].js-ready');
-  const staticCount = await reduced.locator('[data-instrument]').getAttribute('data-segments');
+  await reduced.waitForSelector('[data-audbhida][data-stage="open"]');
+  const discreteCount = Number(await reduced.locator('[data-instrument]').getAttribute('data-render-count'));
   await reduced.waitForTimeout(500);
-  assert.equal(await reduced.locator('[data-instrument]').getAttribute('data-segments'), staticCount);
+  assert.ok(Number(await reduced.locator('[data-instrument]').getAttribute('data-render-count'))-discreteCount<15,'reduced motion advances on semantic events, without a continuous animation loop');
   await reduced.goto(`${origin}/lab/rhythm/`);
   const pulses = reduced.locator('[data-rhythm-setting=pulses]');
   await pulses.focus(); await reduced.keyboard.press('ArrowRight');

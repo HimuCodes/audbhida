@@ -42,7 +42,7 @@ export function bindGestures(root:HTMLElement,engine:InstrumentController){
   },options);
   const endPointer=(event:PointerEvent)=>{if(event.pointerId===pointer)finish();};
   canvas.addEventListener('pointerup',endPointer,options);canvas.addEventListener('pointercancel',endPointer,options);canvas.addEventListener('lostpointercapture',endPointer,options);
-  canvas.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.shiftKey&&!event.repeat){event.preventDefault();emit('noise');}},options);
+  canvas.addEventListener('keydown',event=>{if(/^Arrow/.test(event.key)||event.key==='Enter'||event.key===' ')root.closest<HTMLElement>('[data-audbhida]')!.dataset.touched='true';if(event.key==='Enter'&&event.shiftKey&&!event.repeat){event.preventDefault();emit('noise');}},options);
   root.addEventListener('signal:suspend',finish,options);
   root.addEventListener('signal:event',event=>{const semantic=(event as CustomEvent<SignalEvent>).detail;if(semantic.gesture!=='end'&&(semantic.intent||semantic.plant))root.dataset.gestures=String(Number(root.dataset.gestures??0)+1);},options);
   window.addEventListener('blur',finish,options);

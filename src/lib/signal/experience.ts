@@ -1,139 +1,88 @@
-import { soundState, enableSound } from './session.ts';
-import { bindSoundControl } from './sound-control.ts';
-import type { InstrumentController } from './runtime.ts';
-
-let shell = document.querySelector<HTMLElement>('[data-audbhida]');
-let instrument: InstrumentController | undefined;
-let disposeGestures: (()=>void) | undefined;
-let opening: AbortController | undefined;
-let entered = false, direct = false;
-let context: { source: HTMLElement; scroll: number; title: string } | undefined;
-let inert: { element: HTMLElement; previous: boolean }[] = [];
-let animations: Animation[] = [];
-let surface: HTMLElement | undefined;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function restoreContext() {
-  opening?.abort(); opening = undefined;
-  animations.forEach(animation => animation.cancel()); animations = [];
-  surface?.remove(); surface = undefined;
-  instrument?.suspend();
-  if (shell) { shell.hidden = true; shell.dataset.stage = 'closed'; shell.style.opacity = ''; }
-  inert.forEach(({ element, previous }) => element.inert = previous); inert = [];
-  delete document.body.dataset.audbhidaOpen;
-  document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: false }));
-  entered = false;
-  if (context) { document.title = context.title; window.scrollTo(0, context.scroll); context.source.focus({ preventScroll: true }); }
+import {soundState,enableSound} from './session.ts';
+import {bindSoundControl} from './sound-control.ts';
+import {seededURL} from './public-seed.ts';
+import type {InstrumentController} from './runtime.ts';
+import type {Portal} from './preview.ts';
+let shell=document.querySelector<HTMLElement>('[data-audbhida]');
+let template:HTMLElement|undefined,standalone:{root:HTMLElement;controller:InstrumentController}|undefined;
+let instrument:InstrumentController|undefined,disposeGestures:(()=>void)|undefined;
+let opening:AbortController|undefined,entered=false,direct=false,installed=false;
+let context:{source:HTMLElement;scroll:number;title:string;portal?:Portal}|undefined;
+let marker:Comment|undefined;
+let inert:{element:HTMLElement;previous:boolean}[]=[],animations:Animation[]=[],timers:ReturnType<typeof setTimeout>[]=[];
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function restoreContext(){
+  opening?.abort();opening=undefined;timers.forEach(clearTimeout);timers=[];
+  animations.forEach(animation=>animation.cancel());animations=[];disposeGestures?.();disposeGestures=undefined;
+  instrument?.suspend();instrument?.freezeDrawing(false);
+  if(context?.portal&&marker){marker.replaceWith(context.portal.root);marker=undefined;context.portal.container.dataset.seed=context.portal.controller.state.seed;context.portal.controller.setPreview(true);}
+  instrument=undefined;
+  if(shell){shell.hidden=true;shell.dataset.stage='closed';}
+  inert.forEach(({element,previous})=>element.inert=previous);inert=[];delete document.body.dataset.audbhidaOpen;
+  document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:false}));entered=false;
+  if(context){document.title=context.title;window.scrollTo(0,context.scroll);context.source.focus({preventScroll:true});}
 }
-
-function requestExit() {
-  if (direct) { location.assign('/'); return; }
-  const hadEntry = entered;
-  restoreContext();
-  if (hadEntry && history.state?.audbhida) history.back();
-}
-
-async function prepare(url: URL, signal: AbortSignal) {
-  if (instrument && url.searchParams.has('seed') && instrument.state.seed !== url.searchParams.get('seed')) {
-    disposeGestures?.(); instrument.dispose(); instrument = undefined; shell?.remove(); shell = null;
-  }
-  if (!shell) {
-    const response = await fetch(url, { signal });
-    if (!response.ok) throw new Error('Audbhida could not be opened');
-    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-    shell = page.querySelector<HTMLElement>('[data-audbhida]');
-    if (!shell) throw new Error('Audbhida surface is missing');
-    for (const style of page.head.querySelectorAll('style,link[rel="stylesheet"]')) {
-      const href = style.getAttribute('href');
-      if (href && document.querySelector(`link[href="${CSS.escape(href)}"]`)) continue;
-      if (style.tagName === 'STYLE' && [...document.head.querySelectorAll('style')].some(existing => existing.textContent === style.textContent)) continue;
-      const copy = style.cloneNode(true) as HTMLElement; copy.dataset.audbhidaStyle = '';
-      document.head.append(copy);
-    }
+function requestExit(){if(direct){location.assign('/');return;}const hadEntry=entered;restoreContext();if(hadEntry&&history.state?.audbhida)history.back();}
+function pause(ms:number,signal:AbortSignal){return new Promise<void>((resolve,reject)=>{const abort=()=>{clearTimeout(timer);reject(new DOMException('Interrupted','AbortError'));};const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},ms);signal.addEventListener('abort',abort,{once:true});});}
+async function prepareShell(url:URL,signal:AbortSignal){
+  if(!shell){
+    const response=await fetch(url,{signal});if(!response.ok)throw Error('Audbhida could not open');
+    const page=new DOMParser().parseFromString(await response.text(),'text/html');shell=page.querySelector<HTMLElement>('[data-audbhida]');if(!shell)throw Error('Audbhida is missing');
+    for(const style of page.head.querySelectorAll('style,link[rel="stylesheet"]')){const href=style.getAttribute('href');if(href&&document.querySelector(`link[href="${CSS.escape(href)}"]`))continue;if(style.tagName==='STYLE'&&[...document.head.querySelectorAll('style')].some(existing=>existing.textContent===style.textContent))continue;document.head.append(style.cloneNode(true));}
   }
   signal.throwIfAborted();
-  shell.removeAttribute('data-direct'); shell.hidden = true; document.body.append(shell);
+  template??=shell.querySelector<HTMLElement>('[data-instrument]')!.cloneNode(true) as HTMLElement;
+  shell.removeAttribute('data-direct');shell.hidden=true;document.body.append(shell);
   bindSoundControl(shell.querySelector<HTMLElement>('[data-sound-toggle]')!);
-  if (!instrument) {
-    const root = shell.querySelector<HTMLElement>('[data-instrument]')!;
-    if (!root.querySelector('[data-audbhida-tune]')) {
-    const panel = document.createElement('details'); panel.className = 'audbhida-tune'; panel.dataset.audbhidaTune = '';
-    const summary = document.createElement('summary'); summary.textContent = 'tune'; panel.append(summary);
-    const controls = document.createElement('div');
-    for (const child of [...root.children]) if (!child.matches('.field,.instrument-status')) controls.append(child);
-    const seedLabel = controls.querySelector('.signal-title');
-    if (seedLabel?.firstChild) seedLabel.firstChild.textContent = 'seed ';
-    const oldTune = controls.querySelector<HTMLDetailsElement>('.tune');
-    if (oldTune) { oldTune.open = true; oldTune.querySelector('summary')!.hidden = true; }
-    panel.append(controls); root.append(panel);
-    }
-    const [{ mountInstrument }, { createAudbhidaArtwork }, { bindGestures }] = await Promise.all([import('./runtime.ts'),import('./audbhida-visual.ts'),import('./gestures.ts')]);
-    signal.throwIfAborted(); instrument = mountInstrument(root, { managed: true, search: url.search, artwork:createAudbhidaArtwork(url.searchParams.get('seed')??'73F2',root) });
-    disposeGestures=bindGestures(root,instrument);
-    shell.querySelector('[data-audbhida-exit]')!.addEventListener('click', event => { event.preventDefault(); requestExit(); });
-    root.querySelector('canvas')!.addEventListener('pointerdown', () => shell!.dataset.touched = 'true');
-  }
+  if(!shell.dataset.bound){shell.dataset.bound='true';shell.querySelector('[data-audbhida-exit]')!.addEventListener('click',event=>{event.preventDefault();requestExit();});shell.querySelector('[data-copy-seeded]')?.addEventListener('click',async()=>{await navigator.clipboard.writeText(location.href);});}
 }
-
-async function open(source?: HTMLElement, url = new URL('/signal/', location.origin), fromHistory = false) {
-  if (opening || entered) return;
-  direct = !source;
-  const token = new AbortController(); opening = token;
-  if (source) {
-    context = { source, scroll: scrollY, title: document.title };
-    const specimen = source.querySelector('svg') ?? source.closest('[data-trace],.signal-specimen')?.querySelector('svg');
-    const box = specimen?.getBoundingClientRect();
-    if (specimen && box && box.width > 0 && box.height > 0 && !reduced()) {
-      surface = document.createElement('div'); surface.className = 'audbhida-surface'; surface.setAttribute('aria-hidden', 'true');
-      Object.assign(surface.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: '110', transformOrigin: '0 0', pointerEvents: 'none', background: 'var(--paper)' });
-      const copy=specimen.cloneNode(true) as SVGElement; copy.style.width='100%'; copy.style.height='100%'; surface.append(copy);
-      document.body.append(surface);
+function tune(root:HTMLElement){
+  if(root.querySelector('[data-audbhida-tune]'))return;
+  const panel=document.createElement('details');panel.className='audbhida-tune';panel.dataset.audbhidaTune='';
+  const summary=document.createElement('summary');summary.setAttribute('aria-label','Tune Audbhida');summary.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 7H20M4 17H20M9 3V11M15 13V21"/></svg><span>tune</span>';panel.append(summary);
+  const controls=document.createElement('div');for(const child of [...root.children])if(!child.matches('.field,.instrument-status'))controls.append(child);
+  const seed=controls.querySelector('.signal-title');if(seed?.firstChild)seed.firstChild.textContent='seed ';
+  const old=controls.querySelector<HTMLDetailsElement>('.tune');if(old){old.open=true;old.querySelector('summary')!.hidden=true;}
+  panel.append(controls);root.append(panel);
+}
+async function open(source?:HTMLElement,input=new URL(location.href),fromHistory=false,portal?:Portal){
+  if(opening||entered)return;
+  const url=seededURL(input),token=new AbortController();opening=token;direct=!source;
+  if(direct&&url.href!==location.href)history.replaceState(history.state,'',url);
+  if(source)context={source,scroll:scrollY,title:document.title,portal};
+  const box=portal?.container.getBoundingClientRect();
+  try{
+    await Promise.all([prepareShell(url,token.signal),pause(portal&&!reduced()?110:0,token.signal)]);token.signal.throwIfAborted();
+    let root:HTMLElement;
+    if(portal){instrument=portal.controller;root=portal.root;marker=document.createComment('Audbhida portal');root.before(marker);instrument.freezeDrawing(true);}
+    else{
+      if(standalone&&standalone.controller.state.seed!==url.searchParams.get('seed')){standalone.controller.dispose();standalone.root.remove();standalone=undefined;}
+      if(!standalone){const[{mountInstrument},{createAudbhidaArtwork}]=await Promise.all([import('./runtime.ts'),import('./audbhida-visual.ts')]);token.signal.throwIfAborted();root=template!.cloneNode(true) as HTMLElement;standalone={root,controller:mountInstrument(root,{managed:true,search:url.search,artwork:createAudbhidaArtwork(url.searchParams.get('seed')!,root)})};}
+      root=standalone.root;instrument=standalone.controller;
     }
-  }
-  try {
-    // Resolve the surface before committing a same-document history entry.
-    await prepare(url, token.signal); token.signal.throwIfAborted();
-    if (source && !fromHistory) history.pushState({ audbhida: true }, '', url);
-    entered = true; shell!.hidden = false; shell!.dataset.stage = 'entering';
-    document.title = 'Audbhida / औद्भिद — a signal garden / himu';
-    for (const element of [...document.body.children]) if (element instanceof HTMLElement && element !== shell && element !== surface && !['SCRIPT','STYLE'].includes(element.tagName)) { inert.push({ element, previous: element.inert }); element.inert = true; }
-    document.body.dataset.audbhidaOpen = 'entering';
-    document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: true }));
-    instrument!.activate();
-    if (soundState().wanted) void enableSound();
-    if (surface && !reduced()) {
-      const box = surface.getBoundingClientRect(), duration = innerWidth < 650 ? 580 : 800;
-      const motion = surface.animate([
-        { transform: 'translate(0,0) scale(1,1)', opacity: 1 },
-        { transform: `translate(${-box.left}px,${-box.top}px) scale(${innerWidth / box.width},${innerHeight / box.height})`, opacity: 1, offset: .8 },
-        { transform: `translate(${-box.left}px,${-box.top}px) scale(${innerWidth / box.width},${innerHeight / box.height})`, opacity: 0 },
-      ], { duration, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' });
-      const reveal = shell!.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration, fill: 'forwards' });
-      animations = [motion, reveal]; await motion.finished;
-    }
+    tune(root);
+    let slot=shell!.querySelector<HTMLElement>('[data-instrument-slot]');if(!slot){slot=document.createElement('div');slot.dataset.instrumentSlot='';shell!.querySelector('[data-instrument]')!.replaceWith(slot);}slot.replaceChildren(root);
+    if(source&&!fromHistory)history.pushState({audbhida:true},'',url);
+    entered=true;shell!.hidden=false;shell!.dataset.stage='entering';shell!.dataset.identity='visible';shell!.dataset.hint='visible';delete shell!.dataset.touched;
+    document.title='Audbhida / औद्भिद — a signal garden / himu';
+    for(const element of [...document.body.children])if(element instanceof HTMLElement&&element!==shell&&!['SCRIPT','STYLE'].includes(element.tagName)){inert.push({element,previous:element.inert});element.inert=true;}
+    document.body.dataset.audbhidaOpen='entering';document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:true}));
+    if(!portal)instrument.activate();
+    if(soundState().wanted)void enableSound();
+    if(box&&!reduced()){
+      const duration=650,motion=root.animate([{transform:`translate(${box.left}px,${box.top}px) scale(${box.width/innerWidth},${box.height/innerHeight})`},{transform:'translate(0,0) scale(1,1)'}],{duration,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});root.style.transformOrigin='0 0';
+      const page=document.querySelector<HTMLElement>('.page')!;animations=[motion,page.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration,fill:'forwards'})];await motion.finished;
+    }else if(!reduced()){const reveal=shell!.animate([{opacity:0},{opacity:1}],{duration:240,fill:'forwards'});animations=[reveal];await reveal.finished;}
     token.signal.throwIfAborted();
-    surface?.remove(); surface = undefined; animations.forEach(animation => animation.cancel()); animations = [];
-    shell!.style.opacity = ''; shell!.dataset.stage = 'open'; document.body.dataset.audbhidaOpen = 'true';
-    shell!.querySelector<HTMLCanvasElement>('canvas')!.focus({ preventScroll: true });
-    opening = undefined;
-  } catch (error) {
-    const aborted = token.signal.aborted; const wasEntered = entered; restoreContext();
-    if (!aborted) {
-      console.error(error);
-      if (source && !wasEntered) location.assign(url);
-      else if (shell) { shell.hidden=false; shell.querySelector<HTMLElement>('.static-print')!.hidden=false; shell.querySelector<HTMLCanvasElement>('canvas')!.hidden=true; }
-    }
-  }
+    instrument.setPreview(false);instrument.freezeDrawing(false);instrument.activate();
+    const{bindGestures}=await import('./gestures.ts');token.signal.throwIfAborted();disposeGestures=bindGestures(root,instrument);
+    shell!.dataset.stage='open';document.body.dataset.audbhidaOpen='true';animations.forEach(animation=>animation.cancel());animations=[];
+    shell!.querySelector<HTMLElement>('[data-info-seed]')?.replaceChildren(document.createTextNode(instrument.state.seed));
+    timers.push(setTimeout(()=>shell!.dataset.identity='hidden',900),setTimeout(()=>shell!.dataset.hint='hidden',1400));
+    root.querySelector<HTMLCanvasElement>('canvas')!.focus({preventScroll:true});opening=undefined;
+  }catch(error){const aborted=token.signal.aborted;restoreContext();if(!aborted){console.error(error);if(source)location.assign(url);else if(shell){shell.hidden=false;shell.querySelector<HTMLElement>('.static-print')!.hidden=false;}}}
 }
-
-let installed = false;
-export function enterAudbhida(source?: HTMLElement, url = new URL(location.href)) {
-  if (installed) return open(source, url);
-  installed = true;
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && (entered || opening) && !document.querySelector('dialog[open]')) { event.preventDefault(); requestExit(); } }, { capture: true });
-  window.addEventListener('popstate', () => {
-    if (history.state?.audbhida) { if (!entered && context) void open(context.source, new URL(location.href), true); }
-    else if (entered || opening) restoreContext();
-  });
-  return open(source, url);
+export function enterAudbhida(source?:HTMLElement,url=new URL(location.href),portal?:Portal){
+  if(!installed){installed=true;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&(entered||opening)&&!document.querySelector('dialog[open]')){event.preventDefault();requestExit();}},{capture:true});window.addEventListener('popstate',()=>{if(history.state?.audbhida){if(!entered&&context)void open(context.source,new URL(location.href),true,context.portal);}else if(entered||opening)restoreContext();});}
+  return open(source,url,false,portal);
 }

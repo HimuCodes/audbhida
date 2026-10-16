@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Ginti from '../components/artifacts/Ginti.astro';
 import Tracker from '../components/artifacts/Tracker.astro';
 import HeroGlyphSignature from '../components/home/HeroGlyphSignature.astro';
-import Print from '../components/signal/Print.astro';
+import AudbhidaPortal from '../components/signal/AudbhidaPortal.astro';
 import Afterimage from '../components/lab/Afterimage.astro';
 import { getCollection, render } from 'astro:content';
 import { now } from '../data/now';
@@ -31,7 +31,7 @@ const ginti = projects.find(project => project.id === 'ginti')!;
   <aside class="writing-interruption" aria-label="A writing fragment"><p>Maybe the internet became less interesting when every place started behaving like a product.</p><a class="text-link meta" href="/notes/mystery/">a little mystery →</a></aside>
   <section class="home-lab" aria-labelledby="lab-title">
     <div class="row"><h2 class="eyebrow" id="lab-title">from the lab</h2><a class="text-link meta" href="/lab/">two experiments →</a></div>
-    <div class="lab-shelf"><a class="specimen-signal" href="/signal/"><Print entropy={.75}/><span class="mono">01 / audbhida ↗</span><p>One seed. Plucked strings.<br/>A few branches left behind.</p></a><a class="specimen-afterimage" href="/lab/afterimage/"><Afterimage preview/><span class="mono">02 / Afterimage</span><p>a small study in memory</p></a></div>
+    <div class="lab-shelf"><div class="specimen-signal"><AudbhidaPortal/><span class="mono">01 / signal garden</span><p>Audbhida</p></div><a class="specimen-afterimage" href="/lab/afterimage/"><Afterimage preview/><span class="mono">02 / Afterimage</span><p>a small study in memory</p></a></div>
   </section>
   <section class="home-drawer" aria-labelledby="drawer-title"><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/#himu-bench">himu-bench.jpg <span>↗</span></a><a href="/drawer/#afters">afters.mp3 <span>↗</span></a><a href="/drawer/#grain-freeze">grain-freeze.mp3 <span>↗</span></a></div></section>
   <section class="about-fragment"><p class="eyebrow">on the other end of this</p><h2>{identity.greeting}</h2><p>{identity.introduction}</p><p>{identity.interests}</p><a class="text-link meta" href="/about/">a little more →</a></section>

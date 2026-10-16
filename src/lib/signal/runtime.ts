@@ -24,6 +24,8 @@ export interface InstrumentController {
   suspend(): void;
   dispose(): void;
   dispatch(event: SignalEvent, remember?: boolean): void;
+  setPreview(value:boolean):void;
+  freezeDrawing(value:boolean):void;
 }
 const mounted = new WeakMap<HTMLElement, InstrumentController>();
 
@@ -34,10 +36,11 @@ export async function playTrace(seed: string) {
   audio.schedule(clock.events.find(event => event.layer === 'pulse')!, audio.context!.currentTime + .02);
 }
 
-export function mountInstrument(root: HTMLElement, options: { managed?: boolean; artwork?: InstrumentArtwork; search?: string } = {}): InstrumentController {
+export function mountInstrument(root: HTMLElement, options: { managed?: boolean; preview?:boolean; artwork?: InstrumentArtwork; search?: string } = {}): InstrumentController {
   const existing = mounted.get(root); if (existing) return existing;
   const lifetime = new AbortController();
   let active = !options.managed, disposed = false;
+  let preview=!!options.preview,drawingFrozen=false,lastPaint=0;
   const compact = root.dataset.compact === 'true', params = new URLSearchParams(options.search ?? location.search);
   const state = initialState(normalizeSeed(compact ? root.dataset.seed ?? null : params.get('seed')));
   if (options.managed && !params.has('entropy')) state.entropy = .75;
@@ -49,7 +52,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   const canvas = root.querySelector('canvas')!, reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const status = (text: string) => { get('[data-status]').textContent = text; };
-  let garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
+  let garden = createGarden(state.seed, preview?220:innerWidth < 600 ? 420 : 1000);
   options.artwork?.reset(state.seed);
   let selected = -1, frame = 0, visible = true, lastBar = -1, signature = '', aiming = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -73,7 +76,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   }
   const clearPending = () => { pending = []; if (timer) clearTimeout(timer); timer = undefined; };
   const render = () => {
-    if (!active || disposed) return;
+    if (!active || disposed || drawingFrozen) return;
     if (options.artwork) options.artwork.draw(canvas, garden, age(), reduced.matches, aiming?aim:undefined);
     else drawGarden(canvas, garden, reduced.matches ? Infinity : age(), reduced.matches, clock.events[selected]?.id, aiming ? aim : undefined);
     root.dataset.segments = String(garden.nodes.length - 1);
@@ -117,7 +120,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   }
   const loop = () => {
     frame = 0; if (!active || !visible || document.hidden || reduced.matches || !state.playing) return;
-    render(); const bar = Math.floor(clock.step / 16);
+    if(!preview||performance.now()-lastPaint>50){render();lastPaint=performance.now();} const bar = Math.floor(clock.step / 16);
     if (bar !== lastBar) {
       lastBar = bar;
       if (!compact) get('[data-bar]').textContent = `bar ${String((clock.phraseIndex * 4 + bar) % compose(state.seed).bars + 1).padStart(2, '0')}`;
@@ -126,7 +129,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   };
   const startVisual = () => {
     if (frame) cancelAnimationFrame(frame); frame = 0; render();
-    if (active && visible && !document.hidden && state.playing && !reduced.matches) frame = requestAnimationFrame(loop);
+    if (active && visible && !document.hidden && state.playing && !reduced.matches && !drawingFrozen) frame = requestAnimationFrame(loop);
   };
   const suspend = () => { clock.stop(); if (state.audioEnabled) audio.cancel(); clearPending(); startVisual(); };
   const joinSamples = () => {
@@ -150,9 +153,10 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     for (const name of ['growth', 'density', 'mutation', 'memory', 'entropy'] as const) url.searchParams.set(name, String(state[name]));
     url.searchParams.set('layers', layers.filter(layer => state.activeLayers[layer]).join(',')); return url;
   };
-  const saveURL = () => { if (!compact) history.replaceState(history.state, '', shareURL()); };
+  const saveURL = () => { if (!compact && !preview) history.replaceState(history.state, '', shareURL()); };
   const refresh = () => { clock.refresh(); selectSamples(); selected = -1; signature = ''; eventList(); render(); saveURL(); };
   const followSound = () => {
+    if(preview){stopAudio();return;}
     if (active && soundState().enabled && visible && !document.hidden) {
       if (!state.audioEnabled) { claimSound(stopAudio); suspend(); state.audioEnabled = true; audio.setTempo(state.bpm); resume(); updateButtons(); }
     } else stopAudio();
@@ -251,7 +255,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     });
     get('[data-clear]').addEventListener('click', () => { clock.clearPlants(); eventList(); status('Planted notes cleared from future phrases. Grown branches remain.'); });
     document.addEventListener('keydown', event => {
-      if (!active || disposed) return;
+      if (!active || disposed || preview) return;
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog.open || (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))) return;
       if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSound(); return; }
       const map: Record<string, string> = { n: '[data-new]', g: '[data-grow]', h: '[data-hold]', r: '[data-reset]', ' ': '[data-pause]', '?': '[data-help]'};
@@ -294,6 +298,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
       if (state.audioEnabled && event.gesture!=='end') audio.schedule(event, audio.context!.currentTime + .02);
       eventList(); startVisual();
     },
+    setPreview(value){preview=value;root.dataset.preview=String(value);garden.cap=value?Math.max(220,garden.nodes.length):innerWidth<600?420:1000;canvas.tabIndex=value?-1:0;canvas.toggleAttribute('aria-hidden',value);followSound();resume();},
+    freezeDrawing(value){drawingFrozen=value;if(value){cancelAnimationFrame(frame);frame=0;}else startVisual();},
   };
   root.dataset.mounts = String(Number(root.dataset.mounts ?? 0) + 1); mounted.set(root, controller);
   return controller;

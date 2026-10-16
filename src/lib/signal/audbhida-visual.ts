@@ -31,10 +31,11 @@ export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentAr
     draw(canvas,garden,at,reduced,aim){
       expireGlyphs(ecology,at);
       const ctx=canvas.getContext('2d');if(!ctx)return;
-      const {width,height}=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,width<650?1.5:2);
+      const {width,height}=canvas.getBoundingClientRect(),preview=root.dataset.preview==='true',dpr=preview?1:Math.min(devicePixelRatio||1,width<650?1.5:2);
+      ecology.cap=preview?12:width<650?24:40;
       if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-      const project=(point:{x:number;y:number})=>projectPoint(point,width,height);
+      const project=(point:{x:number;y:number})=>{const p=projectPoint(point,innerWidth,innerHeight);return{x:p.x*width/innerWidth,y:p.y*height/innerHeight};};
       ctx.lineCap='round';ctx.strokeStyle=palette.ink;
       for(const node of garden.nodes){
         if(node.parent===null)continue;

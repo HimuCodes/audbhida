@@ -28,7 +28,7 @@ export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentAr
   let palette=paletteFor(seed),depth=createDepth(seed,innerWidth<650),atmosphere=createAtmosphere(),wasPreview=root.dataset.preview==='true',promotedAt=-Infinity;
   return{
     reset(next){ecology=createEcology(next,innerWidth<650?24:40);palette=paletteFor(next);depth=createDepth(next,innerWidth<650);atmosphere=createAtmosphere();},
-    exportSVG(garden,at){return artworkSVG(garden,ecology,at,palette);},
+    exportSVG(garden,at){return artworkSVG(garden,ecology,at,palette,depth);},
     feed(event,garden,at,state){feedGlyphs(ecology,garden,event,at,state);feedDepth(depth,garden,event,at,state);},
     draw(canvas,garden,at,reduced,aim){
       expireGlyphs(ecology,at);
@@ -81,10 +81,11 @@ export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentAr
         const point=project(garden.nodes[flower.node]),open=reduced?1:Math.min(1,Math.max(0,(at-flower.born)/5));
         ctx.globalAlpha=.7;drawGlyph(ctx,'bloom',point.x,point.y,flower.pollen?palette.amber:palette.rose,.2+open*.08,flower.angle);
         if(open>0){
-          ctx.save();ctx.translate(point.x,point.y);ctx.rotate(flower.angle);const scale=bloomScale(0,width<650,preview);ctx.scale(scale,scale);ctx.strokeStyle=palette.rose;ctx.fillStyle=palette.rose;ctx.lineWidth=.8;
+          ctx.save();ctx.translate(point.x,point.y);ctx.rotate(flower.angle);const scale=bloomScale(at-flower.born,width<650,preview);ctx.scale(scale,scale);ctx.strokeStyle=palette.rose;ctx.fillStyle=palette.rose;ctx.lineWidth=.8;
           for(const geometry of flowerPetals(flower,open)){
             const path=new Path2D(geometry);ctx.globalAlpha=.12;ctx.fill(path);ctx.globalAlpha=.55;ctx.stroke(path);
           }
+          ctx.globalAlpha=.45;ctx.fillStyle=flower.pollen?palette.amber:palette.signal;for(let i=0;i<flower.petals;i++){const a=i/flower.petals*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*5,Math.sin(a)*5,.65,0,Math.PI*2);ctx.fill();}
           ctx.restore();
         }
       }

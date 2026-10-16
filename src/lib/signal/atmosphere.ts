@@ -3,10 +3,11 @@ import type {GardenState} from './garden.ts';
 import type {paletteFor} from './palettes.ts';
 type Palette=ReturnType<typeof paletteFor>;
 type Project=(point:{x:number;y:number})=>{x:number;y:number};
+export function atmosphereSize(width:number,height:number,preview=false){return{width:Math.min(preview?180:512,Math.max(96,Math.round(width*(preview?.2:.25)))),height:Math.min(320,Math.max(64,Math.round(height*.25))) };}
 export function createAtmosphere(){
-  const buffer=document.createElement('canvas');let last=-Infinity;const enableTissue=false,enableGlitch=false;
+  const buffer=document.createElement('canvas');let last=-Infinity;const enableTissue=true,enableGlitch=true;
   function update(width:number,height:number,depth:MaterialDepth,palette:Palette,at:number,preview:boolean,reduced:boolean,project:Project){
-    const w=Math.min(preview?180:512,Math.max(96,Math.round(width*(preview?.2:.25)))),h=Math.min(320,Math.max(64,Math.round(height*.25)));
+    const{width:w,height:h}=atmosphereSize(width,height,preview);
     if(at-last<(preview?.2:.09)&&buffer.width===w&&buffer.height===h)return;
     last=at;buffer.width=w;buffer.height=h;const ctx=buffer.getContext('2d')!;ctx.clearRect(0,0,w,h);
     for(const[i,region]of depth.regions.entries()){

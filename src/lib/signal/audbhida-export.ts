@@ -4,8 +4,9 @@ import { canonicalGlyphs, type GlyphKind } from './glyphs.ts';
 import { glyphPosition } from './glyph-motion.ts';
 import { flowerPetals } from './bloom.ts';
 import type { GlyphEcology } from './glyph-events.ts';
+import {bloomScale,type MaterialDepth} from './depth.ts';
 
-export function artworkSVG(garden:GardenState,ecology:GlyphEcology,at:number,palette:Record<string,string>){
+export function artworkSVG(garden:GardenState,ecology:GlyphEcology,at:number,palette:Record<string,string>,depth?:MaterialDepth){
   const f=(n:number)=>n.toFixed(3);
   const glyph=(kind:GlyphKind)=>canonicalGlyphs[kind].map(mark=>{
     const attributes=Object.entries(mark).filter(([key])=>!['shape','fill','accent'].includes(key)).map(([key,value])=>`${key}="${value}"`).join(' ');
@@ -21,7 +22,8 @@ export function artworkSVG(garden:GardenState,ecology:GlyphEcology,at:number,pal
   }).join('');
   const flowers=ecology.flowers.map(flower=>{
     const node=garden.nodes[flower.node],open=Math.min(1,Math.max(0,(at-flower.born)/5));
-    return `<g data-glyph="bloom" transform="translate(${f(node.x)} ${f(node.y)}) rotate(${f(flower.angle*180/Math.PI)})" stroke="${palette.rose}" fill="${palette.rose}" fill-opacity=".12" stroke-opacity=".55">${flowerPetals(flower,open).map(d=>`<path d="${d}"/>`).join('')}</g>`;
+    return `<g data-glyph="bloom" transform="translate(${f(node.x)} ${f(node.y)}) rotate(${f(flower.angle*180/Math.PI)}) scale(${f(bloomScale(at-flower.born))})" stroke="${palette.rose}" fill="${palette.rose}" fill-opacity=".12" stroke-opacity=".55">${flowerPetals(flower,open).map(d=>`<path d="${d}"/>`).join('')}</g>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="Audbhida, seed ${garden.seed}"><rect width="1000" height="500" fill="#f2f0e9"/><g fill="none" stroke="${palette.ink}" stroke-opacity=".22" stroke-linecap="round">${branches}</g><g stroke="currentColor" stroke-width="2" stroke-linecap="square">${marks}</g>${flowers}</svg>`;
+  const matter=depth?.regions.filter(region=>region.strength>.15&&region.nodes>12).map(region=>`<ellipse data-material="membrane" cx="${f(region.cx)}" cy="${f(region.cy)}" rx="${f(region.rx)}" ry="${f(region.ry)}" fill="${palette.rose}" fill-opacity="${f(region.strength*.1)}" stroke="${palette.ink}" stroke-opacity=".08"/>`).join('')??'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="Audbhida, seed ${garden.seed}"><rect width="1000" height="500" fill="${palette.base??'#f8f7f5'}"/>${matter}<g fill="none" stroke="${palette.ink}" stroke-opacity=".22" stroke-linecap="round">${branches}</g><g stroke="currentColor" stroke-width="2" stroke-linecap="square">${marks}</g>${flowers}</svg>`;
 }

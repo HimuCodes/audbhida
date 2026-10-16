@@ -5,6 +5,8 @@ import {createDepth,feedDepth,membraneRegions,tissueAmount,bloomScale} from '../
 import {initialState} from '../src/lib/signal/store.ts';
 import {createGarden,feedGarden} from '../src/lib/signal/garden.ts';
 import {generatePhrase} from '../src/lib/signal/generator.ts';
+import {atmosphereSize} from '../src/lib/signal/atmosphere.ts';
+test('atmosphere buffers stay bounded on small screens and very large displays',()=>{for(const[width,height]of[[320,568],[390,844],[1280,900],[7680,4320]]){const full=atmosphereSize(width,height),preview=atmosphereSize(width,height,true);assert.ok(full.width<=512&&full.height<=320);assert.ok(preview.width<=180&&preview.height<=320);assert.ok(full.width>=96&&full.height>=64);}});
 test('seed palettes and bounded material territories are reproducible',()=>{const names=new Set();for(const seed of['73F2','A19C','0B77','FFFF','8C31','006A']){names.add(paletteFor(seed).name);assert.deepEqual(createDepth(seed),createDepth(seed));assert.ok(createDepth(seed).regions.length<=5);assert.ok(createDepth(seed,true).regions.length<=3);}assert.ok(names.size>=3);});
 test('matter follows musical/garden state without unbounded tissue or rapid glitches',()=>{
   const run=()=>{const state=initialState(),garden=createGarden(state.seed),depth=createDepth(state.seed);let last=-Infinity;

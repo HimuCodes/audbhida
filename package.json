@@ -1,6 +1,6 @@
 {
   "name": "himu-signal-garden",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,8 @@
     "test:browser": "node scripts/verify-browser.mjs --prod",
     "test:browser:dev": "node scripts/verify-browser.mjs --dev",
     "test:experience": "node scripts/verify-experience.mjs",
+    "test:ui": "node scripts/verify-ui-v096.mjs",
+    "capture:v096": "node scripts/capture-v096.mjs",
     "capture:audbhida": "node scripts/capture-audbhida.mjs",
     "test:audio": "node scripts/verify-audio.mjs",
     "test:audio:loading": "node scripts/verify-audio-loading.mjs",

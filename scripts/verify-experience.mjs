@@ -94,9 +94,9 @@ try{
   // The plain Sound text link stays in-document and skips the Canvas FLIP.
   const text=await browser.newPage();text.on('pageerror',error=>errors.push(error.message));await text.goto(origin+'/sound/');
   const link=text.locator('.workbench>p a[href="/signal/"]');await link.scrollIntoViewIfNeeded();const scroll=await text.evaluate(()=>scrollY);
-  await text.evaluate(()=>window.sameDocument=true);
+  await text.evaluate(()=>document.documentElement.dataset.experienceDocument='retained');
   for(const exit of['Escape','x','Back']){
-    await link.click();await opened(text);assert.equal(await text.evaluate(()=>window.sameDocument),true);assert.equal(await text.locator('.audbhida-surface').count(),0);
+    await link.click();await opened(text);assert.equal(await text.evaluate(()=>document.documentElement.dataset.experienceDocument),'retained');assert.equal(await text.locator('.audbhida-surface').count(),0);
     assert.ok(await text.locator(instrument).evaluate(root=>[...root.querySelectorAll('label[for]')].every(label=>document.querySelectorAll(`[id="${label.htmlFor}"]`).length===1&&root.contains(document.getElementById(label.htmlFor)))),'preview and fullscreen labels target unique controls');
     assert.equal(await text.locator(instrument).evaluate(root=>root.getAnimations().length),0);
     if(exit==='Escape')await text.keyboard.press('Escape');else if(exit==='x')await text.locator('[data-audbhida-exit]').click();else await text.goBack();

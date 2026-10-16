@@ -18,7 +18,9 @@ for(const file of files){
 }
 const home=readFileSync(path.join(base,'index.html'),'utf8');
 for(const content of ['Nirvanagni','Ginti','lately','transmissions','from the lab','drawer','<svg'])if(!home.includes(content))throw new Error(`Missing no-JavaScript content: ${content}`);
-if(home.includes('data-instrument'))throw new Error('Homepage must keep the full instrument on /signal');
+if((home.match(/data-audbhida-portal/g)??[]).length!==1)throw new Error('Home has exactly one live Audbhida portal');
+if(home.includes('data-trace'))throw new Error('Home hero keeps its authored signature, not the retired Trace');
+if(home.includes('data-sound-toggle'))throw new Error('Normal Home has no global sound button');
 if(home.includes('73.42 hz'))throw new Error('The trace identifier must not claim an unrelated frequency');
 const sitemap=readFileSync(path.join(base,'sitemap.xml'),'utf8');
 for(const file of files.filter(file=>!file.endsWith(path.sep+'404.html'))){

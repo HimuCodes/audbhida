@@ -59,6 +59,7 @@ async function prepare(url: URL, signal: AbortSignal) {
   shell.removeAttribute('data-direct'); shell.hidden = true; document.body.append(shell);
   if (!instrument) {
     const root = shell.querySelector<HTMLElement>('[data-instrument]')!;
+    if (!root.querySelector('[data-audbhida-tune]')) {
     const panel = document.createElement('details'); panel.className = 'audbhida-tune'; panel.dataset.audbhidaTune = '';
     const summary = document.createElement('summary'); summary.textContent = 'tune'; panel.append(summary);
     const controls = document.createElement('div');
@@ -68,6 +69,7 @@ async function prepare(url: URL, signal: AbortSignal) {
     const oldTune = controls.querySelector<HTMLDetailsElement>('.tune');
     if (oldTune) { oldTune.open = true; oldTune.querySelector('summary')!.hidden = true; }
     panel.append(controls); root.append(panel);
+    }
     const [{ mountInstrument }, { createAudbhidaArtwork }, { bindGestures }] = await Promise.all([import('./runtime.ts'),import('./audbhida-visual.ts'),import('./gestures.ts')]);
     signal.throwIfAborted(); instrument = mountInstrument(root, { managed: true, search: url.search, artwork:createAudbhidaArtwork(url.searchParams.get('seed')??'73F2',root) });
     disposeGestures=bindGestures(root,instrument);

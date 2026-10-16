@@ -47,7 +47,7 @@ function tune(root:HTMLElement){
 }
 async function open(source?:HTMLElement,input=new URL(location.href),fromHistory=false,portal?:Portal){
   if(opening||entered)return;
-  const url=seededURL(input),token=new AbortController();opening=token;direct=!source;
+  const began=performance.now(),url=seededURL(input),token=new AbortController();opening=token;direct=!source;
   if(direct&&url.href!==location.href)history.replaceState(history.state,'',url);
   if(source)context={source,scroll:scrollY,title:document.title,portal};
   const box=portal?.container.getBoundingClientRect();
@@ -78,7 +78,8 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     const{bindGestures}=await import('./gestures.ts');token.signal.throwIfAborted();disposeGestures=bindGestures(root,instrument);
     shell!.dataset.stage='open';document.body.dataset.audbhidaOpen='true';animations.forEach(animation=>animation.cancel());animations=[];
     shell!.querySelector<HTMLElement>('[data-info-seed]')?.replaceChildren(document.createTextNode(instrument.state.seed));
-    timers.push(setTimeout(()=>shell!.dataset.identity='hidden',900),setTimeout(()=>shell!.dataset.hint='hidden',1400));
+    // Deadlines include the handoff, so its duration cannot leave a ghost title.
+    timers.push(setTimeout(()=>shell!.dataset.identity='hidden',Math.max(150,1450-(performance.now()-began))),setTimeout(()=>shell!.dataset.hint='hidden',Math.max(200,1700-(performance.now()-began))));
     root.querySelector<HTMLCanvasElement>('canvas')!.focus({preventScroll:true});opening=undefined;
   }catch(error){const aborted=token.signal.aborted;restoreContext();if(!aborted){console.error(error);if(source)location.assign(url);else if(shell){shell.hidden=false;shell.querySelector<HTMLElement>('.static-print')!.hidden=false;}}}
 }

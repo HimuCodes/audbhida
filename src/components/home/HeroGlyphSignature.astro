@@ -14,15 +14,18 @@ const marks:{kind:GlyphKind;x:number;y:number;scale:number}[]=[
 </div>
 <script>
   const root=document.querySelector<HTMLElement>('.hero-signature');
-  if(root&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  if(root&&!reduced.matches){
     let animation:Animation|undefined;let timer:ReturnType<typeof setTimeout>|undefined;let ordinal=0,visible=false,immersive=false;
     const stop=()=>{if(timer)clearTimeout(timer);timer=undefined;animation?.cancel();animation=undefined;};
-    const schedule=()=>{stop();if(!visible||document.hidden||immersive)return;timer=setTimeout(()=>{
+    const schedule=()=>{stop();if(reduced.matches||!visible||document.hidden||immersive)return;timer=setTimeout(()=>{
+      if(reduced.matches)return;
       const kind=['pulse','echo','packet','vector'][ordinal++%4],mark=root.querySelector<SVGElement>(`[data-signature-glyph=${kind}]`)!;
       animation=mark.animate([{opacity:1,translate:'0 0'},{opacity:.45,translate:kind==='pulse'?'20px 0':'0 -4px'},{opacity:1,translate:'0 0'}],{duration:1600,easing:'ease-in-out'});animation.finished.then(schedule).catch(()=>{});
     },12000+(ordinal%3)*2500);};
     new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule();}).observe(root);
     document.addEventListener('visibilitychange',schedule);window.addEventListener('pagehide',stop,{once:true});
+    reduced.addEventListener('change',schedule);
     document.addEventListener('audbhida:visibility',event=>{immersive=(event as CustomEvent<boolean>).detail;schedule();});
   }
 </script>

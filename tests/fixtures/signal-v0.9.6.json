@@ -13,8 +13,8 @@
       "reason": "Component-specific trusted gesture unlock and lazy restoration replace the removed global sound control; shared tab consent and single audible ownership remain."
     },
     "src/components/signal/Instrument.astro": {
-      "sha256": "3807867393b22a5ee7ad684a229aab872bb3f59dcd3437c66ad2c45f67b82b25",
-      "reason": "Immersive fallback seed is separate from public random seed resolution; workbench accessible naming is Audbhida. All original Tune controls remain."
+      "sha256": "97f94a407d757e80c075663166e0d942f97f48145ef2650c10bd529314378f1e",
+      "reason": "Public seed/naming, local sound guidance and unique preview/fullscreen control IDs preserve accessible labels while retaining every Tune control. Internal deterministic helpers and music remain unchanged."
     }
   }
 }

@@ -66,6 +66,7 @@ try{
     await page.locator('.audbhida-about>summary').click();await page.waitForTimeout(30);
     assert.equal(await page.locator('[data-audbhida-tune]').getAttribute('open'),null,'one popup at a time');
     assert.equal(await page.locator('[data-info-seed]').textContent(),seed);
+    if(name==='desktop'){await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copiedURL=value}}));await page.locator('[data-copy-seeded]').click();assert.equal(await page.evaluate(()=>window.copiedURL),page.url());}
     await page.locator('[data-audbhida-tune]>summary').click();await page.waitForTimeout(30);
     assert.equal(await page.locator('.audbhida-about').getAttribute('open'),null);
     assert.deepEqual(await page.locator('[data-audbhida-tune]>summary').boundingBox(),dock,'Tune dock stays fixed while open');
@@ -79,9 +80,9 @@ try{
       if(exit==='x')await page.locator('[data-audbhida-exit]').click();else if(exit==='Back')await page.goBack();else await page.keyboard.press('Escape');
       await page.waitForURL(origin+'/');assert.equal(await source.locator('[data-instrument]').getAttribute('data-mounts'),'1');
     }
-    await page.goForward();await opened(page);await page.waitForTimeout(1650);
+    const forwardAt=Date.now();await page.goForward();await opened(page);await page.waitForTimeout(Math.max(0,1800-(Date.now()-forwardAt)));
     assert.equal(await page.locator('[data-audbhida]').getAttribute('data-identity'),'hidden');
-    assert.ok(!await page.locator('.audbhida-title').isVisible());assert.ok(!await page.locator('.audbhida-hint').isVisible());
+    assert.ok(!await page.locator('.audbhida-title').isVisible(),'title is fully gone by about 1.8s, including the handoff');await page.waitForTimeout(250);assert.ok(!await page.locator('.audbhida-hint').isVisible());
     if(name==='reduced'){const frames=Number(await root.getAttribute('data-render-count'));await page.waitForTimeout(500);assert.ok(Number(await root.getAttribute('data-render-count'))-frames<15);}
     await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
     const listeners=await page.evaluate(()=>window.globalListeners());
@@ -96,6 +97,7 @@ try{
   await text.evaluate(()=>window.sameDocument=true);
   for(const exit of['Escape','x','Back']){
     await link.click();await opened(text);assert.equal(await text.evaluate(()=>window.sameDocument),true);assert.equal(await text.locator('.audbhida-surface').count(),0);
+    assert.ok(await text.locator(instrument).evaluate(root=>[...root.querySelectorAll('label[for]')].every(label=>document.querySelectorAll(`[id="${label.htmlFor}"]`).length===1&&root.contains(document.getElementById(label.htmlFor)))),'preview and fullscreen labels target unique controls');
     assert.equal(await text.locator(instrument).evaluate(root=>root.getAnimations().length),0);
     if(exit==='Escape')await text.keyboard.press('Escape');else if(exit==='x')await text.locator('[data-audbhida-exit]').click();else await text.goBack();
     await text.waitForURL(origin+'/sound/');assert.ok(Math.abs(await text.evaluate(()=>scrollY)-scroll)<3);assert.ok(await link.evaluate(element=>document.activeElement===element));

@@ -4,7 +4,7 @@ interface Props {seed?:string;}
 const{seed}=Astro.props;
 ---
 <div class="audbhida-portal" data-audbhida-portal data-fixed-seed={seed} aria-label="Enter Audbhida — a signal garden">
-  <Instrument immersive seed={seed??'4C2A'}/>
+  <Instrument immersive seed={seed??'4C2A'} idPrefix="portal"/>
   <a class="portal-fallback" href={seed?`/signal/?seed=${seed}`:'/signal/'} aria-label="Enter Audbhida — a signal garden" data-portal-fallback></a>
 </div>
 <script>

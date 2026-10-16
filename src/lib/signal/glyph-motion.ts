@@ -8,6 +8,7 @@ export function glyphPosition(glyph: LivingGlyph, garden: GardenState, at: numbe
   let progress=reduced?1:Math.min(1,age/Math.max(.1,glyph.lifetime*.8));
   if(glyph.held)progress=.45;
   if(glyph.kind==='gate')progress=.65;
+  if(glyph.kind==='relay')progress=progress<.5?0:1;
   const index=progress*Math.max(0,glyph.path.length-1), before=garden.nodes[glyph.path[Math.floor(index)]], after=garden.nodes[glyph.path[Math.min(glyph.path.length-1,Math.ceil(index))]];
   const t=index%1;
   return {x:before.x+(after.x-before.x)*t,y:before.y+(after.y-before.y)*t};

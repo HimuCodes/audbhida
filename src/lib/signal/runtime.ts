@@ -61,6 +61,12 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     pending.push({ event, at }); pending.sort((a, b) => a.at - b.at); armEvents();
   });
   const age = () => clock.absoluteStep * clock.stepDuration;
+  const feed = (event: SignalEvent, at: number) => {
+    if(event.plant && event.anchor && !garden.attractors.some(point=>Math.hypot(point.x-event.anchor!.x,point.y-event.anchor!.y)<1)){
+      garden.attractors.unshift({...event.anchor,reached:false});garden.attractors.length=Math.min(72,garden.attractors.length);
+    }
+    feedGarden(garden,event,at,state);options.artwork?.feed(event,garden,at,state);
+  };
   if (options.managed) {
     garden.nodes[0].born = -64 * clock.stepDuration;
     for (const event of clock.events) feedGarden(garden, event, (event.step - 64) * clock.stepDuration, state);
@@ -79,8 +85,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
       timer = undefined;
       while (pending.length && pending[0].at <= now() + .003) {
         const {event, at} = pending.shift()!;
-        feedGarden(garden, event, age() - Math.max(0, now() - at), state);
-        options.artwork?.feed(event, garden, age() - Math.max(0, now() - at), state);
+        feed(event, age() - Math.max(0, now() - at));
       }
       eventList(); if (visible) render(); armEvents();
     }, Math.max(1, (pending[0].at - now()) * 1000));
@@ -210,7 +215,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
         pan: 0, entropy: state.entropy, bend: r() - .5, offsets: Array.from({ length: 18 }, () => r() - .5),
         plant: true, anchor: { x: 65 + step / 63 * 850, y: Math.max(35, Math.min(445, 280 - (midi - 72) * 8)) } };
       if (!clock.addPlant(plant)) { status('48 planted notes. Clear plants or reset to make room.'); return; }
-      feedGarden(garden, plant, age(), state); options.artwork?.feed(plant, garden, age(), state); selected = -1; eventList(); startVisual();
+      feed(plant, age()); selected = -1; eventList(); startVisual();
       root.dispatchEvent(new CustomEvent('signal:event',{detail:plant}));
       status(`Planted at bar ${Math.floor(step / 16) + 1} · MIDI ${midi}. Sound ${state.audioEnabled ? 'on' : 'off'}.`);
       if (state.audioEnabled) audio.schedule(plant, audio.context!.currentTime + .02);
@@ -283,8 +288,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     dispatch(event, remember = false) {
       if (!active || disposed) return;
       if (remember) clock.addPlant(event);
-      if(event.gesture!=='end')feedGarden(garden, event, age(), state);
-      options.artwork?.feed(event, garden, age(), state);
+      if(event.gesture!=='end')feed(event, age());
+      else options.artwork?.feed(event, garden, age(), state);
       root.dispatchEvent(new CustomEvent('signal:event', { detail: event }));
       if (state.audioEnabled && event.gesture!=='end') audio.schedule(event, audio.context!.currentTime + .02);
       eventList(); startVisual();

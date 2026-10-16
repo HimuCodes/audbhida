@@ -61,6 +61,10 @@ export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentAr
             const dot=project(glyphPosition(glyph,garden,at,reduced,index*.09));
             ctx.fillStyle=palette.signal;ctx.beginPath();ctx.arc(dot.x+(mark.cx!-71)*.16,dot.y+(mark.cy!-73)*.16,1.1,0,Math.PI*2);ctx.fill();
           }
+        }else if(glyph.kind==='echo'){
+          for(const [index,mark]of canonicalGlyphs.echo.entries()){
+            const echo=project(glyphPosition(glyph,garden,at,reduced,index*.25));ctx.save();ctx.translate(echo.x,echo.y);ctx.scale(.28,.28);ctx.translate(-75,-75);ctx.lineWidth=2;ctx.strokeStyle=palette[glyph.colour];ctx.globalAlpha*=mark.opacity??1;primitive(ctx,mark);ctx.restore();
+          }
         }else{
           const start=project(garden.nodes[glyph.path[0]]),end=project(garden.nodes[glyph.path.at(-1)!]);
           const angle=glyph.kind==='vector'?Math.atan2(end.y-start.y,end.x-start.x):glyph.kind==='error'?Math.PI:0;

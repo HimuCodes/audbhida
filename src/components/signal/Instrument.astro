@@ -1,9 +1,9 @@
 ---
 import Print from './Print.astro';
 interface Props { compact?: boolean; seed?: string; immersive?: boolean; }
-const { compact=false, seed='73F2', immersive=false }=Astro.props;
+const { compact=false, immersive=false, seed=immersive?'4C2A':'73F2' }=Astro.props;
 ---
-<section class:list={['instrument', {compact}]} data-instrument data-seed={seed} data-compact={compact} data-immersive={immersive || undefined} aria-label={immersive?'Audbhida signal garden':'Signal Field instrument'}>
+<section class:list={['instrument', {compact}]} data-instrument data-seed={seed} data-compact={compact} data-immersive={immersive || undefined} aria-label={immersive?'Audbhida signal garden':'Audbhida workbench specimen'}>
   <div class="instrument-top row">
     <div><span class="mono signal-title">SIGNAL <span data-seed-label>{seed}</span></span><span class="meta instrument-bpm" data-bpm></span></div>
     <span class="meta" data-sound-state>sound off</span>

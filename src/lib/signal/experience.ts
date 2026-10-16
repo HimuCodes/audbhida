@@ -34,7 +34,7 @@ async function prepareShell(url:URL,signal:AbortSignal){
   template??=shell.querySelector<HTMLElement>('[data-instrument]')!.cloneNode(true) as HTMLElement;
   shell.removeAttribute('data-direct');shell.hidden=true;document.body.append(shell);
   bindSoundControl(shell.querySelector<HTMLElement>('[data-sound-toggle]')!);
-  if(!shell.dataset.bound){shell.dataset.bound='true';shell.querySelector('[data-audbhida-exit]')!.addEventListener('click',event=>{event.preventDefault();requestExit();});shell.querySelector('[data-copy-seeded]')?.addEventListener('click',async()=>{await navigator.clipboard.writeText(location.href);});}
+  if(!shell.dataset.bound){shell.dataset.bound='true';shell.querySelector('[data-audbhida-exit]')!.addEventListener('click',event=>{event.preventDefault();requestExit();});shell.querySelector('[data-copy-seeded]')?.addEventListener('click',async event=>{const button=event.currentTarget as HTMLButtonElement;try{await navigator.clipboard.writeText(location.href);button.textContent='copied';}catch{button.textContent='copy unavailable';}});shell.addEventListener('toggle',event=>{const target=event.target;if(target instanceof HTMLDetailsElement&&target.open){if(target.matches('.audbhida-about'))shell!.querySelector<HTMLDetailsElement>('[data-audbhida-tune]')?.removeAttribute('open');else if(target.matches('[data-audbhida-tune]'))shell!.querySelector('.audbhida-about')?.removeAttribute('open');}},{capture:true});}
 }
 function tune(root:HTMLElement){
   if(root.querySelector('[data-audbhida-tune]'))return;

@@ -136,11 +136,11 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     if (state.audioEnabled && state.playing && visible && !document.hidden)
       clock.joinSamples(id => audio.sampleReady(id) && !audio.samplePlaying(id));
   };
-  const unsubscribeSamples = audio.onSampleReady(joinSamples);
+  let unsubscribeSamples:(()=>void)|undefined;
   const selectSamples = () => { if (state.audioEnabled) audio.selectSamples(clock.events.flatMap(event => event.sampleId ? [event.sampleId] : [])); };
   const resume = () => { if (active && state.playing && !document.hidden && (state.audioEnabled || visible && (!reduced.matches || options.managed))) { selectSamples(); clock.resume(); joinSamples(); } startVisual(); };
-  const stopAudio = () => { if (!state.audioEnabled) return; suspend(); state.audioEnabled = false; releaseSound(stopAudio); resume(); updateButtons(); };
-  const seedLabel = () => { get('[data-seed-label]').textContent = state.seed; get('[data-bpm]').textContent = `${state.bpm} bpm`; };
+  const stopAudio = () => { unsubscribeSamples?.();unsubscribeSamples=undefined;if (!state.audioEnabled) return; suspend(); state.audioEnabled = false; releaseSound(stopAudio); resume(); updateButtons(); };
+  const seedLabel = () => { root.dataset.seed=state.seed;get('[data-seed-label]').textContent = state.seed; get('[data-bpm]').textContent = `${state.bpm} bpm`;root.closest('[data-audbhida]')?.querySelector('[data-info-seed]')?.replaceChildren(document.createTextNode(state.seed)); };
   const reset = () => {
     clearPending(); if (state.audioEnabled) audio.cancel(); garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
     options.artwork?.reset(state.seed);
@@ -158,6 +158,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   const followSound = () => {
     if(preview){stopAudio();return;}
     if (active && soundState().enabled && visible && !document.hidden) {
+      unsubscribeSamples??=audio.onSampleReady(joinSamples);
       if (!state.audioEnabled) { claimSound(stopAudio); suspend(); state.audioEnabled = true; audio.setTempo(state.bpm); resume(); updateButtons(); }
     } else stopAudio();
   };
@@ -287,8 +288,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   const controller: InstrumentController = {
     get state() { return state; }, get garden() { return garden; }, get time() { return age(); },
     activate() { if (disposed) return; active = visible = true; root.dataset.active = 'true'; followSound(); resume(); updateButtons(); },
-    suspend() { root.dispatchEvent(new Event('signal:suspend')); active = visible = false; root.dataset.active = 'false'; suspend(); if (options.managed && state.audioEnabled) audio.selectSamples([]); state.audioEnabled = false; releaseSound(stopAudio); updateButtons(); },
-    dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSamples(); unsubscribeSound(); mounted.delete(root); },
+    suspend() { root.dispatchEvent(new Event('signal:suspend')); active = visible = false; root.dataset.active = 'false'; suspend(); if (options.managed && state.audioEnabled) audio.selectSamples([]); state.audioEnabled = false;unsubscribeSamples?.();unsubscribeSamples=undefined; releaseSound(stopAudio); updateButtons(); },
+    dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSound(); mounted.delete(root); },
     dispatch(event, remember = false) {
       if (!active || disposed) return;
       if (remember) clock.addPlant(event);

@@ -1,120 +1,120 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const origin='http://127.0.0.1:4346';
 const server=spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4346'],{stdio:'ignore'});
-let browser;await mkdir('.verification/audbhida',{recursive:true});
+let browser;await mkdir('.verification/v096',{recursive:true});
+const instrument='[data-audbhida] [data-instrument]';
+const opened=page=>page.waitForSelector('[data-audbhida][data-stage="open"]');
 try{
   for(let i=0;i<60;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(resolve=>setTimeout(resolve,250));}
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
   const errors=[];
-  const cold=await browser.newPage();let releaseCold;const waiting=new Promise(resolve=>releaseCold=resolve);
+  // Interrupt a genuinely cold lazy runtime, then retry in the same document.
+  const cold=await browser.newPage();let releaseCold;const held=new Promise(resolve=>releaseCold=resolve);
   cold.on('pageerror',error=>errors.push(error.message));
-  await cold.route('**/runtime.*.js',async route=>{await waiting;await route.continue().catch(()=>{});});
+  await cold.route('**/runtime.*.js',async route=>{await held;await route.continue().catch(()=>{});});
   await cold.goto(origin);const delayed=cold.waitForRequest(request=>/\/runtime\.[^/]+\.js$/.test(request.url()));
-  await cold.locator('.specimen-signal').click();await delayed;
-  assert.equal(await cold.locator('.audbhida-surface svg').count(),1,'visual specimen entry retains its SVG morph source');
-  await cold.keyboard.press('Escape');releaseCold();
-  await cold.waitForTimeout(350);assert.equal(await cold.locator('.audbhida-surface').count(),0);
-  await cold.locator('.specimen-signal').click();await cold.waitForSelector('[data-audbhida][data-stage="open"]');
-  assert.equal(await cold.locator('[data-audbhida-tune]').count(),1,'cold-load interruption must not duplicate controls');await cold.close();
-  for(const [name,options] of [['desktop',{viewport:{width:1280,height:900}}],['mobile',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],['reduced',{viewport:{width:1280,height:900},reducedMotion:'reduce'}]]){
-    console.log(`Checking ${name} entry and return.`);
-    const page=await browser.newPage(options);page.on('pageerror',error=>errors.push(error.message));const requests=[];page.on('request',request=>requests.push(request.url()));
+  await cold.locator('[data-audbhida-portal]').click();await delayed;await cold.keyboard.press('Escape');releaseCold();
+  await cold.waitForTimeout(700);assert.ok(!await cold.evaluate(()=>Boolean(document.body.dataset.audbhidaOpen)));
+  await cold.locator('[data-audbhida-portal]').click();await opened(cold);
+  assert.equal(await cold.locator('[data-audbhida-tune]').count(),1);await cold.close();
+  for(const[name,options]of[['desktop',{viewport:{width:1280,height:900}}],['mobile',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],['reduced',{viewport:{width:1280,height:900},reducedMotion:'reduce'}]]){
+    console.log(`Checking ${name} Canvas handoff and return.`);
+    const page=await browser.newPage(options);page.on('pageerror',error=>errors.push(error.message));const requests=[];page.on('request',r=>requests.push(r.url()));
     await page.addInitScript(()=>{
-      window.createdContexts=0;const Context=window.AudioContext;window.AudioContext=new Proxy(Context,{construct(target,args){window.createdContexts++;return Reflect.construct(target,args);}});
+      window.contextGestures=[];const Context=window.AudioContext;window.AudioContext=new Proxy(Context,{construct(target,args){window.contextGestures.push(navigator.userActivation.isActive);return Reflect.construct(target,args);}});
       const add=EventTarget.prototype.addEventListener,remove=EventTarget.prototype.removeEventListener,records=[];
       window.globalListeners=()=>records.length;
       EventTarget.prototype.addEventListener=function(type,listener,options){if(this===document||this===window){if(!records.some(item=>item.target===this&&item.type===type&&item.listener===listener)){const item={target:this,type,listener};records.push(item);if(options?.signal)add.call(options.signal,'abort',()=>{const i=records.indexOf(item);if(i>=0)records.splice(i,1);},{once:true});}}return add.call(this,type,listener,options);};
       EventTarget.prototype.removeEventListener=function(type,listener,options){const i=records.findIndex(item=>item.target===this&&item.type===type&&item.listener===listener);if(i>=0)records.splice(i,1);return remove.call(this,type,listener,options);};
     });
-    await page.goto(origin);await page.waitForSelector('[data-sound-toggle]:enabled');
-    assert.ok(!requests.some(url=>/runtime\.|\.(mp3|wav)(?:[?#]|$)/.test(url)),'ordinary Home does not initialize the full engine or recordings');
-    const source=page.locator('.specimen-signal');await source.scrollIntoViewIfNeeded();const scroll=await page.evaluate(()=>scrollY);
-    await source.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');
-    assert.equal(new URL(page.url()).pathname,'/signal/');assert.ok(await page.locator('[data-audbhida] h1').isVisible());
-    assert.equal(await page.locator('[data-audbhida-tune]').getAttribute('open'),null,'Tune starts closed');
-    assert.equal(await page.locator('[data-sound-toggle]').count(),1,'one shared sound control');
-    assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false');
-    assert.ok(!requests.some(url=>/\.(mp3|wav)(?:[?#]|$)/.test(url)),'sound-off entry fetches no recordings');
-    const root=page.locator('[data-audbhida] [data-instrument]');assert.equal(await root.getAttribute('data-active'),'true');
-    assert.equal(await page.locator(name==='mobile'?'.touch-hint':'.pointer-hint').isVisible(),true,'input hint fits the current screen');
-    assert.ok(await page.evaluate(()=>document.fonts.check('16px "Noto Sans Devanagari"','औद्भिद')),'the local name font is available');
-    const canvas=root.locator('canvas'),box=await canvas.boundingBox();
-    assert.ok(Math.abs(box.width-options.viewport.width)<2&&Math.abs(box.height-options.viewport.height)<2,`field fills the viewport: ${JSON.stringify(box)}`);
-    const point={x:box.x+box.width*.5,y:box.y+box.height*.6};
+    await page.goto(origin);assert.equal(await page.locator('[data-sound-toggle]').count(),0);
+    assert.ok(!requests.some(url=>/runtime\.|\.(mp3|wav)(?:[?#]|$)/.test(url)),'hero stays lightweight and silent');
+    const source=page.locator('[data-audbhida-portal]');await source.scrollIntoViewIfNeeded();await page.waitForSelector('[data-portal-ready]');
+    const seed=await source.getAttribute('data-seed'),scroll=await page.evaluate(()=>scrollY);
+    await source.evaluate(root=>window.portalCanvas=root.querySelector('canvas'));
+    const before=Number(await source.locator('[data-instrument]').getAttribute('data-segments'));
+    assert.ok(!requests.some(url=>/\.(mp3|wav)(?:[?#]|$)/.test(url)),'silent preview fetches no audio');
+    await source.focus();await page.keyboard.press('Space');await opened(page);
+    assert.equal(new URL(page.url()).searchParams.get('seed'),seed);
+    assert.ok(await page.evaluate(()=>window.portalCanvas===document.querySelector('[data-audbhida] canvas')),'same live Canvas, not a clone');
+    assert.ok(Number(await page.locator(instrument).getAttribute('data-segments'))>=before,'garden survives promotion');
+    assert.equal(await page.locator('.audbhida-surface').count(),0);
+    assert.equal(await page.locator('[data-audbhida-tune]').getAttribute('open'),null);
+    await page.waitForFunction(()=>document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true');
+    assert.deepEqual(await page.evaluate(()=>window.contextGestures),[true],'first context is created inside portal gesture');
+    const root=page.locator(instrument),canvas=root.locator('canvas'),box=await canvas.boundingBox();
+    assert.ok(Math.abs(box.width-options.viewport.width)<2&&Math.abs(box.height-options.viewport.height)<2);
+    assert.ok(await page.evaluate(()=>document.fonts.check('16px "Noto Sans Devanagari"','औद्भिद')));
+    const point={x:box.width*.5,y:box.height*.6};
     if(name==='mobile')await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
     await page.waitForFunction(()=>Number(document.querySelector('[data-audbhida] [data-instrument]').dataset.gestures)>0);
-    assert.ok(Number(await root.getAttribute('data-glyphs'))<=40,'glyphs stay bounded');
+    assert.ok(Number(await root.getAttribute('data-glyphs'))<=(name==='mobile'?24:40));
     await canvas.focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');await page.keyboard.press('Shift+Enter');
-    if(name==='desktop'){
-      await page.mouse.move(point.x,point.y);await page.mouse.down();await page.waitForTimeout(450);
-      assert.ok(Number(await root.getAttribute('data-holding'))>0,'hold joins the event stream');
-      await page.mouse.move(point.x+80,point.y-50,{steps:8});await page.mouse.up();
-      assert.equal(await root.getAttribute('data-holding'),'0','release/drag terminates local holds');
+    if(name!=='reduced'){
+      const touch=name==='mobile'?await page.context().newCDPSession(page):undefined;
+      if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});else{await page.mouse.move(point.x,point.y);await page.mouse.down();}
+      await page.waitForTimeout(450);assert.ok(Number(await root.getAttribute('data-holding'))>0);
+      if(touch){await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+55,y:point.y-60}]});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();}else{await page.mouse.move(point.x+80,point.y-50,{steps:8});await page.mouse.up();}
+      assert.equal(await root.getAttribute('data-holding'),'0');
     }
-    if(name==='mobile'){
-      const touch=await page.context().newCDPSession(page);
-      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});await page.waitForTimeout(450);
-      assert.ok(Number(await root.getAttribute('data-holding'))>0,'touch hold joins the shared event stream');
-      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+55,y:point.y-60}]});
-      await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-      assert.equal(await root.getAttribute('data-holding'),'0','touch release leaves no held glyph');await touch.detach();
-    }
-    await page.locator('[data-audbhida-tune]>summary').click();assert.notEqual(await page.locator('[data-audbhida-tune]').getAttribute('open'),null);
-    if(name==='desktop'){const downloaded=page.waitForEvent('download');await root.locator('[data-export]').click();const drawing=await downloaded;await drawing.saveAs('.verification/audbhida/artwork.svg');assert.ok((await readFile('.verification/audbhida/artwork.svg','utf8')).includes('Audbhida, seed 73F2'));}
     await page.locator('[data-audbhida-tune]>summary').click();
-    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);
-    await page.waitForURL(origin+'/');
-    assert.equal(new URL(page.url()).pathname,'/');assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<3);assert.ok(await source.evaluate(element=>document.activeElement===element));
-    await source.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');await page.locator('[data-audbhida-exit]').click();await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);await page.waitForURL(origin+'/');
-    await source.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');await page.goBack();await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);
-    assert.equal(await root.getAttribute('data-mounts'),'1','reopening reuses one engine');assert.equal(await root.getAttribute('data-active'),'false');
-    await page.goForward();await page.waitForSelector('[data-audbhida][data-stage="open"]');
+    if(name==='desktop'){const download=page.waitForEvent('download');await root.locator('[data-export]').click();await(await download).saveAs('.verification/v096/artwork.svg');assert.ok((await readFile('.verification/v096/artwork.svg','utf8')).includes(`Audbhida, seed ${seed}`));}
+    const dock=await page.locator('[data-audbhida-tune]>summary').boundingBox();
+    await page.locator('.audbhida-about>summary').click();await page.waitForTimeout(30);
+    assert.equal(await page.locator('[data-audbhida-tune]').getAttribute('open'),null,'one popup at a time');
+    assert.equal(await page.locator('[data-info-seed]').textContent(),seed);
+    await page.locator('[data-audbhida-tune]>summary').click();await page.waitForTimeout(30);
+    assert.equal(await page.locator('.audbhida-about').getAttribute('open'),null);
+    assert.deepEqual(await page.locator('[data-audbhida-tune]>summary').boundingBox(),dock,'Tune dock stays fixed while open');
+    await page.locator('[data-audbhida-tune]>summary').click();
     await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
-    const rendered=await root.getAttribute('data-render-count');await page.waitForTimeout(300);assert.equal(await root.getAttribute('data-render-count'),rendered,'exit stops the artwork frame loop');
-    // Consent already on when entering: keep the same global control and AudioContext.
-    await page.locator('[data-sound-toggle]').click();await page.waitForFunction(()=>document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true');
-    const listeners=await page.evaluate(()=>window.globalListeners());
-    for(let cycle=0;cycle<4;cycle++){
-      await source.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');
-      assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'true','sound-on entry retains consent');
-      await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
-      assert.equal(await page.evaluate(()=>window.globalListeners()),listeners,'repeated entry does not accumulate global listeners');
-      assert.equal(await page.evaluate(()=>window.createdContexts),1,'one shared AudioContext');
+    assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<3);
+    assert.ok(await source.evaluate(element=>document.activeElement===element));
+    assert.ok(await page.evaluate(()=>window.portalCanvas===document.querySelector('[data-audbhida-portal] canvas')));
+    for(const exit of['x','Back','Escape']){
+      await source.click();await opened(page);
+      if(exit==='x')await page.locator('[data-audbhida-exit]').click();else if(exit==='Back')await page.goBack();else await page.keyboard.press('Escape');
+      await page.waitForURL(origin+'/');assert.equal(await source.locator('[data-instrument]').getAttribute('data-mounts'),'1');
     }
-    await page.locator('[data-sound-toggle]').click();
-    await source.click();await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);assert.equal(await page.locator('.audbhida-surface').count(),0,'interrupted transition cleans its surface');
+    await page.goForward();await opened(page);await page.waitForTimeout(1650);
+    assert.equal(await page.locator('[data-audbhida]').getAttribute('data-identity'),'hidden');
+    assert.ok(!await page.locator('.audbhida-title').isVisible());assert.ok(!await page.locator('.audbhida-hint').isVisible());
+    if(name==='reduced'){const frames=Number(await root.getAttribute('data-render-count'));await page.waitForTimeout(500);assert.ok(Number(await root.getAttribute('data-render-count'))-frames<15);}
+    await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+    const listeners=await page.evaluate(()=>window.globalListeners());
+    for(let i=0;i<4;i++){await source.click();await opened(page);await page.keyboard.press('Escape');await page.waitForURL(origin+'/');assert.equal(await page.evaluate(()=>window.globalListeners()),listeners);assert.equal(await page.evaluate(()=>window.contextGestures.length),1);}
+    await source.click();if(name==='reduced')await opened(page);else await page.waitForSelector('[data-audbhida][data-stage="entering"]');await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+    assert.ok(!await page.evaluate(()=>Boolean(document.body.dataset.audbhidaOpen)));
     await page.close();
   }
-  for(const [route,selector]of [['/','.utility-menu a[href="/signal/"]'],['/sound/','.workbench>p a[href="/signal/"]']]){
-    const text=await browser.newPage({viewport:{width:1280,height:900}});text.on('pageerror',error=>errors.push(error.message));
-    await text.goto(origin+route);await text.waitForSelector('[data-sound-toggle]:enabled');
-    if(route==='/')await text.locator('.utility>summary').click();
-    const link=text.locator(selector);await link.scrollIntoViewIfNeeded();const scroll=await text.evaluate(()=>scrollY);
-    await text.evaluate(()=>{
-      window.plainEntryDocument=true;window.plainEntrySurfaces=0;
-      new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node instanceof Element&&node.matches('.audbhida-surface'))window.plainEntrySurfaces++;}).observe(document.body,{childList:true});
-    });
-    for(const exit of ['Escape','×','Back']){
-      await link.click();await text.waitForSelector('[data-audbhida][data-stage="open"]');
-      assert.equal(await text.evaluate(()=>window.plainEntryDocument),true,'plain text entry stays in the same document');
-      assert.equal(await text.evaluate(()=>window.plainEntrySurfaces),0,'plain text entry never creates a blank morph surface');
-      assert.equal(new URL(text.url()).pathname,'/signal/');
-      await text.locator('[data-audbhida-tune]>summary').click();await text.locator('[data-audbhida-tune]>summary').click();
-      if(exit==='Escape')await text.keyboard.press('Escape');else if(exit==='×')await text.locator('[data-audbhida-exit]').click();else await text.goBack();
-      await text.waitForURL(origin+route);await text.waitForFunction(()=>!document.body.dataset.audbhidaOpen);
-      assert.ok(Math.abs(await text.evaluate(()=>scrollY)-scroll)<3,'plain text entry restores scroll');
-      assert.ok(await link.evaluate(element=>document.activeElement===element),'plain text entry restores link focus');
-    }
-    await text.goForward();await text.waitForSelector('[data-audbhida][data-stage="open"]');
-    assert.equal(await text.evaluate(()=>window.plainEntrySurfaces),0,'Forward also skips the text-link morph');
-    await text.keyboard.press('Escape');await text.waitForURL(origin+route);await text.close();
+  // The plain Sound text link stays in-document and skips the Canvas FLIP.
+  const text=await browser.newPage();text.on('pageerror',error=>errors.push(error.message));await text.goto(origin+'/sound/');
+  const link=text.locator('.workbench>p a[href="/signal/"]');await link.scrollIntoViewIfNeeded();const scroll=await text.evaluate(()=>scrollY);
+  await text.evaluate(()=>window.sameDocument=true);
+  for(const exit of['Escape','x','Back']){
+    await link.click();await opened(text);assert.equal(await text.evaluate(()=>window.sameDocument),true);assert.equal(await text.locator('.audbhida-surface').count(),0);
+    assert.equal(await text.locator(instrument).evaluate(root=>root.getAnimations().length),0);
+    if(exit==='Escape')await text.keyboard.press('Escape');else if(exit==='x')await text.locator('[data-audbhida-exit]').click();else await text.goBack();
+    await text.waitForURL(origin+'/sound/');assert.ok(Math.abs(await text.evaluate(()=>scrollY)-scroll)<3);assert.ok(await link.evaluate(element=>document.activeElement===element));
   }
-  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(origin+'/about/');
-  assert.equal(await plain.locator('.about-more').getAttribute('open'),null);await plain.locator('.about-more summary').click();assert.ok(await plain.getByText(/Himanshu is what's on paper/).isVisible());
-  await plain.goto(origin+'/made/ginti/');assert.equal(await plain.locator('h1').textContent(),'Ginti / गिनती');
-  await plain.goto(origin+'/signal/');assert.ok(await plain.locator('[data-audbhida] h1').isVisible());assert.ok(await plain.getByText(/A still from seed 73F2/).isVisible());
-  assert.deepEqual(errors,[]);await writeFile('.verification/audbhida/experience.json',JSON.stringify({status:'pass',errors},null,2));console.log('PASS: entry, native Tune, Esc, ×, Back, scroll/focus, interrupted/repeated entry, mobile, reduced motion and no-JS identity.');
+  await text.goForward();await opened(text);await text.keyboard.press('Escape');await text.waitForURL(origin+'/sound/');await text.close();
+  // Public seed canonicalization replaces, rather than adding, history entries.
+  const seeds=[];
+  for(const input of['','','','','?seed=73F2','?seed=A19C','?seed=a19c','?seed=bad!']){
+    const direct=await browser.newPage();direct.on('pageerror',error=>errors.push(error.message));let audio=0;direct.on('request',r=>{if(/\.(mp3|wav)(?:[?#]|$)/.test(r.url()))audio++;});
+    await direct.addInitScript(()=>{window.seedReplaces=0;window.seedPushes=0;const replace=history.replaceState.bind(history),push=history.pushState.bind(history);history.replaceState=(...args)=>{window.seedReplaces++;return replace(...args);};history.pushState=(...args)=>{window.seedPushes++;return push(...args);};});
+    await direct.goto(origin+'/signal/'+input);await opened(direct);
+    const selected=new URL(direct.url()).searchParams.get('seed');assert.match(selected,/^[0-9A-F]{4}$/);
+    if(/73F2|A19C|a19c/.test(input))assert.equal(selected,input.slice(6).toUpperCase());else{assert.equal(await direct.evaluate(()=>window.seedReplaces),1);if(!input)seeds.push(selected);}
+    assert.equal(await direct.evaluate(()=>window.seedPushes),0);assert.equal(audio,0,'fresh direct entry stays silent');
+    assert.equal(await direct.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false');await direct.close();
+  }
+  assert.ok(new Set(seeds).size>1,'ordinary visits are not a universal fixed seed');
+  const fixed=await browser.newPage();await fixed.goto(origin+'/sound/');assert.equal(await fixed.locator('[data-audbhida-portal]').getAttribute('data-seed'),'73F2');await fixed.close();
+  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(origin+'/about/');assert.equal(await plain.locator('.about-more').getAttribute('open'),null);await plain.locator('.about-more summary').click();assert.ok(await plain.getByText(/Himanshu is what's on paper/).isVisible());
+  await plain.goto(origin+'/made/ginti/');assert.equal(await plain.locator('h1').textContent(),'Ginti / गिनती');await plain.goto(origin+'/signal/');assert.ok(await plain.locator('[data-audbhida] h1').isVisible());assert.ok(await plain.getByText(/A still of a signal garden/).isVisible());await plain.close();
+  assert.deepEqual(errors,[]);await writeFile('.verification/v096/experience.json',JSON.stringify({status:'pass',freshSeeds:seeds,errors},null,2));console.log('PASS: Canvas/garden continuity, trusted sound, seeds, panels, interruption, repeated entry, plain links, history, mobile, reduced motion, no-JS identity.');
 }finally{await browser?.close();server.kill();}

@@ -41,6 +41,6 @@ try{
   const memory=normal.locator('[data-afterimage]'),field=memory.locator('canvas');await normal.screenshot({path:'.verification/v096/afterimage-initial.png',fullPage:true});
   const box=await field.boundingBox();for(let i=0;i<12;i++){await normal.mouse.move(box.x+30+(i%3)*65,box.y+50+(i%4)*60);await normal.waitForTimeout(190);}
   await field.focus();await normal.keyboard.press('ArrowRight');await normal.keyboard.press('Enter');assert.ok(Number(await memory.getAttribute('data-layers'))<=8);await normal.screenshot({path:'.verification/v096/afterimage-interacted.png',fullPage:true});
-  await normal.emulateMedia({reducedMotion:'reduce'});assert.equal(await field.getAttribute('hidden'),'');assert.ok(await memory.locator('[data-memory-still]').isVisible());
+  await normal.emulateMedia({reducedMotion:'reduce'});await normal.waitForFunction(()=>getComputedStyle(document.querySelector('[data-afterimage] canvas')).display==='none');assert.ok(await memory.locator('[data-memory-still]').isVisible());
   assert.deepEqual(errors,[]);console.log('PASS: actual waveform playback/seek/ownership, hidden-tab stop, no prefetch, native fallback, Drawer deep links and eight responsive widths.');
 }finally{await browser?.close();server.kill();}

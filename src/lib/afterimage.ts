@@ -9,7 +9,7 @@ export async function mountAfterimage(root:HTMLElement){
   const stamp=(x:number,y:number,initial=false)=>{
     const r=stream('afterimage','crop',sequence++),image=images.filter(img=>img.naturalWidth)[sequence%images.filter(img=>img.naturalWidth).length],bitmap=document.createElement('canvas');bitmap.width=280;bitmap.height=220;
     const ctx=bitmap.getContext('2d')!,size=Math.min(image.naturalWidth,image.naturalHeight)*(.4+r()*.3),sx=(image.naturalWidth-size)*r(),sy=(image.naturalHeight-size)*r();
-    ctx.filter='blur(3px)';ctx.drawImage(image,sx,sy,size,size,0,0,280,220);ctx.filter='none';ctx.globalCompositeOperation='destination-in';const mask=ctx.createRadialGradient(140,110,25,140,110,145);mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000');ctx.fillStyle=mask;ctx.fillRect(0,0,280,220);
+    ctx.filter='blur(3px)';ctx.drawImage(image,sx,sy,size,size,0,0,280,220);ctx.filter='none';ctx.globalCompositeOperation='destination-in';ctx.save();ctx.translate(140,110);ctx.scale(140,110);const mask=ctx.createRadialGradient(0,0,.15,0,0,1);mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000');ctx.fillStyle=mask;ctx.fillRect(-1,-1,2,2);ctx.restore();
     layers.push({bitmap,x,y,born:performance.now(),angle:(r()-.5)*.25,life:initial?20000:9000+r()*4000});if(layers.length>8)layers.shift();root.dataset.layers=String(layers.length);start();
   };
   const draw=(now:number)=>{
@@ -21,7 +21,7 @@ export async function mountAfterimage(root:HTMLElement){
     if(layers.length){const newest=layers.at(-1)!;ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle=ctx.fillStyle='#5f5d56';ctx.translate(newest.x*width,newest.y*height);ctx.scale(.2,.2);ctx.translate(-75,-75);ctx.lineWidth=2;for(const mark of canonicalGlyphs.anchor){ctx.beginPath();if(mark.shape==='rect')ctx.rect(mark.x!,mark.y!,mark.width!,mark.height!);else if(mark.shape==='circle')ctx.arc(mark.cx!,mark.cy!,mark.r!,0,Math.PI*2);mark.fill?ctx.fill():ctx.stroke();}ctx.restore();}
     ctx.globalAlpha=1;root.dataset.layers=String(layers.length);
   };
-  const loop=(now:number)=>{frame=0;if(!visible||document.hidden||immersive||reduced.matches)return;if(now-lastFrame>35){draw(now);lastFrame=now;}if(layers.length)frame=requestAnimationFrame(loop);};
+  const loop=(now:number)=>{frame=0;if(reduced.matches){mode();return;}if(!visible||document.hidden||immersive)return;if(now-lastFrame>35){draw(now);lastFrame=now;}if(layers.length)frame=requestAnimationFrame(loop);};
   function start(){if(!frame&&visible&&!document.hidden&&!immersive&&!reduced.matches)frame=requestAnimationFrame(loop);}
   const stop=()=>{cancelAnimationFrame(frame);frame=0;};
   const input=(event:PointerEvent)=>{if(reduced.matches)return;if(event.type==='pointermove'&&event.pointerType==='touch'&&!event.buttons)return;if(performance.now()-lastInput<180)return;const box=canvas.getBoundingClientRect();aim.x=(event.clientX-box.left)/box.width;aim.y=(event.clientY-box.top)/box.height;lastInput=performance.now();stamp(aim.x,aim.y);};

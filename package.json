@@ -14,7 +14,7 @@
     "test:experience": "node scripts/verify-experience.mjs",
     "test:ui": "node scripts/verify-ui-v096.mjs",
     "capture:v096": "node scripts/capture-v096.mjs",
-    "capture:audbhida": "node scripts/capture-audbhida.mjs",
+    "capture:audbhida": "node scripts/capture-v096.mjs",
     "test:audio": "node scripts/verify-audio.mjs",
     "test:audio:loading": "node scripts/verify-audio-loading.mjs",
     "prepare:sounds": "node scripts/prepare-oddity.mjs",

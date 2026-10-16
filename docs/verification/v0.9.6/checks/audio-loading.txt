@@ -1,0 +1,2 @@
+Decoded bank bytes across six seeds: 4608000, 18767280, 4608000, 10996552, 13501000, 11057408
+PASS: immediate enable, selected parallel fetches, delayed entry, sustained settings, layer stop, mute during loading and missing-sample fallback

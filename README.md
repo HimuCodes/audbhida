@@ -1,6 +1,6 @@
 # himu.me / staging at hey.himu.me
 
-Version 0.9.5. An Astro personal site with project-specific interfaces, notes,
+Version 0.9.6. An Astro personal site with project-specific interfaces, notes,
 a small archive, and Audbhida / औद्भिद: a seeded audiovisual artwork whose
 musical events feed a persistent branching structure.
 
@@ -21,7 +21,11 @@ Made projects, two releases with five verified tracks, twelve poems and the
 original Why I Build Weird Things essay, five additional Drawer artifacts,
 and a grounded About. v0.9.5 gives About a short introduction and native closed
 “yap more…” disclosure, names Ginti / गिनती, and lets the existing Signal
-engine power an immersive Audbhida artwork. The normal site retains its layout.
+engine power an immersive Audbhida artwork. v0.9.6 brightens surfaces, replaces the hero Trace with a quiet authored
+glyph signature, promotes Audbhida/Afterimage in Lab, and adds real waveform
+players. The live portal carries the same Canvas/garden into Audbhida, whose
+seed-derived fog, membranes, tissue and larger rare blooms follow the existing
+event stream. Music and original writing remain unchanged.
 See [source map](docs/SOURCE_MAP.md),
 [content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
 and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identity
@@ -61,17 +65,18 @@ page/link/metadata verification. CI runs this command and the browser checks.
 pnpm exec playwright install chromium
 pnpm test:browser
 pnpm test:experience
+pnpm test:ui
 pnpm test:audio:loading
 pnpm test:audio
 ```
 
 The default browser check starts `astro preview` against the production build.
-It covers navigation, real built assets, consent across pages, global mute,
+It covers navigation, real built assets, consent across pages, local mute,
 manual Drawer playback, keyboard planting, pause, growth, exports, mobile,
 reduced motion, and no-JS pages. It also checks all twelve poems against their
 exact published text, mobile project pages, and the five tracks' opt-in playback.
 Static checks verify media hashes, undated RSS, private-link exclusions, the
-homepage structure, unchanged core music/growth sources, and deliberate v0.9.5
+homepage structure, unchanged core music/growth sources, and deliberate v0.9.5/v0.9.6
 changes against retained v0.8.3/v0.9 fixtures. `test:browser:dev` is available for development.
 Set `BROWSER_PATH` for an installed browser executable or `PREVIEW_URL` for an
 existing server of the chosen type. Results go into ignored `.verification/`.
@@ -91,14 +96,14 @@ the Codex bundled Node runtime if the active nvm shim is unavailable.
 
 ## Sound and material
 
-Sound starts off for a fresh browser tab. Enable it once at the top of any
-page; the setting carries across navigation in that tab. The visible instrument
-then plays automatically. The same global control mutes everything. A browser
-that blocks restoration displays one global resume action.
-Sound tracks and Drawer recordings wait for an intentional Play action. The
-five legacy tracks keep their filenames and original bytes; `preload="none"`
-avoids fetching them before playback. Covers and track mappings come from the
-legacy source; unassigned tracks and release taxonomy remain unresolved.
+Sound starts off for a fresh browser tab. Audbhida entry and recording Play
+are explicit sound gestures. They unlock the shared AudioContext synchronously;
+normal pages have no global sound button. The local artwork control and M mute
+Audbhida. Direct entry stays silent until enabled. One audible owner and hidden-tab
+pause remain shared. Sound/Drawer use real precomputed waveform peaks and durations;
+keyboard seek and Play/Pause drive real audio elements. Native no-JS controls
+remain available. No recording fetch occurs just to display a waveform.
+The five legacy tracks keep their filenames, mappings and original bytes.
 
 The default palette contains ten **complete** Oddity sounds supplied by Himu:
 three glitches, two melodies, and five tonal textures, 1.30 MB total.
@@ -113,8 +118,7 @@ their selected file is ready; missing recordings never become extra clicks.
 Ambient recordings overlap every two bars with slow fades and stereo drift.
 Compatible whole melodies enter each four-bar phrase; glitches and noisier textures are
 occasional quiet accents. Playback levels account for each source's RMS and
-peak while preserving its internal dynamics. The generated strings and chords
-sit behind the recordings. Changing motif settings leaves sustained sounds
+peak while preserving its internal dynamics. The current musical levels remain unchanged; relative balance stays a listening decision. Changing motif settings leaves sustained sounds
 playing; mute, pause, and disabling Grain stop them.
 
 The supplied `audbhida/` source folder is kept locally and ignored by Git;
@@ -151,13 +155,17 @@ origin; the default is `https://hey.himu.me`.
 
 ## Entering Audbhida
 
-Follow the Home specimen, trace or /signal/ link. The object expands into the
-artwork; Escape, × and Back return to the same place. Sound uses the existing
-one-per-tab consent. Touch, hold and drag, or Arrow keys / Enter; Shift+Enter
-adds a texture. Tune keeps the full instrument controls out of the first state.
-Reduced motion uses discrete semantic updates. The native About disclosure and
-static Signal specimen remain usable without JavaScript.
+Activate the live Home/Lab Canvas portal with pointer, touch, Enter or Space.
+The same Canvas, seed and rooted garden expand into the artwork; Escape, × and
+Back return to the same place. Plain text/direct entries use a minimal reveal.
+Unseeded public entry gets a fresh four-hex seed and replaces its URL; explicit
+seeds reproduce their starting rules. Sound alone retains authored 73F2.
+Title/hint disappear after entry; exit, Info and the sound/Tune dock remain.
+Touch, hold and drag, or Arrow keys / Enter; Shift+Enter adds texture.
+Reduced motion uses discrete semantic updates and no expansion/glitch.
 
-Run pnpm capture:audbhida for reproducible Home/About/entry/initial/10-second/
-60-second/Tune/mobile/reduced-motion captures and desktop/mobile frame profiles.
-See docs/verification/v0.9.5.md for the review record and known limits.
+Run `pnpm capture:v096` for the review gallery, transition timings, seed coverage,
+eight responsive sizes and desktop/mobile profiles. See
+[the v0.9.6 review record](docs/verification/v0.9.6.md) and
+[authorized phase brief](docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md).
+Stop at the unmerged v0.9.6 PR for human visual review.

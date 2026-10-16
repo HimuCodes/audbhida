@@ -1,6 +1,6 @@
 # himu.me — current specification (staging: hey.himu.me)
 
-Version 0.9.5. This document supersedes the historical design documents in
+Version 0.9.6. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
 
@@ -10,8 +10,9 @@ identity, and the older `HimuCodes/himu.me` supplies historical writing.
 The current staging origin and deployment remain unchanged. v0.9 consolidated
 canonical content on the merged v0.8.3 foundation. The committed repository-safe
 [00A registry](docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md) supplies
-factual/editorial authority; its uncertainty labels remain in force. v0.9.5 adds
-the Audbhida experience and a small About/Ginti identity correction. Infrastructure,
+factual/editorial authority; its uncertainty labels remain in force. v0.9.6 adds clarity, photographic Afterimage, custom recording players, a live
+Audbhida portal, and event-fed visual depth over the merged v0.9.5 experience.
+The authorized phase brief is [Clarity, Depth & Continuity](docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md). Infrastructure,
 redirects and domain cutover remain out of scope.
 
 The internal records are [SOURCE_MAP](docs/SOURCE_MAP.md),
@@ -25,14 +26,18 @@ raw copies in public/build output; Vite denies development-server access to
 ## Site
 
 Keep the balance of 60% quiet personal internet, 25% project-specific
-interfaces, and 15% concentrated generative interaction. Use warm paper,
-graphite, restrained mint and rose, and cobalt for an active signal. Main
+interfaces, and 15% concentrated generative interaction. Use near-white paper (#f8f7f5),
+secondary paper (#f2f1ed), graphite and softer hairlines. Audbhida alone has
+four seed-derived palette families; local moss/chlorophyll never becomes a
+site accent. Main
 type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
 The homepage introduces Himu, a current note, the supplied photograph, two
 substantial projects with their own interfaces, and a writing interruption.
-Signal appears as a small trace and one static Lab specimen. The full
-instrument belongs at `/signal`. Navigation and useful content work without
+The hero has six exact canonical glyph forms, with one sparse local event
+every 12–20 seconds and a static reduced-motion state. It has no sound, CTA,
+engine or tab stop. Home has exactly one Audbhida entry, a silent live Canvas
+in its Lab section. The full controls belong at `/signal`. Navigation and useful content work without
 JavaScript.
 
 `/made` contains five primary systems: CableScope, Nirvanagni, LoRaPwn, Ginti,
@@ -58,11 +63,17 @@ remain held; the approved display title is “You're okay, take your time.”
 `/about` shows a short personal introduction, a closed native `yap more…`
 disclosure with four short deeper paragraphs, and restrained links.
 `/lab` contains experiments that visitors can try, currently Audbhida and
-rhythm spacing. `/drawer` contains kept material: the bench photograph, two
+Afterimage. `/lab/rhythm/` remains as a quiet earlier study. Afterimage uses
+only three verified Drawer photographs, up to eight cropped elliptical memories,
+decay and touch/keyboard input; it never loads audio or the full Signal engine.
+Reduced motion and no JavaScript show real photographic stills. `/drawer` contains kept material: the bench photograph, two
 complete Oddity sounds, the real startup source and benchmark/UI screenshots,
 and two legacy flower photographs. Captions do not invent dates or backstories.
 Four earlier website artifacts are explicitly grouped in a secondary archive.
-Home keeps its two featured project artifacts and existing visual rhythm.
+Home keeps its two featured project artifacts; later sections use tighter gaps.
+Drawer opens one current object initially; hash links open and scroll to kept
+objects. The four-dot utility menu contains Drawer, About and external Links.
+About and Drawer mark that menu active; the primary navbar words stay unchanged.
 
 Project artifact names are registered in `src/data/artifacts.ts`, with a
 matching component in `src/components/artifacts/registry.ts`. Content schema
@@ -70,20 +81,22 @@ validation rejects unregistered artifacts.
 
 ## Shared sound consent
 
-A fresh tab starts with sound off. One global enable/mute control grants
-consent for that tab's visit. After consent, the visible instrument starts
-automatically, and the trace plays a gentle event and responds to plucking.
-Sound tracks and Drawer clips wait for Play; they never start simply by entering the viewport.
-Components do not require separate sound-consent controls.
-Only one source owns playback at a time.
+A fresh tab starts with sound off. Consent remains shared in sessionStorage,
+with an in-memory fallback, and only one source owns playback. Normal pages
+have no global sound button or global M shortcut. Play on a recording and
+Audbhida portal activation are explicit sound gestures. They create/resume
+the AudioContext synchronously before lazy imports. A fresh direct `/signal/`
+entry stays silent until its local sound control or M enables sound. M is
+scoped to the active artwork. Hidden tabs stop audio, scheduling and rendering.
+Ordinary links have no click sound.
 
-Consent is stored in sessionStorage, with an in-memory fallback. Browser
-autoplay restrictions may require a global resume action on restoration;
-previous consent also permits resuming on the next user gesture. No browser
-permission dialog is requested. Global mute clears the remembered choice,
-cancels voices, and pauses clips. Hidden tabs stop scheduling and rendering.
-Ordinary links have no click sound. Native audio controls remain usable
-without JavaScript.
+Sound and Drawer recordings use real precomputed 64-bin amplitude peaks,
+source hashes and measured durations in `src/data/waveforms.json`. Play/pause,
+keyboard seek and elapsed/total time use the real audio element; waveform
+construction never downloads/decodes audio in the browser. Enhanced players
+hide native chrome; no JavaScript retains native controls with preload none.
+`generate-waveforms.mjs` is a manual development helper using existing FFmpeg.
+Release tracks use an explicit grid aligned with their cover/spine.
 
 ## Composition
 
@@ -193,7 +206,7 @@ stored at birth so moving entropy cannot reshape old branches.
 ## Accessibility and verification
 
 Every control has keyboard access and visible focus. Arrow keys aim in the
-field; Enter plants. Space pauses, M toggles global sound, N makes a new seed,
+field; Enter plants. Space pauses, M toggles local Audbhida sound, N makes a new seed,
 H holds, G changes growth rate, brackets change entropy, 1–4 toggle layers,
 R resets, and ? opens help. Text controls suspend shortcuts.
 
@@ -205,7 +218,7 @@ is silent and changes only on input.
 
 `pnpm verify` is the release gate. Default browser checks run against the built
 production preview and verify real assets, no audio fetch before consent,
-shared consent across navigation, manual Drawer playback, global mute, growth,
+shared consent across navigation, custom Sound/Drawer playback, local mute, growth,
 keyboard input, mobile, reduced motion, and no-JS readability. Separate dev-only
 audio checks verify immediate enable under held network responses, selected parallel
 fetches, delayed entry into a running score, full-duration decoding/playback,
@@ -220,7 +233,8 @@ Content checks verify all five project routes, twelve exact poem bodies in the
 browser, selected media hashes and paths, no private/substitute repository
 links, intentional undated RSS, mobile layouts and single-owner opt-in track
 playback. The original v0.8.3 normalized hash fixture is retained. A documented v0.9.5
-fixture versions only intentional changed sources; all other hashes remain strict.
+fixture and a separate v0.9.6 overlay version only intentional changed sources;
+all other hashes remain strict. Original fixtures are never overwritten.
 Exact v0.9 synthesized event fingerprints cover six seeds and two variations. `scripts/capture-content.mjs before|after` captures Home, Made,
 Sound, Notes, Drawer, About and Signal at desktop/mobile sizes in ignored
 `.verification/content-v09/`; Home retains its layout; Signal is intentionally transformed in v0.9.5.
@@ -230,48 +244,63 @@ GitHub Actions publishes the verified `dist` artifact to GitHub Pages only on
 successful pushes to `main`. The deployment job depends on every build, audio,
 and browser check passing. The Pages custom domain is `hey.himu.me`.
 
-## Audbhida experience / v0.9.5
+## Audbhida experience / v0.9.6
 
-Public identity is Audbhida / औद्भिद, “a signal garden”; route stays /signal/.
-Internal Signal names, composition, clock, voices, effects and rooted garden
-remain authoritative. Ordinary pages load only a small entry listener; full
-runtime/artwork/gesture modules load on deliberate entry. No runtime dependency
-was added. Normal-page layouts, writing, project artifacts and supplied assets
-remain intact apart from approved About/Ginti/naming changes.
+Public identity remains Audbhida / औद्भिद, “a signal garden”; route `/signal/`.
+Public unseeded/invalid entries generate uppercase four-hex seeds with crypto
+and replace the current URL. Explicit valid seeds are preserved and canonicalized.
+Home/Lab portal seeds are generated once per page and survive promotion.
+Only the authored Sound workbench is fixed at 73F2. Internal fixture defaults
+remain deterministic.
 
-A clicked specimen expands into a fixed viewport using a temporary SVG surface
-and Web Animations. Plain text links without a visible SVG source and reduced
-motion switch directly, without a morph surface. Escape, × and Back return
-to the prior page, scroll position and focus; Forward reopens. Entry can be
-interrupted. Same-document reopen reuses one managed controller. Background
-instruments suspend; the sole shared sound control moves into the artwork.
+A silent preview shares the actual controller, rooted garden, seed, event stream,
+and Canvas with fullscreen. It mounts near the viewport, caps growth at 220,
+glyphs at 12 and DPR at 1, and paints at roughly 20 fps while visible. Entry
+acknowledges for 110 ms, freezes the backing bitmap, moves the real root into
+the shell and expands it over 650 ms. The existing garden then resumes at full
+quality; material depth fades in over 250 ms. No cloned SVG/blank surface exists.
+Direct/plain entries use a restrained 240 ms reveal. Reduced motion skips scaling.
+Esc, × and Back restore the original parent, scroll and focus. Forward and repeated
+entry reuse the controller and shared AudioContext. Interrupted entry cleans up.
 
-The first state has title, hint, exit, sound and closed Tune/About disclosures.
-Tune retains seed/BPM, transport, all four layers, entropy, growth, density,
-mutation, memory, local Grain replacement, seed/settings copy, reset, clear,
-export, score inspection and keyboard help. No controls or source construction
-sheet cover the initial organism. JavaScript-disabled visitors get a static SVG.
+After entry the title completely disappears (about 1.8 seconds from activation),
+and the hint disappears automatically or after interaction, including keyboard.
+The resting chrome is three zones: SVG exit top right, Info bottom left, one
+sound/Tune dock bottom right. Info contains the supplied meaning/history,
+Auralis lineage, current seed and Copy URL. Info/Tune are native disclosures,
+mutually exclusive, with default triangles suppressed. Glyph controls retain
+accessible text and focus states, without global black pressed styling.
+Tune retains all existing seed/settings, transport, layers, entropy, growth,
+density, mutation, memory, local Grain replacement, share, reset, clear, export,
+score inspection and help controls. No-JavaScript direct entry shows a static
+SVG, identity and fallback text.
 
-The exact twelve source glyph primitives are generated by scripts/extract-glyphs.mjs
-from public/archive/signal-glyphs.svg. This geometry matches the supplied root SVG
-under newline normalization. Legacy compact/static geometry remains available.
-Pulse travels, Anchor docks and attracts local growth, the nine Packet dots queue
-individually, Gate marks density/layer filtering, Relay hands recurring motifs
-between structures, Body moves slowly, Echo has delayed duplicate rectangles,
-Noise follows texture, Vector follows direction, Error is a rare composed accent,
-and Hold suspends local motion. Runtime exceptions remain real errors.
+The exact twelve source glyph primitives remain authoritative. Existing
+semantic glyph behavior, recurrence limits and bloom eligibility/timing are
+unchanged. The same scheduled SignalEvent feeds audio, rooted growth, glyphs
+and material depth. No composition, synthesis, effect, sample or level changes.
 
-Branches are quiet stored memory. Glyph transients expire and are capped at
-40 desktop / 24 mobile; recurrence records at 128. Mature, stable recurring Body
-harmony may flower after at least 42–58 seconds and established structure. A
-50–75 second cooldown and three desktop / two mobile cap keep blooms rare.
-Canonical Bloom opens into deterministic four/five-petal geometry. Graphite is
-structure, cobalt attack/information, rose harmony/bloom, mint texture/diffusion.
-The ten supplied catalog sounds remain family “other”; no self/world origin is
-invented. Separate glyphMotion, bloom and visitor-gesture RNG streams preserve
-the composition RNG. Tap, drag, hold, Arrow/Enter and Shift+Enter dispatch the
-same SignalEvent to garden, glyph ecology and audio; input is bounded.
+Four seed-deterministic palettes combine near-white base/graphite with mint–rose,
+moss–cobalt, blue–lavender or chlorophyll–pink. Low-resolution Canvas atmosphere
+is capped at 512×320 (preview width 180), updated around 11 fps (preview 5).
+Air feeds local fog; Body/memory and accumulated garden nodes feed translucent
+membranes/tissue. At most five major regions on desktop and three on mobile
+produce bounded irregular paths and clipped offset fog refraction. Tissue
+uses existing regions, not new unbounded particles. Mature petals scale up to
+2.7× desktop / 1.8× mobile, with tiny bounded pollen. Original 42–58 second
+maturity, 50–75 second cooldown and three/two bloom caps remain unchanged.
+Rare semantic Noise/Error/texture accents cause local 80–300 ms displacement,
+with at least 12 seconds cooldown; reduced motion disables it. Real exceptions
+remain errors. SVG export captures palette, growth, glyphs, tissue/membrane
+summary and mature bloom size; it does not serialize time-varying fog.
 
-No global dark mode, homepage opening animation, new route, custom cursor,
-shader, R2, Workers, account, cloud saving, microphone or domain migration.
-Stop at the v0.9.5 PR for human visual and listening review.
+`test:experience` covers trusted unlock, same Canvas/garden, seeds, panels,
+plain links, interruption, repeated contexts/listeners, history, focus/scroll,
+mobile, reduced motion and no-JS. `test:ui` covers custom players, no prefetch,
+Drawer/hash, Afterimage and eight responsive sizes. Depth/palette bounds and
+unchanged musical fingerprints are unit-tested. `capture:v096` records the
+review gallery and desktop/mobile profiles; see the phase verification record.
+
+No infrastructure, R2, Workers, new musical engine, MIDI, microphone, accounts,
+cloud saving, canonical-domain cutover, Made/Notes redesign or unapproved
+content migration. Stop at the v0.9.6 PR for human visual review; do not merge.

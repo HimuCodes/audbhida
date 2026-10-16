@@ -287,8 +287,8 @@ Before changing public UI or the signal engine, read [SPEC.md](SPEC.md) and [TOK
 
 Signal Field uses persistent, event-fed growth. Low entropy produces engineered branching; high entropy changes the environment for future organic growth. Existing branches survive phrase changes. Musical mutation, density, and memory remain independent of visual entropy. Custom Himu glyphs are instrumentation at growth nodes.
 
-Sound consent is shared for the current browser tab. One global enable/mute control governs all components. After consent, the visible instrument plays automatically; the trace and Drawer clip can sound without separate consent clicks. Keep one audible owner at a time and stop playback on hidden tabs.
+Sound consent is shared for the current browser tab. Component Play and Audbhida entry unlock sound synchronously in the trusted gesture. Audbhida alone exposes sound/mute and M; ordinary pages use local recording players. Keep one audible owner and stop playback on hidden tabs. A fresh direct /signal/ entry stays silent.
 
-The homepage exposes one restrained trace and one static Signal specimen. /lab means “I made this”; /drawer means “I kept this”. Preserve that distinction.
+The homepage hero uses an authored, silent canonical glyph signature. Its Lab section exposes one live Canvas Audbhida portal and photographic Afterimage. The same Canvas/controller/garden survives entry and return. /lab means “I made this”; /drawer means “I kept this”. Preserve that distinction. For phase boundaries and verification, read the current SPEC; v0.9.6 stops at an unmerged review PR.
 
 Commit each completed, verified unit as you work, as requested by Himu. Keep unrelated working-tree changes out of those commits.

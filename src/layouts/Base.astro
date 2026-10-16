@@ -40,7 +40,7 @@ const social = new URL('/social.png', Astro.site);
         <a class="brand" href="/">{identity.name}<span aria-hidden="true">.</span></a>
         <div class="nav-links">
           {['made', 'notes', 'sound', 'lab'].map(page => <a href={`/${page}/`} aria-current={pathname.startsWith(`/${page}`) ? 'page' : undefined}>{page}</a>)}
-          <details class="utility"><summary aria-label="More places">•</summary><div class="utility-menu"><a href="/drawer/">drawer</a><a href="/about/">about</a><a href="/signal/">signal</a><a href={links.home.href}>{links.home.label} ↗</a></div></details>
+          <details class="utility"><summary aria-label="More places">•</summary><div class="utility-menu"><a href="/drawer/">drawer</a><a href="/about/">about</a><a href="/signal/">audbhida</a><a href={links.home.href}>{links.home.label} ↗</a></div></details>
         </div>
       </nav>
       <div class="sound-setting"><button class="quiet-button" data-sound-toggle aria-pressed="false" disabled>enable sound ↗</button></div>

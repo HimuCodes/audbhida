@@ -50,6 +50,7 @@ async function prepare(url: URL, signal: AbortSignal) {
     for (const style of page.head.querySelectorAll('style,link[rel="stylesheet"]')) {
       const href = style.getAttribute('href');
       if (href && document.querySelector(`link[href="${CSS.escape(href)}"]`)) continue;
+      if (style.tagName === 'STYLE' && [...document.head.querySelectorAll('style')].some(existing => existing.textContent === style.textContent)) continue;
       const copy = style.cloneNode(true) as HTMLElement; copy.dataset.audbhidaStyle = '';
       document.head.append(copy);
     }
@@ -61,7 +62,9 @@ async function prepare(url: URL, signal: AbortSignal) {
     const panel = document.createElement('details'); panel.className = 'audbhida-tune'; panel.dataset.audbhidaTune = '';
     const summary = document.createElement('summary'); summary.textContent = 'tune'; panel.append(summary);
     const controls = document.createElement('div');
-    for (const child of [...root.children]) if (!child.matches('.field,.instrument-top,.instrument-status')) controls.append(child);
+    for (const child of [...root.children]) if (!child.matches('.field,.instrument-status')) controls.append(child);
+    const seedLabel = controls.querySelector('.signal-title');
+    if (seedLabel?.firstChild) seedLabel.firstChild.textContent = 'seed ';
     const oldTune = controls.querySelector<HTMLDetailsElement>('.tune');
     if (oldTune) { oldTune.open = true; oldTune.querySelector('summary')!.hidden = true; }
     panel.append(controls); root.append(panel);
@@ -79,7 +82,7 @@ async function open(source?: HTMLElement, url = new URL('/signal/', location.ori
   const token = new AbortController(); opening = token;
   if (source) {
     context = { source, scroll: scrollY, title: document.title };
-    const specimen = source.querySelector('svg'), box = (specimen ?? source).getBoundingClientRect();
+    const specimen = source.querySelector('svg') ?? source.closest('[data-trace],.signal-specimen')?.querySelector('svg'), box = (specimen ?? source).getBoundingClientRect();
     surface = document.createElement('div'); surface.className = 'audbhida-surface'; surface.setAttribute('aria-hidden', 'true');
     Object.assign(surface.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: '110', transformOrigin: '0 0', pointerEvents: 'none', background: 'var(--paper)' });
     if (specimen) { const copy=specimen.cloneNode(true) as SVGElement; copy.style.width='100%'; copy.style.height='100%'; surface.append(copy); }

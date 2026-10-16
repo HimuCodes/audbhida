@@ -5,8 +5,9 @@ import { glyphPosition } from './glyph-motion.ts';
 import { flowerPetals } from './bloom.ts';
 import type { GlyphEcology } from './glyph-events.ts';
 import {bloomScale,type MaterialDepth} from './depth.ts';
+import type {ScenePalette} from './palettes.ts';
 
-export function artworkSVG(garden:GardenState,ecology:GlyphEcology,at:number,palette:Record<string,string>,depth?:MaterialDepth){
+export function artworkSVG(garden:GardenState,ecology:GlyphEcology,at:number,palette:Pick<ScenePalette,'ink'|'signal'|'rose'|'mint'> & Partial<Pick<ScenePalette,'base'>>,depth?:MaterialDepth){
   const f=(n:number)=>n.toFixed(3);
   const glyph=(kind:GlyphKind)=>canonicalGlyphs[kind].map(mark=>{
     const attributes=Object.entries(mark).filter(([key])=>!['shape','fill','accent'].includes(key)).map(([key,value])=>`${key}="${value}"`).join(' ');

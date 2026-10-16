@@ -1,13 +1,16 @@
 import {paletteFor} from './palettes.ts';
-import {createDepth,feedDepth,bloomScale,membraneRegions} from './depth.ts';
+import {createDepth,feedDepth} from './depth.ts';
 import {createAtmosphere} from './atmosphere.ts';
+import {createScene,feedScene,sceneProject,visibleBranch} from './scene-director.ts';
+import {createBotanicalMaterial,drawFlowers} from './scene-material.ts';
+import {drawPatch} from './scene-patch.ts';
+import {createOptics} from './scene-optics.ts';
 import { branchCurve } from './curves.ts';
 import { growthProgress } from './garden.ts';
 import { canonicalGlyphs, type GlyphPrimitive, type GlyphKind } from './glyphs.ts';
 import { createEcology, feedGlyphs, expireGlyphs } from './glyph-events.ts';
-import { glyphPosition, projectPoint } from './glyph-motion.ts';
+import { glyphPosition } from './glyph-motion.ts';
 import type { InstrumentArtwork } from './runtime.ts';
-import { flowerPetals } from './bloom.ts';
 import { artworkSVG } from './audbhida-export.ts';
 
 const paths=new Map<string,Path2D>();
@@ -25,11 +28,11 @@ function drawGlyph(ctx:CanvasRenderingContext2D,kind:GlyphKind,x:number,y:number
 
 export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentArtwork{
   let ecology=createEcology(seed,innerWidth<650?24:40);
-  let palette=paletteFor(seed),depth=createDepth(seed,innerWidth<650),atmosphere=createAtmosphere(),wasPreview=root.dataset.preview==='true',promotedAt=-Infinity;
+  let palette=paletteFor(seed),depth=createDepth(seed,innerWidth<650),scene=createScene(seed),atmosphere=createAtmosphere(),botanical=createBotanicalMaterial(),optics=createOptics(seed),wasPreview=root.dataset.preview==='true',promotedAt=-Infinity;
   return{
-    reset(next){ecology=createEcology(next,innerWidth<650?24:40);palette=paletteFor(next);depth=createDepth(next,innerWidth<650);atmosphere=createAtmosphere();},
+    reset(next){ecology=createEcology(next,innerWidth<650?24:40);palette=paletteFor(next);depth=createDepth(next,innerWidth<650);scene=createScene(next);atmosphere=createAtmosphere();botanical=createBotanicalMaterial();optics=createOptics(next);},
     exportSVG(garden,at){return artworkSVG(garden,ecology,at,palette,depth);},
-    feed(event,garden,at,state){feedGlyphs(ecology,garden,event,at,state);feedDepth(depth,garden,event,at,state);},
+    feed(event,garden,at,state){const ordinal=ecology.events;feedGlyphs(ecology,garden,event,at,state);feedDepth(depth,garden,event,at,state);feedScene(scene,garden,event,at,state,ecology.glyphs.filter(glyph=>Number(glyph.id.split(':')[0])===ordinal));},
     draw(canvas,garden,at,reduced,aim){
       expireGlyphs(ecology,at);
       const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -38,18 +41,26 @@ export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentAr
       if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=palette.base;ctx.fillRect(0,0,width,height);
       if(wasPreview&&!preview)promotedAt=performance.now();wasPreview=preview;const matterGain=preview?1:Math.min(1,(performance.now()-promotedAt)/250);
-      const project=(point:{x:number;y:number})=>{const p=projectPoint(point,innerWidth,innerHeight);return{x:p.x*width/innerWidth,y:p.y*height/innerHeight};};
-      atmosphere.drawBehind(ctx,width,height,depth,palette,at,project,preview,reduced,matterGain);
+      const world=sceneProject(scene.plan,innerWidth,innerHeight),project=(point:{x:number;y:number})=>{const p=world(point);return{x:p.x*width/innerWidth,y:p.y*height/innerHeight};};
+      atmosphere.draw(ctx,width,height,scene,palette,at,preview,reduced);
+      ctx.save();ctx.globalAlpha=matterGain;botanical.draw(ctx,garden,scene,palette,at,width,height,project,preview,reduced);ctx.restore();
       ctx.lineCap='round';ctx.strokeStyle=palette.ink;
-      for(const node of garden.nodes){
+      let visible=0,stemStep=0,priorStem=garden.nodes[0];
+      for(const [index,node] of garden.nodes.entries()){
         if(node.parent===null)continue;
         const progress=growthProgress(node,at,reduced);if(!progress)continue;
-        const curve=branchCurve(garden.nodes[node.parent],node,progress),a=project(curve.start),b=project(curve.end),c1=project(curve.c1),c2=project(curve.c2);
-        ctx.globalAlpha=node.trunk?.25:.19;ctx.lineWidth=Math.max(.5,Math.min(1.35,node.thickness*.55));
+        // A continuous, simplified vascular stem; the remaining topology is selectively expressed.
+        if(node.trunk){if(++stemStep%3&&index!==garden.trunk)continue;}else if(!visibleBranch(scene.plan,index))continue;
+        visible++;
+        const curve=branchCurve(node.trunk?priorStem:garden.nodes[node.parent],node,progress),a=project(curve.start),b=project(curve.end),c1=project(curve.c1),c2=project(curve.c2);
+        if(node.trunk)priorStem=node;
+        ctx.strokeStyle=node.trunk?palette.leaf:palette.signal;
+        ctx.globalAlpha=node.trunk?.7:scene.plan.kind==='botanical-blueprint'?.2:.22;ctx.lineWidth=Math.max(.5,Math.min(2,node.thickness*.8));
         ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,b.x,b.y);ctx.stroke();
-        if(!node.children){ctx.globalAlpha=.35;ctx.fillStyle=palette.ink;ctx.beginPath();ctx.arc(b.x,b.y,1.3,0,Math.PI*2);ctx.fill();}
       }
-      atmosphere.drawFront(ctx,width,height,depth,garden,palette,at,project,preview,reduced,matterGain);
+      ctx.globalAlpha=1;drawFlowers(ctx,ecology.flowers,garden,scene,palette,at,width,height,project,preview,reduced);
+      optics.draw(ctx,canvas,garden,scene,palette,at,width,height,project,preview,reduced);
+      drawPatch(ctx,garden,scene,palette,at,width,height,project,preview,reduced);
       ctx.globalAlpha=.45;
       const origin=project(garden.nodes[0]);drawGlyph(ctx,'anchor',origin.x,origin.y,palette.ink,.2);
       for(const leaf of garden.leaves.filter(leaf=>leaf.kind==='spore'&&at>=leaf.born&&at-leaf.born<3).slice(-4)){
@@ -59,7 +70,7 @@ export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentAr
       for(const glyph of ecology.glyphs){
         if(glyph.kind==='bloom')continue;
         const life=Math.max(0,(at-glyph.born)/glyph.lifetime),fade=Math.min(1,(1-life)*4);
-        ctx.globalAlpha=fade*(glyph.kind==='body'?.48:.8);
+        ctx.globalAlpha=fade*(glyph.kind==='body'?.25:.65);
         const point=project(glyphPosition(glyph,garden,at,reduced));
         if(glyph.kind==='packet'){
           // The canonical nine dots queue individually along the shared branch.
@@ -74,25 +85,15 @@ export function createAudbhidaArtwork(seed:string,root:HTMLElement):InstrumentAr
         }else{
           const start=project(garden.nodes[glyph.path[0]]),end=project(garden.nodes[glyph.path.at(-1)!]);
           const angle=glyph.kind==='vector'?Math.atan2(end.y-start.y,end.x-start.x):glyph.kind==='error'?Math.PI:0;
-          drawGlyph(ctx,glyph.kind,point.x,point.y,palette[glyph.colour],glyph.kind==='body'?.34:.28,angle);
+          drawGlyph(ctx,glyph.kind,point.x,point.y,palette[glyph.colour],glyph.kind==='body'?.2:.19,angle);
         }
       }
-      for(const flower of ecology.flowers){
-        const point=project(garden.nodes[flower.node]),open=reduced?1:Math.min(1,Math.max(0,(at-flower.born)/5));
-        ctx.globalAlpha=.7;drawGlyph(ctx,'bloom',point.x,point.y,flower.pollen?palette.amber:palette.rose,.2+open*.08,flower.angle);
-        if(open>0){
-          ctx.save();ctx.translate(point.x,point.y);ctx.rotate(flower.angle);const scale=bloomScale(at-flower.born,width<650,preview);ctx.scale(scale,scale);ctx.strokeStyle=palette.rose;ctx.fillStyle=palette.rose;ctx.lineWidth=.8;
-          for(const geometry of flowerPetals(flower,open)){
-            const path=new Path2D(geometry);ctx.globalAlpha=.12;ctx.fill(path);ctx.globalAlpha=.55;ctx.stroke(path);
-          }
-          ctx.globalAlpha=.45;ctx.fillStyle=flower.pollen?palette.amber:palette.signal;for(let i=0;i<flower.petals;i++){const a=i/flower.petals*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*5,Math.sin(a)*5,.65,0,Math.PI*2);ctx.fill();}
-          ctx.restore();
-        }
-      }
+      for(const flower of ecology.flowers){const point=project(garden.nodes[flower.node]);ctx.globalAlpha=.45;drawGlyph(ctx,'bloom',point.x,point.y,palette.signal,.14,flower.angle);}
       ctx.globalAlpha=1;
       if(aim){const point=project({x:65+aim.step/63*850,y:280-(aim.midi-72)*8});ctx.strokeStyle=palette.signal;ctx.lineWidth=1;ctx.beginPath();ctx.arc(point.x,point.y,9,0,Math.PI*2);ctx.stroke();}
       root.dataset.glyphs=String(ecology.glyphs.length);root.dataset.flowers=String(ecology.flowers.length);root.dataset.semanticEvents=String(ecology.events);
-      root.dataset.palette=palette.name;root.dataset.membranes=String(membraneRegions(depth,width<650).length);root.dataset.tissue=String(depth.regions.filter(region=>region.strength>.15).length);root.dataset.glitches=String(depth.glitches);
+      root.dataset.palette=palette.name;root.dataset.scene=scene.plan.kind;root.dataset.visibleBranches=String(visible);root.dataset.panes=String(scene.panes.filter(pane=>at-pane.born<pane.life).length);
+      root.dataset.membranes='0';root.dataset.tissue=String(depth.regions.filter(region=>region.strength>.15).length);root.dataset.glitches=String(depth.glitches);
       root.dataset.holding=String(ecology.glyphs.filter(glyph=>glyph.held).length);
       root.dataset.renderCount=String(Number(root.dataset.renderCount??0)+1);
     },

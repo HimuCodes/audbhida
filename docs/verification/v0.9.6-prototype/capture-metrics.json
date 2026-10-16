@@ -1,0 +1,280 @@
+{
+  "method": "Exact musical-time replay, same managed-entry topology prewarm, real renderer, 30 Hz drawing / 5 Hz bounded optical snapshots. Silent capture harness; no public route or scene override.",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "scenes": [
+    {
+      "seed": "10DC",
+      "kind": "sky-bloom",
+      "captures": [
+        {
+          "at": 10,
+          "nodes": 168,
+          "events": 16,
+          "stats": {
+            "instrument": "",
+            "glyphs": "5",
+            "flowers": "0",
+            "semanticEvents": "16",
+            "palette": "sky-bloom",
+            "scene": "sky-bloom",
+            "visibleBranches": "63",
+            "panes": "0",
+            "membranes": "0",
+            "tissue": "1",
+            "glitches": "0",
+            "holding": "0",
+            "renderCount": "301"
+          },
+          "drawMs": {
+            "median": 0.29999999701976776,
+            "p95": 0.7999999970197678,
+            "max": 3.5999999940395355
+          },
+          "heap": 3622204,
+          "file": "sky-bloom-10s.png",
+          "sha256": "87dbeffd7c567377e89837dfc27c271bd38656fc669ebb2ce8d4ffdb510cffb2"
+        },
+        {
+          "at": 30,
+          "nodes": 280,
+          "events": 50,
+          "stats": {
+            "instrument": "",
+            "glyphs": "6",
+            "flowers": "0",
+            "semanticEvents": "50",
+            "palette": "sky-bloom",
+            "scene": "sky-bloom",
+            "visibleBranches": "103",
+            "panes": "2",
+            "membranes": "0",
+            "tissue": "1",
+            "glitches": "1",
+            "holding": "0",
+            "renderCount": "901"
+          },
+          "drawMs": {
+            "median": 0.5,
+            "p95": 1.2000000029802322,
+            "max": 2
+          },
+          "heap": 4446066,
+          "file": "sky-bloom-30s.png",
+          "sha256": "9ab5e9bce2c94690b56bb95ccfa55b22f63a81cb3ad647be4d66c6446570c989"
+        },
+        {
+          "at": 60,
+          "nodes": 406,
+          "events": 99,
+          "stats": {
+            "instrument": "",
+            "glyphs": "7",
+            "flowers": "1",
+            "semanticEvents": "99",
+            "palette": "sky-bloom",
+            "scene": "sky-bloom",
+            "visibleBranches": "153",
+            "panes": "2",
+            "membranes": "0",
+            "tissue": "1",
+            "glitches": "1",
+            "holding": "0",
+            "renderCount": "1801"
+          },
+          "drawMs": {
+            "median": 0.9000000059604645,
+            "p95": 2.6000000089406967,
+            "max": 65.90000000596046
+          },
+          "heap": 2721590,
+          "file": "sky-bloom-60s.png",
+          "sha256": "35991902dbcd20d5ca7567992f3afc5a55fc4a2e00d5d9cccaf2093e1e0ca934"
+        }
+      ]
+    },
+    {
+      "seed": "202F",
+      "kind": "botanical-blueprint",
+      "captures": [
+        {
+          "at": 10,
+          "nodes": 146,
+          "events": 15,
+          "stats": {
+            "instrument": "",
+            "glyphs": "4",
+            "flowers": "0",
+            "semanticEvents": "15",
+            "palette": "botanical-blueprint",
+            "scene": "botanical-blueprint",
+            "visibleBranches": "53",
+            "panes": "0",
+            "membranes": "0",
+            "tissue": "1",
+            "glitches": "0",
+            "holding": "0",
+            "renderCount": "301"
+          },
+          "drawMs": {
+            "median": 0.29999999701976776,
+            "p95": 0.6000000089406967,
+            "max": 3.2000000029802322
+          },
+          "heap": 2814650,
+          "file": "botanical-blueprint-10s.png",
+          "sha256": "11b76f6214ae6b7b2edb9e9037e5187d86dcb3a495e3ef3e718cd8eaba7e6040"
+        },
+        {
+          "at": 30,
+          "nodes": 238,
+          "events": 47,
+          "stats": {
+            "instrument": "",
+            "glyphs": "5",
+            "flowers": "0",
+            "semanticEvents": "47",
+            "palette": "botanical-blueprint",
+            "scene": "botanical-blueprint",
+            "visibleBranches": "80",
+            "panes": "2",
+            "membranes": "0",
+            "tissue": "1",
+            "glitches": "0",
+            "holding": "0",
+            "renderCount": "901"
+          },
+          "drawMs": {
+            "median": 0.4000000059604645,
+            "p95": 1.1000000089406967,
+            "max": 2.0999999940395355
+          },
+          "heap": 4161762,
+          "file": "botanical-blueprint-30s.png",
+          "sha256": "8e1d3ced31f8ad5a9888bf8ab0c9393f75c9c76b0612772a73f05b5b1868e06b"
+        },
+        {
+          "at": 60,
+          "nodes": 340,
+          "events": 94,
+          "stats": {
+            "instrument": "",
+            "glyphs": "8",
+            "flowers": "1",
+            "semanticEvents": "94",
+            "palette": "botanical-blueprint",
+            "scene": "botanical-blueprint",
+            "visibleBranches": "123",
+            "panes": "2",
+            "membranes": "0",
+            "tissue": "1",
+            "glitches": "1",
+            "holding": "0",
+            "renderCount": "1801"
+          },
+          "drawMs": {
+            "median": 0.7000000029802322,
+            "p95": 2,
+            "max": 28.900000005960464
+          },
+          "heap": 2933128,
+          "file": "botanical-blueprint-60s.png",
+          "sha256": "2951e68df5c7e7854482a20759440e89e816760959edc68f4fdca5df78ea60f5"
+        }
+      ]
+    },
+    {
+      "seed": "08E6",
+      "kind": "meadow-signal",
+      "captures": [
+        {
+          "at": 10,
+          "nodes": 165,
+          "events": 17,
+          "stats": {
+            "instrument": "",
+            "glyphs": "5",
+            "flowers": "0",
+            "semanticEvents": "17",
+            "palette": "meadow-signal",
+            "scene": "meadow-signal",
+            "visibleBranches": "58",
+            "panes": "0",
+            "membranes": "0",
+            "tissue": "2",
+            "glitches": "0",
+            "holding": "0",
+            "renderCount": "301"
+          },
+          "drawMs": {
+            "median": 0.4000000059604645,
+            "p95": 1.2999999970197678,
+            "max": 4.0999999940395355
+          },
+          "heap": 3290346,
+          "file": "meadow-signal-10s.png",
+          "sha256": "a6f15fc5a1c74d21a49f9ec2a0ae7e814e7466e46efa01cb7e01b343f9ce1220"
+        },
+        {
+          "at": 30,
+          "nodes": 261,
+          "events": 51,
+          "stats": {
+            "instrument": "",
+            "glyphs": "7",
+            "flowers": "0",
+            "semanticEvents": "51",
+            "palette": "meadow-signal",
+            "scene": "meadow-signal",
+            "visibleBranches": "94",
+            "panes": "3",
+            "membranes": "0",
+            "tissue": "2",
+            "glitches": "0",
+            "holding": "0",
+            "renderCount": "901"
+          },
+          "drawMs": {
+            "median": 0.5,
+            "p95": 1.5,
+            "max": 3.0999999940395355
+          },
+          "heap": 3586317,
+          "file": "meadow-signal-30s.png",
+          "sha256": "ce3de36c1b43447884f484f9a67c5963f48fd50501dd7f440f867508c367d121"
+        },
+        {
+          "at": 60,
+          "nodes": 384,
+          "events": 99,
+          "stats": {
+            "instrument": "",
+            "glyphs": "7",
+            "flowers": "1",
+            "semanticEvents": "99",
+            "palette": "meadow-signal",
+            "scene": "meadow-signal",
+            "visibleBranches": "138",
+            "panes": "3",
+            "membranes": "0",
+            "tissue": "2",
+            "glitches": "1",
+            "holding": "0",
+            "renderCount": "1801"
+          },
+          "drawMs": {
+            "median": 0.800000011920929,
+            "p95": 2.5999999940395355,
+            "max": 207.80000001192093
+          },
+          "heap": 2753169,
+          "file": "meadow-signal-60s.png",
+          "sha256": "a84f48de02669a63f95fa62d62836bd05653b40d58517d308329bb8f16510106"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

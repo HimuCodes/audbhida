@@ -1,0 +1,163 @@
+{
+  "date": "2026-10-17",
+  "base": "2883250fce694f446016e9e546a17d741ffbb5b3",
+  "status": "pass",
+  "checks": {
+    "verify": {
+      "astro": {
+        "errors": 0,
+        "warnings": 0,
+        "hints": 0
+      },
+      "unitTests": 58,
+      "pages": 31,
+      "links": 537,
+      "musicFingerprints": "unchanged",
+      "sourceIntegrity": "unchanged"
+    },
+    "browserProduction": "pass",
+    "browserDevelopment": "pass",
+    "experience": "pass",
+    "ui": "pass",
+    "audioLoading": "pass",
+    "audioRender": "pass",
+    "repeatCaptures": "all 9 PNG hashes match in the same browser"
+  },
+  "audio": {
+    "decodedStereoSources": 10,
+    "fullSourceTail": {
+      "peak": 0.29434117674827576,
+      "rms": 0.053408483621095536,
+      "finite": true,
+      "stereo": true
+    },
+    "previews": [
+      {
+        "seed": "73F2",
+        "events": 80,
+        "peak": 0.6044703722000122,
+        "rms": 0.13568098258149933,
+        "finite": true,
+        "stereo": true
+      },
+      {
+        "seed": "A19C",
+        "events": 70,
+        "peak": 0.6140123009681702,
+        "rms": 0.11987252992461968,
+        "finite": true,
+        "stereo": true
+      },
+      {
+        "seed": "0B77",
+        "events": 82,
+        "peak": 0.6310859322547913,
+        "rms": 0.11650099278623492,
+        "finite": true,
+        "stereo": true
+      }
+    ]
+  },
+  "experience": {
+    "status": "pass",
+    "freshSeeds": [
+      "F1A5",
+      "7B92",
+      "5F73",
+      "4957"
+    ],
+    "audioHandoffs": [
+      {
+        "mode": "desktop",
+        "voices": [
+          {
+            "stage": "entering",
+            "preview": "false",
+            "animating": true,
+            "when": 0.2733333333333334,
+            "now": 0.272
+          },
+          {
+            "stage": "entering",
+            "preview": "false",
+            "animating": true,
+            "when": 0.525154112548152,
+            "now": 0.37066666666666664
+          }
+        ],
+        "paints": 0
+      },
+      {
+        "mode": "mobile",
+        "voices": [
+          {
+            "stage": "entering",
+            "preview": "false",
+            "animating": true,
+            "when": 0.30000000000000004,
+            "now": 0.2906666666666667
+          },
+          {
+            "stage": "entering",
+            "preview": "false",
+            "animating": true,
+            "when": 0.51,
+            "now": 0.48
+          }
+        ],
+        "paints": 0
+      }
+    ],
+    "portalRestorations": [
+      {
+        "route": "/",
+        "fixed": false,
+        "originalSeed": "C312",
+        "changedSeed": "CD3C",
+        "restored": {
+          "seed": "CD3C",
+          "entropy": "20",
+          "density": "1",
+          "mutation": "4",
+          "memory": "1",
+          "body": "false",
+          "held": "true",
+          "transport": "play"
+        }
+      },
+      {
+        "route": "/lab/",
+        "fixed": false,
+        "originalSeed": "84FA",
+        "changedSeed": "99AA",
+        "restored": {
+          "seed": "99AA",
+          "entropy": "20",
+          "density": "1",
+          "mutation": "4",
+          "memory": "1",
+          "body": "false",
+          "held": "true",
+          "transport": "play"
+        }
+      },
+      {
+        "route": "/sound/",
+        "fixed": true,
+        "originalSeed": "73F2",
+        "changedSeed": "01F9",
+        "restored": {
+          "seed": "73F2",
+          "entropy": "75",
+          "density": "3",
+          "mutation": "2",
+          "memory": "5",
+          "body": "true",
+          "held": "false",
+          "transport": "pause"
+        }
+      }
+    ],
+    "errors": []
+  }
+}

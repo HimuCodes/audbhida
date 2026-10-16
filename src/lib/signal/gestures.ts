@@ -1,6 +1,6 @@
 import { compose } from './composition.ts';
 import { stream } from './prng.ts';
-import { unprojectPoint } from './glyph-motion.ts';
+import {directScene, unprojectScene} from './scene-director.ts';
 import type { InstrumentController } from './runtime.ts';
 import type { GlyphKind } from './glyphs.ts';
 import type { SignalEvent } from './generator.ts';
@@ -10,7 +10,7 @@ export function bindGestures(root:HTMLElement,engine:InstrumentController){
   let sequence=0,pointer=-1,held=false,moving=false,lastMove=0,lastTap=-Infinity;
   let start={x:0,y:0},point={x:65,y:280};
   let holdTimer:ReturnType<typeof setTimeout>|undefined,repeatTimer:ReturnType<typeof setInterval>|undefined;
-  const position=(event:PointerEvent)=>{const box=canvas.getBoundingClientRect();const p=unprojectPoint({x:event.clientX-box.left,y:event.clientY-box.top},box.width,box.height);return{x:Math.max(35,Math.min(960,p.x)),y:Math.max(35,Math.min(445,p.y))};};
+  const position=(event:PointerEvent)=>{const box=canvas.getBoundingClientRect();const p=unprojectScene(directScene(engine.state.seed),{x:event.clientX-box.left,y:event.clientY-box.top},box.width,box.height);return{x:Math.max(35,Math.min(960,p.x)),y:Math.max(35,Math.min(445,p.y))};};
   const emit=(kind:GlyphKind,phase:SignalEvent['gesture']='start',remember=false)=>{
     if(root.dataset.active!=='true')return;
     const state=engine.state,composition=compose(state.seed),id=`gesture:${sequence++}`,r=stream(state.seed,'visitor-gesture',id);

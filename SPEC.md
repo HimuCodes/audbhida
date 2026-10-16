@@ -28,8 +28,8 @@ raw copies in public/build output; Vite denies development-server access to
 Keep the balance of 60% quiet personal internet, 25% project-specific
 interfaces, and 15% concentrated generative interaction. Use near-white paper (#f8f7f5),
 secondary paper (#f2f1ed), graphite and softer hairlines. Audbhida alone has
-four seed-derived palette families; local moss/chlorophyll never becomes a
-site accent. Main
+three seed-derived prototype scene grammars under human review; local
+sky/botanical colours stay inside the artwork. Main
 type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
 The homepage introduces Himu, a current note, the supplied photograph, two
@@ -287,26 +287,35 @@ semantic glyph behavior, recurrence limits and bloom eligibility/timing are
 unchanged. The same scheduled SignalEvent feeds audio, rooted growth, glyphs
 and material depth. No composition, synthesis, effect, sample or level changes.
 
-Four seed-deterministic palettes combine near-white base/graphite with mint–rose,
-moss–cobalt, blue–lavender or chlorophyll–pink. Low-resolution Canvas atmosphere
-is capped at 512×320 (preview width 180), updated around 11 fps (preview 5).
-Air feeds local fog; Body/memory and accumulated garden nodes feed translucent
-membranes/tissue. At most five major regions on desktop and three on mobile
-produce bounded irregular paths and clipped offset fog refraction. Tissue
-uses existing regions, not new unbounded particles. Mature petals scale up to
-2.7× desktop / 1.8× mobile, with tiny bounded pollen. Original 42–58 second
-maturity, 50–75 second cooldown and three/two bloom caps remain unchanged.
-Rare semantic Noise/Error/texture accents cause local 80–300 ms displacement,
-with at least 12 seconds cooldown; reduced motion disables it. Real exceptions
-remain errors. SVG export captures palette, growth, glyphs, tissue/membrane
-summary and mature bloom size; it does not serialize time-varying fog.
+The latest authorized milestone is a focused visual prototype, awaiting Himu's
+approval. Its [three-world review gallery](docs/verification/v0.9.6-prototype/README.md)
+supersedes the earlier pale membrane treatment for this branch. Every seed
+deterministically selects Sky Bloom, Botanical Blueprint or Meadow Signal.
+The existing topology drives botanical attachments, a simplified vascular stem,
+selected branches, transient patch cables, event gestures and crop panes.
+Scene projection has a matching inverse for pointer picking; gesture semantics
+and the shared event stream remain unchanged. Palette roles distinguish
+environment, botanical matter, signal geometry and a focal accent.
+
+Atmosphere stays capped at 512×320 (preview width 180), at 10 Hz / preview 5 Hz.
+Botanical material uses one cached 960×720 maximum buffer at 5 Hz (preview 4 Hz),
+with 18 meadow clusters / 10 on narrow screens. Two 512×320 maximum snapshots
+support local refraction and delayed crops at 5 Hz. There are eight patch ports,
+at most seven live cables, four gestures and three crop panes; preview limits
+are smaller. Reduced motion retains discrete event updates and skips optical
+displacement/delayed feedback. Original Bloom maturity, cooldown and three/two
+count caps remain unchanged; only its appearance varies by scene. Static
+fallbacks and SVG export retain the structural score representation, rather
+than claiming to reproduce the prototype's raster compositing.
 
 `test:experience` covers trusted unlock, same Canvas/garden, seeds, panels,
 plain links, interruption, repeated contexts/listeners, history, focus/scroll,
 mobile, reduced motion and no-JS. `test:ui` covers custom players, no prefetch,
 Drawer/hash, Afterimage and eight responsive sizes. Depth/palette bounds and
-unchanged musical fingerprints are unit-tested. `capture:v096` records the
-review gallery and desktop/mobile profiles; see the phase verification record.
+unchanged musical fingerprints are unit-tested. `capture:v096` retains the
+earlier phase gallery. `scripts/capture-scene-prototypes.mjs` records exact
+10/30/60-second states; `--profile` checks same-browser pixel reproducibility
+and measures isolated 60–70-second animation-frame profiles.
 
 No infrastructure, R2, Workers, new musical engine, MIDI, microphone, accounts,
 cloud saving, canonical-domain cutover, Made/Notes redesign or unapproved

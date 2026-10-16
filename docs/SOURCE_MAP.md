@@ -1,7 +1,7 @@
-# Source map / v0.9.0
+# Source map / v0.9.5
 
 Inventory date: 2026-10-16. Implementation baseline: `HimuCodes/audbhida`
-`0a6166f935146aeb0ae31ab4e2619c8aaa2dc4e8` (merged v0.8.3, verified main deployment).
+`cb64853746b146f9a8610e3f00f472c5156b7fe9` (merged v0.9.0, verified main deployment).
 This is an internal provenance record, not public copy or permission to publish.
 v0.9 publishes the selected content recorded below; inventory alone does not
 authorize copying every source or publishing private supporting material.
@@ -76,7 +76,7 @@ registry; name/handles also appear in the inspected calling card.
 The repeated existing greeting, introduction, interests, site title and description
 are centralized in `src/data/identity.ts`; canonical home, résumé and social
 destinations are in `src/data/links.ts`. About uses the supplied public-safe
-baseline in seven paragraphs. `src/data/now.ts` stays curated as-is.
+facts in a concise introduction and four paragraphs behind a native disclosure. `src/data/now.ts` stays curated as-is.
 
 ## Career and education sources
 
@@ -201,6 +201,21 @@ older original essay blob/body hash. Their source text is preserved unchanged.
   site identifiers, technician/customer details, trackers, or role-source screenshots.
 - Do not claim laf (IOActive), revanced-patches, swot, or provenance-unclear
   helix-assist as original projects. Specific contributions need separate proof.
-- Stop after v0.9 content consolidation and PR review. Domain cutover, redirects,
-  infrastructure and v0.9.5 Signal work remain outside this phase.
+- Stop after the v0.9.5 Audbhida PR for human visual review. Domain cutover,
+  redirects, infrastructure and v0.9.8 R2 work remain outside this phase.
 
+## v0.9.5 artwork sources
+
+- Supplied signal-glyphs.svg is the geometric authority. The tracked archival
+  copy is identical after newline normalization: SHA-256
+  272d7e46fae1a63b5f054d88de09a2b28ae2a6d2870da6a8d855f7f759adde1e.
+  Extraction produces individual primitives in glyph-source.ts; the construction
+  sheet is never a live-artwork texture. No PNG was present in this checkout;
+  the supplied SVG was rendered and visually inspected as the reference.
+- The existing ten complete Oddity delivery files and provenance remain intact.
+  Family stays “other”: supplied filenames do not prove self-authorship or field
+  recording. The selector uses only known root/BPM/duration; missing melodic
+  metadata cannot acquire invented defaults. Auralis's private sample stays private.
+- Noto Sans Devanagari's official generated subset (गिनती औद्भिद), 3,476 bytes,
+  is served locally. Exact source URL/hash and OFL license path are recorded in
+  src/data/font-sources.json. It introduces no package or external browser request.

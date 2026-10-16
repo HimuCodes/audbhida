@@ -1,17 +1,18 @@
 # himu.me — current specification (staging: hey.himu.me)
 
-Version 0.9.0. This document supersedes the historical design documents in
+Version 0.9.5. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
 
 `HimuCodes/audbhida` will become the single canonical `himu.me` at v1;
 `hey.himu.me` is staging. `HimuCodes/himu.design` supplies legacy content and
 identity, and the older `HimuCodes/himu.me` supplies historical writing.
-The current staging origin and deployment remain unchanged. v0.9 consolidates
+The current staging origin and deployment remain unchanged. v0.9 consolidated
 canonical content on the merged v0.8.3 foundation. The committed repository-safe
 [00A registry](docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md) supplies
-factual/editorial authority; its uncertainty labels remain in force. No v0.9.5
-Signal transition, infrastructure, redirects or domain cutover belongs here.
+factual/editorial authority; its uncertainty labels remain in force. v0.9.5 adds
+the Audbhida experience and a small About/Ginti identity correction. Infrastructure,
+redirects and domain cutover remain out of scope.
 
 The internal records are [SOURCE_MAP](docs/SOURCE_MAP.md),
 [CONTENT_INVENTORY](docs/CONTENT_INVENTORY.md), [ROUTE_MIGRATION](docs/ROUTE_MIGRATION.md),
@@ -43,7 +44,7 @@ unconfirmed CableScope results and Nirvanagni claims remain excluded.
 `/sound` places the two known 2025 releases and five explicitly mapped tracks
 above the workbench: two Oddity fragments and the existing 73F2 instrument.
 Real covers and audio retain their legacy paths and bytes. A short Auralis →
-Signal Field lineage contains no private source or sample.
+Audbhida lineage contains no private source or sample.
 
 `/notes` keeps Mystery and Repetition unchanged, adds the older original Why
 I Build Weird Things essay unchanged, and publishes twelve priority poems.
@@ -54,8 +55,9 @@ RSS includes all fifteen entries, with publication dates only for the three
 dated prose entries. The two ambiguous fragments and nine other originals
 remain held; the approved display title is “You're okay, take your time.”
 
-`/about` uses seven short canonical paragraphs and restrained links.
-`/lab` contains experiments that visitors can try, currently Signal Field and
+`/about` shows a short personal introduction, a closed native `yap more…`
+disclosure with four short deeper paragraphs, and restrained links.
+`/lab` contains experiments that visitors can try, currently Audbhida and
 rhythm spacing. `/drawer` contains kept material: the bench photograph, two
 complete Oddity sounds, the real startup source and benchmark/UI screenshots,
 and two legacy flower photographs. Captions do not invent dates or backstories.
@@ -137,13 +139,18 @@ and planted notes. SVG export captures the current growth.
 All voices use a shared dry path, filtered feedback delay, diffuse stereo
 convolution, gentle saturation, and limiting. Voice-specific sends keep Pulse
 dry and tactile, Body roomy, Grain varied by seed, and Air mostly in the room.
-All ten files load in parallel after consent, without delaying unmute. Each
+Only the deterministic selected set (maximum four files) loads in parallel
+after consent, without delaying unmute. Pitch-shifted effective BPM and known
+key/root constrain melodic compatibility; an empty compatible pool leaves the
+generated voices playing. Unused decodes and stale requests are dropped on seed
+changes; mute/exit clear the selected bank. Each
 successful decode becomes usable independently of failed or pending files.
 Full sample duration and stereo image survive delivery encoding. Ambient beds
 enter every two bars with 1.8-second attacks, long releases, a gentle amplitude
 swell, and slow stereo drift. Melodies enter each four-bar phrase. Glitches
-and noisier textures are occasional quiet accents. Sample selection rotates
-deterministically through each role and uses key-aware playback rates. At most
+and noisier textures are occasional quiet accents. Sample selection is deterministic for seed, tonic and tempo; melodic recordings
+allow at most three semitones of adjustment and 22% effective tempo distance
+(including half/double-time relationships). Unknown key/BPM stays ineligible. At most
 six recording voices overlap. Source RMS and peak calibrate playback gain
 without compressing each file's internal dynamics; recordings carry the mix,
 with generated strings and chords quieter underneath. Supplied sources are
@@ -177,8 +184,8 @@ releases those directions. Existing branches are never warped by a slider.
 
 Branches survive phrase changes and mature at a fixed budget: at most 1000
 nodes on desktop and 420 on narrow screens. Leaves are also bounded. Canvas
-device pixel ratio is capped at 2 (1.5 on narrow screens). Custom glyphs mark
-the root/instrumentation; they are not icons morphed into plants. Static SVG
+device pixel ratio is capped at 2 (1.5 on narrow screens). The compact instrument and static prints retain their existing root instrumentation.
+Audbhida adds the canonical semantic vocabulary and rare mature flowers described below. Static SVG
 fallbacks and Canvas share tangent-directed cubic segments. A curve-prefix
 subdivision reveals growth along the actual committed path. Curvature is
 stored at birth so moving entropy cannot reshape old branches.
@@ -190,8 +197,9 @@ field; Enter plants. Space pauses, M toggles global sound, N makes a new seed,
 H holds, G changes growth rate, brackets change entropy, 1–4 toggle layers,
 R resets, and ? opens help. Text controls suspend shortcuts.
 
-Reduced motion shows a static generated structure while silent and discrete
-event updates with sound. No continuous rendering runs. Metadata is available
+Reduced motion in Audbhida uses discrete semantic event updates while silent or
+audible, with no continuous animation loop. Compact instruments retain their
+static silent fallback. No continuous rendering runs. Metadata is available
 in the inspect list, rather than live-announcing every note. The rhythm study
 is silent and changes only on input.
 
@@ -199,7 +207,7 @@ is silent and changes only on input.
 production preview and verify real assets, no audio fetch before consent,
 shared consent across navigation, manual Drawer playback, global mute, growth,
 keyboard input, mobile, reduced motion, and no-JS readability. Separate dev-only
-audio checks verify immediate enable under held network responses, ten parallel
+audio checks verify immediate enable under held network responses, selected parallel
 fetches, delayed entry into a running score, full-duration decoding/playback,
 and three 48-second offline composition renders. Recording stems must remain
 audible through at least 85% of the settled render and have at least 1.5 times
@@ -210,11 +218,58 @@ output are part of the static build.
 Content checks verify all five project routes, twelve exact poem bodies in the
 browser, selected media hashes and paths, no private/substitute repository
 links, intentional undated RSS, mobile layouts and single-owner opt-in track
-playback. A normalized source-hash fixture guards Signal against changes from
-merged v0.8.3. `scripts/capture-content.mjs before|after` captures Home, Made,
+playback. The original v0.8.3 normalized hash fixture is retained. A documented v0.9.5
+fixture versions only intentional changed sources; all other hashes remain strict.
+Exact v0.9 synthesized event fingerprints cover six seeds and two variations. `scripts/capture-content.mjs before|after` captures Home, Made,
 Sound, Notes, Drawer, About and Signal at desktop/mobile sizes in ignored
-`.verification/content-v09/`; Home and Signal must remain visually equivalent.
+`.verification/content-v09/`; Home retains its layout; Signal is intentionally transformed in v0.9.5.
+`pnpm capture:audbhida` records the phase-specific review material.
 
 GitHub Actions publishes the verified `dist` artifact to GitHub Pages only on
 successful pushes to `main`. The deployment job depends on every build, audio,
 and browser check passing. The Pages custom domain is `hey.himu.me`.
+
+## Audbhida experience / v0.9.5
+
+Public identity is Audbhida / औद्भिद, “a signal garden”; route stays /signal/.
+Internal Signal names, composition, clock, voices, effects and rooted garden
+remain authoritative. Ordinary pages load only a small entry listener; full
+runtime/artwork/gesture modules load on deliberate entry. No runtime dependency
+was added. Normal-page layouts, writing, project artifacts and supplied assets
+remain intact apart from approved About/Ginti/naming changes.
+
+A clicked specimen expands into a fixed viewport using a temporary SVG surface
+and Web Animations. Reduced motion switches directly. Escape, × and Back return
+to the prior page, scroll position and focus; Forward reopens. Entry can be
+interrupted. Same-document reopen reuses one managed controller. Background
+instruments suspend; the sole shared sound control moves into the artwork.
+
+The first state has title, hint, exit, sound and closed Tune/About disclosures.
+Tune retains seed/BPM, transport, all four layers, entropy, growth, density,
+mutation, memory, local Grain replacement, seed/settings copy, reset, clear,
+export, score inspection and keyboard help. No controls or source construction
+sheet cover the initial organism. JavaScript-disabled visitors get a static SVG.
+
+The exact twelve source glyph primitives are generated by scripts/extract-glyphs.mjs
+from public/archive/signal-glyphs.svg. This geometry matches the supplied root SVG
+under newline normalization. Legacy compact/static geometry remains available.
+Pulse travels, Anchor docks and attracts local growth, the nine Packet dots queue
+individually, Gate marks density/layer filtering, Relay hands recurring motifs
+between structures, Body moves slowly, Echo has delayed duplicate rectangles,
+Noise follows texture, Vector follows direction, Error is a rare composed accent,
+and Hold suspends local motion. Runtime exceptions remain real errors.
+
+Branches are quiet stored memory. Glyph transients expire and are capped at
+40 desktop / 24 mobile; recurrence records at 128. Mature, stable recurring Body
+harmony may flower after at least 42–58 seconds and established structure. A
+50–75 second cooldown and three desktop / two mobile cap keep blooms rare.
+Canonical Bloom opens into deterministic four/five-petal geometry. Graphite is
+structure, cobalt attack/information, rose harmony/bloom, mint texture/diffusion.
+The ten supplied catalog sounds remain family “other”; no self/world origin is
+invented. Separate glyphMotion, bloom and visitor-gesture RNG streams preserve
+the composition RNG. Tap, drag, hold, Arrow/Enter and Shift+Enter dispatch the
+same SignalEvent to garden, glyph ecology and audio; input is bounded.
+
+No global dark mode, homepage opening animation, new route, custom cursor,
+shader, R2, Workers, account, cloud saving, microphone or domain migration.
+Stop at the v0.9.5 PR for human visual and listening review.

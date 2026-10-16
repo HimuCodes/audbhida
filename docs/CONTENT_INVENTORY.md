@@ -1,4 +1,4 @@
-# Content inventory / v0.9.0
+# Content inventory / v0.9.5
 
 Inventory date: 2026-10-16. This records selected v0.9 content and held candidates;
 it does not promise to migrate every item. See SOURCE_MAP for evidence and visibility.
@@ -20,7 +20,7 @@ it does not promise to migrate every item. See SOURCE_MAP for evidence and visib
 | Sound sketch | Auralis sample/output.ogg + private Rust source | Prose-only lineage in Sound | Private source/sample neither copied nor linked |
 | Field/personal recording | Ten supplied complete Oddity sounds, sources.json | Existing Signal palette; Afters/Grain Freeze in Drawer | Preserve delivery/provenance. Not labeled field recordings; dates/locations unknown |
 | Field/personal recording | Future approved recordings | None supplied for migration | Empty bucket; no invented material |
-| Lab experiment | Signal Field + rhythm spacing | Existing lab/signal + lab/rhythm | Preserve unchanged; no Signal work |
+| Lab experiment | Audbhida (internal Signal) + rhythm spacing | Existing /signal/ + lab/rhythm | v0.9.5 immersive artwork; rhythm and normal Lab layout preserved |
 | Drawer artifact | bench.md → himu-bench.jpg | Existing Home/Drawer photo | Preserve; entry date is not proof of capture date |
 | Drawer artifact | afters.md, grain-freeze.md | Existing Drawer whole sounds | Preserve; no recording-date inference |
 | Drawer artifact | Public startup.rs, Ginti benchmark, credited Slipper UI | Three new Drawer materials | Exact public evidence; UI credit retained; no fake prototype imagery |
@@ -109,7 +109,8 @@ and Vite's filesystem URL return 403/404 in production and development modes.
 Mystery, Repetition, the transmission, 73F2, bench and Oddity captions remain
 unchanged. The four historical Drawer items gain explicit `archive: true`
 metadata; new kept files no longer become archive entries merely by being files.
-`src/data/now.ts` is preserved. About uses seven public-safe canonical paragraphs.
+`src/data/now.ts` is preserved. About uses a concise introduction and four public-safe paragraphs behind a
+closed native disclosure. Ginti / गिनती changes display naming only.
 
 ## Legacy music / selected delivery and held inventory
 
@@ -165,6 +166,16 @@ poem's original composition date or proof of Himu authorship.
 Later review must resolve short-fragment form, unassigned music and release
 taxonomy, remaining archive candidates, borrowed writing and rejected/test URL
 treatment. The poem/track title Unfinished Reverie does not establish a shared
-story. No Signal work, redirects, infrastructure or canonical-domain cutover
-is included in this content consolidation.
+story. The v0.9 content consolidation remains intact. v0.9.5 changes only the approved
+identity preflight, public artwork naming and Audbhida experience; no redirects,
+infrastructure or canonical-domain cutover is included.
 
+## v0.9.5 disposition
+
+No additional writing, release, photo, project or recording is migrated. All 23
+local originals, twelve exact published bodies, existing notes and essay retain
+bytes. About's presentation is intentionally compressed; facts remain in the
+canonical registry. Ginti's title and one early naming sentence are approved.
+Audbhida uses the twelve supplied glyph forms and the existing ten complete
+catalog sounds. Only compatible selected recordings load after consent; unused
+choices do not become newly published works. No Audbhida song URL/date is guessed.

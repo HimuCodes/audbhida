@@ -35,10 +35,7 @@ export function enableSound(): Promise<void> {
 }
 export function disableSound() { wanted = false; enabled = false; remember(); engine?.mute(); owner?.(); owner = undefined; publish(); }
 export function toggleSound() { if (enabled) disableSound(); else void enableSound(); }
-export function restoreSound() {
-  if (wanted) void enableSound();
-  const unlock = () => { if (wanted && !enabled) void enableSound(); };
-  document.addEventListener('pointerdown', unlock, { capture: true });
-  document.addEventListener('keydown', unlock, { capture: true });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && wanted && !enabled) void enableSound(); });
+export function restoreSound(eager = true) {
+  if (eager && wanted) void enableSound();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && context && wanted && !enabled) void enableSound(); });
 }

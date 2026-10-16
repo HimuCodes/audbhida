@@ -1,4 +1,5 @@
-import { soundState } from './session.ts';
+import { soundState, enableSound } from './session.ts';
+import { bindSoundControl } from './sound-control.ts';
 import type { InstrumentController } from './runtime.ts';
 
 let shell = document.querySelector<HTMLElement>('[data-audbhida]');
@@ -7,7 +8,6 @@ let disposeGestures: (()=>void) | undefined;
 let opening: AbortController | undefined;
 let entered = false, direct = false;
 let context: { source: HTMLElement; scroll: number; title: string } | undefined;
-let soundHome: Node | undefined;
 let inert: { element: HTMLElement; previous: boolean }[] = [];
 let animations: Animation[] = [];
 let surface: HTMLElement | undefined;
@@ -19,10 +19,6 @@ function restoreContext() {
   surface?.remove(); surface = undefined;
   instrument?.suspend();
   if (shell) { shell.hidden = true; shell.dataset.stage = 'closed'; shell.style.opacity = ''; }
-  const button = document.querySelector('[data-sound-toggle]');
-  if (soundHome && button) soundHome.parentNode?.replaceChild(button, soundHome);
-  if (button) { const sound=soundState(); button.textContent=sound.enabled?'sound on ● / mute':sound.starting?'starting sound…':sound.wanted?'resume sound ↗':'enable sound ↗'; }
-  soundHome = undefined;
   inert.forEach(({ element, previous }) => element.inert = previous); inert = [];
   delete document.body.dataset.audbhidaOpen;
   document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: false }));
@@ -57,6 +53,7 @@ async function prepare(url: URL, signal: AbortSignal) {
   }
   signal.throwIfAborted();
   shell.removeAttribute('data-direct'); shell.hidden = true; document.body.append(shell);
+  bindSoundControl(shell.querySelector<HTMLElement>('[data-sound-toggle]')!);
   if (!instrument) {
     const root = shell.querySelector<HTMLElement>('[data-instrument]')!;
     if (!root.querySelector('[data-audbhida-tune]')) {
@@ -99,13 +96,11 @@ async function open(source?: HTMLElement, url = new URL('/signal/', location.ori
     if (source && !fromHistory) history.pushState({ audbhida: true }, '', url);
     entered = true; shell!.hidden = false; shell!.dataset.stage = 'entering';
     document.title = 'Audbhida / औद्भिद — a signal garden / himu';
-    const button = document.querySelector<HTMLElement>('[data-sound-toggle]')!;
-    soundHome = document.createComment('shared sound control'); button.replaceWith(soundHome); shell!.querySelector('[data-sound-slot]')!.append(button);
-    button.textContent = soundState().enabled ? 'sound ●' : 'sound ○';
     for (const element of [...document.body.children]) if (element instanceof HTMLElement && element !== shell && element !== surface && !['SCRIPT','STYLE'].includes(element.tagName)) { inert.push({ element, previous: element.inert }); element.inert = true; }
     document.body.dataset.audbhidaOpen = 'entering';
     document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: true }));
     instrument!.activate();
+    if (soundState().wanted) void enableSound();
     if (surface && !reduced()) {
       const box = surface.getBoundingClientRect(), duration = innerWidth < 650 ? 580 : 800;
       const motion = surface.animate([

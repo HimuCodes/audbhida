@@ -1,7 +1,7 @@
 # himu.me / staging at hey.himu.me
 
-Version 0.9.0. An Astro personal site with project-specific interfaces, notes,
-a small archive, and Signal Field: a seeded audiovisual instrument whose
+Version 0.9.5. An Astro personal site with project-specific interfaces, notes,
+a small archive, and Audbhida / औद्भिद: a seeded audiovisual artwork whose
 musical events feed a persistent branching structure.
 
 Read [SPEC.md](SPEC.md) for the current design and implementation contract and
@@ -19,7 +19,9 @@ configuration stay as they are until the canonical release.
 The v0.9 consolidation builds on the merged v0.8.3 foundation: five primary
 Made projects, two releases with five verified tracks, twelve poems and the
 original Why I Build Weird Things essay, five additional Drawer artifacts,
-and a grounded About. Home, Lab and Signal retain their existing architecture.
+and a grounded About. v0.9.5 gives About a short introduction and native closed
+“yap more…” disclosure, names Ginti / गिनती, and lets the existing Signal
+engine power an immersive Audbhida artwork. The normal site retains its layout.
 See [source map](docs/SOURCE_MAP.md),
 [content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
 and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identity
@@ -58,6 +60,7 @@ page/link/metadata verification. CI runs this command and the browser checks.
 ```sh
 pnpm exec playwright install chromium
 pnpm test:browser
+pnpm test:experience
 pnpm test:audio:loading
 pnpm test:audio
 ```
@@ -68,17 +71,19 @@ manual Drawer playback, keyboard planting, pause, growth, exports, mobile,
 reduced motion, and no-JS pages. It also checks all twelve poems against their
 exact published text, mobile project pages, and the five tracks' opt-in playback.
 Static checks verify media hashes, undated RSS, private-link exclusions, the
-homepage structure and unchanged Signal sources. `test:browser:dev` is available for development.
+homepage structure, unchanged core music/growth sources, and deliberate v0.9.5
+changes against retained v0.8.3/v0.9 fixtures. `test:browser:dev` is available for development.
 Set `BROWSER_PATH` for an installed browser executable or `PREVIEW_URL` for an
 existing server of the chosen type. Results go into ignored `.verification/`.
 
 The separate audio checks use a temporary development server for source-module
 inspection. They hold all sample responses open to verify immediate enable
-and ten parallel requests, verify that delayed recordings join a running score,
+and a maximum four selected parallel requests, verify that delayed recordings join a running score,
 decode every full source, check long playback, and render three 48-second
 compositions through the real Web Audio graph. Separate recording and pluck
-stems check sustained coverage and mix balance. They
-also save listening previews and a multi-seed growth sheet. CI runs all three
+stems report levels and coverage without imposing a relative mix balance. Checks
+retain absolute silence, peak, finite-render and sustained-playback guards. They
+also save listening previews and a multi-seed growth sheet. CI runs the browser, experience and two audio
 checks, and each temporary server shuts down on completion.
 
 On Windows, `powershell -File scripts/local.ps1 -Action verify` also works with
@@ -100,12 +105,13 @@ three glitches, two melodies, and five tonal textures, 1.30 MB total.
 Their duration and stereo image are preserved in 96 kbps MP3 delivery copies.
 There is no temporal chopping or granular re-slicing. Source hashes, duration,
 and provenance are in [public/audio/oddity/sources.json](public/audio/oddity/sources.json).
-They fetch and decode in parallel after consent, while physical voices start
+Only a small seed-specific set fetches and decodes after consent (up to two
+beds, one melody, one accent), while physical voices start
 immediately. Delayed textures and melodies enter whole on the next beat when
 their selected file is ready; missing recordings never become extra clicks.
 
 Ambient recordings overlap every two bars with slow fades and stereo drift.
-Whole melodies enter each four-bar phrase; glitches and noisier textures are
+Compatible whole melodies enter each four-bar phrase; glitches and noisier textures are
 occasional quiet accents. Playback levels account for each source's RMS and
 peak while preserving its internal dynamics. The generated strings and chords
 sit behind the recordings. Changing motif settings leaves sustained sounds
@@ -137,7 +143,21 @@ The homepage/Drawer photograph is supplied material. There are no invented
 notebook scans, project photographs, recording dates, or personal backstories.
 Additional personal scraps can be added as Markdown entries in `src/content/drawer`.
 
-Inter and IBM Plex Mono are bundled locally. Their licenses are in
+Inter and IBM Plex Mono are bundled locally. A 3,476-byte Noto Sans Devanagari
+subset supplies the two approved names; provenance is in `src/data/font-sources.json`. Their licenses are in
 `public/licenses`. `pnpm social` regenerates the 1200×630 social image from the
 same Signal event stream. Set `SITE_URL` at build time for a different canonical
 origin; the default is `https://hey.himu.me`.
+
+## Entering Audbhida
+
+Follow the Home specimen, trace or /signal/ link. The object expands into the
+artwork; Escape, × and Back return to the same place. Sound uses the existing
+one-per-tab consent. Touch, hold and drag, or Arrow keys / Enter; Shift+Enter
+adds a texture. Tune keeps the full instrument controls out of the first state.
+Reduced motion uses discrete semantic updates. The native About disclosure and
+static Signal specimen remain usable without JavaScript.
+
+Run pnpm capture:audbhida for reproducible Home/About/entry/initial/10-second/
+60-second/Tune/mobile/reduced-motion captures and desktop/mobile frame profiles.
+See docs/verification/v0.9.5.md for the review record and known limits.

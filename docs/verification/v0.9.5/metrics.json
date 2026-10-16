@@ -1,0 +1,232 @@
+{
+  "base": "cb64853746b146f9a8610e3f00f472c5156b7fe9",
+  "before": [
+    {
+      "size": "desktop",
+      "performance": {
+        "frames": 601,
+        "p95Ms": 16.800000000000182,
+        "maxMs": 17.300000000000182,
+        "heapBytes": 3566177,
+        "segments": "91"
+      }
+    },
+    {
+      "size": "mobile",
+      "performance": {
+        "frames": 602,
+        "p95Ms": 16.800000000000182,
+        "maxMs": 17.700000000000728,
+        "heapBytes": 3593665,
+        "segments": "91"
+      }
+    }
+  ],
+  "after": {
+    "reports": [
+      {
+        "name": "desktop",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "homeDevanagariRequests": 0,
+        "frames": {
+          "frames": 601,
+          "p95": 17.10000000000582,
+          "max": 19.400000000001455,
+          "heap": 4827942
+        },
+        "stats": {
+          "instrument": "",
+          "seed": "73F2",
+          "compact": "false",
+          "immersive": "true",
+          "astroCid-2qd6leah": "",
+          "mounts": "1",
+          "active": "true",
+          "glyphs": "9",
+          "flowers": "1",
+          "semanticEvents": "104",
+          "holding": "0",
+          "renderCount": "3682",
+          "segments": "437"
+        }
+      },
+      {
+        "name": "mobile",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "homeDevanagariRequests": 0,
+        "frames": {
+          "frames": 601,
+          "p95": 17,
+          "max": 19,
+          "heap": 3943026
+        },
+        "stats": {
+          "instrument": "",
+          "seed": "73F2",
+          "compact": "false",
+          "immersive": "true",
+          "astroCid-2qd6leah": "",
+          "mounts": "1",
+          "active": "true",
+          "glyphs": "9",
+          "flowers": "1",
+          "semanticEvents": "104",
+          "holding": "0",
+          "renderCount": "3681",
+          "segments": "419"
+        }
+      }
+    ],
+    "webkit": "Not installed on this Windows host; Safari/WebKit review remains manual."
+  },
+  "audio": {
+    "decoded": [
+      {
+        "id": "glitch-07",
+        "seconds": 3.43,
+        "expected": 3.43,
+        "channels": 2
+      },
+      {
+        "id": "glitch-08",
+        "seconds": 4.795351473922903,
+        "expected": 4.8,
+        "channels": 2
+      },
+      {
+        "id": "glitch-11",
+        "seconds": 5.4780045351473925,
+        "expected": 5.48,
+        "channels": 2
+      },
+      {
+        "id": "melody-06",
+        "seconds": 11.158866213151928,
+        "expected": 11.16,
+        "channels": 2
+      },
+      {
+        "id": "melody-08",
+        "seconds": 13.715351473922903,
+        "expected": 13.71,
+        "channels": 2
+      },
+      {
+        "id": "afters",
+        "seconds": 12,
+        "expected": 12,
+        "channels": 2
+      },
+      {
+        "id": "grain-freeze",
+        "seconds": 13.714285714285714,
+        "expected": 13.71,
+        "channels": 2
+      },
+      {
+        "id": "booku",
+        "seconds": 14.11766439909297,
+        "expected": 14.12,
+        "channels": 2
+      },
+      {
+        "id": "freeze",
+        "seconds": 12,
+        "expected": 12,
+        "channels": 2
+      },
+      {
+        "id": "fax",
+        "seconds": 17.454557823129253,
+        "expected": 17.45,
+        "channels": 2
+      }
+    ],
+    "fullSourceTail": {
+      "peak": 0.29434117674827576,
+      "rms": 0.05340848365650523,
+      "finite": true,
+      "stereo": true
+    },
+    "previews": [
+      {
+        "seed": "73F2",
+        "events": 80,
+        "peak": 0.6044703722000122,
+        "rms": 0.13568098259101946,
+        "finite": true,
+        "stereo": true,
+        "stems": {
+          "recordings": {
+            "peak": 0.6051772832870483,
+            "rms": 0.13803591022236575,
+            "finite": true,
+            "stereo": true,
+            "coverage": 1
+          },
+          "pulse": {
+            "peak": 0.039773084223270416,
+            "rms": 0.0020422392866483725,
+            "finite": true,
+            "stereo": true,
+            "coverage": 0.17857142857142858
+          }
+        }
+      },
+      {
+        "seed": "A19C",
+        "events": 70,
+        "peak": 0.6140124201774597,
+        "rms": 0.11987252996710332,
+        "finite": true,
+        "stereo": true,
+        "stems": {
+          "recordings": {
+            "peak": 0.6110846400260925,
+            "rms": 0.12051244380072168,
+            "finite": true,
+            "stereo": true,
+            "coverage": 1
+          },
+          "pulse": {
+            "peak": 0.04624554142355919,
+            "rms": 0.0018924986103341487,
+            "finite": true,
+            "stereo": true,
+            "coverage": 0.15476190476190477
+          }
+        }
+      },
+      {
+        "seed": "0B77",
+        "events": 82,
+        "peak": 0.6310859322547913,
+        "rms": 0.11650099285216818,
+        "finite": true,
+        "stereo": true,
+        "stems": {
+          "recordings": {
+            "peak": 0.6312666535377502,
+            "rms": 0.11712897993077517,
+            "finite": true,
+            "stereo": true,
+            "coverage": 1
+          },
+          "pulse": {
+            "peak": 0.04471733048558235,
+            "rms": 0.001909594877961866,
+            "finite": true,
+            "stereo": true,
+            "coverage": 0.13095238095238096
+          }
+        }
+      }
+    ]
+  }
+}

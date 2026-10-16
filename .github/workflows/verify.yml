@@ -18,6 +18,7 @@ jobs:
       - run: pnpm test:audio:loading
       - run: pnpm test:audio
       - run: pnpm test:browser
+      - run: pnpm test:experience
       - name: Upload verified site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

@@ -44,12 +44,17 @@ for (const record of JSON.parse(read('src/data/writing-sources.json')).filter(it
   assert.ok(item && !item.includes('<pubDate>'), 'poem has no invented RSS date');
 }
 const baseline = JSON.parse(read('tests/fixtures/signal-v0.8.3.json'));
+const current = JSON.parse(read('tests/fixtures/signal-v0.9.5.json'));
+assert.equal(current.baselineCommit,baseline.commit);
+for(const file of Object.keys(current.sources))assert.ok(file in baseline.sources,'only a named historical source can override its baseline');
 for (const [file, expected] of Object.entries(baseline.sources)) {
-  assert.equal(digest(read(file).replaceAll('\r\n', '\n')), expected, `Signal source unchanged from ${baseline.commit}: ${file}`);
+  if(current.sources[file])assert.ok(current.sources[file].reason.length>30,'intentional change has a reviewable reason');
+  assert.equal(digest(read(file).replaceAll('\r\n', '\n')), current.sources[file]?.sha256??expected, `Signal source matches deliberate baseline: ${file}`);
 }
+for(const item of JSON.parse(read('src/data/font-sources.json'))){assert.equal(digest(readFileSync(item.file)),item.sha256);assert.equal(digest(readFileSync(path.join('dist',item.file.slice('public/'.length)))),item.sha256);assert.equal(readFileSync(item.file).length,item.bytes);assert.ok(existsSync(item.license));}
 const profile = read('docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md');
 assert.equal(spawnSync('git', ['check-ignore', '--', '00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md']).status, 0, 'raw supplied 00A stays Git-ignored and untracked');
 assert.ok(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(profile), 'private contact addresses omitted');
 assert.ok(!profile.includes('### Internal/full understanding') && !profile.includes('[SRC-STARTECH-STATS'), 'raw operational source sections omitted');
 assert.ok(profile.includes('C — conflict') && profile.includes('Source precedence'), 'uncertainty and authority retained');
-console.log('Verified five projects, media provenance, undated RSS, Home structure, repo-safe identity, and unchanged Signal sources.');
+console.log('Verified five projects, media/font provenance, undated RSS, Home structure, repo-safe identity, and deliberate Signal baselines.');

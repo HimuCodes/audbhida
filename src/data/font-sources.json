@@ -1,0 +1,14 @@
+[
+  {
+    "file": "public/fonts/noto-devanagari-names.woff2",
+    "bytes": 3476,
+    "sha256": "e80ec30bbba63c9280616fe9675d693ff7da80c7efc592c892239ebf17b6d204",
+    "family": "Noto Sans Devanagari",
+    "weight": 400,
+    "subset": "गिनती औद्भिद",
+    "source": "https://fonts.gstatic.com/l/font?kit=TuGoUUFzXI5FBtUq5a8bjKYTZjtRU6Sgv3NaV_SNmI0b8QQCQmHn6B2OHjbL_08AlXQly-UruHL3XHn7cxFlCA_f-gGfnasrF-GeEb0QW9eAJOU&skey=c202a598b7d2afc7&v=v30",
+    "metadata": "https://github.com/google/fonts/tree/main/ofl/notosansdevanagari",
+    "license": "public/licenses/NotoSansDevanagari-OFL.txt",
+    "note": "Official Google Fonts generated subset; served locally, requested only for these Devanagari names."
+  }
+]

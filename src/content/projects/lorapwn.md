@@ -26,7 +26,7 @@ constrained cryptography
 
 ## What came out of it
 
-The research reported **10× faster execution** and **90% lower energy use** for the cryptographic operations we optimized.
+The research reported a **90% reduction in energy consumption for cryptographic operations** and a **10× execution-speed improvement from the custom firmware work**.
 
 The project received a **20/20 jury evaluation**, and I ranked first in the fellowship cohort of **12**.
 

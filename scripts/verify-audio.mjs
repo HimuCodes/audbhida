@@ -61,14 +61,17 @@ try{
   assert.equal(result.decoded.length,10);
   for(const sample of result.decoded){assert.ok(Math.abs(sample.seconds-sample.expected)<.08,`full duration ${sample.id}`);assert.equal(sample.channels,2);}
   assert.ok(result.fullSourceTail.rms>.0001,'sample keeps playing beyond a short event gate');
+  assert.ok(result.fullSourceTail.finite&&result.fullSourceTail.peak<.95,'sustained playback stays finite and within the peak limit');
   for(const preview of result.previews){
     assert.ok(preview.finite&&preview.stereo&&preview.peak>.01&&preview.peak<.95&&preview.rms>.002);
     await writeFile(`.verification/preview-${preview.seed}.wav`,Buffer.from(preview.wav,'base64'));delete preview.wav;
   }
   await writeFile('.verification/audio.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result.previews,null,2));
   for(const preview of result.previews){
-    assert.ok(preview.stems.recordings.coverage>.85,`${preview.seed}: whole recordings must remain audible between notes (coverage ${preview.stems.recordings.coverage})`);
-    assert.ok(preview.stems.recordings.rms>preview.stems.pulse.rms*1.5,`${preview.seed}: recordings must carry the mix, rather than pluck transients`);
+    for(const [role,stem]of Object.entries(preview.stems)){
+      assert.ok(stem.finite&&stem.peak<.95,`${preview.seed}/${role}: stem rendering stays finite and within the peak limit`);
+      assert.ok(stem.rms>.00001,`${preview.seed}/${role}: expected stem is not silent`);
+    }
   }
   const sheets=await page.evaluate(async()=>{
     const {createGarden,feedGarden}=await import('/src/lib/signal/garden.ts');

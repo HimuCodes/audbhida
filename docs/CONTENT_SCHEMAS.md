@@ -1,4 +1,4 @@
-# Content schemas / v0.9.0
+# Content schemas / v0.9.5
 
 The collections in `src/content.config.ts` use `src/data/content-schemas.ts`.
 Schemas validate the selected canonical content. Markdown bodies remain the source
@@ -52,3 +52,15 @@ Shared public copy is limited to genuinely repeated values in `identity.ts` and
 canonical destinations in `links.ts`, now consumed by About and Sound as well
 as Home. Career prose remains in About and the canonical registry rather than
 becoming a speculative data model. `now.ts` is still manually curated.
+
+## v0.9.5 material catalog
+
+No collection schema changes are needed for the identity preflight or artwork.
+The separate typed SoundSample catalog records id/title/source/file/kind/root,
+bpm/seconds/role plus optional self/world/other family and provenance. Existing
+supplied files are explicitly other. MaterialContext contains seed/tonic/minor/BPM;
+selectMaterials returns at most two beds, one melodic recording and one accent.
+Compatibility considers pitch-shifted tempo together with key; unknown melodic
+metadata is ineligible. This catalog does not infer release dates or authorship.
+The UI title Ginti / गिनती leaves the ginti content ID and artifact registration
+unchanged. All existing collection validation remains in force.

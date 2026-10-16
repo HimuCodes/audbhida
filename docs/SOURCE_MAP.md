@@ -1,7 +1,7 @@
-# Source map / v0.9.0
+# Source map / v0.9.5
 
 Inventory date: 2026-10-16. Implementation baseline: `HimuCodes/audbhida`
-`0a6166f935146aeb0ae31ab4e2619c8aaa2dc4e8` (merged v0.8.3, verified main deployment).
+`cb64853746b146f9a8610e3f00f472c5156b7fe9` (merged v0.9.0, verified main deployment).
 This is an internal provenance record, not public copy or permission to publish.
 v0.9 publishes the selected content recorded below; inventory alone does not
 authorize copying every source or publishing private supporting material.
@@ -46,9 +46,19 @@ it is not a second long-term identity product. Domain/deployment changes are def
 ## Identity and canonical destinations
 
 Current name: **Himanshu Tiwari**; internet name: **himu**; GitHub: **HimuCodes**.
-The calling card says `engineer, musician, writer.` The historical alias
-`audbhida` remains in repository/Instagram identity; do not replace public
-copy wholesale with it. Name/alias/pronouns are supported by the supplied
+The calling card says `engineer, musician, writer.` Latest explicit user
+clarification (2026-10-16) establishes **Himu** as a childhood nickname from
+his father, still used mainly by loved ones, and his long-running primary
+public identity online. “Everyone calls me Himu” is inaccurate.
+
+**Audbhida / औद्भिद** is a distinct, more personal creative identity predating
+the website: Instagram, Twitter/X, an older Botanica piece, and inward/experimental
+work. These facts and the meaning (“springing forth, sprouting, breaking through
+from the earth, or issuing from”; *ud-bhid*, “to split open / sprout”) come from
+the user, not a newly verified etymological source. Exact song URL/date/metadata
+remain unresolved; no guessed link or new song sample is published. `/signal/`
+keeps its route and internal Signal names while the public artwork becomes
+Audbhida. Name/alias/pronouns are supported by the supplied
 registry; name/handles also appear in the inspected calling card.
 
 | Destination | Canonical URL / source | Verification / decision |
@@ -66,7 +76,7 @@ registry; name/handles also appear in the inspected calling card.
 The repeated existing greeting, introduction, interests, site title and description
 are centralized in `src/data/identity.ts`; canonical home, résumé and social
 destinations are in `src/data/links.ts`. About uses the supplied public-safe
-baseline in seven paragraphs. `src/data/now.ts` stays curated as-is.
+facts in a concise introduction and four paragraphs behind a native disclosure. `src/data/now.ts` stays curated as-is.
 
 ## Career and education sources
 
@@ -102,7 +112,7 @@ that the missing professional archives were independently read.
 | --- | --- | --- | --- | --- |
 | CableScope | Primary made | Private cablescope README inspected, blob `ef1aaffe3f5a23be37616c50a5419864fa7975d7`; STM32 Rust/Embassy → Go gateway → Python/FastAPI/PyTorch → Next.js, Raspberry Pi 5; firmware Cargo.toml blob `b3da313153cd99d64021f0ab6be6e472e148ff8d` confirms STM32F303RE | Private repo: no new public source link | README reports >95% confidence; not validation accuracy. Manuscript's 96.25% / <240 ms are registry-only and require final-results confirmation. cablescope-paper is not publication proof |
 | Nirvanagni / F.L.A.M.E. | Expanded made + unchanged Home tracker | Private flame/Writerside/topics/System-Design.md inspected, blob `2d7f12bf743206c7519bf4c43d7f8ac2969093d8` (revision `7394396353dc84d56c9802b7daf8e36ba3593340`); private Nirvanagni companion; Pi/Hailo YOLO + GStreamer + Modbus TCP PLC control | Private repos: no new public source links | TensorFlow / 150K images conflict with current docs; patent / Fire India Expo claims unconfirmed. No metrics added |
-| LoRaPwn | Primary made research | Registry + referenced LinkedIn/résumé; latest user explicitly authorizes narrow reported metrics; no canonical dedicated repo identified | No source link approved; laf is not LoRaPwn | Professional sources report 10× execution / 90% lower cryptographic energy for relevant operations, not entire-system speedup. Published narrowly as reported cryptographic-operation results, with 20/20 and first of twelve fellowship result |
+| LoRaPwn | Primary made research | Registry + referenced LinkedIn/résumé; latest user explicitly authorizes narrow reported metrics; no canonical dedicated repo identified | No source link approved; laf is not LoRaPwn | Professional sources report 90% lower energy consumption for cryptographic operations and a 10× execution-speed improvement from custom firmware work; these claims need not share a cryptographic-operation benchmark. Published with those distinct scopes, plus 20/20 and first of twelve fellowship result |
 | [Ginti](https://github.com/HimuCodes/ginti) | Existing made + Home terminal | README inspected, blob `08cfe50503069befadfd3b9b7ccdbf0362b6e51a`; Go wc alternative, mmap/concurrency | Yes, public repo | Source-backed 1.1 GB workload, 0.25 s vs GNU wc 2.70 s, README-reported ~10.58× on Ryzen 5 5600H / NVMe / 16 GB / Arch / Go 1.24+. Rounded timings do not reproduce the reported ratio exactly; do not generalize |
 | [Slipper Zero](https://github.com/HimuCodes/Slipper-Zero) | Primary made | README inspected, blob `1a1a7809d53cbd70ed598494db25346247e22b61`; ESP32 Wi-Fi capture/testing prototype; credited upstream inspirations/UI | Yes, public repo; DOI is public | DOI `10.1109/GCWOT63882.2024.10805625` from registry and historical essay; publisher proceedings contents corroborate title/authors and GCWOT 2024. Direct IEEE page could not be read. Do not claim all framework/UI code as original |
 | Auralis | Restrained sound lineage | Private Rust source tree `f10c0d63977c7a0c28d7e0dd22bbafef1eb0984d`, src/bin/pmusic.rs inspected; chord/rhythm/sheet generation, ADSR, playback/WAV output; sample/output.ogg in tree | No private source/sample copied or linked | Buildspace/collaboration/cellular-automata history from registry. UI/WASM plans are not shipped features |
@@ -191,6 +201,21 @@ older original essay blob/body hash. Their source text is preserved unchanged.
   site identifiers, technician/customer details, trackers, or role-source screenshots.
 - Do not claim laf (IOActive), revanced-patches, swot, or provenance-unclear
   helix-assist as original projects. Specific contributions need separate proof.
-- Stop after v0.9 content consolidation and PR review. Domain cutover, redirects,
-  infrastructure and v0.9.5 Signal work remain outside this phase.
+- Stop after the v0.9.5 Audbhida PR for human visual review. Domain cutover,
+  redirects, infrastructure and v0.9.8 R2 work remain outside this phase.
 
+## v0.9.5 artwork sources
+
+- Supplied signal-glyphs.svg is the geometric authority. The tracked archival
+  copy is identical after newline normalization: SHA-256
+  272d7e46fae1a63b5f054d88de09a2b28ae2a6d2870da6a8d855f7f759adde1e.
+  Extraction produces individual primitives in glyph-source.ts; the construction
+  sheet is never a live-artwork texture. No PNG was present in this checkout;
+  the supplied SVG was rendered and visually inspected as the reference.
+- The existing ten complete Oddity delivery files and provenance remain intact.
+  Family stays “other”: supplied filenames do not prove self-authorship or field
+  recording. The selector uses only known root/BPM/duration; missing melodic
+  metadata cannot acquire invented defaults. Auralis's private sample stays private.
+- Noto Sans Devanagari's official generated subset (गिनती औद्भिद), 3,476 bytes,
+  is served locally. Exact source URL/hash and OFL license path are recorded in
+  src/data/font-sources.json. It introduces no package or external browser request.

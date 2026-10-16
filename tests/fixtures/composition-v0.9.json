@@ -1,0 +1,66 @@
+{
+  "commit": "cb64853746b146f9a8610e3f00f472c5156b7fe9",
+  "contract": "Exact synthesized score; selected whole-recording assignments are intentionally versioned separately in v0.9.5.",
+  "fixtures": [
+    {
+      "seed": "73F2",
+      "variation": 0,
+      "sha256": "2977826e2fa47d074780686a9a97c41f6614e7642e51349d853b7e5cc81c0dbb"
+    },
+    {
+      "seed": "73F2",
+      "variation": 2,
+      "sha256": "08e379f435cc81ac9db4a0ce288c323aea54f9fa74e9c2ff42cb5fcf8d3460a1"
+    },
+    {
+      "seed": "A19C",
+      "variation": 0,
+      "sha256": "b2eeb2bef84a328f704d2ea9b9d513e6ba86fb9a89c87fbfb4a12a41a3395819"
+    },
+    {
+      "seed": "A19C",
+      "variation": 2,
+      "sha256": "7a1cf41efabaabc83a816d24b3aec23546a12ab7547f3c57ea992db6c3ceeb93"
+    },
+    {
+      "seed": "0B77",
+      "variation": 0,
+      "sha256": "25054d164774419002656916930453b8a328f2b3c172a157c1ab61e7c54711ad"
+    },
+    {
+      "seed": "0B77",
+      "variation": 2,
+      "sha256": "9c3fa935a30c737a67038732c2ed3525d30a4300a66a267fd2e5ab05ab7a13bb"
+    },
+    {
+      "seed": "FFFF",
+      "variation": 0,
+      "sha256": "36c5083e06989bc42b3870501e58cd1cf1d3d726df89ed31a05d1dfaa88e02e0"
+    },
+    {
+      "seed": "FFFF",
+      "variation": 2,
+      "sha256": "65854efc6ba54057844bc933c0ee15070bdccfb329a69b0b4eabdf8ff775c7e8"
+    },
+    {
+      "seed": "0100",
+      "variation": 0,
+      "sha256": "a2ece51603b7965d1719a3eedc4446a0d2bef8c6ee6a8d1036249f59a66da90b"
+    },
+    {
+      "seed": "0100",
+      "variation": 2,
+      "sha256": "763fb351349d0dab0eea62ac767bec54b3036ecb0f4bdeef2965fffb42e1489b"
+    },
+    {
+      "seed": "ABCD",
+      "variation": 0,
+      "sha256": "2a450faa9f870000bbd6175f1738aa618aa3cded2254bb7f97e01ef6c5fdbefc"
+    },
+    {
+      "seed": "ABCD",
+      "variation": 2,
+      "sha256": "96e9d3bafc94c2dfa5a5dd20eaf66fe1debf175573eb397379f4b3796c6ff000"
+    }
+  ]
+}

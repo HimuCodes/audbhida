@@ -1,5 +1,5 @@
 ---
-title: Ginti
+title: Ginti / गिनती
 year: 2026
 description: A tiny word counter I wrote while learning Go.
 tags: [go, cli]
@@ -11,6 +11,8 @@ links:
     href: https://github.com/HimuCodes/ginti
 ---
 A file goes in. A few numbers come out.
+
+*ginti* means “counting” in Hindi — a word counter felt like it should say exactly what it does.
 
 This browser version lets you try the central interaction: give it some text, then count its words, lines, and characters. The original is a command-line tool written in Go.
 

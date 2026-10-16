@@ -31,6 +31,8 @@ export class SignalAudioRenderer {
     for (let i = 0; i < data.length; i++) { last = .985 * last + .015 * (r() * 2 - 1); data[i] = last * 3; }
   }
   setSample(id: string, buffer: AudioBuffer) { this.bank.set(id, recording(buffer)); }
+  retainSamples(ids: Set<string>) { for (const id of this.bank.keys()) if (!ids.has(id)) this.bank.delete(id); }
+  sampleStats() { return { ids: [...this.bank.keys()], decodedBytes: [...this.bank.values()].reduce((bytes, sound) => bytes + sound.buffer.length * sound.buffer.numberOfChannels * 4, 0), voices: this.voices.size }; }
   setGrain(buffer: AudioBuffer) { this.grain = recording(buffer); }
   sampleReady(id: string) { return !!this.grain || this.bank.has(id); }
   samplePlaying(id: string) { return [...this.voices.values()].some(voice => voice.sampleId === id && voice.end > this.ctx.currentTime); }
@@ -110,7 +112,10 @@ class AudioEngine {
   context?: AudioContext;
   private renderer?: SignalAudioRenderer;
   private grain?: AudioBuffer;
-  private loading?: Promise<void>;
+  private loading = new Map<string, AbortController>();
+  private selected = new Set<string>();
+  private failed = new Set<string>();
+  private enabled = false;
   private sampleListeners = new Set<() => void>();
   onSampleReady(listener: () => void) { this.sampleListeners.add(listener); return () => this.sampleListeners.delete(listener); }
   sampleReady(id: string) { return this.renderer?.sampleReady(id) ?? false; }
@@ -124,14 +129,31 @@ class AudioEngine {
     this.prepare(context);
     await this.context!.resume();
     this.renderer!.unmute();
-    this.loading ??= Promise.allSettled(sampleCatalog.map(async sample => {
-      const response = await fetch(sample.file); if (!response.ok) throw new Error('Sample unavailable');
-      const buffer = await this.context!.decodeAudioData(await response.arrayBuffer());
-      this.renderer!.setSample(sample.id, buffer);
-      for (const listener of this.sampleListeners) listener();
-    })).then(() => {});
+    this.enabled = true; this.failed.clear();
   }
-  mute() { this.renderer?.mute(); }
+  /** Consent opens the engine; only the active score requests its small material set. */
+  selectSamples(ids: string[]) {
+    this.selected = new Set(ids.filter(id => sampleCatalog.some(sample => sample.id === id)));
+    for (const [id, request] of this.loading) if (!this.selected.has(id)) { request.abort(); this.loading.delete(id); }
+    this.renderer?.retainSamples(this.selected);
+    if (!this.enabled || !this.context) return;
+    for (const sample of sampleCatalog) {
+      if (!this.selected.has(sample.id) || this.renderer!.sampleReady(sample.id) || this.loading.has(sample.id) || this.failed.has(sample.id)) continue;
+      const request = new AbortController(); this.loading.set(sample.id, request);
+      void (async () => {
+        try {
+          const response = await fetch(sample.file, { signal: request.signal }); if (!response.ok) throw new Error('Sample unavailable');
+          const buffer = await this.context!.decodeAudioData(await response.arrayBuffer());
+          if (request.signal.aborted || !this.selected.has(sample.id)) return;
+          this.renderer!.setSample(sample.id, buffer);
+          for (const listener of this.sampleListeners) listener();
+        } catch { if (!request.signal.aborted) this.failed.add(sample.id); }
+        finally { if (this.loading.get(sample.id) === request) this.loading.delete(sample.id); }
+      })();
+    }
+  }
+  diagnostics() { return { ...this.renderer?.sampleStats(), selected: [...this.selected], pending: this.loading.size, failed: [...this.failed], listeners: this.sampleListeners.size }; }
+  mute() { this.enabled = false; this.renderer?.mute(); this.selectSamples([]); }
   cancel(layer?: string) { this.renderer?.cancel(layer); }
   setTempo(bpm: number) { this.renderer?.setTempo(bpm); }
   async loadGrain(file: File) {
@@ -139,6 +161,7 @@ class AudioEngine {
     const grain = await decoder.decodeAudioData(await file.arrayBuffer());
     if (grain.duration > 30) throw new Error('Choose a recording of 30 seconds or less');
     this.grain = grain;
+    this.selectSamples([]);
     this.renderer?.setGrain(this.grain);
     for (const listener of this.sampleListeners) listener();
   }

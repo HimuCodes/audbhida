@@ -2,7 +2,7 @@
 
 **Status:** repository-safe authoritative identity/content reference for the `audbhida` → `himu.me` rebuild
 **Snapshot date:** 2026-10-15
-**Current implementation baseline:** `HimuCodes/audbhida` `main` at `0a6166f935146aeb0ae31ab4e2619c8aaa2dc4e8` (`v0.8.3`)
+**Current implementation baseline:** merged and verified `HimuCodes/audbhida` `main` at `cb64853746b146f9a8610e3f00f472c5156b7fe9` (`v0.9.0`)
 **Purpose:** give humans and coding agents one grounded document that answers **who Himu is, what he has actually done, which claims are source-backed, where each piece belongs on the site, and what must not be invented.**
 
 **Repository-safe edition:** 2026-10-16, derived from the supplied 2026-10-15 registry.
@@ -86,7 +86,7 @@ The public role summary below is the permitted editorial baseline.
 ### `[SRC-GH-AUDBHIDA]`
 Repo: `HimuCodes/audbhida`
 Role: **future canonical implementation of `himu.me`**
-Current baseline: v0.8.2 / `d97184f...`
+Current baseline: merged v0.9.0 / `cb64853746b146f9a8610e3f00f472c5156b7fe9`
 
 Use for:
 - current visual/product language;
@@ -182,12 +182,31 @@ A planned feature or old prototype is **not** a shipped feature.
 **Name:** Himanshu Tiwari — **A**
 **Primary internet name:** `himu` — **A**
 **GitHub handle:** `HimuCodes` — **A**
-**Secondary/older alias:** `audbhida` — **B**, still used for Instagram/repo identity
+**Personal creative identity:** `Audbhida / औद्भिद` — **A**, latest explicit user clarification; distinct from the primary public identity Himu
 **Pronouns:** he/him — **A**
 **Canonical domain:** `himu.me` — **A**
 **Staging during rebuild:** `hey.himu.me` — temporary
 **Short identity line:** `engineer, musician, writer.` — **A**, from current `links.himu.me` identity
 **Current homepage voice:** `I build systems, write things down, and make a little noise.` — **A**, preserve unless user changes it.
+
+### Naming context — latest user clarification, 2026-10-16
+
+**Himu — A:** Himanshu is the formal name. Himu began as a childhood nickname
+from his father, is still used mainly by people close to him / loved ones,
+and has long been his default public identity online. Do not claim that
+everyone calls him Himu or turn the naming story into romantic branding.
+
+**Audbhida / औद्भिद — A:** a separate, more personal creative identity that
+predates this website. The user identifies it as an Instagram and Twitter/X
+identity, the title of an older Botanica music piece, and a name kept for
+inward/experimental work. The public artwork at `/signal/` now uses this name;
+the internal engine can remain Signal.
+
+User-supplied meaning: **springing forth, sprouting, breaking through from the
+earth, or issuing from; derived from *ud-bhid*, “to split open / sprout.”**
+No additional Sanskrit derivation is asserted. **C:** exact song URL, release
+date and other song metadata remain unresolved; do not invent a SoundCloud link
+or sample the piece automatically.
 
 ## 2.2 Internal identity model
 
@@ -277,7 +296,12 @@ The work should reveal the range.
 
 # 4. Canonical About copy
 
-This is the recommended **public About baseline** for v0.9. It may be lightly edited for rhythm, but facts should not be added without source support.
+The following is the historical **public About baseline** used for v0.9.
+The latest v0.9.5 instruction supersedes its presentation: a concise personal
+introduction, then a closed native `yap more…` disclosure with four short
+paragraphs (current work, embedded/Avignon path, rabbit holes, Himu/Audbhida).
+Facts remain supported here; the full professional baseline is not the initial
+visible page. No new metrics or private operational context belongs in About.
 
 > ## hey, i'm himu.
 >
@@ -430,7 +454,7 @@ Current repo evidence differs for some implementation stacks; see project regist
 - Custom LoRaWAN security/auditing framework.
 - Low-level Rust + C++ work; bypassed standard vendor stacks; direct LoRa PHY control.
 - Migrated cryptographic work from AES-128 toward ChaCha20-Poly1305.
-- LinkedIn/resume report **10× faster execution** and **90% lower cryptographic energy use** for the relevant optimized operations.
+- LinkedIn/resume report **90% lower energy consumption for cryptographic operations** and a **10× execution-speed improvement from custom firmware work**. The latest explicit user review clarifies that these claims must not be presented as necessarily sharing one cryptographic-operation benchmark.
 - Featured post also mentions deep-learning anomaly detection.
 - Jury evaluation: 20/20; ranked first/top-performing fellow in a cohort of 12.
 - Site placement: primary `/made` project/research page.
@@ -506,7 +530,7 @@ Canonical facts:
 - custom HAL/bare-metal driver work;
 - direct LoRa PHY control;
 - ChaCha20-Poly1305 optimization work;
-- 10× / 90% crypto performance-energy metrics reported in current professional sources;
+- 10× custom-firmware execution-speed improvement / 90% cryptographic-operation energy reduction reported in current professional sources;
 - 20/20 jury evaluation;
 - top-performing fellow / first in cohort of 12;
 - deep-learning anomaly detection mentioned in featured project history.
@@ -738,7 +762,7 @@ Keep the current project-specific tracker/control artifact. Do not replace it wi
 - custom HAL/bare-metal work;
 - direct LoRa PHY control;
 - ChaCha20-Poly1305 cryptographic work;
-- 10× faster / 90% lower cryptographic energy metrics in current professional sources;
+- 10× execution-speed improvement from custom firmware / 90% lower energy consumption for cryptographic operations in current professional sources;
 - deep-learning anomaly detection mentioned in project post;
 - 20/20 jury evaluation;
 - top fellow / rank 1 in a cohort of 12.
@@ -768,6 +792,9 @@ No fake code screenshots if the actual LoRaPwn source cannot be published.
 **Status:** primary canonical project — **A**
 **Year:** 2026
 **Source:** `[SRC-GH-GINTI]` + LinkedIn project post
+
+**Visible naming — A, user correction:** `Ginti / गिनती`; *ginti* means counting
+in Hindi. Keep `/made/ginti/`, repository name, IDs and artifact unchanged.
 
 ### Canonical one-line description
 

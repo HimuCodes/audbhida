@@ -24,6 +24,8 @@ export interface InstrumentController {
   suspend(): void;
   dispose(): void;
   dispatch(event: SignalEvent, remember?: boolean): void;
+  /** Play an already-visualized entry event without feeding growth twice. */
+  audition(event: SignalEvent): void;
   setPreview(value:boolean):void;
   freezeDrawing(value:boolean):void;
 }
@@ -299,6 +301,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
       if (state.audioEnabled && event.gesture!=='end') audio.schedule(event, audio.context!.currentTime + .02);
       eventList(); startVisual();
     },
+    audition(event){if(active&&!disposed&&!preview&&!document.hidden&&state.audioEnabled)audio.schedule(event,audio.context!.currentTime+.02);},
     setPreview(value){preview=value;root.dataset.preview=String(value);garden.cap=value?Math.max(220,garden.nodes.length):innerWidth<600?420:1000;canvas.tabIndex=value?-1:0;canvas.toggleAttribute('aria-hidden',value);followSound();resume();},
     freezeDrawing(value){drawingFrozen=value;if(value){cancelAnimationFrame(frame);frame=0;}else startVisual();},
   };

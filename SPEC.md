@@ -252,16 +252,23 @@ and replace the current URL. Explicit valid seeds are preserved and canonicalize
 Home/Lab portal seeds are generated once per page and survive promotion.
 Only the authored Sound workbench is fixed at 73F2. Internal fixture defaults
 remain deterministic.
+If its seed/settings change in fullscreen, returning remounts the authored
+73F2 defaults. Ordinary Home/Lab portals retain their evolved controllers.
+Forward reconstructs a changed authored visit from its seeded URL while leaving
+the restored Sound specimen canonical.
 
 A silent preview shares the actual controller, rooted garden, seed, event stream,
 and Canvas with fullscreen. It mounts near the viewport, caps growth at 220,
 glyphs at 12 and DPR at 1, and paints at roughly 20 fps while visible. Entry
 acknowledges for 110 ms, freezes the backing bitmap, moves the real root into
-the shell and expands it over 650 ms. The existing garden then resumes at full
+the shell and expands it over 650 ms. Audio promotes before FLIP and the original
+quiet portal Pulse is auditioned without feeding growth twice. Drawing stays
+frozen through FLIP. The existing garden then resumes at full
 quality; material depth fades in over 250 ms. No cloned SVG/blank surface exists.
 Direct/plain entries use a restrained 240 ms reveal. Reduced motion skips scaling.
 Esc, × and Back restore the original parent, scroll and focus. Forward and repeated
-entry reuse the controller and shared AudioContext. Interrupted entry cleans up.
+entry reuse the shared AudioContext; ordinary portals retain their controller.
+Interrupted entry cleans up.
 
 After entry the title completely disappears (about 1.8 seconds from activation),
 and the hint disappears automatically or after interaction, including keyboard.

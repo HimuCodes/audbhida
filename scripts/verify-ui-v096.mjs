@@ -11,6 +11,8 @@ try{
   const errors=[];
   const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',error=>errors.push(error.message));const audioRequests=[];page.on('request',request=>{if(/\.(mp3|wav)(?:[?#]|$)/.test(request.url()))audioRequests.push(request.url());});
   await page.goto(origin+'/sound/');await page.waitForSelector('.player-ready');
+  assert.ok(!(await page.locator('meta[property="og:image:alt"]').getAttribute('content')).includes('warm paper'),'OG alt has no stale surface description');
+  assert.equal(await page.locator('.workbench>p a[href="/signal/"]').count(),0,'the authored field is the Sound entry action');
   assert.equal(await page.locator('[data-sound-toggle]').count(),0,'no ordinary-page global sound control');
   assert.equal(await page.locator('audio[controls]').count(),0,'enhanced player has no native controls');
   assert.equal(audioRequests.length,0,'no audio downloads for waveform or duration');

@@ -5,8 +5,8 @@
   "note": "Only these deliberate v0.9.6 changes override historical source hashes. v0.9.5 and v0.8.3 fixtures remain unchanged. Composition fingerprints and core music source hashes remain strict.",
   "sources": {
     "src/lib/signal/runtime.ts": {
-      "sha256": "34d73904d052e23af67782272dbbe054ea46e40386165253cf96592eb914eb32",
-      "reason": "Same-controller silent preview promotion/demotion, frozen Canvas handoff and local seed Info update; composition, voices, effects and garden topology algorithms remain unchanged."
+      "sha256": "74e0923abe48514c87aac72ce192527c8be95a8c719d539231703ff9cf37f86a",
+      "reason": "Same-controller preview lifecycle and frozen handoff; audition replays the already-dispatched quiet entry Pulse during audio promotion without feeding growth twice or changing composition, voices, mix or sample selection."
     },
     "src/lib/signal/session.ts": {
       "sha256": "79e341d313c24ac72d114a6e677b1de9916990326aea0f6efc81ce0b242f1015",

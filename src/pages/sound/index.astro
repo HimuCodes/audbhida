@@ -21,7 +21,6 @@ const generated=sounds.filter(entry=>entry.data.kind==='generated');
   <section class="workbench" aria-labelledby="workbench-title"><h2 class="eyebrow" id="workbench-title">workbench</h2>
     <div class="fragments"><h3>two textures from Oddity</h3><Track title="Afters" src="/audio/oddity/afters.mp3"/><Track title="Grain Freeze" src="/audio/oddity/grain-freeze.mp3"/></div>
     {await Promise.all(generated.map(async entry=>{const {Content}=await render(entry);return <article class="generated"><h2>{entry.data.title}</h2><div class="prose"><Content/></div>{entry.data.kind==='generated' && <AudbhidaPortal seed={entry.data.seed}/>}</article>;}))}
-    <p class="meta">Enter <a class="text-link" href="/signal/">Audbhida</a> to change the pattern or add a recording of your own.</p>
   </section>
 </Base>
 <style>

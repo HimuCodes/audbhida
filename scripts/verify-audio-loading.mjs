@@ -21,9 +21,11 @@ try {
   });
   await page.route('**/audio/**',async route=>{await held;await route.continue().catch(()=>{});});
   await page.goto('http://127.0.0.1:4335/sound/');
-  const entry=page.locator('.workbench>p a');
-  await entry.evaluate(link=>link.href='/signal/?seed=73F2');await entry.click();
+  const entry=page.locator('[data-audbhida-portal]');await entry.scrollIntoViewIfNeeded();await page.waitForSelector('[data-portal-ready]');
+  await page.evaluate(async()=>{const{audio}=await import('/src/lib/signal/audio.ts');const schedule=audio.schedule.bind(audio);window.entrySchedules=[];audio.schedule=(event,at)=>{window.entrySchedules.push({id:event.id,velocity:event.velocity,stage:document.querySelector('[data-audbhida]')?.getAttribute('data-stage')});schedule(event,at);};});
+  await entry.click();
   await page.waitForSelector('[data-audbhida][data-stage="open"]');
+  assert.ok(await page.evaluate(()=>window.entrySchedules.some(event=>event.id==='portal:0'&&event.velocity===.35&&event.stage==='entering')),'the original quiet portal Pulse is audible during the frozen handoff');
   await page.waitForSelector('[data-sound-toggle]:enabled');
   // Join after the initial sample onset has passed, as a visitor normally would.
   await page.waitForTimeout(1600);
@@ -74,7 +76,7 @@ try {
   }
   await page.locator('[data-audbhida-exit]').click();await page.waitForURL('http://127.0.0.1:4335/sound/');
   const clean=await page.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
-  assert.equal(clean.decodedBytes??0,0);assert.equal(clean.pending,0);
+  assert.equal(clean.decodedBytes??0,0);assert.equal(clean.pending,0);assert.equal(clean.listeners,0);
   console.log('Decoded bank bytes across six seeds:',banks.join(', '));
   console.log('PASS: immediate enable, selected parallel fetches, delayed entry, sustained settings, layer stop, mute during loading and missing-sample fallback');
 }finally{release();await browser?.close();server.kill();}

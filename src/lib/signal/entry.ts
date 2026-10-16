@@ -8,8 +8,8 @@ export function installAudbhida(){
       const portalElement=source.closest<HTMLElement>('[data-audbhida-portal]');
       const portal=portalElement?(await import('./preview.ts')).mountPortal(portalElement):undefined;
       if(token.signal.aborted)return;
-      if(portal){portal.tap(event?.clientX,event?.clientY);url.searchParams.set('seed',portal.controller.state.seed);}
-      const{enterAudbhida}=await import('./experience.ts');if(!token.signal.aborted)await enterAudbhida(portalElement??source,url,portal);
+      const pulse=portal?.tap(event?.clientX,event?.clientY);if(portal)url.searchParams.set('seed',portal.controller.state.seed);
+      const{enterAudbhida}=await import('./experience.ts');if(!token.signal.aborted)await enterAudbhida(portalElement??source,url,portal,pulse);
     })().finally(()=>pending=undefined);
   };
   document.addEventListener('click',event=>{

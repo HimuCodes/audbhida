@@ -3,6 +3,7 @@ import {bindSoundControl} from './sound-control.ts';
 import {seededURL} from './public-seed.ts';
 import type {InstrumentController} from './runtime.ts';
 import type {Portal} from './preview.ts';
+import type {SignalEvent} from './generator.ts';
 let shell=document.querySelector<HTMLElement>('[data-audbhida]');
 let template:HTMLElement|undefined,standalone:{root:HTMLElement;controller:InstrumentController}|undefined;
 let instrument:InstrumentController|undefined,disposeGestures:(()=>void)|undefined;
@@ -15,7 +16,7 @@ function restoreContext(){
   opening?.abort();opening=undefined;timers.forEach(clearTimeout);timers=[];
   animations.forEach(animation=>animation.cancel());animations=[];disposeGestures?.();disposeGestures=undefined;
   instrument?.suspend();instrument?.freezeDrawing(false);
-  if(context?.portal&&marker){marker.replaceWith(context.portal.root);marker=undefined;context.portal.container.dataset.seed=context.portal.controller.state.seed;context.portal.controller.setPreview(true);}
+  if(context?.portal&&marker){marker.replaceWith(context.portal.root);marker=undefined;context.portal.restorePreview();}
   instrument=undefined;
   if(shell){shell.hidden=true;shell.dataset.stage='closed';}
   inert.forEach(({element,previous})=>element.inert=previous);inert=[];delete document.body.dataset.audbhidaOpen;
@@ -45,8 +46,10 @@ function tune(root:HTMLElement){
   const old=controls.querySelector<HTMLDetailsElement>('.tune');if(old){old.open=true;old.querySelector('summary')!.hidden=true;}
   panel.append(controls);root.append(panel);
 }
-async function open(source?:HTMLElement,input=new URL(location.href),fromHistory=false,portal?:Portal){
+async function open(source?:HTMLElement,input=new URL(location.href),fromHistory=false,portal?:Portal,pulse?:SignalEvent){
   if(opening||entered)return;
+  // A restored authored specimen is not the mutated organism encoded in Forward.
+  if(fromHistory&&portal?.container.dataset.fixedSeed){portal=undefined;standalone?.controller.dispose();standalone?.root.remove();standalone=undefined;}
   const began=performance.now(),url=seededURL(input),token=new AbortController();opening=token;direct=!source;
   if(direct&&url.href!==location.href)history.replaceState(history.state,'',url);
   if(source)context={source,scroll:scrollY,title:document.title,portal};
@@ -67,8 +70,9 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     document.title='Audbhida / औद्भिद — a signal garden / himu';
     for(const element of [...document.body.children])if(element instanceof HTMLElement&&element!==shell&&!['SCRIPT','STYLE'].includes(element.tagName)){inert.push({element,previous:element.inert});element.inert=true;}
     document.body.dataset.audbhidaOpen='entering';document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:true}));
-    if(!portal)instrument.activate();
-    if(soundState().wanted)void enableSound();
+    // Audio follows the existing composition during FLIP; the backing bitmap stays frozen.
+    instrument.setPreview(false);instrument.activate();
+    if(soundState().wanted){const current=instrument,visit=context;void enableSound().then(()=>{if(pulse&&!token.signal.aborted&&entered&&context===visit)current.audition(pulse);});}
     if(box&&!reduced()){
       const duration=650,motion=root.animate([{transform:`translate(${box.left}px,${box.top}px) scale(${box.width/innerWidth},${box.height/innerHeight})`},{transform:'translate(0,0) scale(1,1)'}],{duration,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});root.style.transformOrigin='0 0';
       const page=document.querySelector<HTMLElement>('.page')!;animations=[motion,page.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration,fill:'forwards'})];await motion.finished;
@@ -83,7 +87,7 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     root.querySelector<HTMLCanvasElement>('canvas')!.focus({preventScroll:true});opening=undefined;
   }catch(error){const aborted=token.signal.aborted;restoreContext();if(!aborted){console.error(error);if(source)location.assign(url);else if(shell){shell.hidden=false;shell.querySelector<HTMLElement>('.static-print')!.hidden=false;}}}
 }
-export function enterAudbhida(source?:HTMLElement,url=new URL(location.href),portal?:Portal){
+export function enterAudbhida(source?:HTMLElement,url=new URL(location.href),portal?:Portal,pulse?:SignalEvent){
   if(!installed){installed=true;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&(entered||opening)&&!document.querySelector('dialog[open]')){event.preventDefault();requestExit();}},{capture:true});window.addEventListener('popstate',()=>{if(history.state?.audbhida){if(!entered&&context)void open(context.source,new URL(location.href),true,context.portal);}else if(entered||opening)restoreContext();});}
-  return open(source,url,false,portal);
+  return open(source,url,false,portal,pulse);
 }

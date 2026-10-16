@@ -84,11 +84,14 @@ async function open(source?: HTMLElement, url = new URL('/signal/', location.ori
   const token = new AbortController(); opening = token;
   if (source) {
     context = { source, scroll: scrollY, title: document.title };
-    const specimen = source.querySelector('svg') ?? source.closest('[data-trace],.signal-specimen')?.querySelector('svg'), box = (specimen ?? source).getBoundingClientRect();
-    surface = document.createElement('div'); surface.className = 'audbhida-surface'; surface.setAttribute('aria-hidden', 'true');
-    Object.assign(surface.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: '110', transformOrigin: '0 0', pointerEvents: 'none', background: 'var(--paper)' });
-    if (specimen) { const copy=specimen.cloneNode(true) as SVGElement; copy.style.width='100%'; copy.style.height='100%'; surface.append(copy); }
-    document.body.append(surface);
+    const specimen = source.querySelector('svg') ?? source.closest('[data-trace],.signal-specimen')?.querySelector('svg');
+    const box = specimen?.getBoundingClientRect();
+    if (specimen && box && box.width > 0 && box.height > 0 && !reduced()) {
+      surface = document.createElement('div'); surface.className = 'audbhida-surface'; surface.setAttribute('aria-hidden', 'true');
+      Object.assign(surface.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: '110', transformOrigin: '0 0', pointerEvents: 'none', background: 'var(--paper)' });
+      const copy=specimen.cloneNode(true) as SVGElement; copy.style.width='100%'; copy.style.height='100%'; surface.append(copy);
+      document.body.append(surface);
+    }
   }
   try {
     // Resolve the surface before committing a same-document history entry.

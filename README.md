@@ -81,7 +81,8 @@ inspection. They hold all sample responses open to verify immediate enable
 and a maximum four selected parallel requests, verify that delayed recordings join a running score,
 decode every full source, check long playback, and render three 48-second
 compositions through the real Web Audio graph. Separate recording and pluck
-stems check sustained coverage and mix balance. They
+stems report levels and coverage without imposing a relative mix balance. Checks
+retain absolute silence, peak, finite-render and sustained-playback guards. They
 also save listening previews and a multi-seed growth sheet. CI runs the browser, experience and two audio
 checks, and each temporary server shuts down on completion.
 

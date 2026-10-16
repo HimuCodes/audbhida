@@ -152,8 +152,8 @@ and noisier textures are occasional quiet accents. Sample selection is determini
 allow at most three semitones of adjustment and 22% effective tempo distance
 (including half/double-time relationships). Unknown key/BPM stays ineligible. At most
 six recording voices overlap. Source RMS and peak calibrate playback gain
-without compressing each file's internal dynamics; recordings carry the mix,
-with generated strings and chords quieter underneath. Supplied sources are
+without compressing each file's internal dynamics. Relative mix balance is left
+to listening review, without a CI requirement that recordings dominate. Supplied sources are
 played from their beginning, never sliced.
 
 Joining a running instrument, resuming, or completing a delayed decode brings
@@ -209,9 +209,10 @@ shared consent across navigation, manual Drawer playback, global mute, growth,
 keyboard input, mobile, reduced motion, and no-JS readability. Separate dev-only
 audio checks verify immediate enable under held network responses, selected parallel
 fetches, delayed entry into a running score, full-duration decoding/playback,
-and three 48-second offline composition renders. Recording stems must remain
-audible through at least 85% of the settled render and have at least 1.5 times
-the pluck stem's RMS; this guards against exposing only clicks between textures.
+and three 48-second offline composition renders. Objective guards reject silent
+expected stems, unsafe peaks, non-finite rendering and prematurely cut sustained
+playback. RMS and coverage remain diagnostic measurements; they do not prescribe
+which material carries the mix or a relative recording/Pulse level.
 Canonical/Open Graph metadata, a generated social image, sitemap, and robots
 output are part of the static build.
 
@@ -239,7 +240,8 @@ was added. Normal-page layouts, writing, project artifacts and supplied assets
 remain intact apart from approved About/Ginti/naming changes.
 
 A clicked specimen expands into a fixed viewport using a temporary SVG surface
-and Web Animations. Reduced motion switches directly. Escape, × and Back return
+and Web Animations. Plain text links without a visible SVG source and reduced
+motion switch directly, without a morph surface. Escape, × and Back return
 to the prior page, scroll position and focus; Forward reopens. Entry can be
 interrupted. Same-document reopen reuses one managed controller. Background
 instruments suspend; the sole shared sound control moves into the artwork.

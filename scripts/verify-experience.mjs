@@ -13,7 +13,9 @@ try{
   cold.on('pageerror',error=>errors.push(error.message));
   await cold.route('**/runtime.*.js',async route=>{await waiting;await route.continue().catch(()=>{});});
   await cold.goto(origin);const delayed=cold.waitForRequest(request=>/\/runtime\.[^/]+\.js$/.test(request.url()));
-  await cold.locator('.specimen-signal').click();await delayed;await cold.keyboard.press('Escape');releaseCold();
+  await cold.locator('.specimen-signal').click();await delayed;
+  assert.equal(await cold.locator('.audbhida-surface svg').count(),1,'visual specimen entry retains its SVG morph source');
+  await cold.keyboard.press('Escape');releaseCold();
   await cold.waitForTimeout(350);assert.equal(await cold.locator('.audbhida-surface').count(),0);
   await cold.locator('.specimen-signal').click();await cold.waitForSelector('[data-audbhida][data-stage="open"]');
   assert.equal(await cold.locator('[data-audbhida-tune]').count(),1,'cold-load interruption must not duplicate controls');await cold.close();
@@ -85,6 +87,30 @@ try{
     await page.locator('[data-sound-toggle]').click();
     await source.click();await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen);assert.equal(await page.locator('.audbhida-surface').count(),0,'interrupted transition cleans its surface');
     await page.close();
+  }
+  for(const [route,selector]of [['/','.utility-menu a[href="/signal/"]'],['/sound/','.workbench>p a[href="/signal/"]']]){
+    const text=await browser.newPage({viewport:{width:1280,height:900}});text.on('pageerror',error=>errors.push(error.message));
+    await text.goto(origin+route);await text.waitForSelector('[data-sound-toggle]:enabled');
+    if(route==='/')await text.locator('.utility>summary').click();
+    const link=text.locator(selector);await link.scrollIntoViewIfNeeded();const scroll=await text.evaluate(()=>scrollY);
+    await text.evaluate(()=>{
+      window.plainEntryDocument=true;window.plainEntrySurfaces=0;
+      new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node instanceof Element&&node.matches('.audbhida-surface'))window.plainEntrySurfaces++;}).observe(document.body,{childList:true});
+    });
+    for(const exit of ['Escape','×','Back']){
+      await link.click();await text.waitForSelector('[data-audbhida][data-stage="open"]');
+      assert.equal(await text.evaluate(()=>window.plainEntryDocument),true,'plain text entry stays in the same document');
+      assert.equal(await text.evaluate(()=>window.plainEntrySurfaces),0,'plain text entry never creates a blank morph surface');
+      assert.equal(new URL(text.url()).pathname,'/signal/');
+      await text.locator('[data-audbhida-tune]>summary').click();await text.locator('[data-audbhida-tune]>summary').click();
+      if(exit==='Escape')await text.keyboard.press('Escape');else if(exit==='×')await text.locator('[data-audbhida-exit]').click();else await text.goBack();
+      await text.waitForURL(origin+route);await text.waitForFunction(()=>!document.body.dataset.audbhidaOpen);
+      assert.ok(Math.abs(await text.evaluate(()=>scrollY)-scroll)<3,'plain text entry restores scroll');
+      assert.ok(await link.evaluate(element=>document.activeElement===element),'plain text entry restores link focus');
+    }
+    await text.goForward();await text.waitForSelector('[data-audbhida][data-stage="open"]');
+    assert.equal(await text.evaluate(()=>window.plainEntrySurfaces),0,'Forward also skips the text-link morph');
+    await text.keyboard.press('Escape');await text.waitForURL(origin+route);await text.close();
   }
   const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(origin+'/about/');
   assert.equal(await plain.locator('.about-more').getAttribute('open'),null);await plain.locator('.about-more summary').click();assert.ok(await plain.getByText(/Himanshu is what's on paper/).isVisible());

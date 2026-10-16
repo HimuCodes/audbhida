@@ -30,6 +30,10 @@
     "src/pages/signal/index.astro": {
       "sha256": "84e3e0352a42e13622cf6757f8616ffe5f47fb0fced93897f4ecdbe81495e496",
       "reason": "Audbhida full-viewport progressive shell and public metadata."
+    },
+    "src/components/signal/Trace.astro": {
+      "sha256": "8e99c21ba2e07f0782b62c7bb90f63681df5e440d4531dce75aec408140f2637",
+      "reason": "Review fix: accessible destination naming is Audbhida / a signal garden; trace geometry, motion and sound remain unchanged."
     }
   }
 }

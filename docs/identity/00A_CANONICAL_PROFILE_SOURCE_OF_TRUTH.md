@@ -454,7 +454,7 @@ Current repo evidence differs for some implementation stacks; see project regist
 - Custom LoRaWAN security/auditing framework.
 - Low-level Rust + C++ work; bypassed standard vendor stacks; direct LoRa PHY control.
 - Migrated cryptographic work from AES-128 toward ChaCha20-Poly1305.
-- LinkedIn/resume report **10× faster execution** and **90% lower cryptographic energy use** for the relevant optimized operations.
+- LinkedIn/resume report **90% lower energy consumption for cryptographic operations** and a **10× execution-speed improvement from custom firmware work**. The latest explicit user review clarifies that these claims must not be presented as necessarily sharing one cryptographic-operation benchmark.
 - Featured post also mentions deep-learning anomaly detection.
 - Jury evaluation: 20/20; ranked first/top-performing fellow in a cohort of 12.
 - Site placement: primary `/made` project/research page.
@@ -530,7 +530,7 @@ Canonical facts:
 - custom HAL/bare-metal driver work;
 - direct LoRa PHY control;
 - ChaCha20-Poly1305 optimization work;
-- 10× / 90% crypto performance-energy metrics reported in current professional sources;
+- 10× custom-firmware execution-speed improvement / 90% cryptographic-operation energy reduction reported in current professional sources;
 - 20/20 jury evaluation;
 - top-performing fellow / first in cohort of 12;
 - deep-learning anomaly detection mentioned in featured project history.
@@ -762,7 +762,7 @@ Keep the current project-specific tracker/control artifact. Do not replace it wi
 - custom HAL/bare-metal work;
 - direct LoRa PHY control;
 - ChaCha20-Poly1305 cryptographic work;
-- 10× faster / 90% lower cryptographic energy metrics in current professional sources;
+- 10× execution-speed improvement from custom firmware / 90% lower energy consumption for cryptographic operations in current professional sources;
 - deep-learning anomaly detection mentioned in project post;
 - 20/20 jury evaluation;
 - top fellow / rank 1 in a cohort of 12.

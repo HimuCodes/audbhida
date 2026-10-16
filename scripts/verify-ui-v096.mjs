@@ -22,6 +22,7 @@ try{
   await page.screenshot({path:'.verification/v096/player-playing.png',fullPage:true});
   await second.locator('[data-player-play]').click();assert.ok(await first.locator('audio').evaluate(audio=>audio.paused),'one audible owner');
   await second.locator('[data-player-play]').click();assert.ok(await second.locator('audio').evaluate(audio=>audio.paused));
+  assert.equal(await second.locator('[data-player-status]').textContent(),'','intentional pause does not report a playback failure');
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.verification/v096/sound-mobile.png',fullPage:true});
   await page.goto(origin+'/drawer/');assert.equal(await page.locator('.files>details[open]').count(),1,'Drawer starts with one current object open');
   await page.goto(origin+'/drawer/#grain-freeze');assert.notEqual(await page.locator('#grain-freeze').getAttribute('open'),null,'hash opens its object');
@@ -36,5 +37,10 @@ try{
     for(const route of['/','/sound/','/drawer/','/lab/','/about/']){await normal.goto(origin+route);assert.ok(await normal.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${route} fits ${width}`);}
   }
   await normal.goto(origin);await normal.setViewportSize({width:320,height:568});await normal.screenshot({path:'.verification/v096/home-320-top.png'});
+  await normal.goto(origin+'/lab/afterimage/');await normal.waitForSelector('[data-afterimage] canvas:not([hidden])');
+  const memory=normal.locator('[data-afterimage]'),field=memory.locator('canvas');await normal.screenshot({path:'.verification/v096/afterimage-initial.png',fullPage:true});
+  const box=await field.boundingBox();for(let i=0;i<12;i++){await normal.mouse.move(box.x+30+(i%3)*65,box.y+50+(i%4)*60);await normal.waitForTimeout(190);}
+  await field.focus();await normal.keyboard.press('ArrowRight');await normal.keyboard.press('Enter');assert.ok(Number(await memory.getAttribute('data-layers'))<=8);await normal.screenshot({path:'.verification/v096/afterimage-interacted.png',fullPage:true});
+  await normal.emulateMedia({reducedMotion:'reduce'});assert.equal(await field.getAttribute('hidden'),'');assert.ok(await memory.locator('[data-memory-still]').isVisible());
   assert.deepEqual(errors,[]);console.log('PASS: actual waveform playback/seek/ownership, hidden-tab stop, no prefetch, native fallback, Drawer deep links and eight responsive widths.');
 }finally{await browser?.close();server.kill();}

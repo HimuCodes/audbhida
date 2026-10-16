@@ -16,7 +16,7 @@ export function mountPlayers(){
     play.addEventListener('click',()=>{
       status.textContent='';if(!audio.paused){audio.pause();return;}
       // Both unlocks begin within the trusted gesture; media playback need not wait for engine modules.
-      void enableSound();claimSound(stop);void audio.play().catch(()=>{status.textContent='Playback could not start. Try Play again.';update();});
+      void enableSound();claimSound(stop);void audio.play().catch(error=>{if(error.name==='AbortError'&&audio.paused)return;status.textContent='Playback could not start. Try Play again.';update();});
     });
     seek.addEventListener('input',()=>{const at=Number(seek.value);if(audio.readyState>=1){audio.currentTime=at;update();}else{pendingSeek=at;if(audio.networkState===audio.NETWORK_EMPTY)audio.load();}});
     audio.addEventListener('loadedmetadata',()=>{seek.max=String(audio.duration||duration);if(pendingSeek!==undefined){audio.currentTime=pendingSeek;pendingSeek=undefined;}update();});

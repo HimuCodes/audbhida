@@ -65,13 +65,18 @@ disclosure with four short deeper paragraphs, and restrained links.
 `/lab` contains experiments that visitors can try, currently Audbhida and
 the Memory Study. `/lab/rhythm/` remains as a quiet earlier study. The Memory
 Study (route `/lab/memory-study/`, replacing the earlier photographic
-Afterimage) is a passive sun-washed canvas: warm grass, drifting tree
-shadows, a hazy sky and a broad patch of sunlight that wanders slowly and
-reveals detail as it passes. It takes no input, never focuses, has no audio,
+Afterimage) is a passive pencil-grass canvas, closely following Farayan's
+[Garden](https://farayan.me/garden) and [Dappled light](https://farayan.me/dappled).
+Farayan's hand-drawn grass texture is credited on the study page; three cached
+Canvas2D canopy layers cast connected, softly drifting leaf shadows through it.
+There is no sky, broad light gradient, or shader. It takes no input, never focuses, has no audio,
 never loads the Signal engine and adds no page actor. Layout is
 seed-deterministic; motion is a capped wall clock. Reduced motion paints a
-single still frame, and visitors without JavaScript see the CSS postcard
-underneath. `/drawer` contains kept material: the bench photograph, two
+single still frame, and visitors without JavaScript see a real WebP print
+of that same frame. Home and Lab keep it in the former Afterimage slot;
+Audbhida's renderer remains identical to the latest v0.9.6 branch. See the
+[reference and verification note](docs/verification/memory-study-reference.md).
+`/drawer` contains kept material: the bench photograph, two
 complete Oddity sounds, the real startup source and benchmark/UI screenshots,
 and two legacy flower photographs. Captions do not invent dates or backstories.
 Four earlier website artifacts are explicitly grouped in a secondary archive.

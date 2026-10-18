@@ -27,6 +27,9 @@ study quietly replaces the earlier photographic Afterimage), and adds real wavef
 players. The live portal carries the same Canvas/garden into Audbhida, whose
 seed-derived fog, membranes, tissue and larger rare blooms follow the existing
 event stream. Music and original writing remain unchanged.
+The current [Memory Study reference note](docs/verification/memory-study-reference.md)
+records the Garden/Dappled light reconstruction, Farayan's grass attribution,
+fallback print and verification scope. Its visuals remain separate from Audbhida.
 See [source map](docs/SOURCE_MAP.md),
 [content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
 and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identity

@@ -283,6 +283,11 @@ If yes, simplify or replace it.
 
 ## Current implementation contract
 
+For immersive Audbhida and its portals on this branch, follow the approved
+[botanical environment contract](docs/specs/audbhida-botanical-environment.md).
+It supersedes the musical entry and Canvas prototype rules below. Preserve
+Memory separately and keep the existing musical engine in the Sound workbench.
+
 Before changing public UI or the signal engine, read [SPEC.md](SPEC.md) and [TOKENS.css](TOKENS.css). SPEC.md supersedes the historical v0.1–v0.6 design documents in docs/archive/.
 
 Signal Field uses persistent, event-fed growth. Low entropy produces engineered branching; high entropy changes the environment for future organic growth. Existing branches survive phrase changes. Musical mutation, density, and memory remain independent of visual entropy. Custom Himu glyphs are instrumentation at growth nodes.

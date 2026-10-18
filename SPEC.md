@@ -1,5 +1,10 @@
 # himu.me — current specification (staging: hey.himu.me)
 
+For the botanical environment branch, read the approved
+[Audbhida botanical contract](docs/specs/audbhida-botanical-environment.md)
+before changing immersive Audbhida. It supersedes the immersive Canvas/music
+prototype below. Memory and the separate musical workbench retain their contracts.
+
 Version 0.9.6. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.

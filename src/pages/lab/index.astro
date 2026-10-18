@@ -1,16 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AudbhidaPortal from '../../components/signal/AudbhidaPortal.astro';
-import Afterimage from '../../components/lab/Afterimage.astro';
+import MemoryStudy from '../../components/lab/MemoryStudy.astro';
 ---
-<Base title="lab / himu" description="A signal garden and a small study in photographic memory.">
+<Base title="lab / himu" description="A signal garden and a sun-washed study in memory.">
   <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Two experiments. Each with its own rules.</p></header>
   <div class="specimens">
     <article class="signal-specimen"><AudbhidaPortal/><span class="meta">01 / signal garden</span><h2>Audbhida</h2><p>Plucked strings, soft chords, and branches that keep what came before.</p></article>
-    <article class="afterimage-specimen"><a href="/lab/afterimage/" aria-label="Open Afterimage — a small study in memory"><Afterimage preview/></a><span class="meta">02 / a small study in memory</span><h2><a href="/lab/afterimage/">Afterimage</a></h2><p>Photographs leave a little of themselves behind.</p></article>
+    <article class="memory-specimen"><a href="/lab/memory-study/" aria-label="Open Memory Study — a sun-washed study in memory"><MemoryStudy preview/></a><span class="meta">02 / a sun-washed study in memory</span><h2><a href="/lab/memory-study/">Memory Study</a></h2><p>An afternoon of drifting light, still remembering itself.</p></article>
   </div>
   <p class="meta" style="margin-top:65px">Finished projects: <a href="/made/">made →</a><br/>Things I kept: <a href="/drawer/">drawer →</a><br/>Earlier study: <a href="/lab/rhythm/">rhythm spacing →</a></p>
 </Base>
 <style>
-  .specimens{display:grid;grid-template-columns:1.4fr 1fr;gap:60px}.specimens article{min-width:0}.specimens h2{font-size:1.8rem;margin:14px 0}.specimens p{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.5}.specimens article>a{display:block;margin-bottom:24px}.signal-specimen>a{background:var(--paper-2)}.signal-specimen :global(svg){display:block;width:100%;height:280px}.afterimage-specimen{margin-top:90px;border-top:1px solid var(--hairline)}.afterimage-specimen svg{width:100%;height:220px;display:block}@media(max-width:650px){.specimens{grid-template-columns:1fr;gap:50px}.afterimage-specimen{margin:0 0 0 12%}}
+  .specimens{display:grid;grid-template-columns:1.4fr 1fr;gap:60px}.specimens article{min-width:0}.specimens h2{font-size:1.8rem;margin:14px 0}.specimens p{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.5}.specimens article>a{display:block;margin-bottom:24px}.signal-specimen>a{background:var(--paper-2)}.signal-specimen :global(svg){display:block;width:100%;height:280px}.memory-specimen{margin-top:90px;border-top:1px solid var(--hairline)}@media(max-width:650px){.specimens{grid-template-columns:1fr;gap:50px}.memory-specimen{margin:0 0 0 12%}}
 </style>

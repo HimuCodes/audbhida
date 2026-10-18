@@ -17,14 +17,14 @@ function surface(seed, size) {
     for(let j=0;j<3;j++) { const a=j*2.094+r()*.2;
       c.save();c.translate(x+Math.cos(a)*radius,y+Math.sin(a)*radius);c.rotate(a);
       c.shadowColor='#102c20';c.shadowBlur=2;c.shadowOffsetY=2;
-      const g=c.createLinearGradient(-radius,0,radius,0);g.addColorStop(0,'#254c31');g.addColorStop(.5,'#679049');g.addColorStop(.55,'#a1b76b');g.addColorStop(1,'#437540');
+      const g=c.createLinearGradient(-radius,0,radius,0);g.addColorStop(0,'#254c31');g.addColorStop(.5,'#679049');g.addColorStop(.55,'#789453');g.addColorStop(1,'#437540');
       c.fillStyle=g;c.beginPath();c.ellipse(0,0,radius*1.3,radius,0,0,Math.PI*2);c.fill();c.restore();
     }
   }
-  for(let i=0;i<75;i++) {
+  for(let i=0;i<28;i++) {
     const x=r()*size,y=r()*size, radius=1.5+r()*2.2;
     c.save();c.translate(x,y);c.shadowColor='#152c20';c.shadowBlur=3;c.shadowOffsetY=3;
-    for(let j=0;j<5;j++){let a=j*1.256;c.fillStyle=i%4===0?'#c7b1c9':i%3===0?'#d59b91':'#e4e4bd';c.beginPath();c.ellipse(Math.cos(a)*radius,Math.sin(a)*radius,radius,radius*.7,a,0,6.283);c.fill();}
+    for(let j=0;j<5;j++){let a=j*1.256;c.fillStyle=i%4===0?'#a392aa':i%3===0?'#d59b91':'#a9af8a';c.beginPath();c.ellipse(Math.cos(a)*radius,Math.sin(a)*radius,radius,radius*.7,a,0,6.283);c.fill();}
     c.fillStyle='#d9bc66';c.beginPath();c.arc(0,0,1.2,0,6.283);c.fill();c.restore();
   }
   return canvas;
@@ -48,12 +48,12 @@ const vertex=`attribute vec2 position;varying vec2 uv;void main(){uv=position*.5
 const fragment=`precision highp float;
 varying vec2 uv;uniform sampler2D ground;uniform sampler2D leaves;uniform float time;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-vec2 wind(vec2 p,float phase){return vec2(sin(time*.43+p.y*5.+phase),cos(time*.31+p.x*4.+phase))*.007;}
+vec2 wind(vec2 p,float phase){return vec2(sin(time*.72+p.y*5.+phase)+.28*sin(time*1.31+p.x*7.),cos(time*.54+p.x*4.+phase))*.024;}
 float occlusion(vec2 p,float radius){if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;float v=0.;for(int i=0;i<16;i++){float a=float(i)*2.39996;vec2 d=vec2(cos(a),sin(a))*sqrt((float(i)+.5)/16.);v+=texture2D(leaves,p+d*radius).a;}return v/16.;}
 void main(){
  vec2 p=vec2(uv.x,1.-uv.y); vec2 q=p;
 
- q+=wind(p,0.)*.12;
+ q+=wind(p,0.)*.18;
  vec3 albedo=pow(texture2D(ground,q).rgb,vec3(2.2));
  vec2 sun=vec2(.07+sin(time*.035)*.025,-.10)+ vec2(0.);
  vec2 canopyUV=p*.85+.075;
@@ -67,15 +67,9 @@ void main(){
  vec3 color=albedo*(ambient+sunlight*visibility);
  float veil=exp(-length((p-vec2(.68,.13))*vec2(.8,1.2))*3.5)*.018;
  color=mix(color,vec3(.95,.94,.68),veil);
- // A few near-camera leaves use the same canopy silhouette, at a different scale.
- vec2 foreground=p*1.55+vec2(-.02,.1)+wind(p,2.)*.7;
- float edge=1.-smoothstep(.06,.3,min(p.x,1.-p.x));
- float leaf=occlusion(foreground,.0018)*edge*.94;
- vec3 leafColor=vec3(.13,.29,.12)+vec3(.28,.35,.11)*visibility;
- color=mix(color,leafColor,leaf);
  float vignette=smoothstep(.8,.18,length((p-.5)*vec2(.85,1.)));
  color*=.83+.17*vignette;
- color+= (hash(gl_FragCoord.xy)-.5)*.032;
+ color+= (hash(gl_FragCoord.xy)-.5)*.012;
  color=pow(max(color,vec3(0.)),vec3(1./2.2));
  gl_FragColor=vec4(clamp(color,0.,1.),1.);
 }`;

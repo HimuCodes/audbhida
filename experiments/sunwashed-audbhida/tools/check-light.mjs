@@ -6,6 +6,8 @@ try {
  await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await page.goto('http://127.0.0.1:4385/experiments/sunwashed/index.html');
  await page.waitForFunction(()=>window.sunwashedStudy);
+ const runningAt=await page.evaluate(()=>window.sunwashedStudy.state.at);
+ await page.waitForFunction(start=>window.sunwashedStudy.state.at>start+.6,runningAt,{timeout:5000});
  await page.evaluate(()=>{window.sunwashedStudy.pause();window.sunwashedStudy.seek(20);});
  const before=await page.locator('canvas').screenshot();
  await page.evaluate(()=>window.sunwashedStudy.seek(22));

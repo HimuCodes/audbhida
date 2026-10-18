@@ -11,22 +11,6 @@ function surface(seed, size) {
     c.strokeStyle=`hsl(${76+r()*38},${23+r()*30}%,${18+r()*27+field*7}%)`;
     c.lineWidth=.35+r()*1.15;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+bend,y-length*.45,x+bend+2,y-length);c.stroke();
   }
-  // Small clover patches carry contact shadows and lit ridges at the same scale as grass.
-  for(let i=0;i<500;i++) {
-    const x=r()*size,y=r()*size, radius=1.5+r()*3.5;
-    for(let j=0;j<3;j++) { const a=j*2.094+r()*.2;
-      c.save();c.translate(x+Math.cos(a)*radius,y+Math.sin(a)*radius);c.rotate(a);
-      c.shadowColor='#102c20';c.shadowBlur=2;c.shadowOffsetY=2;
-      const g=c.createLinearGradient(-radius,0,radius,0);g.addColorStop(0,'#254c31');g.addColorStop(.5,'#679049');g.addColorStop(.55,'#789453');g.addColorStop(1,'#437540');
-      c.fillStyle=g;c.beginPath();c.ellipse(0,0,radius*1.3,radius,0,0,Math.PI*2);c.fill();c.restore();
-    }
-  }
-  for(let i=0;i<28;i++) {
-    const x=r()*size,y=r()*size, radius=1.5+r()*2.2;
-    c.save();c.translate(x,y);c.shadowColor='#152c20';c.shadowBlur=3;c.shadowOffsetY=3;
-    for(let j=0;j<5;j++){let a=j*1.256;c.fillStyle=i%4===0?'#a392aa':i%3===0?'#d59b91':'#a9af8a';c.beginPath();c.ellipse(Math.cos(a)*radius,Math.sin(a)*radius,radius,radius*.7,a,0,6.283);c.fill();}
-    c.fillStyle='#d9bc66';c.beginPath();c.arc(0,0,1.2,0,6.283);c.fill();c.restore();
-  }
   return canvas;
 }
 function canopy(seed, size) {
@@ -73,8 +57,8 @@ void main(){
  color=pow(max(color,vec3(0.)),vec3(1./2.2));
  // Paper-soft exposure: milky highlights and sage shadows, retaining grass detail.
  float luminance=dot(color,vec3(.2126,.7152,.0722));
- color=mix(vec3(luminance),color,.68);
- color=mix(color,vec3(.79,.94,.79),.30);
+ color=mix(vec3(luminance),color,.82);
+ color=mix(color,vec3(.69,.91,.68),.24);
  color=mix(color,vec3(.97,.99,.89),smoothstep(.28,.95,visibility)*.30);
  gl_FragColor=vec4(clamp(color,0.,1.),1.);
 }`;
@@ -87,5 +71,5 @@ export function createScene(canvas, fixture, mobile) {
  const textures=[];
  for(const [i,source] of [surface(fixture.seed,mobile?1024:1536),canopy(fixture.seed,1024)].entries()) {const texture=gl.createTexture();textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);gl.uniform1i(gl.getUniformLocation(program,i?'leaves':'ground'),i);}
  const uniforms=Object.fromEntries(['time'].map(name=>[name,gl.getUniformLocation(program,name)]));let frames=0;
- return {draw(state){const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,mobile?1.25:1.5),w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.useProgram(program);gl.uniform1f(uniforms.time,state.at);gl.drawArrays(gl.TRIANGLES,0,6);canvas.dataset.frames=String(++frames);canvas.dataset.bufferSize=w+'×'+h;},dispose(){textures.forEach(t=>gl.deleteTexture(t));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);}};
+ return {draw(state){const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,mobile?1.25:1.5),w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.useProgram(program);gl.uniform1f(uniforms.time,state.at*.72);gl.drawArrays(gl.TRIANGLES,0,6);canvas.dataset.frames=String(++frames);canvas.dataset.bufferSize=w+'×'+h;},dispose(){textures.forEach(t=>gl.deleteTexture(t));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);}};
 }

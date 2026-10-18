@@ -35,3 +35,5 @@ Review images are in review/. Visual approval remains open.
 Motion revision: stronger multi-frequency canopy sway and subtle grass movement. Removed the pale foreground silhouette overlay, reduced flower density and highlights, and lowered grain contrast.
 
 Palette revision: neutral whitish sunlight, lifted sage shadows, restrained saturation and milky highlights following Himu's supplied reference. Wind remains unchanged.
+
+Final small refinement: removed clover and flower specks, slowed wind to 72% of its prior speed, and restored more green to the grass while retaining soft whitish sunlight.

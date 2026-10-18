@@ -22,7 +22,8 @@ original Why I Build Weird Things essay, five additional Drawer artifacts,
 and a grounded About. v0.9.5 gives About a short introduction and native closed
 “yap more…” disclosure, names Ginti / गिनती, and lets the existing Signal
 engine power an immersive Audbhida artwork. v0.9.6 brightens surfaces, replaces the hero Trace with a quiet authored
-glyph signature, promotes Audbhida/Afterimage in Lab, and adds real waveform
+glyph signature, promotes Audbhida/Memory Study in Lab (the sun-washed memory
+study quietly replaces the earlier photographic Afterimage), and adds real waveform
 players. The live portal carries the same Canvas/garden into Audbhida, whose
 seed-derived fog, membranes, tissue and larger rare blooms follow the existing
 event stream. Music and original writing remain unchanged.

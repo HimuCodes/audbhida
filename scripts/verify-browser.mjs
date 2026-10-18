@@ -99,7 +99,7 @@ try {
   assert.equal(await pulses.inputValue(), '6');
   assert.equal(await reduced.locator('[data-dots] circle[r="5"]').count(), 6);
   const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  for (const route of ['/', '/made/', '/sound/', '/notes/', '/about/', '/signal/', '/lab/', '/lab/rhythm/', '/lab/afterimage/', '/drawer/', '/made/cablescope/', '/made/nirvanagni/', '/made/lorapwn/', '/made/ginti/', '/made/slipper-zero/', '/notes/why-i-build-weird-things/']) {
+  for (const route of ['/', '/made/', '/sound/', '/notes/', '/about/', '/signal/', '/lab/', '/lab/rhythm/', '/lab/memory-study/', '/drawer/', '/made/cablescope/', '/made/nirvanagni/', '/made/lorapwn/', '/made/ginti/', '/made/slipper-zero/', '/notes/why-i-build-weird-things/']) {
     await plain.goto(origin + route); assert.ok(await plain.locator('h1').isVisible());
     assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow at ${route}`);
   }

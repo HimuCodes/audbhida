@@ -10,7 +10,7 @@ identity, and the older `HimuCodes/himu.me` supplies historical writing.
 The current staging origin and deployment remain unchanged. v0.9 consolidated
 canonical content on the merged v0.8.3 foundation. The committed repository-safe
 [00A registry](docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md) supplies
-factual/editorial authority; its uncertainty labels remain in force. v0.9.6 adds clarity, photographic Afterimage, custom recording players, a live
+factual/editorial authority; its uncertainty labels remain in force. v0.9.6 adds clarity, custom recording players, a live
 Audbhida portal, and event-fed visual depth over the merged v0.9.5 experience.
 The authorized phase brief is [Clarity, Depth & Continuity](docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md). Infrastructure,
 redirects and domain cutover remain out of scope.
@@ -63,10 +63,15 @@ remain held; the approved display title is “You're okay, take your time.”
 `/about` shows a short personal introduction, a closed native `yap more…`
 disclosure with four short deeper paragraphs, and restrained links.
 `/lab` contains experiments that visitors can try, currently Audbhida and
-Afterimage. `/lab/rhythm/` remains as a quiet earlier study. Afterimage uses
-only three verified Drawer photographs, up to eight cropped elliptical memories,
-decay and touch/keyboard input; it never loads audio or the full Signal engine.
-Reduced motion and no JavaScript show real photographic stills. `/drawer` contains kept material: the bench photograph, two
+the Memory Study. `/lab/rhythm/` remains as a quiet earlier study. The Memory
+Study (route `/lab/memory-study/`, replacing the earlier photographic
+Afterimage) is a passive sun-washed canvas: warm grass, drifting tree
+shadows, a hazy sky and a broad patch of sunlight that wanders slowly and
+reveals detail as it passes. It takes no input, never focuses, has no audio,
+never loads the Signal engine and adds no page actor. Layout is
+seed-deterministic; motion is a capped wall clock. Reduced motion paints a
+single still frame, and visitors without JavaScript see the CSS postcard
+underneath. `/drawer` contains kept material: the bench photograph, two
 complete Oddity sounds, the real startup source and benchmark/UI screenshots,
 and two legacy flower photographs. Captions do not invent dates or backstories.
 Four earlier website artifacts are explicitly grouped in a secondary archive.
@@ -311,7 +316,8 @@ than claiming to reproduce the prototype's raster compositing.
 `test:experience` covers trusted unlock, same Canvas/garden, seeds, panels,
 plain links, interruption, repeated contexts/listeners, history, focus/scroll,
 mobile, reduced motion and no-JS. `test:ui` covers custom players, no prefetch,
-Drawer/hash, Afterimage and eight responsive sizes. Depth/palette bounds and
+Drawer/hash, the passive Memory Study, its still and fallbacks, and eight
+responsive sizes. Depth/palette bounds and
 unchanged musical fingerprints are unit-tested. `capture:v096` retains the
 earlier phase gallery. `scripts/capture-scene-prototypes.mjs` records exact
 10/30/60-second states; `--profile` checks same-browser pixel reproducibility

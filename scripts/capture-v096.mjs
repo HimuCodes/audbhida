@@ -18,16 +18,15 @@ try{
   for(const[size,viewport]of[['desktop',{width:1280,height:900}],['mobile',{width:390,height:844}]]){
     for(const[name,route]of[['home','/'],['made','/made/'],['notes','/notes/'],['sound','/sound/'],['lab','/lab/'],['drawer','/drawer/'],['about','/about/'],['signal','/signal/?seed=73F2']]){
       const p=await page(viewport,{isMobile:size==='mobile',hasTouch:size==='mobile'});await p.goto(origin+route);await p.evaluate(()=>document.fonts.ready);if(name==='signal')await open(p);
-      if(name==='home'){await p.locator('.home-lab').scrollIntoViewIfNeeded();await p.waitForSelector('[data-portal-ready]');await p.waitForFunction(()=>Number(document.querySelector('[data-afterimage]').dataset.layers)>0);await p.evaluate(()=>scrollTo(0,0));}
-      if(name==='lab')await p.waitForFunction(()=>Number(document.querySelector('[data-afterimage]').dataset.layers)>0);
+      if(name==='home'){await p.locator('.home-lab').scrollIntoViewIfNeeded();await p.waitForSelector('[data-portal-ready]');await p.waitForSelector('[data-memory-study][data-ready="1"]');await p.evaluate(()=>scrollTo(0,0));}
+      if(name==='lab')await p.waitForSelector('[data-memory-study][data-ready="1"]');
       await shot(p,`${name}-${size}`,true);await p.close();
     }
   }
   const home=await page();await home.goto(origin);await shot(home,'hero');await home.locator('.home-lab').scrollIntoViewIfNeeded();await home.waitForSelector('[data-portal-ready]');await shot(home,'home-lab');await home.close();
   const sound=await page();await sound.goto(origin+'/sound/');await sound.waitForSelector('.player-ready');await shot(sound,'track-stopped',true);await sound.locator('[data-player-play]').first().click();await sound.waitForTimeout(1000);await shot(sound,'track-playing',true);await sound.close();
   const drawer=await page();await drawer.goto(origin+'/drawer/#grain-freeze');await shot(drawer,'drawer-deeplink',true);await drawer.close();
-  const memory=await page();await memory.goto(origin+'/lab/afterimage/');await memory.waitForSelector('[data-afterimage] canvas:not([hidden])');await shot(memory,'afterimage-initial',true);const field=memory.locator('[data-afterimage] canvas'),box=await field.boundingBox();
-  for(let i=0;i<9;i++){await memory.mouse.move(box.x+box.width*(.15+(i%3)*.3),box.y+box.height*(.2+(i%3)*.25));await sleep(190);}await field.focus();await memory.keyboard.press('ArrowRight');await memory.keyboard.press('Enter');await shot(memory,'afterimage-interaction',true);await memory.close();
+  const memory=await page();await memory.goto(origin+'/lab/memory-study/');await memory.waitForSelector('[data-memory-study][data-ready="1"]');await shot(memory,'memory-study-initial',true);await sleep(4000);await shot(memory,'memory-study-later',true);await memory.close();
   // Actual portal handoff, approximate times measured from activation.
   const entry=await page();await entry.goto(origin);const portal=entry.locator('[data-audbhida-portal]');await portal.scrollIntoViewIfNeeded();await entry.waitForSelector('[data-portal-ready]');await shot(entry,'portal');const start=Date.now();await portal.click();
   for(const ms of[150,500,900,1800,10000,60000]){await sleep(Math.max(0,ms-(Date.now()-start)));await shot(entry,`entry-${ms}ms`);}

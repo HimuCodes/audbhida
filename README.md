@@ -28,7 +28,7 @@ players. The live portal carries the same Canvas/garden into Audbhida, whose
 seed-derived fog, membranes, tissue and larger rare blooms follow the existing
 event stream. Music and original writing remain unchanged.
 The current [Memory Study reference note](docs/verification/memory-study-reference.md)
-records the Garden/Dappled light reconstruction, Farayan's grass attribution,
+records the real-time WebGL2/PCSS reconstruction, Farayan's grass attribution,
 fallback print and verification scope. Its visuals remain separate from Audbhida.
 See [source map](docs/SOURCE_MAP.md),
 [content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
@@ -70,6 +70,7 @@ pnpm exec playwright install chromium
 pnpm test:browser
 pnpm test:experience
 pnpm test:ui
+pnpm test:memory
 pnpm test:audio:loading
 pnpm test:audio
 ```
@@ -94,6 +95,11 @@ stems report levels and coverage without imposing a relative mix balance. Checks
 retain absolute silence, peak, finite-render and sustained-playback guards. They
 also save listening previews and a multi-seed growth sheet. CI runs the browser, experience and two audio
 checks, and each temporary server shuts down on completion.
+
+`test:memory` separately checks the actual WebGL depth/light field: geometric
+occlusion, contact-hardening penumbrae, sun projection and wind. The manual
+`pnpm generate:memory-print` helper regenerates Memory Study's no-JS print
+from the current live renderer. Set `BROWSER_PATH` when using an installed browser.
 
 On Windows, `powershell -File scripts/local.ps1 -Action verify` also works with
 the Codex bundled Node runtime if the active nvm shim is unavailable.

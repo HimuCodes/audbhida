@@ -20,6 +20,7 @@ jobs:
       - run: pnpm test:browser
       - run: pnpm test:experience
       - run: pnpm test:ui
+      - run: pnpm test:memory
       - name: Upload verified site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

@@ -13,6 +13,8 @@
     "test:browser:dev": "node scripts/verify-browser.mjs --dev",
     "test:experience": "node scripts/verify-experience.mjs",
     "test:ui": "node scripts/verify-ui-v096.mjs",
+    "test:memory": "node scripts/verify-memory-lighting.mjs",
+    "generate:memory-print": "node scripts/generate-memory-print.mjs",
     "capture:v096": "node scripts/capture-v096.mjs",
     "capture:audbhida": "node scripts/capture-v096.mjs",
     "test:audio": "node scripts/verify-audio.mjs",

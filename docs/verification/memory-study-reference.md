@@ -33,9 +33,9 @@ The branch comparison against `codex/v0.9.6-clarity-depth` has no changes in
 - `public/images/memory-grass.webp` is a 1000×750 optimization, 283,146 bytes.
   SHA-256: `62113f1718194b32b7a83f63269630f2a4d29aae73f7ed277b4ea6c601e12edd`.
 - `public/images/memory-study.webp` is the local renderer's canonical frame at
-  time zero, 1000×746, 235,354 bytes. It is the no-JavaScript/failed-renderer
+  time zero, 1000×746, 218,572 bytes. It is the no-JavaScript/failed-renderer
   fallback. SHA-256:
-  `e6232f2e093d9378011e38218a3ca915e2c6ad2ec07528f940df8311bcfbb5b7`.
+  `e89a6cda6f11a8b5f40076f1b6dc5494ec3756ea1c5f3eb2d2e45beedab419ed`.
 
 The branch does not embed the remote website or copy its page text, navigation,
 React/Three runtime, or branding. The animated canopy is a local WebGL2
@@ -62,7 +62,11 @@ receiver pass draws 18,000 pencil-grass blade instances (6,500 compact), bent
 by wind and sampling the same depth texture at their own heights. The credited
 drawing supplies the material and rough edges; lighting is computed live.
 
-The greener material reduces the yellow cast while preserving warm sunlit gaps.
+The green grass albedo remains fixed. Stronger, warmer direct illumination
+brightens the exposed leaf gaps, while lower, cooler ambient illumination
+deepens the shade. The live depth visibility drives both receiver passes;
+there is no added glow or gradient. Same-time captures at 0, 8.5, 9.2, 10 and
+11 seconds check the stronger highlights and retained bird-shadow passage.
 Birds use a separate 27-triangle body/wing/tail mesh in the same sun depth pass.
 Wing angles and seeded flight paths change the geometry, and PCSS softens their
 shadows according to height. A 36-second window contains at most one short pass,

@@ -109,7 +109,8 @@ float sunlight(){
 vec3 litGrass(float visibility){
  float diffuse=inversesqrt(1.+dot(sunDirection,sunDirection));
  vec3 albedo=vec3(.42,.64,.21);
- vec3 irradiance=vec3(.05,.2,.1)+vec3(.96,.78,.83)*visibility*diffuse;
+ // Cooler ambient shade, with a warmer, stronger direct sun through leaf gaps.
+ vec3 irradiance=vec3(.045,.155,.085)+vec3(1.36,1.04,.93)*visibility*diffuse;
  return sqrt(albedo*irradiance*1.2);
 }
 vec3 printColor(vec3 material){

@@ -72,7 +72,8 @@ L-system builds a three-dimensional canopy, deformed by wind in the vertex
 shader. Each frame renders this geometry into a floating-point sun depth map.
 PCSS blocker search and distance-dependent penumbra filtering compute sunlight
 passing through the leaf gaps onto the ground and moving pencil-grass instances.
-The grass uses a fresh green material with restrained warm highlights. Sparse
+The grass uses a fresh green material with brighter, warm direct sunlight
+through the leaf gaps and cooler ambient shade. Sparse
 bird passes add wing-animated meshes to that same sun depth map: one bird, or
 occasionally a pair, crosses during each seeded 36-second window. Their shadows
 receive the same PCSS filtering as the foliage. Birds share the paused scene

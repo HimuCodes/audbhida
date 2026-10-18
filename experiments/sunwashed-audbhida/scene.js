@@ -63,7 +63,7 @@ void main(){
  float visibility=(1.-near*.88)*(1.-middle*.82)*(1.-far*.70);
  // Cool hemispherical skylight survives in shade. Warm direct sun is occluded
  // by projected leaves, with penumbrae widening for higher canopy planes.
- vec3 ambient=vec3(.10,.23,.32);vec3 sunlight=vec3(2.6,2.35,1.35);
+ vec3 ambient=vec3(.28,.55,.38);vec3 sunlight=vec3(1.65,1.72,1.48);
  vec3 color=albedo*(ambient+sunlight*visibility);
  float veil=exp(-length((p-vec2(.68,.13))*vec2(.8,1.2))*3.5)*.018;
  color=mix(color,vec3(.95,.94,.68),veil);
@@ -71,6 +71,11 @@ void main(){
  color*=.83+.17*vignette;
  color+= (hash(gl_FragCoord.xy)-.5)*.012;
  color=pow(max(color,vec3(0.)),vec3(1./2.2));
+ // Paper-soft exposure: milky highlights and sage shadows, retaining grass detail.
+ float luminance=dot(color,vec3(.2126,.7152,.0722));
+ color=mix(vec3(luminance),color,.68);
+ color=mix(color,vec3(.79,.94,.79),.30);
+ color=mix(color,vec3(.97,.99,.89),smoothstep(.28,.95,visibility)*.30);
  gl_FragColor=vec4(clamp(color,0.,1.),1.);
 }`;
 export function createScene(canvas, fixture, mobile) {

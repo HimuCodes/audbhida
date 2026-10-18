@@ -33,3 +33,5 @@ Set BROWSER_PATH to a local Chromium/Edge executable if required.
 Review images are in review/. Visual approval remains open.
 
 Motion revision: stronger multi-frequency canopy sway and subtle grass movement. Removed the pale foreground silhouette overlay, reduced flower density and highlights, and lowered grain contrast.
+
+Palette revision: neutral whitish sunlight, lifted sage shadows, restrained saturation and milky highlights following Himu's supplied reference. Wind remains unchanged.

@@ -46,18 +46,18 @@ function canopy(seed, size) {
 }
 const vertex=`attribute vec2 position;varying vec2 uv;void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`;
 const fragment=`precision highp float;
-varying vec2 uv;uniform sampler2D ground;uniform sampler2D leaves;uniform float time;uniform vec2 aim;uniform float energy;uniform float aspect;
+varying vec2 uv;uniform sampler2D ground;uniform sampler2D leaves;uniform float time;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 wind(vec2 p,float phase){return vec2(sin(time*.43+p.y*5.+phase),cos(time*.31+p.x*4.+phase))*.007;}
 float occlusion(vec2 p,float radius){if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;float v=0.;for(int i=0;i<16;i++){float a=float(i)*2.39996;vec2 d=vec2(cos(a),sin(a))*sqrt((float(i)+.5)/16.);v+=texture2D(leaves,p+d*radius).a;}return v/16.;}
 void main(){
  vec2 p=vec2(uv.x,1.-uv.y); vec2 q=p;
- float distanceToTouch=length((p-aim)*vec2(aspect,1.));float touch=energy*exp(-distanceToTouch*distanceToTouch*9.);
- q+=wind(p,0.)*.12+vec2(touch*.006,-touch*.003);
+
+ q+=wind(p,0.)*.12;
  vec3 albedo=pow(texture2D(ground,q).rgb,vec3(2.2));
- vec2 sun=vec2(.07+sin(time*.035)*.025,-.10)+ (aim-.5)*energy*.08;
+ vec2 sun=vec2(.07+sin(time*.035)*.025,-.10)+ vec2(0.);
  vec2 canopyUV=p*.85+.075;
- float near=occlusion(canopyUV+sun*.55+wind(p,0.)+vec2(touch*.018,0.),.0045);
+ float near=occlusion(canopyUV+sun*.55+wind(p,0.),.0045);
  float middle=occlusion(canopyUV+sun+wind(p,1.7),.012);
  float far=occlusion(canopyUV+sun*1.65+wind(p,3.2),.026);
  float visibility=(1.-near*.88)*(1.-middle*.82)*(1.-far*.70);
@@ -87,6 +87,6 @@ export function createScene(canvas, fixture, mobile) {
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
  const textures=[];
  for(const [i,source] of [surface(fixture.seed,mobile?1024:1536),canopy(fixture.seed,1024)].entries()) {const texture=gl.createTexture();textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);gl.uniform1i(gl.getUniformLocation(program,i?'leaves':'ground'),i);}
- const uniforms=Object.fromEntries(['time','aim','energy','aspect'].map(name=>[name,gl.getUniformLocation(program,name)]));let frames=0;
- return {draw(state,input,reduced){const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,mobile?1.25:1.5),w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.useProgram(program);gl.uniform1f(uniforms.time,state.at);gl.uniform2f(uniforms.aim,input.x,input.y);gl.uniform1f(uniforms.energy,reduced?0:input.held?.8:input.energy*Math.exp(-Math.max(0,performance.now()-input.stamp)/1700));gl.uniform1f(uniforms.aspect,w/h);gl.drawArrays(gl.TRIANGLES,0,6);canvas.dataset.frames=String(++frames);canvas.dataset.bufferSize=w+'×'+h;},dispose(){textures.forEach(t=>gl.deleteTexture(t));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);}};
+ const uniforms=Object.fromEntries(['time'].map(name=>[name,gl.getUniformLocation(program,name)]));let frames=0;
+ return {draw(state){const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,mobile?1.25:1.5),w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.useProgram(program);gl.uniform1f(uniforms.time,state.at);gl.drawArrays(gl.TRIANGLES,0,6);canvas.dataset.frames=String(++frames);canvas.dataset.bufferSize=w+'×'+h;},dispose(){textures.forEach(t=>gl.deleteTexture(t));gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);}};
 }

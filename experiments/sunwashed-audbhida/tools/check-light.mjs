@@ -13,10 +13,13 @@ try {
  const untouched=await page.locator('canvas').screenshot();
  const box=await page.locator('canvas').boundingBox();
  await page.mouse.move(box.x+box.width*.45,box.y+box.height*.55);await page.mouse.down();
- assert.notDeepEqual(await page.locator('canvas').screenshot(),untouched,'Held input must visibly change the projection');await page.mouse.up();
+ await page.keyboard.press('ArrowLeft');await page.keyboard.press('Enter');await page.keyboard.press('Space');await page.mouse.up();
+ assert.deepEqual(await page.locator('canvas').screenshot(),untouched,'Pointer and keyboard must not affect the passive scene');
+ assert.equal(await page.locator('canvas').getAttribute('tabindex'),null);
+ assert.equal(await page.locator('button,input,select').count(),0);
  assert.equal(await page.locator('canvas').evaluate(c=>c.getContext('webgl').getError()),0);
  await page.locator('canvas').evaluate(c=>c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext());
  await page.waitForFunction(()=>document.querySelector('canvas').hidden);
  assert.equal(await page.locator('.poster').isVisible(),true);
- console.log('PASS: changing shadows, visible held response, no GL errors, context-loss poster fallback, offline.');
+ console.log('PASS: changing shadows, no pointer or keyboard response, no GL errors, context-loss poster fallback, offline.');
 } finally {await browser.close();}

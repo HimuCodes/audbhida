@@ -38,6 +38,7 @@ try {
   await context.addInitScript(() => { window['__audioContexts'] = 0; const Original = window.AudioContext; window.AudioContext = class extends Original { constructor(...args) { super(...args); window['__audioContexts']++; } }; });
   const page = await context.newPage(); page.on('pageerror', error => results.errors.push(error.message));
   await page.goto(origin + path); await page.waitForFunction(() => window.sunwashedStudy);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   for (const seed of seeds) {
     await page.evaluate(seed => { window.sunwashedStudy.setSeed(seed); window.sunwashedStudy.pause(); }, seed);
     for (const at of [10, 30, 60]) {
@@ -50,22 +51,16 @@ try {
   }
   await page.evaluate(() => { window.sunwashedStudy.setSeed('08E6'); window.sunwashedStudy.seek(30); window.sunwashedStudy.pause(); });
   const repeat = await page.locator('canvas').screenshot(); assert.equal(createHash('sha256').update(repeat).digest('hex'), results.scenes.find(s => s.seed === '08E6' && s.at === 30).sha256);
-  results.checks.sameBrowserRepeat = true;
-  const canvas = page.locator('canvas'); await canvas.focus(); await canvas.press('ArrowLeft'); await canvas.press('Enter');
-  assert.ok((await page.evaluate(() => window.sunwashedStudy.state.input.sequence)) >= 2); results.checks.keyboard = true;
-  await canvas.press('Space'); assert.equal(await page.evaluate(() => window.sunwashedStudy.state.playing), true);
+  await page.evaluate(() => window.sunwashedStudy.seek(30));
+  assert.deepEqual(await page.locator('canvas').screenshot(), repeat);
+  results.checks.samePausedSceneRepeat = true;
+  await page.evaluate(() => window.sunwashedStudy.play());
   await page.waitForTimeout(5000); results.profile = await page.evaluate(() => window.sunwashedStudy.metrics());
   await page.evaluate(() => window.sunwashedStudy.pause());
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => { window.sunwashedStudy.seek(60); window.sunwashedStudy.pause(); });
   await page.screenshot({ path: fileURLToPath(new URL('mobile.png', review)), fullPage: true });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); results.checks.mobileOverflow = false;
-  // Real touch via an emulated context, rather than synthetic pointer capture.
-  const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await touchContext.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-  const touchPage = await touchContext.newPage(); await touchPage.goto(origin + path); await touchPage.waitForFunction(() => window.sunwashedStudy);
-  await touchPage.locator('canvas').tap({ position: { x: 120, y: 200 } });
-  assert.ok(await touchPage.evaluate(() => window.sunwashedStudy.state.input.sequence > 0)); results.checks.touch = true; await touchContext.close();
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload(); await page.waitForFunction(() => window.sunwashedStudy);
   const before = await page.evaluate(() => window.sunwashedStudy.state.frames); await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => window.sunwashedStudy.state.frames), before); results.checks.reducedMotionIdle = true;

@@ -4,81 +4,79 @@
     {
       "seed": "08E6",
       "at": 10,
-      "nodes": 163,
+      "nodes": 0,
       "flowers": 0,
-      "events": 17,
-      "sha256": "789e125eaecfd946d60c0dcb2b0b5268f6550a6fdae7698415911706a27710d4"
+      "events": 0,
+      "sha256": "a202dbd4aaea103660d89ca7bafff17c583972e00dd75cb77777d7b3a98bb7dc"
     },
     {
       "seed": "08E6",
       "at": 30,
-      "nodes": 259,
+      "nodes": 0,
       "flowers": 0,
-      "events": 51,
-      "sha256": "e11a642691bc271fe193f24159dab3a0542257ecc0af4db2620300483819ce96"
+      "events": 0,
+      "sha256": "6234e5c614e8016eec9b70cd104f220e708bd709fbe22f50a8f1f6b4e17952f0"
     },
     {
       "seed": "08E6",
       "at": 60,
-      "nodes": 384,
-      "flowers": 1,
-      "events": 99,
-      "sha256": "164b8dd7b62e8ff8e72780737269e6fe0dba714e06fb9452d5e63cba5ad694ba"
+      "nodes": 0,
+      "flowers": 0,
+      "events": 0,
+      "sha256": "d8742fbbbdda432711fd5a197ca0c3a2635cf065ad0cd408373bac21067c0634"
     },
     {
       "seed": "10DC",
       "at": 10,
-      "nodes": 168,
+      "nodes": 0,
       "flowers": 0,
-      "events": 16,
-      "sha256": "7f6a037fd8a472a92c7f0b27de4a6ae907feecd86b9d760a936240a54e3e8959"
+      "events": 0,
+      "sha256": "a5d2a1f78755010e363a7281c8e2a48bbb0648fd0d355917bc235a968b7efe9c"
     },
     {
       "seed": "10DC",
       "at": 30,
-      "nodes": 279,
+      "nodes": 0,
       "flowers": 0,
-      "events": 50,
-      "sha256": "d1f9225dfcbac761ca353e37ba78149870afbe605a30ca0a1c67a15c846ba9db"
+      "events": 0,
+      "sha256": "4995988e419ac7bf6b3604e7ddcfbb2c5a2d9e2c5687910ffdac2ec3664ff3c0"
     },
     {
       "seed": "10DC",
       "at": 60,
-      "nodes": 406,
-      "flowers": 1,
-      "events": 99,
-      "sha256": "fbf23a14e3814edc9bde7c09398820d550740643fe2007f1595c66799aee9a20"
+      "nodes": 0,
+      "flowers": 0,
+      "events": 0,
+      "sha256": "b8f54125eb5835cea4b1f2ea3180f8b1fc0ccf37746f1f349819568184fcb247"
     },
     {
       "seed": "202F",
       "at": 10,
-      "nodes": 146,
+      "nodes": 0,
       "flowers": 0,
-      "events": 15,
-      "sha256": "551afcace58f75cff5a26ea68abd26611861f5cc08ea819b7d412a55c0995c0c"
+      "events": 0,
+      "sha256": "2f99844e3b21fcc0a843bd16af8af34f13a9861b0a62ddb953148bb0b7668282"
     },
     {
       "seed": "202F",
       "at": 30,
-      "nodes": 238,
+      "nodes": 0,
       "flowers": 0,
-      "events": 47,
-      "sha256": "cc8d50a52258e48514fa5d60a4702cd22189e7304d7e697d3c4a4fac29b6656e"
+      "events": 0,
+      "sha256": "0708f28f4b1d7d2baa5e95038e0fc33b6e43e6fba066aba8d50c27adcdc309c1"
     },
     {
       "seed": "202F",
       "at": 60,
-      "nodes": 340,
-      "flowers": 1,
-      "events": 94,
-      "sha256": "60b54283741d608656d5d1f0597c59974c17f9493116e745458f280867a67d9a"
+      "nodes": 0,
+      "flowers": 0,
+      "events": 0,
+      "sha256": "b2376446b4bc0547161eaf6a44767f01f7d5f3f4c1a73a65426a55f6d3793e3c"
     }
   ],
   "checks": {
-    "sameBrowserRepeat": true,
-    "keyboard": true,
+    "samePausedSceneRepeat": true,
     "mobileOverflow": false,
-    "touch": true,
     "reducedMotionIdle": true,
     "silent": true,
     "externalRequests": [],
@@ -87,20 +85,7 @@
   },
   "errors": [],
   "profile": {
-    "drawMs": {
-      "samples": 156,
-      "median": 0.19999999552965164,
-      "p95": 0.3999999985098839,
-      "max": 2.2999999970197678
-    },
-    "paintIntervalsMs": {
-      "samples": 147,
-      "median": 33.30000000000291,
-      "p95": 34.5,
-      "max": 83.29999999999927
-    },
-    "frames": 156,
-    "buffers": "1308×807",
-    "heap": 6158509
+    "frames": 183,
+    "buffers": "820×513"
   }
 }

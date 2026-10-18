@@ -7,7 +7,7 @@
       "nodes": 163,
       "flowers": 0,
       "events": 17,
-      "sha256": "3e215d9b481db8e898448b79543f9a292150fc185640bf2bc27e739f453fff69"
+      "sha256": "789e125eaecfd946d60c0dcb2b0b5268f6550a6fdae7698415911706a27710d4"
     },
     {
       "seed": "08E6",
@@ -15,7 +15,7 @@
       "nodes": 259,
       "flowers": 0,
       "events": 51,
-      "sha256": "bea79ef90f2ee9d688ca542779aae6d2cf5739dea32fdf1c490755fe2e852491"
+      "sha256": "e11a642691bc271fe193f24159dab3a0542257ecc0af4db2620300483819ce96"
     },
     {
       "seed": "08E6",
@@ -23,7 +23,7 @@
       "nodes": 384,
       "flowers": 1,
       "events": 99,
-      "sha256": "2cd8985a0cf9b4cf011143966e998370ecc469bf8e8fdf87b62c97e7cf3c2e26"
+      "sha256": "164b8dd7b62e8ff8e72780737269e6fe0dba714e06fb9452d5e63cba5ad694ba"
     },
     {
       "seed": "10DC",
@@ -31,7 +31,7 @@
       "nodes": 168,
       "flowers": 0,
       "events": 16,
-      "sha256": "30d9e5ba001475bdcc61b18a9561435089a852a0f9c0172732cf5a46d0eb578a"
+      "sha256": "7f6a037fd8a472a92c7f0b27de4a6ae907feecd86b9d760a936240a54e3e8959"
     },
     {
       "seed": "10DC",
@@ -39,7 +39,7 @@
       "nodes": 279,
       "flowers": 0,
       "events": 50,
-      "sha256": "a905fbe698983c21e5153f8465150b27a53a0376662ed3a63cca1fcecab38fbf"
+      "sha256": "d1f9225dfcbac761ca353e37ba78149870afbe605a30ca0a1c67a15c846ba9db"
     },
     {
       "seed": "10DC",
@@ -47,7 +47,7 @@
       "nodes": 406,
       "flowers": 1,
       "events": 99,
-      "sha256": "d231ec076d6f5767af2e174e2ccf81ca9c10d50eb1e0e752bd52f24000683881"
+      "sha256": "fbf23a14e3814edc9bde7c09398820d550740643fe2007f1595c66799aee9a20"
     },
     {
       "seed": "202F",
@@ -55,7 +55,7 @@
       "nodes": 146,
       "flowers": 0,
       "events": 15,
-      "sha256": "882726ee7a0ca561042a0247903ca7ad7680a4772ae926950b66a15f4bdc452a"
+      "sha256": "551afcace58f75cff5a26ea68abd26611861f5cc08ea819b7d412a55c0995c0c"
     },
     {
       "seed": "202F",
@@ -63,7 +63,7 @@
       "nodes": 238,
       "flowers": 0,
       "events": 47,
-      "sha256": "96514e6228e4a2615ee50cc2796e7bbe79660b5545c095c1c8ab7c26c6a994ff"
+      "sha256": "cc8d50a52258e48514fa5d60a4702cd22189e7304d7e697d3c4a4fac29b6656e"
     },
     {
       "seed": "202F",
@@ -71,7 +71,7 @@
       "nodes": 340,
       "flowers": 1,
       "events": 94,
-      "sha256": "7b4d4a6b91cd4213de78edb2ba637d91e4eb9cbd797a1f0b89c9915ce82cf48c"
+      "sha256": "60b54283741d608656d5d1f0597c59974c17f9493116e745458f280867a67d9a"
     }
   ],
   "checks": {
@@ -88,19 +88,19 @@
   "errors": [],
   "profile": {
     "drawMs": {
-      "samples": 159,
-      "median": 0.5,
-      "p95": 0.8000000044703484,
-      "max": 2.600000001490116
+      "samples": 156,
+      "median": 0.19999999552965164,
+      "p95": 0.3999999985098839,
+      "max": 2.2999999970197678
     },
     "paintIntervalsMs": {
-      "samples": 150,
+      "samples": 147,
       "median": 33.30000000000291,
-      "p95": 33.400000000001455,
-      "max": 34
+      "p95": 34.5,
+      "max": 83.29999999999927
     },
-    "frames": 159,
-    "buffers": "1280×800",
-    "heap": 3295884
+    "frames": 156,
+    "buffers": "1308×807",
+    "heap": 6158509
   }
 }

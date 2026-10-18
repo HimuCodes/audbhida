@@ -9,15 +9,15 @@ let fixtures, fixture, scene, input, at = 0, playing = true, raf = 0, timer = 0,
 let mobile = field.clientWidth < 650, frames = 0, draws = [], intervals = [], lastInterval = 0;
 const duration = 90;
 
-function readout(state) {
+function readout() {
   slider.value = String(at); ageValue.value = `${Math.floor(at)}s`;
   play.textContent = playing ? 'Pause' : 'Play'; play.setAttribute('aria-pressed', String(!playing));
-  document.querySelector('#state').textContent = `${fixture.seed} · ${at.toFixed(1)} seconds · ${state.events} score events · ${state.nodes.length} original nodes · ${state.flowers.length} mature blooms${reduced.matches ? ' · reduced motion' : ''}`;
+  document.querySelector('#state').textContent = `${fixture.seed} · ${at.toFixed(1)} seconds · three canopy depths · soft projected shadows${reduced.matches ? ' · reduced motion' : ''}`;
 }
 function render() {
   if (!scene || document.hidden) return;
   const state = sample(fixture, at), started = performance.now(); scene.draw(state, input.aim, reduced.matches);
-  draws.push(performance.now() - started); if (draws.length > 600) draws.shift(); frames++; readout(state);
+  draws.push(performance.now() - started); if (draws.length > 600) draws.shift(); frames++; readout();
 }
 function stop() { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; last = 0; lastInterval = 0; }
 function nextDiscrete() {
@@ -50,7 +50,7 @@ function setSeed(seed) {
   stop(); fixture = fixtures.scenes.find(item => item.seed === seed) || fixtures.scenes[0]; select.value = fixture.seed;
   at = reduced.matches ? 60 : 0; playing = !reduced.matches; draws = []; intervals = []; frames = 0;
   Object.assign(input.aim, { energy: 0, held: false, active: false, stamp: -Infinity });
-  scene = createScene(canvas, fixture, mobile);
+  scene?.dispose(); scene = createScene(canvas, fixture, mobile);
   const url = new URL(location.href); url.searchParams.set('seed', fixture.seed); history.replaceState(null, '', url);
   render(); start();
 }
@@ -58,6 +58,7 @@ function setSeed(seed) {
 try {
   const response = await fetch(new URL('./fixtures.json', import.meta.url)); if (!response.ok) throw new Error('The local replay fixture could not be loaded.');
   fixtures = await response.json();
+  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); stop(); playing = false; canvas.hidden = true; field.classList.remove('enhanced'); document.querySelector('.controls').hidden = true; document.querySelector('#notice').textContent = 'Graphics paused. Reload to resume; the local still is shown.'; });
   canvas.hidden = false; field.classList.add('enhanced'); document.querySelector('.controls').hidden = false;
   input = bindInput(canvas, redraw, toggle);
   setSeed(new URL(location.href).searchParams.get('seed') || '08E6');
@@ -68,7 +69,7 @@ try {
   reduced.addEventListener('change', () => { stop(); if (reduced.matches) playing = false; render(); start(); });
   const resize = new ResizeObserver(() => {
     const next = field.clientWidth < 650;
-    if (next !== mobile) { mobile = next; scene = createScene(canvas, fixture, mobile); }
+    if (next !== mobile) { mobile = next; scene?.dispose(); scene = createScene(canvas, fixture, mobile); }
     render();
   }); resize.observe(field);
   window.addEventListener('pagehide', () => { stop(); input.dispose(); resize.disconnect(); }, { once: true });

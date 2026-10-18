@@ -1,131 +1,143 @@
-# Memory Study / Garden reference
+# Memory Study / Garden reconstruction
 
 18 October 2026. Work on `codex/sunwashed-memory-study`.
 
-Himu asked to replace the light-gradient treatment with the supplied
-[Garden](https://farayan.me/garden) reference, keeping this in the memory slot
-that previously held Afterimage. Audbhida stays on the latest v0.9.6 visuals.
-The branch comparison against `codex/v0.9.6-clarity-depth` has no changes in
-`src/lib/signal/`, `src/components/signal/`, or `src/pages/signal/`.
+Himu requested a faithful local recreation of Fara Yan's Garden, with the
+hand-drawn finish, 20% lower saturation, and the previously requested sparse
+bird shadows. This replaces the rejected smooth-surface experiment. The work
+stays in the former Afterimage slot; Audbhida stays on the latest v0.9.6 visuals.
 
-## Reference and attribution
+## Reference, source and attribution
 
-- [Garden](https://farayan.me/garden), Farayan, February 2026. The supplied
-  screenshots establish pencil grass, green canopy shadows, pale sunlit gaps,
-  and uneven drawn edges. Garden names
-  [Dappled light](https://farayan.me/dappled) as its source experiment.
-- [Dappled light](https://farayan.me/dappled), Farayan, November 2024. Its
-  development note describes Lindenmayer foliage and Drei's PCSS soft shadows.
-  Live browser inspection confirms both references render with WebGL2. The
-  delivered Garden scene configures a 2048² directional shadow map and
-  SoftShadows with focus 0, 30 samples and size 15.
-- [Drei SoftShadows](https://drei.docs.pmnd.rs/shaders/soft-shadows) documents
-  PCSS shader injection and source-size/depth-focus controls. NVIDIA's
+- [Garden](https://farayan.me/garden), Fara Yan, February 2026: live foliage
+  lighting, post-processing colour grades, pencil grass and paper edges.
+- [Dappled light](https://farayan.me/dappled), Fara Yan, November 2024: Lindenmayer
+  foliage and percentage-closer soft shadows. Garden names it as its source.
+- The public study names **Fara Yan** and links her home, Garden and Dappled
+  light. The drawing and leaf silhouettes are explicitly attributed to her.
+  The work is presented as a local adaptation, not Himu's original artwork.
+- The reference's delivered scene parameters and procedural branch, leaf and
+  perceptual-grading behavior informed this local TypeScript/GLSL port. No
+  React, Three, Next runtime, remote iframe, page navigation or artist's prose
+  is embedded. Its source scene uses three distinct plant configurations,
+  a 2048-square directional shadow map and Drei SoftShadows focus 0, samples
+  30, size 15. The local PCSS uses an angular source radius in its own units;
+  the numerical source size is not interchangeable with Drei's `size`.
+- [Drei SoftShadows](https://drei.docs.pmnd.rs/shaders/soft-shadows) documents the
+  source-size/sample/depth-focus controls. NVIDIA's
   [PCSS whitepaper](https://developer.download.nvidia.com/whitepapers/2008/PCSS_Integration.pdf)
-  describes blocker search, penumbra estimation and filtering. The local
-  renderer implements these operations for parallel sunlight in its own GLSL.
-- The grass drawing is **Farayan's material**, reused following Himu's explicit
-  request to copy the reference. The public study credits the artist and links
-  both works. It is not represented as Himu's original drawing.
-- Texture source: `https://farayan.me/_next/static/media/grass.56271692.webp`.
-  The original 4000×3000 WebP was already held in the ignored reference captures.
-  SHA-256: `f5ac770e8bc188ac46009e333ef70ee1f5891593ab47af52d5af53976f29ec67`.
-- `public/images/memory-grass.webp` is a 1000×750 optimization, 283,146 bytes.
-  SHA-256: `62113f1718194b32b7a83f63269630f2a4d29aae73f7ed277b4ea6c601e12edd`.
-- `public/images/memory-study.webp` is the local renderer's canonical frame at
-  time zero, 1000×746, 218,572 bytes. It is the no-JavaScript/failed-renderer
-  fallback. SHA-256:
-  `e89a6cda6f11a8b5f40076f1b6dc5494ec3756ea1c5f3eb2d2e45beedab419ed`.
+  explains blocker search, separation-dependent penumbrae and disk filtering.
 
-The branch does not embed the remote website or copy its page text, navigation,
-React/Three runtime, or branding. The animated canopy is a local WebGL2
-reconstruction, not a claim of identical foliage topology or pixel output.
+Assets, requested for reuse by Himu:
 
-## Implementation
+| Local file | Source | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `public/images/memory-grass.webp` | `https://farayan.me/_next/static/media/grass.56271692.webp`, optimized to 1000×750 | 283146 | `62113f1718194b32b7a83f63269630f2a4d29aae73f7ed277b4ea6c601e12edd` |
+| `public/images/memory-leaf.png` | `https://farayan.me/garden/leaves/leaf.png` | 1401 | `acff2ba020b2e6400718e0c98b35d3591ddc90f4ce0a607646ab82a5a10d5a85` |
+| `public/images/memory-leaves.png` | `https://farayan.me/garden/leaves/leaves2.png` | 108543 | `0720f1c3f03720b0ce916674d4e01da52f9882ce0a3e30af1b09632ad183d193` |
+| `public/images/memory-study.webp` | This renderer's canonical time-zero frame, 1000×746 | 235516 | `40d277e8125c791f5f985bf022c7fe265500e41b693a169bdfe009b43ea9a6a0` |
 
-The study stays at `/lab/memory-study/`, with linked previews in Home and Lab.
-The two Lab positions remain Audbhida first and Memory Study second. The
-old mobile `.specimen-afterimage` selector now names `.specimen-memory`.
+The original 4000×3000 grass drawing remains in ignored reference captures:
+SHA-256 `f5ac770e8bc188ac46009e333ef70ee1f5891593ab47af52d5af53976f29ec67`.
 
-The earlier Canvas2D moving-composite implementation did not meet the requested
-lighting mechanism. The current runtime uses a bracketed, parallel-rewritten
-L-system and a 3D turtle to generate seven plants: 1,385 curved leaf meshes and
-273 connected stem segments. Shared junctions receive identical vertex wind
-deformation. Only their live geometry enters the sun's depth pass.
+## Scene and rendering stages
 
-Each frame writes a 32-bit floating-point depth texture, 2048² on desktop and
-1024² for compact views. The receiver shader searches blockers, estimates
-penumbra width from leaf/receiver separation and solar angular radius, and
-filters over a disk. Sharp near-leaf shadows and wider distant shadows emerge
-from their depths. Pinhole light passes through the actual gaps. A second
-receiver pass draws 18,000 pencil-grass blade instances (6,500 compact), bent
-by wind and sampling the same depth texture at their own heights. The credited
-drawing supplies the material and rough edges; lighting is computed live.
+`scene.ts` records the reference camera eye `[1.03,34.83,1.51]`, target
+`[2.31,2.46,.87]`, vertical FOV 23 degrees and sun `[-5,42,-42]`. World
+coordinates are scaled uniformly by .14. Receiver positions come from camera
+rays intersecting the ground, preserving the reference's view orientation.
+The ground intersection is evaluated per fragment: linearly interpolating
+three perspective-ray intersections shifts the ground away from the actual
+camera projection and misregisters it with blade receivers. The aperture's
+point-source footprint locks down this alignment in the GPU suite.
 
-The green grass albedo remains fixed. Stronger, warmer direct illumination
-brightens the exposed leaf gaps, while lower, cooler ambient illumination
-deepens the shade. The live depth visibility drives both receiver passes;
-there is no added glow or gradient. Same-time captures at 0, 8.5, 9.2, 10 and
-11 seconds check the stronger highlights and retained bird-shadow passage.
-Birds use a separate 27-triangle body/wing/tail mesh in the same sun depth pass.
-Wing angles and seeded flight paths change the geometry, and PCSS softens their
-shadows according to height. A 36-second window contains at most one short pass,
-occasionally a pair staggered by .65 seconds. The first pass starts at scene
-time 6 seconds; subsequent starts are seed-addressed. Offscreen, hidden-tab and
-reduced-motion behavior comes from the same scene clock. Time zero has no bird.
+Three bounded parametric L-system productions generate curved connected stems,
+golden-angle child branches, curved twigs, whorled/alternating leaves, tropism
+and light-facing leaf adjustments. They follow the reference's fine, middle
+and broad foliage configurations. The canonical seed generates 1,576 leaf
+cards and 399 branch/twig stems: 43,280 triangles, 5,193,600 vertex bytes.
+Each vertex includes silhouette UVs and a mask selector. The depth pass
+samples the two original masks and discards transparent openings; stems are
+solid. Continuous position-based wind preserves shared junctions.
 
-The final buffer is capped at 1000×746, or 720 wide on narrow screens and 560
-in previews. Caps are 30/24/18 fps respectively. The lazy bundle is about 15 kB
-before gzip, 6.3 kB compressed; no React/Three dependency is added. Only the
-tiny PRNG module is shared with Signal. Its runtime/audio modules are not
-requested by the study. There is no new sound system or interactive control.
+Each frame runs these separate stages:
 
-Reduced motion holds the canonical frame. Offscreen, hidden-tab and immersive
-Audbhida states suspend the animation loop. Page restoration can resume the
-same drawing. The canvas takes neither focus nor pointer/touch input. A
-semantic image label and short caption describe the artwork.
-Context loss reveals the print; restoration rebuilds GPU resources. Navigation
-disposes programs, textures, framebuffers and buffers. A bfcache visit retains
-its scene and resumes when visible.
+1. Wind-deformed foliage and passing birds write a 32-bit floating-point sun
+   depth texture, 2048×2048 on desktop and 1024×1024 for compact views.
+2. PCSS blocker search and penumbra filtering compute the receiver's direct
+   visibility, using caster/receiver separation and a finite solar disk.
+   The ground and 18,000 grass instances (6,500 compact) share that depth map.
+3. Linear receiver colour is stored in a separate render target. Two small
+   quarter-resolution Gaussian passes provide regional luminance for grading.
+   These blurred values guide colour strength, not shadow-edge geometry.
+4. The reference's shadow/midtone/highlight tint stops (`#272757`, `#FF2828`,
+   `#FF2828`), strengths `[.4,.3,3]`, balance .6 and overall strength .2 are
+   blended perceptually in OKLab, with luminance matching. The final pass
+   screen-composites the actual pencil drawing, caps the paper colour and
+   applies the requested .8 saturation once, preserving display luma.
 
-`pnpm generate:memory-print` captures the real renderer synchronously at time
-zero to regenerate the fallback. It needs the Playwright browser, or
-`BROWSER_PATH` pointing to the local browser executable. It is a manual helper.
+The source's layout varies on reload. The local seed fixes a reproducible
+layout and scene clock; this is not a pixel-identity claim for an arbitrary
+source frame. The final image and the light-only view are assessed separately.
+Global contrast and coverage measurements remain diagnostics, not artistic
+pass/fail thresholds.
+
+Birds remain separate 27-triangle wing-animated depth casters. Their seeded
+36-second windows allow one short pass, occasionally a staggered pair. The
+first starts at scene time 6 seconds; time zero is bird-free. They share the
+same paused clock and PCSS as the foliage. No butterfly feature was added.
+
+## Integration and lifecycle
+
+The route remains `/lab/memory-study/`, with Home and Lab previews. The artwork
+is passive, silent, unfocusable and does not consume pointer/touch input.
+It loads no Signal or audio runtime; only the tiny seeded PRNG is shared.
+The existing renderer/controller interface and public layout are retained.
+Inspection modes and the aperture fixture are available to verification scripts
+only; they add no public UI.
+
+The final buffer stays capped at 1000×746, 720 wide on narrow screens and 560
+in previews. Caps remain 30/24/18 fps respectively. Reduced motion holds time
+zero. Hidden/offscreen/immersive Audbhida states stop rendering. Context loss
+reveals the print; restoration rebuilds resources. Navigation disposes all GPU
+objects; bfcache restoration retains and resumes the scene. Resize reallocates
+colour targets only when their dimensions change.
+The lazy runtime is 22.05 kB before gzip, 9.04 kB compressed. A five-second
+headless Edge/AMD Radeon sample recorded 151 desktop and 120 narrow renders,
+matching the 30/24 fps caps. Render-interval p95 was 33.9/50.3 ms and CPU
+command issue p95 .3 ms. This is not a physical-phone performance claim.
+
+`node scripts/generate-memory-print.mjs` regenerates the no-JS/unavailable-WebGL
+fallback synchronously from the real renderer, using the configured browser.
 
 ## Verification
 
-`node scripts/verify.mjs` passes Astro check with no diagnostics, all 62 unit
-tests, the production build, content/source checks and 530 local link/asset
-checks across 31 pages. Musical event fingerprints remain unchanged.
+The GPU suite checks hard/soft occlusion, depth-dependent penumbrae, held light,
+wind, sun projection and real bird depth occlusion. With the canonical scene
+at 640×478, the hard source has zero intermediate pixels. Raising the canopy
+from .4 to 1.3 increases intermediate pixels from 29,511 to 39,499. Held wind
+changes zero pixels; wind changes 19,763, sun projection 54,517, and the bird
+4,028. WebGL reports no errors.
 
-`node scripts/verify-ui-v096.mjs` passes, checking Memory Study at all eight widths,
-WebGL2/PCSS availability, ordinary animation, no Signal/audio download, hidden-tab
-and Audbhida suspension, reduced-motion frame stability, the actual no-JS print,
-failed-texture/unavailable-WebGL fallback, context loss/restoration and normal touch scrolling.
-Screenshots are retained under ignored `.verification/v096/` and
-`.verification/memory-webgl/`.
+A small-aperture fixture uses actual opaque panels with a physical opening.
+At the same source radius, increasing its height from .5 to 2 grows the
+projected-light RMS radius from 4.15 to 13.85 pixels, with lit area growing
+from 171 to 937 pixels. Peak visibility falls from .471 to .063; integrated
+visibility stays approximately 30 pixel units. The point-source footprint
+has RMS radius 2.37 pixels, centred on the expected camera projection.
+This verifies a projected
+finite-source light patch, not a painted circle or global blur.
 
-`pnpm test:memory` verifies the GPU light field independently of the artwork
-texture. At 640×478, a zero-radius sun yields zero intermediate shadow pixels.
-With the same canopy and sun direction, increasing height scale from .4 to 1.3
-increases intermediate penumbra pixels from 86,790 to 160,807. Held wind
-produces identical light fields at time 0 and time 4; enabled wind changes
-112,617 pixels. Moving the sun changes 136,835 pixels. The WebGL error is zero.
-Enabling the passing bird at the same time/lighting changes 4,000 light-field
-pixels, verifying its real depth occlusion independently of the grass texture.
-The diagnostics are in `.verification/memory-webgl/lighting.json` with light-only
-images. This test is included in CI alongside the production UI checks.
+Fixed-time final captures cover 0, 4 and 9.2 seconds at desktop 1000×746 and
+compact 519×387, separately retaining graded light and finished pencil views.
+Both renderers and actual desktop/mobile pages reported no GL/page errors.
+The page captures show the visible Fara Yan attribution. Artifacts and GPU
+reports are in ignored `.verification/memory-webgl/`.
 
-The local browser is headless Microsoft Edge on Windows. Visual reconstruction
-is for Himu's review; it is not pixel-identical to Farayan's running scene.
-No publication, merge, or infrastructure change is part of this unit.
-
-The tested WebGL device is ANGLE/D3D11 on AMD Radeon integrated graphics. A
-five-second local sample recorded 150 desktop renders at 1000×746 and 120 narrow
-renders at 519×387, matching the 30/24 fps caps. Render-interval p95 was 34.3/50.1
-ms respectively; CPU command issue p95 was .2 ms. This is a brief desktop
-headless sample, not a physical-phone or cross-browser performance claim.
-
-`node scripts/verify-experience.mjs` passes desktop, mobile and reduced-motion
-entry/return, same Canvas/garden, trusted audio, history and no-JS identity.
-No audio engine changes were needed.
+`node scripts/verify.mjs` passes Astro check with no errors, warnings or hints,
+all 63 unit tests, the production build, preserved-writing/source checks, and
+530 local links/assets across 31 pages. Musical fingerprints are unchanged.
+The production UI suite covers eight widths, live/held motion, no Signal/audio
+download, no-JS and failed-texture/unavailable-WebGL fallback, GPU context
+loss/restoration, immersive suspension and normal touch scrolling.
+No publication, merge or infrastructure change belongs to this unit.

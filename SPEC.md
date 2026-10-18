@@ -67,13 +67,20 @@ the Memory Study. `/lab/rhythm/` remains as a quiet earlier study. The Memory
 Study (route `/lab/memory-study/`, replacing the earlier photographic
 Afterimage) is a passive WebGL2 light study, closely following Farayan's
 [Garden](https://farayan.me/garden) and [Dappled light](https://farayan.me/dappled).
-Farayan's hand-drawn grass texture is credited on the study page. A bracketed
-L-system builds a three-dimensional canopy, deformed by wind in the vertex
-shader. Each frame renders this geometry into a floating-point sun depth map.
+Fara Yan's hand-drawn grass and two leaf silhouettes are credited on the study
+page, with links to her original works. Three bounded parametric L-system
+productions follow the reference's fine, middle and broad foliage groups,
+camera and sunlight orientation. Curved connected branches carry alternating
+or whorled leaves, with their silhouette openings discarded in the depth pass.
+Wind deforms this geometry into a floating-point sun depth map each frame.
 PCSS blocker search and distance-dependent penumbra filtering compute sunlight
 passing through the leaf gaps onto the ground and moving pencil-grass instances.
-The grass uses a fresh green material with brighter, warm direct sunlight
-through the leaf gaps and cooler ambient shade. Sparse
+The receiver light field is rendered separately from the finish. Two small
+luminance-blur passes feed the region-aware shadow/midtone/highlight grade;
+they do not blur the light field itself. The final pass screen-composites the
+actual pencil grass, caps it to warm paper and reduces chroma to 80% once,
+preserving luminance. The canonical view contains recognizable near-leaf
+silhouettes, soft distant shade and broken pools of sunlight. Sparse
 bird passes add wing-animated meshes to that same sun depth map: one bird, or
 occasionally a pair, crosses during each seeded 36-second window. Their shadows
 receive the same PCSS filtering as the foliage. Birds share the paused scene

@@ -1,22 +1,31 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createCanopy,createGrass,expandPlant,FIELD,penumbraRadius} from '../src/lib/memory/foliage.ts';
+import {createCanopy,createGrass,CANOPY_STRIDE,FIELD,penumbraRadius} from '../src/lib/memory/foliage.ts';
+import {CAMERA,FORWARD,RIGHT,UP,dot,PLANTS} from '../src/lib/memory/scene.ts';
 import {birdsAt,createBird} from '../src/lib/memory/birds.ts';
 
-test('the bracketed L-system produces a reproducible bounded 3D canopy',()=>{
-  const word=expandPlant();let depth=0;
-  for(const symbol of word){if(symbol==='[')depth++;if(symbol===']')depth--;assert.ok(depth>=0);}
-  assert.equal(depth,0);assert.throws(()=>expandPlant(7),/bounded/);
+test('the three parametric plant productions produce a reproducible bounded 3D canopy',()=>{
   const first=createCanopy();assert.deepEqual(first,createCanopy());assert.notDeepEqual(first.vertices,createCanopy('other-memory').vertices);
-  assert.ok(first.leaves>900&&first.leaves<2000);assert.equal(first.plants,7);
-  assert.ok(first.vertices.byteLength<2*1024*1024);assert.equal(first.vertices.length%21,0);
+  assert.ok(first.leaves>500&&first.leaves<2500);assert.equal(first.plants,3);
+  assert.ok(first.vertices.byteLength<6*1024*1024);assert.equal(first.vertices.length%(CANOPY_STRIDE*3),0);
   const heights=[];
-  for(let i=0;i<first.vertices.length;i+=7){
-    assert.ok([...first.vertices.subarray(i,i+7)].every(Number.isFinite));
-    const y=first.vertices[i+1];assert.ok(y>.02&&y<FIELD.canopyTop);heights.push(y);
+  const masks=new Set();
+  for(let i=0;i<first.vertices.length;i+=CANOPY_STRIDE){
+    assert.ok([...first.vertices.subarray(i,i+CANOPY_STRIDE)].every(Number.isFinite));
+    const y=first.vertices[i+1];assert.ok(y>-.2&&y<FIELD.canopyTop);heights.push(y);
     assert.ok(first.vertices[i+3]>=0&&first.vertices[i+3]<=1);
+    masks.add(first.vertices[i+9]);assert.ok(first.vertices[i+7]>=0&&first.vertices[i+7]<=1);assert.ok(first.vertices[i+8]>=0&&first.vertices[i+8]<=1);
   }
-  assert.ok(Math.max(...heights)-Math.min(...heights)>1,'casters occupy different distances above the receiver');
+  const bounds=heights.reduce(([low,high],height)=>[Math.min(low,height),Math.max(high,height)],[Infinity,-Infinity]);
+  assert.ok(bounds[1]-bounds[0]>1,'casters occupy different distances above the receiver');
+  assert.deepEqual(masks,new Set([0,1,2]),'stems and both leaf silhouette types enter the depth pass');
+  assert.ok(PLANTS.every(plant=>plant.maxLevel<=3),'branch generations remain bounded');
+});
+
+test('the reference camera basis remains orthonormal and looks down at the receiver',()=>{
+  for(const axis of [FORWARD,RIGHT,UP])assert.ok(Math.abs(dot(axis,axis)-1)<1e-12);
+  assert.ok(Math.abs(dot(FORWARD,RIGHT))<1e-12);assert.ok(Math.abs(dot(FORWARD,UP))<1e-12);assert.ok(Math.abs(dot(RIGHT,UP))<1e-12);
+  assert.ok(FORWARD[1]<-.99&&CAMERA.eye[1]>4);
 });
 
 test('grass instances have anchored, seeded positions and mobile bounds',()=>{

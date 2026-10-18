@@ -1,113 +1,122 @@
 import {stream} from '../signal/prng.ts';
+import {add,mul,mix,unit,cross,transform,compose,rotation,fromY,euler,radians,SCALE,PLANTS,type Vec3,type Frame} from './scene.ts';
 
-export const FIELD = {width: 2.68, height: 2, shadowExtent: 2.9, canopyTop: 3.2};
-export const PLANT_RULE = 'F[+A][-A]FL';
+export const FIELD={width:2.68,height:2,shadowExtent:2.9,canopyTop:8};
+export interface CanopyMesh {vertices:Float32Array;leaves:number;stems:number;plants:number;}
+// xyz, continuous wind weight/plant phase/tip flex/leaf phase, uv, mask id.
+export const CANOPY_STRIDE=10;
 
-/** Parallel rewriting, followed by a bracketed three-dimensional turtle. */
-export function expandPlant(iterations = 3) {
-  let word = 'A';
-  for (let i = 0; i < iterations; i++) {
-    if (i > 4) throw new Error('The canopy grammar is bounded.');
-    word = [...word].map(symbol => symbol === 'A' ? PLANT_RULE : symbol === 'F' ? 'FF' : symbol).join('');
-  }
-  return word;
-}
-
-type Point = [number, number, number];
-interface Turtle {point: Point; yaw: number; pitch: number; depth: number; travel: number;}
-export interface CanopyMesh {vertices: Float32Array; leaves: number; stems: number; plants: number;}
-
-/** Position xyz + wind weight, plant phase, leaf-tip flex, leaf phase. */
-export function createCanopy(seed = 'memory-study'): CanopyMesh {
-  const data: number[] = [];
-  let leaves = 0, stems = 0;
-  const plants = [
-    {x: 1.62, z: .79, y: .34, yaw: -2.67, step: .09, size: 1.08},
-    {x: -.18, z: 1.19, y: .58, yaw: -1.3, step: .073, size: .86},
-    {x: -1.65, z: .91, y: .46, yaw: -.33, step: .082, size: 1.04},
-    {x: -1.28, z: -.94, y: 1.25, yaw: .73, step: .095, size: 1.3},
-    {x: 2.05, z: -.58, y: 1.7, yaw: 2.9, step: .1, size: 1.5},
-    {x: .95, z: -1.38, y: .92, yaw: 1.65, step: .085, size: 1.05},
-    {x: -.7, z: .2, y: .29, yaw: .32, step: .027, size: .62},
-  ];
-  const word = expandPlant();
-  for (const [index, plant] of plants.entries()) {
-    const r = stream(seed, 'memory-canopy', index), phase = r() * Math.PI * 2;
-    let turtle: Turtle = {point: [plant.x, plant.y, plant.z], yaw: plant.yaw, pitch: 0, depth: 0, travel: 0};
-    const stack: Turtle[] = [];
-    const vertex = (p: Point, _weight: number, flex = 0, leafPhase = 0) => {
-      // Shared junctions get identical bending, even across different branches.
-      const weight=Math.min(1,Math.hypot(p[0]-plant.x,p[2]-plant.z)*.65);
-      data.push(...p,weight,phase,flex,leafPhase);
+/** Parametric L-system: B -> curved stem + twigs + child B nodes.
+ * Garden's three bounded productions, golden-angle phyllotaxis, tropism,
+ * whorled/alternating leaves and source leaf silhouettes; see verification note.
+ */
+export function createCanopy(seed='memory-study'):CanopyMesh {
+  const data:number[]=[];let leaves=0,stems=0;
+  for(const [group,plant] of PLANTS.entries()) {
+    const random=stream(seed,'memory-canopy',group),phase=random()*Math.PI*2;
+    const root:Vec3=[...plant.position],frame=euler([...plant.rotation]);
+    const vertex=(point:Vec3,uv:[number,number],mask:number,flex=0,leafPhase=0)=>{
+      const p=mul(point,SCALE),weight=Math.min(1,Math.hypot(...add(point,mul(root,-1)))/18);
+      data.push(...p,weight,phase,flex,leafPhase,...uv,mask);
     };
-    const triangle = (a: Point, b: Point, c: Point, weight: number, flex: number[] = [0,0,0], leafPhase = 0) => {
-      vertex(a, weight, flex[0], leafPhase); vertex(b, weight, flex[1], leafPhase); vertex(c, weight, flex[2], leafPhase);
+    const triangle=(a:Vec3,b:Vec3,c:Vec3)=>{vertex(a,[0,0],0);vertex(b,[0,0],0);vertex(c,[0,0],0);};
+    const pathAt=(points:Vec3[],t:number):Vec3=>{
+      const index=Math.min(points.length-2,Math.floor(t*(points.length-1))),fraction=t*(points.length-1)-index;
+      return mix(points[index],points[index+1],fraction);
     };
-    const stem = (from: Point, to: Point, radius: number, weight: number) => {
-      const yaw = Math.atan2(to[2] - from[2], to[0] - from[0]);
-      const dx = -Math.sin(yaw) * radius, dz = Math.cos(yaw) * radius;
-      const a: Point = [from[0]+dx,from[1],from[2]+dz], b: Point = [from[0]-dx,from[1],from[2]-dz];
-      const c: Point = [to[0]+dx*.75,to[1],to[2]+dz*.75], d: Point = [to[0]-dx*.75,to[1],to[2]-dz*.75];
-      triangle(a,b,c,weight);triangle(b,d,c,weight);stems++;
+    const tangentAt=(points:Vec3[],t:number)=>unit(add(pathAt(points,Math.min(1,t+.015)),mul(pathAt(points,Math.max(0,t-.015)),-1)));
+    const tube=(points:Vec3[],radius:(t:number)=>number)=>{
+      for(let i=0;i<points.length-1;i++) {
+        const basis=fromY(unit(add(points[i+1],mul(points[i],-1))));
+        const ring=(p:Vec3,r:number,k:number)=>add(p,transform(basis,[Math.cos(k*Math.PI/2)*r,0,Math.sin(k*Math.PI/2)*r]));
+        const ra=Math.max(.015,radius(i/(points.length-1))),rb=Math.max(.008,radius((i+1)/(points.length-1)));
+        for(let k=0;k<4;k++) {
+          const a=ring(points[i],ra,k),b=ring(points[i],ra,k+1),c=ring(points[i+1],rb,k),d=ring(points[i+1],rb,k+1);
+          triangle(a,b,c);triangle(b,d,c);
+        }
+      }stems++;
     };
-    const leaf = (at: Point, yaw: number, length: number, weight: number) => {
-      const leafPhase = r() * Math.PI * 2, pitch = (r()-.5)*.65, width = length*(.21+r()*.09);
-      const cross = [-Math.sin(yaw), Math.cos(yaw)];
-      const edge = (t: number, side: number): Point => {
-        const spread = Math.pow(Math.sin(t*Math.PI), .85)*width*side;
-        return [at[0]+Math.cos(yaw)*length*t+cross[0]*spread,
-          at[1]+Math.sin(pitch)*length*t+.035*Math.sin(t*Math.PI),
-          at[2]+Math.sin(yaw)*length*t+cross[1]*spread];
-      };
-      for (let i=0;i<6;i++) {
-        const s=i/6,t=(i+1)/6;
-        triangle(edge(s,-1),edge(s,1),edge(t,-1),weight,[s,s,t],leafPhase);
-        triangle(edge(s,1),edge(t,1),edge(t,-1),weight,[s,t,t],leafPhase);
+    const leaf=(at:Vec3,orientation:Frame,size:number)=>{
+      const leafPhase=random()*Math.PI*2;
+      const edge=(u:number,v:number)=>add(at,transform(orientation,[size*u,size*(v-.5),size*.12*Math.sin(u*Math.PI)]));
+      for(let slice=0;slice<4;slice++) {
+        const u=slice/4,v=(slice+1)/4;
+        const verts:[[number,number],[number,number],[number,number]][]=[[[u,0],[u,1],[v,0]],[[u,1],[v,1],[v,0]]];
+        for(const corners of verts)for(const [x,y] of corners)vertex(edge(x,y),[x,y],plant.mask,x,leafPhase);
+      }leaves++;
+    };
+    const twig=(origin:Vec3,parent:Frame,left:boolean,radius:number)=>{
+      const orientation=compose(parent,compose(rotation([0,0,1],radians(left?50:-50)),rotation([1,0,0],radians(15))));
+      const length=plant.twigLength*(.9+random()*.2),points:Vec3[]=[[0,0,0]];
+      let direction:Vec3=[0,1,0],p:Vec3=[0,0,0];
+      for(let i=0;i<6;i++) {
+        const turn=radians(i<3?-8+4*random():6+4*random()),axis=unit([random()-.5,0,random()-.5]);
+        direction=unit(add(transform(rotation(axis,turn),direction),[0,-.03,0]));p=add(p,mul(direction,length/6));points.push(p);
       }
-      leaves++;
-    };
-    const frond = () => {
-      const {point,yaw,depth,travel}=turtle;
-      const length=(.32+r()*.15)*plant.size*Math.pow(.88,depth), weight=Math.min(1,.2+travel*.45);
-      const end: Point=[point[0]+Math.cos(yaw)*length,point[1]+(r()-.5)*.08,point[2]+Math.sin(yaw)*length];
-      stem(point,end,.0028,weight);
-      const pairs=5+Math.floor(r()*3);
-      for(let i=0;i<pairs;i++) {
-        const t=(i+.6)/(pairs+.7), at: Point=[point[0]+(end[0]-point[0])*t,point[1]+(end[1]-point[1])*t,point[2]+(end[2]-point[2])*t];
-        const size=length*(.15+.18*Math.sin(t*Math.PI));
-        leaf(at,yaw-1.07+(r()-.5)*.15,size,weight);
-        leaf(at,yaw+1.07+(r()-.5)*.15,size*(.9+r()*.2),weight);
+      const world=points.map(p=>add(origin,transform(orientation,p)));
+      tube(world,t=>radius*(1-.6*t)*.2);
+      const count=Math.max(1,Math.round(length/plant.twigLength*plant.leaves)),stations=plant.paired?Math.ceil(count/2):count;
+      for(let i=0;i<stations;i++) {
+        const t=.2+i/stations*.75,at=pathAt(world,t),along=compose(orientation,fromY(tangentAt(points,t)));
+        for(let side=0;side<(plant.paired?2:1);side++) {
+          const roll=plant.paired?side*Math.PI+(i%2)*Math.PI/2+radians((random()-.5)*15):(i%2)*Math.PI;
+          let face=compose(along,compose(rotation([0,1,0],roll),rotation([1,0,0],radians(90+5*t+(random()-.5)*20))));
+          const normal=face[2],sun=unit([-5,42,-42]);
+          const cosine=normal[0]*sun[0]+normal[1]*sun[1]+normal[2]*sun[2],target=mul(sun,cosine<0?-1:1);
+          const axis=cross(normal,target),axisLength=Math.hypot(...axis),threshold=[30,40,50][group];
+          if(Math.abs(cosine)<Math.cos(radians(threshold))&&axisLength>.001)
+            face=compose(rotation(mul(axis,1/axisLength),Math.acos(Math.min(1,Math.abs(cosine)))*(.7+random()*.2)),face);
+          leaf(at,face,plant.leafSize*(1-.5*t));
+        }
       }
-      leaf(end,yaw,length*.17,weight);
     };
-    for(const symbol of word) {
-      if(symbol==='[') {stack.push({...turtle,point:[...turtle.point]});turtle={...turtle,depth:turtle.depth+1};}
-      else if(symbol===']') turtle=stack.pop()!;
-      else if(symbol==='+'||symbol==='-') {turtle.yaw+=(symbol==='+'?1:-1)*(.6+r()*.25);turtle.pitch+=(r()-.5)*.18;}
-      else if(symbol==='L'||symbol==='A') frond();
-      else if(symbol==='F') {
-        const distance=plant.step*Math.pow(.72,turtle.depth), from=turtle.point;
-        turtle.yaw+=(r()-.5)*.06;
-        const to: Point=[from[0]+Math.cos(turtle.yaw)*distance,from[1]+Math.sin(turtle.pitch)*distance,from[2]+Math.sin(turtle.yaw)*distance];
-        stem(from,to,.011*Math.pow(.65,turtle.depth),Math.min(1,.2+turtle.travel*.45));
-        turtle.point=to;turtle.travel+=distance;
-      }
+    interface Branch {origin:Vec3;frame:Frame;level:number;length:number;radius:number;}
+    let generation:Branch[]=[{origin:root,frame,level:0,length:plant.length,radius:plant.radius}];
+    while(generation.length) {
+      const next:Branch[]=[];
+      for(const node of generation) {
+        if(node.radius<.1)continue;
+        const points:Vec3[]=[[0,0,0]],steps=16;let p:Vec3=[0,0,0],direction:Vec3=[0,1,0];
+        for(let i=0;i<steps;i++) {
+          if(node.level>0) {
+            const top=node.level===1&&plant.firstTop!==null?plant.firstTop:plant.top;
+            direction=transform(rotation([1,0,0],radians((i<steps/2?top:90)*(1-node.level/plant.maxLevel/4)/steps)),direction);
+            direction=unit(add(direction,[0,-.02,0]));
+          }
+          p=add(p,mul(direction,node.length/steps));points.push(p);
+        }
+        const world=points.map(p=>add(node.origin,transform(node.frame,p)));
+        const radius=(t:number)=>node.radius-t*(1-plant.radiusFactor)+.1*Math.pow(.5*Math.sin(10*t)+.3,3);
+        tube(world,radius);
+        if(node.level>0)for(let i=1;i<=plant.twigs;i++) {
+          const start=.5-node.level/10,t=start+(1-start-.05)*i/plant.twigs+(random()-.5)*.05;
+          twig(pathAt(world,t),compose(node.frame,fromY(tangentAt(points,t))),i%2===1,radius(t));
+        }
+        if(node.level<plant.maxLevel) {
+          const count=plant.children-(node.level-1),start=.4-.4*node.level/plant.maxLevel;
+          for(let i=1;i<=count;i++) {
+            const t=start+(1-start-.05)*i/count+(random()-.5)*.05;
+            const orientation=compose(node.frame,compose(fromY(tangentAt(points,t)),rotation([0,1,0],radians(137.508*(i-1)+(random()-.5)*20))));
+            next.push({origin:pathAt(world,t),frame:orientation,level:node.level+1,length:node.length*plant.lengthFactor,radius:radius(t)});
+          }
+        }
+      }generation=next;
     }
   }
-  return {vertices:new Float32Array(data),leaves,stems,plants:plants.length};
+  return {vertices:new Float32Array(data),leaves,stems,plants:PLANTS.length};
 }
 
-/** GPU instances: root xz, height, phase, pencil width, lean xz, ink density. */
-export function createGrass(count: number, seed = 'memory-study') {
-  const r=stream(seed,'memory-grass'), values=new Float32Array(count*8);
-  for(let i=0;i<count;i++) {
-    const height=.012+r()*.025;
-    values.set([(r()-.5)*FIELD.width*.94,(r()-.5)*FIELD.height*.94,height,r()*Math.PI*2,
-      .00065+r()*.0012,.008+r()*.022,.012+r()*.032,.1+r()*.17],i*8);
-  }
+/** Opaque panels around a real aperture, used only by GPU verification. */
+export function createAperture(height=1,hole=.012):Float32Array {
+  const values:number[]=[];
+  for(const [x0,z0,x1,z1] of [[-.7,-.7,-hole,.7],[hole,-.7,.7,.7],[-hole,-.7,hole,-hole],[-hole,hole,hole,.7]]) {
+    for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z0],[x1,z1],[x0,z1]])values.push(x,height,z,0,0,0,0,0,0,0);
+  }return new Float32Array(values);
+}
+export function createGrass(count:number,seed='memory-study') {
+  const r=stream(seed,'memory-grass'),values=new Float32Array(count*8);
+  for(let i=0;i<count;i++)values.set([(r()-.5)*FIELD.width*.94,(r()-.5)*FIELD.height*.94,.012+r()*.025,r()*Math.PI*2,
+    .00065+r()*.0012,.008+r()*.022,.012+r()*.032,.08+r()*.12],i*8);
   return values;
 }
-
-/** A distant solar disk has an angular radius; separation sets penumbra width. */
-export const penumbraRadius = (receiverY: number, blockerY: number, sunRadius: number) =>
-  Math.max(0,blockerY-receiverY)*Math.max(0,sunRadius);
+export const penumbraRadius=(receiverY:number,blockerY:number,sunRadius:number)=>Math.max(0,blockerY-receiverY)*Math.max(0,sunRadius);

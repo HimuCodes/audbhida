@@ -1,0 +1,106 @@
+{
+  "method": "Local headless browser; Internet requests blocked. All PNGs use the original fixtures. No audio context or media requests.",
+  "scenes": [
+    {
+      "seed": "08E6",
+      "at": 10,
+      "nodes": 163,
+      "flowers": 0,
+      "events": 17,
+      "sha256": "3e215d9b481db8e898448b79543f9a292150fc185640bf2bc27e739f453fff69"
+    },
+    {
+      "seed": "08E6",
+      "at": 30,
+      "nodes": 259,
+      "flowers": 0,
+      "events": 51,
+      "sha256": "bea79ef90f2ee9d688ca542779aae6d2cf5739dea32fdf1c490755fe2e852491"
+    },
+    {
+      "seed": "08E6",
+      "at": 60,
+      "nodes": 384,
+      "flowers": 1,
+      "events": 99,
+      "sha256": "2cd8985a0cf9b4cf011143966e998370ecc469bf8e8fdf87b62c97e7cf3c2e26"
+    },
+    {
+      "seed": "10DC",
+      "at": 10,
+      "nodes": 168,
+      "flowers": 0,
+      "events": 16,
+      "sha256": "30d9e5ba001475bdcc61b18a9561435089a852a0f9c0172732cf5a46d0eb578a"
+    },
+    {
+      "seed": "10DC",
+      "at": 30,
+      "nodes": 279,
+      "flowers": 0,
+      "events": 50,
+      "sha256": "a905fbe698983c21e5153f8465150b27a53a0376662ed3a63cca1fcecab38fbf"
+    },
+    {
+      "seed": "10DC",
+      "at": 60,
+      "nodes": 406,
+      "flowers": 1,
+      "events": 99,
+      "sha256": "d231ec076d6f5767af2e174e2ccf81ca9c10d50eb1e0e752bd52f24000683881"
+    },
+    {
+      "seed": "202F",
+      "at": 10,
+      "nodes": 146,
+      "flowers": 0,
+      "events": 15,
+      "sha256": "882726ee7a0ca561042a0247903ca7ad7680a4772ae926950b66a15f4bdc452a"
+    },
+    {
+      "seed": "202F",
+      "at": 30,
+      "nodes": 238,
+      "flowers": 0,
+      "events": 47,
+      "sha256": "96514e6228e4a2615ee50cc2796e7bbe79660b5545c095c1c8ab7c26c6a994ff"
+    },
+    {
+      "seed": "202F",
+      "at": 60,
+      "nodes": 340,
+      "flowers": 1,
+      "events": 94,
+      "sha256": "7b4d4a6b91cd4213de78edb2ba637d91e4eb9cbd797a1f0b89c9915ce82cf48c"
+    }
+  ],
+  "checks": {
+    "sameBrowserRepeat": true,
+    "keyboard": true,
+    "mobileOverflow": false,
+    "touch": true,
+    "reducedMotionIdle": true,
+    "silent": true,
+    "externalRequests": [],
+    "hiddenTabStops": true,
+    "noJS": true
+  },
+  "errors": [],
+  "profile": {
+    "drawMs": {
+      "samples": 159,
+      "median": 0.5,
+      "p95": 0.8000000044703484,
+      "max": 2.600000001490116
+    },
+    "paintIntervalsMs": {
+      "samples": 150,
+      "median": 33.30000000000291,
+      "p95": 33.400000000001455,
+      "max": 34
+    },
+    "frames": 159,
+    "buffers": "1280×800",
+    "heap": 3295884
+  }
+}

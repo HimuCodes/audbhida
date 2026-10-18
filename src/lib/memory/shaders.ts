@@ -25,6 +25,21 @@ void main(){
 
 export const depthFragment = preamble + `void main(){}`;
 
+export const birdVertex = preamble + `
+layout(location=0) in vec3 position;
+layout(location=1) in float flex;
+uniform vec3 origin;
+uniform float heading,wingAngle,canopyTop,shadowExtent;
+uniform vec2 sunDirection;
+void main(){
+ vec3 p=position;
+ float flap=wingAngle*flex;
+ p.y+=abs(p.z)*sin(flap);p.z*=cos(flap);
+ float c=cos(heading),s=sin(heading);
+ p.xz=vec2(p.x*c-p.z*s,p.x*s+p.z*c);p+=origin;
+ gl_Position=vec4((p.xz-sunDirection*p.y)/shadowExtent,1.-2.*p.y/canopyTop,1.);
+}`;
+
 export const groundVertex = preamble + `
 out vec3 world;
 out vec2 uv;
@@ -93,8 +108,8 @@ float sunlight(){
 }
 vec3 litGrass(float visibility){
  float diffuse=inversesqrt(1.+dot(sunDirection,sunDirection));
- vec3 albedo=vec3(.5,.6,.18);
- vec3 irradiance=vec3(.05,.19,.09)+vec3(1.,.75,.83)*visibility*diffuse;
+ vec3 albedo=vec3(.42,.64,.21);
+ vec3 irradiance=vec3(.05,.2,.1)+vec3(.96,.78,.83)*visibility*diffuse;
  return sqrt(albedo*irradiance*1.2);
 }
 vec3 printColor(vec3 material){

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createCanopy,createGrass,expandPlant,FIELD,penumbraRadius} from '../src/lib/memory/foliage.ts';
+import {birdsAt,createBird} from '../src/lib/memory/birds.ts';
 
 test('the bracketed L-system produces a reproducible bounded 3D canopy',()=>{
   const word=expandPlant();let depth=0;
@@ -31,4 +32,17 @@ test('parallel sunlight penumbra grows with separation and source angular size',
   assert.equal(penumbraRadius(0,1,.03),2*penumbraRadius(0,.5,.03));
   assert.equal(penumbraRadius(0,1,.06),2*penumbraRadius(0,1,.03));
   assert.equal(penumbraRadius(0,1,.03),penumbraRadius(1,2,.03),'translation does not alter shadow softness');
+});
+
+test('bird passes stay sparse, deterministic and bounded above the grass',()=>{
+  assert.deepEqual(birdsAt(0),[]);assert.deepEqual(birdsAt(5.9),[]);assert.deepEqual(birdsAt(9.2),birdsAt(9.2));
+  assert.ok(birdsAt(9.2).length>0);assert.deepEqual(birdsAt(20),[]);
+  let occupied=0;
+  for(let time=0;time<360;time+=.1) {
+    const poses=birdsAt(time);assert.ok(poses.length<=2);if(poses.length)occupied++;
+    for(const pose of poses){assert.ok(Object.values(pose).every(Number.isFinite));assert.ok(pose.y>.9&&pose.y+.23<FIELD.canopyTop);}
+  }
+  assert.ok(occupied<900,'most of each minute is quiet');
+  assert.notDeepEqual(birdsAt(8.5),birdsAt(9.5),'a passing bird travels and changes its wing pose');
+  const mesh=createBird();assert.equal(mesh.length%12,0);assert.ok(mesh.length<500);assert.ok([...mesh].every(Number.isFinite));
 });

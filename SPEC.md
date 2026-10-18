@@ -72,6 +72,11 @@ L-system builds a three-dimensional canopy, deformed by wind in the vertex
 shader. Each frame renders this geometry into a floating-point sun depth map.
 PCSS blocker search and distance-dependent penumbra filtering compute sunlight
 passing through the leaf gaps onto the ground and moving pencil-grass instances.
+The grass uses a fresh green material with restrained warm highlights. Sparse
+bird passes add wing-animated meshes to that same sun depth map: one bird, or
+occasionally a pair, crosses during each seeded 36-second window. Their shadows
+receive the same PCSS filtering as the foliage. Birds share the paused scene
+clock; the canonical time-zero reduced-motion/no-JS frame has no passing bird.
 Live shadows must come from the current geometry. The grass image is a material;
 the composed print is a fallback for no JavaScript or unavailable WebGL2.
 This scoped WebGL island replaces the insufficient Canvas2D approximation;

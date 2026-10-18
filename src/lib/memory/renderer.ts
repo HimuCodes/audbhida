@@ -1,7 +1,8 @@
 import {createCanopy,createGrass,FIELD} from './foliage.ts';
-import {canopyVertex,depthFragment,groundVertex,groundFragment,grassVertex,grassFragment} from './shaders.ts';
+import {birdsAt,createBird} from './birds.ts';
+import {birdVertex,canopyVertex,depthFragment,groundVertex,groundFragment,grassVertex,grassFragment} from './shaders.ts';
 
-export interface Lighting {sunRadius?: number; direction?: [number,number]; heightScale?: number; wind?: number; inspectLight?: boolean;}
+export interface Lighting {sunRadius?: number; direction?: [number,number]; heightScale?: number; wind?: number; inspectLight?: boolean; birds?: boolean;}
 export interface MemoryRenderer {
   render(time: number, lighting?: Lighting): void;
   dispose(): void;
@@ -37,9 +38,11 @@ export async function createMemoryRenderer(canvas: HTMLCanvasElement, compact: b
       const locations=new Map<string,WebGLUniformLocation|null>();
       const at=(name: string)=>{if(!locations.has(name))locations.set(name,gl.getUniformLocation(program,name));return locations.get(name)!;};
       return {use:()=>gl.useProgram(program),f:(name: string,value: number)=>gl.uniform1f(at(name),value),
-        v:(name: string,x: number,y: number)=>gl.uniform2f(at(name),x,y),i:(name: string,value: number)=>gl.uniform1i(at(name),value)};
+        v:(name: string,x: number,y: number)=>gl.uniform2f(at(name),x,y),
+        p:(name: string,x: number,y: number,z: number)=>gl.uniform3f(at(name),x,y,z),i:(name: string,value: number)=>gl.uniform1i(at(name),value)};
     };
     const shadow=makeProgram(canopyVertex,depthFragment);
+    const birdShadow=makeProgram(birdVertex,depthFragment);
     const ground=makeProgram(groundVertex,groundFragment(compact?20:32,compact?10:16));
     const grass=makeProgram(grassVertex,grassFragment(12,8));
     const vao=()=>{const value=gl.createVertexArray()!;arrays.push(value);gl.bindVertexArray(value);return value;};
@@ -48,6 +51,7 @@ export async function createMemoryRenderer(canvas: HTMLCanvasElement, compact: b
       gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,size,gl.FLOAT,false,stride,offset);gl.vertexAttribDivisor(location,divisor);
     };
     const canopy=createCanopy(),canopyArray=vao();upload(canopy.vertices);attr(0,3,28,0);attr(1,4,28,12);
+    const bird=createBird(),birdArray=vao();upload(bird);attr(0,3,16,0);attr(1,1,16,12);
     const groundArray=vao();
     const bladeCount=compact?6500:18000,grassArray=vao();
     upload(new Float32Array([-1,0,1,0,0,1]));attr(0,2,8,0);
@@ -78,6 +82,15 @@ export async function createMemoryRenderer(canvas: HTMLCanvasElement, compact: b
       shadow.use();shadow.f('time',time);shadow.f('wind',wind);shadow.f('heightScale',lighting.heightScale??1);
       shadow.f('canopyTop',FIELD.canopyTop);shadow.f('shadowExtent',FIELD.shadowExtent);shadow.v('sunDirection',...direction);
       gl.bindVertexArray(canopyArray);gl.drawArrays(gl.TRIANGLES,0,canopy.vertices.length/7);
+      const visitors=lighting.birds===false?[]:birdsAt(time);
+      if(visitors.length) {
+        birdShadow.use();birdShadow.f('canopyTop',FIELD.canopyTop);birdShadow.f('shadowExtent',FIELD.shadowExtent);birdShadow.v('sunDirection',...direction);
+        gl.bindVertexArray(birdArray);
+        for(const visitor of visitors) {
+          birdShadow.p('origin',visitor.x,visitor.y,visitor.z);birdShadow.f('heading',visitor.heading);birdShadow.f('wingAngle',visitor.wingAngle);
+          gl.drawArrays(gl.TRIANGLES,0,bird.length/4);
+        }
+      }
       // Both receivers sample this same depth map, including blade-tip height.
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.disable(gl.DEPTH_TEST);
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,depth);

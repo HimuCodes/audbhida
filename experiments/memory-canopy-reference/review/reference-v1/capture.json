@@ -1,0 +1,22 @@
+{
+  "fps": 24,
+  "seconds": 4,
+  "frames": 96,
+  "from": 3.4,
+  "wind": 0.7,
+  "branchHash": "62fb8b6f",
+  "source": "deterministic held snapshots; silent; offline video is not a real-time benchmark",
+  "liveSample": {
+    "browser": "headless Edge",
+    "viewport": [
+      1440,
+      1080
+    ],
+    "dpr": 1,
+    "elapsedMs": 4016.5,
+    "renders": 121,
+    "observedHz": 30.12573135814764,
+    "glError": 0,
+    "limitation": "Short desktop browser sample; no GPU timing, physical-phone or thermal claim."
+  }
+}

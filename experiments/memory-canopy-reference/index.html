@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Canopy — Memory light study</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#dfebd4;background:#12251c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:18px;min-height:100svh;display:grid;place-items:center}figure{margin:0;width:min(calc(100vw - 36px),calc((100svh - 122px)*736/1308));max-width:736px}h1{font-size:12px;letter-spacing:.025em;font-weight:400;color:#b6c8ad;margin:0 0 10px}
+.stage{position:relative;width:100%;aspect-ratio:736/1308;background:#3a9ab3;overflow:hidden}canvas,img{display:block;width:100%;height:100%}.poster{position:absolute;inset:0;object-fit:cover}.live .poster{visibility:hidden}canvas{position:relative}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;line-height:1.6}.controls[hidden]{display:none}.materials{display:flex;gap:12px;align-items:center}.materials label{display:flex;gap:4px;align-items:center;white-space:nowrap}input{accent-color:#b9d779}input[type=range]{width:96px;max-width:28vw}button{margin-left:auto;border:0;border-bottom:1px solid #72836a;background:none;color:inherit;padding:3px 0;font:inherit;min-width:36px;cursor:pointer}a{color:inherit;text-underline-offset:3px}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #fff4cf;outline-offset:4px}figcaption{font-size:10px;line-height:1.5;color:#9bad92;margin-top:9px}
+@media(max-width:440px){body{padding:12px}figure{width:min(calc(100vw - 24px),calc((100svh - 134px)*736/1308))}.controls{gap:9px}.materials{gap:10px}}
+</style>
+<figure>
+  <h1>Canopy · Memory light study</h1>
+  <div class="stage" id="stage">
+    <img class="poster" src="./poster.png" alt="A dark trunk on the left forks into sweeping branches beneath a dense sunlit green canopy and small cyan sky openings.">
+    <canvas id="canopy" role="img" aria-label="Looking upward through a sunlit canopy. The large branches hold their shape as the small leaves move in a breeze."></canvas>
+  </div>
+  <div class="controls" id="controls" hidden>
+    <label for="wind">Breeze</label><input type="range" id="wind" min="0" max="2" step=".05" value=".7">
+    <button type="button" id="play" aria-pressed="false">Pause</button>
+    <span class="materials"><label><input type="checkbox" id="shadows" checked> Shadows</label><label><input type="checkbox" id="paper" checked> Paper</label></span>
+  </div>
+  <figcaption>Branch composition from the supplied <a href="./reference.png" target="_blank" rel="noopener">photograph</a>.</figcaption>
+</figure>
+<script type="module" src="./main.js"></script>
+</html>

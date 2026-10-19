@@ -1,0 +1,275 @@
+{
+  "capturedAt": "2026-10-19T20:16:28.067Z",
+  "origin": "http://127.0.0.1:4400",
+  "seed": "0B77",
+  "reducedMotion": "reduce",
+  "audioConsent": "untouched; no sound interaction",
+  "captures": [
+    {
+      "name": "home",
+      "size": "desktop",
+      "url": "/",
+      "seed": null,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-10-19T20:16:15.494Z",
+      "responseStatus": 200,
+      "screenshot": "home-desktop.png",
+      "screenshotSha256": "b6bf3ae4246b13577d8e09a6224c4ae944b03aa2cd40de842d438cf65a0a42a1",
+      "state": {
+        "title": "himu — systems, words, a little noise",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 1440,
+          "height": 4967
+        },
+        "audbhida": null,
+        "memory": {
+          "renderer": null,
+          "canvas": true
+        },
+        "bodyText": "himu.\nmade\nnotes\nsound\nlab\n\nhey, i’m himu.\n\nI build systems,\nwrite things down,\nand make a little noise.\nlately\nlearning\nembedded rust\nmaking\nsmall generative loops\nthinking\nmystery might be a feature\na little further ↓\ntransmissions\n\nTrying to make a generative system repeat itself long enough that the mutation actually matters.\n\na note to myself →\na bench in front of the oleander wall\n\n2025 / vision · controls · plc\n\nNirvanagni\n\nWe taught a camera to see fire and tell a machine where to point "
+      },
+      "errors": []
+    },
+    {
+      "name": "home",
+      "size": "mobile",
+      "url": "/",
+      "seed": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-10-19T20:16:16.341Z",
+      "responseStatus": 200,
+      "screenshot": "home-mobile.png",
+      "screenshotSha256": "62f5d4f04dac4d7102353d43ca1da75a5ba73bfa0a4a0d684297f6c6cb699100",
+      "state": {
+        "title": "himu — systems, words, a little noise",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 390,
+          "height": 4966
+        },
+        "audbhida": null,
+        "memory": {
+          "renderer": null,
+          "canvas": true
+        },
+        "bodyText": "himu.\nmade\nnotes\nsound\nlab\n\nhey, i’m himu.\n\nI build systems,\nwrite things down,\nand make a little noise.\nlately\nlearning\nembedded rust\nmaking\nsmall generative loops\nthinking\nmystery might be a feature\na little further ↓\ntransmissions\n\nTrying to make a generative system repeat itself long enough that the mutation actually matters.\n\na note to myself →\na bench in front of the oleander wall\n\n2025 / vision · controls · plc\n\nNirvanagni\n\nWe taught a camera to see fire and tell a machine where to point "
+      },
+      "errors": []
+    },
+    {
+      "name": "memory-study",
+      "size": "desktop",
+      "url": "/lab/memory-study/",
+      "seed": null,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-10-19T20:16:17.743Z",
+      "responseStatus": 200,
+      "screenshot": "memory-study-desktop.png",
+      "screenshotSha256": "9987a93d378bec315041c56181c7776b6e780d77d25db785d94ad1400cf1e72f",
+      "state": {
+        "title": "Memory Study / himu",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 1440,
+          "height": 1438
+        },
+        "audbhida": null,
+        "memory": {
+          "renderer": null,
+          "canvas": true
+        },
+        "bodyText": "himu.\nmade\nnotes\nsound\nlab\n← lab\nMemory Study\n\na sun-washed study in memory\n\ngrass, passing shade, afternoon light\n\na local adaptation of garden by fara yan, after her dappled light.\ngrass drawing and leaf silhouettes by fara yan.\n\nhimu.me ↗\nabout\nrss\n2026\n\nlife is just dreams, stuttering into entropy."
+      },
+      "errors": []
+    },
+    {
+      "name": "memory-study",
+      "size": "mobile",
+      "url": "/lab/memory-study/",
+      "seed": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-10-19T20:16:18.808Z",
+      "responseStatus": 200,
+      "screenshot": "memory-study-mobile.png",
+      "screenshotSha256": "489e8bfb436d1f1ce3ef66f06994a84ad42b32e5dc36d4bbc6c13f58b17affbe",
+      "state": {
+        "title": "Memory Study / himu",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 390,
+          "height": 972
+        },
+        "audbhida": null,
+        "memory": {
+          "renderer": null,
+          "canvas": true
+        },
+        "bodyText": "himu.\nmade\nnotes\nsound\nlab\n← lab\nMemory Study\n\na sun-washed study in memory\n\ngrass, passing shade, afternoon light\n\na local adaptation of garden by fara yan, after her dappled light.\ngrass drawing and leaf silhouettes by fara yan.\n\nhimu.me ↗\nabout\nrss\n2026\n\nlife is just dreams, stuttering into entropy."
+      },
+      "errors": []
+    },
+    {
+      "name": "signal-audbhida",
+      "size": "desktop",
+      "url": "/signal/?seed=0B77",
+      "seed": "0B77",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-10-19T20:16:20.891Z",
+      "responseStatus": 200,
+      "screenshot": "signal-audbhida-desktop.png",
+      "screenshotSha256": "f26ffda0c2f0ab07480289e8529cf4a57465876abf51af985e8ae9f91c762986",
+      "state": {
+        "title": "Audbhida / औद्भिद — a signal garden / himu",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 1440,
+          "height": 1000
+        },
+        "audbhida": {
+          "stage": "open",
+          "canvas": true,
+          "canvasVisible": true,
+          "printVisible": false,
+          "soundPressed": "false",
+          "soundEnabled": true
+        },
+        "memory": null,
+        "bodyText": "leave\n\nऔद्भिद\n\nAudbhida\na signal garden\ntune\n\ntouch / press / wait\n\ninfo\nsound"
+      },
+      "errors": []
+    },
+    {
+      "name": "signal-audbhida",
+      "size": "mobile",
+      "url": "/signal/?seed=0B77",
+      "seed": "0B77",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-10-19T20:16:22.749Z",
+      "responseStatus": 200,
+      "screenshot": "signal-audbhida-mobile.png",
+      "screenshotSha256": "3fa7117714cf171640c7ad47d4eddc0811d33dc5bcec84e5e24df2c7e4a92587",
+      "state": {
+        "title": "Audbhida / औद्भिद — a signal garden / himu",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 390,
+          "height": 844
+        },
+        "audbhida": {
+          "stage": "open",
+          "canvas": true,
+          "canvasVisible": true,
+          "printVisible": false,
+          "soundPressed": "false",
+          "soundEnabled": true
+        },
+        "memory": null,
+        "bodyText": "leave\n\nऔद्भिद\n\nAudbhida\na signal garden\ntune\n\ntouch / drag / wait\n\ninfo\nsound"
+      },
+      "errors": []
+    },
+    {
+      "name": "canopy-art-direction",
+      "size": "desktop",
+      "url": "http://127.0.0.1:4397/",
+      "seed": null,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-10-19T20:16:25.093Z",
+      "responseStatus": 200,
+      "screenshot": "canopy-art-direction-desktop.png",
+      "screenshotSha256": "c80a1d39053f18f0a9f3710fed9ff771e9f23fab599d887b26c35e7837848659",
+      "state": {
+        "title": "Audbhida — canopy colour study",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 1440,
+          "height": 1000
+        },
+        "audbhida": null,
+        "memory": null,
+        "bodyText": "Audbhida · a canopy colour study\nWIND\nLight\nStill\nSunlight\nPaper"
+      },
+      "errors": []
+    },
+    {
+      "name": "memory-canopy-reference",
+      "size": "desktop",
+      "url": "http://127.0.0.1:4398/",
+      "seed": null,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-10-19T20:16:27.489Z",
+      "responseStatus": 200,
+      "screenshot": "memory-canopy-reference-desktop.png",
+      "screenshotSha256": "b194dbf922ec18efb43a15f76f71853bb68426430a3f32c7febd5e0aaa397e0f",
+      "state": {
+        "title": "Canopy — Memory light study",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "devicePixelRatio": 1
+        },
+        "scroll": {
+          "width": 1440,
+          "height": 1002
+        },
+        "audbhida": null,
+        "memory": null,
+        "bodyText": "Canopy · Memory light study\nBreeze\nStill\nShadows\nBacklight\nHalo\nBranch composition from the supplied photograph."
+      },
+      "errors": []
+    }
+  ]
+}

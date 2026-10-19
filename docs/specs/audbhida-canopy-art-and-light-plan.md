@@ -111,9 +111,10 @@ accepted state instead of adding another effect to compensate.
 | **7. Musical evolution** | A standalone score replay of the accepted canopy using the existing scheduled events. Prove one phrase, then recurrence and a long bounded session. Resolve the graph and flowering decisions below before expanding controls. | Same event trace produces the same topology at different render cadences; music fingerprints remain unchanged; branches survive phrase changes; muted replay still communicates growth. Human review can identify what repeated and what changed. |
 | **8. Website integration** | Adopt the accepted artwork behind the existing controller/lifecycle seam. Preserve same-canvas portal continuity, explicit sound consent and the static print. Integrate only the accepted layers; remove study-only controls from the public presentation. | Existing release/browser/audio gates plus new replay, fallback, mobile, context/lifecycle and portal tests. Production output contains no rejected or study-only payload. Finish at an unmerged review PR. |
 
-The **next implementation commit is Step 1 only**. Its scope is plant shapes,
-placement, and junctions in the standalone study. There is no need to build a
-lighting engine to make that result reviewable.
+Step 1 landed in `db3576f`. Himu then requested Step 2, the standalone wind
+pass; its behavior and evidence are recorded in the
+[study README](../../experiments/canopy-art-direction/README.md#wind--second-pass).
+The next visual layer after that review is Step 3, surface illumination.
 
 ## Lighting method and renderer decision
 

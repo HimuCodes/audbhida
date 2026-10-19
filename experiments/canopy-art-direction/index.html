@@ -36,6 +36,7 @@ button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,ca
   </figure>
 </main>
 <script src="./botanicals.js"></script>
+<script src="./wind.js"></script>
 <script>
 (function () {
 'use strict';
@@ -45,7 +46,7 @@ button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,ca
 var W = 900, H = 1200;                       // virtual scene size (3:4)
 var canvas = document.getElementById('c');
 var ctx = canvas.getContext('2d');
-if (!ctx || !globalThis.CanopyBotanicals) return; // Keep the local still if enhancement is unavailable.
+if (!ctx || !globalThis.CanopyBotanicals || !globalThis.CanopyWind) return; // Keep the local still if enhancement is unavailable.
 var S = 1, DPR = 1;                          // S = device px per virtual unit
 
 function mulberry32(a) {
@@ -166,30 +167,25 @@ function addLeaf(b, node, off, size, kind, si) {
 }
 
 /* ---------- wind ---------- */
-var AMP = 0.0021;                    // bend per px of branch at flex 1
-var wind = 1, boost = 0;
-function gustPulse(t) { return 0.5 + 0.5 * Math.sin(t * 0.37 + 1.0) * Math.sin(t * 0.16 + 0.4); }
-
-function solve(t) {
-  var gp = gustPulse(t);
-  var k = (0.5 + 0.5 * gp) * (wind + boost);
-  var leanK = 0.4 + gp;
-  for (var bi = 0; bi < allBranches.length; bi++) {
-    var b = allBranches[bi], n = b.len.length, x, y, ref;
-    if (b.parent) {
-      x = b.parent.wx[b.pNode]; y = b.parent.wy[b.pNode];
-      ref = b.parent.wa[Math.min(b.pNode, b.parent.wa.length - 1)];
-    } else { x = b.rx[0]; y = b.ry[0]; ref = 0; }
-    b.wx[0] = x; b.wy[0] = y;
-    var base = b.flex * AMP * k;
-    for (var i = 0; i < n; i++) {
-      var ph = b.ph * 0.3 + b.rx[i] * 0.0065 + b.ry[i] * 0.004;          // wave travels across the canopy
-      var osc = 0.62 * Math.sin(t * b.f1 + ph) + 0.28 * Math.sin(t * b.f2 + ph * 1.7 + 1.3);
-      var s = base * b.len[i] * (1 + i * 0.03) * (osc + 0.8 * b.lean[i] * leanK);
-      var a = ref + b.rel[i] + s;
-      b.wa[i] = a; ref = a;
-      x += Math.cos(a) * b.len[i]; y += Math.sin(a) * b.len[i];
-      b.wx[i + 1] = x; b.wy[i + 1] = y;
+var wind=0,field=CanopyWind.create(layoutSeed);
+function solve(t){
+  for(var bi=0;bi<allBranches.length;bi++){
+    var b=allBranches[bi],n=b.len.length,x,y,ref;
+    if(b.parent){x=b.parent.wx[b.pNode];y=b.parent.wy[b.pNode];ref=b.parent.wa[Math.min(b.pNode,b.parent.wa.length-1)];}
+    else{x=b.rx[0];y=b.ry[0];ref=0;}
+    b.wx[0]=x;b.wy[0]=y;
+    for(var i=0;i<n;i++){
+      var force=field.sample(b.rx[i],b.ry[i],t,wind),u=(i+1)/n;
+      var width=(b.w[i]+b.w[i+1])*.5;
+      var compliance=b.flex/(1+Math.pow(width/12,2));
+      // Wind projected onto the local branch normal. A short collar is stiff;
+      // finer distal wood bends more while the parent pose remains authoritative.
+      var normal=-Math.sin(b.ang[i]);
+      var bend=compliance*.0019*b.len[i]*force*(normal+.14*Math.cos(b.ang[i]))*(.25+.75*u*u);
+      bend=Math.max(-.045,Math.min(.045,bend));
+      var angle=ref+b.rel[i]+bend;b.wa[i]=angle;ref=angle;
+      x+=Math.cos(angle)*b.len[i];y+=Math.sin(angle)*b.len[i];
+      b.wx[i+1]=x;b.wy[i+1]=y;
     }
   }
 }
@@ -348,20 +344,8 @@ function buildRed() {
   });
 }
 
-/* falling leaves */
-var falling = [];
-function buildFalling() {
-  for (var i = 0; i < 3; i++) {
-    falling.push({
-      x0: rr(80, 820), y0: rr(0, H + 80), v: rr(14, 26), ph: rnd() * 6.283, sw: rr(18, 38),
-      spin: rr(0.6, 1.4) * (rnd() < 0.5 ? -1 : 1), kind: rnd() < 0.5 ? 'g' : 'r', si: ri(0, 7), size: rr(0.75, 1.1)
-    });
-  }
-}
-
 buildRed();
 buildGold();
-buildFalling();
 // Sparse blossoms also belong to the upper tree. Their own stream leaves every
 // authored branch and original foliage placement unchanged.
 var flowerRandom=mulberry32(layoutSeed^0x5f47);
@@ -440,19 +424,23 @@ function drawBranches(grp) {
 }
 
 function drawLeaves(grp, t) {
-  var list = grp.leaves, k = Math.min(1.6, wind + boost) * (0.45 + 0.55 * gustPulse(t));
+  var list = grp.leaves;
   for (var i = 0; i < list.length; i++) {
-    var L = list[i], b = L.b;
+    var L = list[i], b = L.b;L.flutter=0;
     var prev=Math.max(0,L.node-1),along=L.along==null?1:L.along;
     var x=b.wx[prev]+(b.wx[L.node]-b.wx[prev])*along;
     var y=b.wy[prev]+(b.wy[L.node]-b.wy[prev])*along;
     if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
     var seg = Math.min(prev, b.wa.length - 1);
-    var fl = Math.sin(t * (2.3 + L.f) + L.ph);
-    var a = b.wa[seg] + L.off + fl * L.amp * k;
+    var restX=b.rx[prev]+(b.rx[L.node]-b.rx[prev])*along;
+    var restY=b.ry[prev]+(b.ry[L.node]-b.ry[prev])*along;
+    var flow=field.sample(restX,restY,t,wind);
+    var flutter=flow*(L.kind==='g'?.075:.035)*Math.sin(t*(2.3+L.f)+L.ph);
+    flutter=Math.max(-.12,Math.min(.12,flutter));L.flutter=flutter;
+    var a = b.wa[seg] + L.off + flutter;
     var sp = (L.kind === 'g' ? goldSprites : redSprites)[L.si];
     var size = L.size * (L.kind === 'g' ? 1 : .75);
-    var sx = size * (1 + 0.08 * Math.sin(t * (1.7 + L.f) + L.ph * 2) * k), sy = size;
+    var sx = size * (1 + .025 * Math.sin(t * (1.7 + L.f) + L.ph * 2) * Math.min(1,Math.abs(flow))), sy = size;
     var surface=b.w[L.node]*.34,side=L.off<0?-1:1;
     x+=Math.cos(b.wa[seg]+side*Math.PI/2)*surface;
     y+=Math.sin(b.wa[seg]+side*Math.PI/2)*surface;
@@ -462,27 +450,11 @@ function drawLeaves(grp, t) {
   }
 }
 
-function drawFalling(t) {
-  var sw = 0.6 + 0.4 * Math.min(1.6, wind + boost);
-  for (var i = 0; i < falling.length; i++) {
-    var f = falling[i];
-    var y = ((f.y0 + f.v * t) % (H + 100)) - 50;
-    var x = f.x0 + Math.sin(t * 0.7 + f.ph) * f.sw * sw;
-    var a = f.spin * t * 0.6 + Math.sin(t * 1.6 + f.ph) * 0.9;
-    var flip = Math.cos(t * 1.3 + f.ph * 1.7) * 0.8 + (Math.cos(t * 1.3 + f.ph * 1.7) < 0 ? -0.2 : 0.2);
-    var sp = (f.kind === 'g' ? goldSprites : petalSprites)[f.si % (f.kind === 'g' ? goldSprites.length : petalSprites.length)];
-    var ca = Math.cos(a), sa = Math.sin(a), s = f.size * 1.15;
-    ctx.setTransform(S * ca * s, S * sa * s, -S * sa * s * flip, S * ca * s * flip, S * x, S * y);
-    ctx.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h);
-  }
-}
-
 function render(t) {
   solve(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(bg, 0, 0);
   for (var gi = 0; gi < groups.length; gi++) { drawBranches(groups[gi]); drawLeaves(groups[gi], t); }
-  drawFalling(t);
 }
 
 /* ---------- sizing ---------- */
@@ -501,28 +473,47 @@ function resize() {
 }
 
 /* ---------- small local controls and lifecycle ---------- */
-var tm=3.4,last=0,lastPaint=0,frames=0,playing=true,raf=0,visible=true,disposed=false;
+var tm=3.4,startedAt=0,startedTime=tm,lastPaint=0,frames=0,playing=true,raf=0,visible=true,disposed=false;
 var windEl=document.getElementById('wind'),nameEl=document.getElementById('windName'),btn=document.getElementById('toggle');
 var reduced=matchMedia('(prefers-reduced-motion: reduce)');
-function windName(v){return v<.08?'Still':v<.7?'Light':v<1.3?'Breeze':v<1.75?'Gusty':'Gale';}
-function setWind(v){wind=v*v*.9+v*.1;wind=v<=0?0:Math.max(.05,wind);windEl.value=String(v);nameEl.textContent=windName(v);if(goldSprites.length&&(!playing||reduced.matches))render(tm);}
-function frame(now){
-  raf=0;if(reduced.matches){setPlaying(false);return;}if(disposed||document.hidden||!visible||!playing)return;
-  var dt=last?Math.min(.05,(now-last)/1000):0;last=now;tm+=dt;boost*=Math.exp(-dt*1.1);
-  if(now-lastPaint>=1000/30-1){render(tm);frames++;lastPaint=now;}
-  raf=requestAnimationFrame(frame);
+function windName(v){return v===0?'Still':v<.7?'Light':v<1.3?'Breeze':v<1.75?'Gusty':'Gale';}
+function setWind(v){
+  v=Math.max(0,Math.min(2,Number(v)||0));wind=v*.7+v*v*.3;
+  windEl.value=String(v);nameEl.textContent=windName(v);
+  if(goldSprites.length){render(tm);if(!wind&&!field.count(tm))pause();else play();}
 }
-function play(){if(playing&&!raf&&!document.hidden&&visible&&!disposed&&!reduced.matches){last=0;raf=requestAnimationFrame(frame);}}
-function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+function frame(now){
+  raf=0;if(disposed||document.hidden||!visible||!playing||reduced.matches)return;
+  if(now-lastPaint>=1000/30-1){
+    tm=startedTime+Math.max(0,now-startedAt)/1000;render(tm);frames++;lastPaint=now;
+  }
+  if(wind||field.count(tm))raf=requestAnimationFrame(frame);
+}
+function play(){
+  if(playing&&!raf&&!document.hidden&&visible&&!disposed&&!reduced.matches&&(wind||field.count(tm))){
+    startedAt=performance.now();startedTime=tm;lastPaint=0;raf=requestAnimationFrame(frame);
+  }
+}
+function pause(){if(raf)cancelAnimationFrame(raf);raf=0;startedAt=0;lastPaint=0;}
 function setPlaying(p){playing=Boolean(p)&&!reduced.matches;btn.textContent=reduced.matches?'Still':playing?'Pause':'Play';btn.disabled=reduced.matches;btn.setAttribute('aria-pressed',String(!playing));if(playing)play();else pause();}
 function onWind(){setWind(parseFloat(windEl.value));}
 function toggle(){setPlaying(!playing);}
 function onVisibility(){if(document.hidden)pause();else play();}
-function onMotion(){pause();setPlaying(!reduced.matches);if(reduced.matches){tm=3.4;boost=0;render(tm);}}
-function gust(){if(reduced.matches){boost=.24;render(tm);boost=0;}else{boost=Math.min(.65,boost+.35);if(!playing)render(tm);}}
+function onMotion(){pause();field.clear();setPlaying(!reduced.matches);if(reduced.matches){tm=3.4;render(tm);}}
+function gust(x,y){
+  x=Number.isFinite(x)?x:450;y=Number.isFinite(y)?y:570;
+  var discrete=!playing||reduced.matches||!wind;
+  field.disturb(x,y,tm-(discrete?.22:0),.95);
+  render(tm);play();
+}
 var down;
 function pointerDown(e){if(e.button===0)down={id:e.pointerId,x:e.clientX,y:e.clientY};}
-function pointerUp(e){if(down&&down.id===e.pointerId&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10)gust();down=undefined;}
+function pointerUp(e){
+  if(down&&down.id===e.pointerId&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10){
+    var box=canvas.getBoundingClientRect();gust((e.clientX-box.left)/box.width*W,(e.clientY-box.top)/box.height*H);
+  }
+  down=undefined;
+}
 function key(e){if(e.key==='Enter'){e.preventDefault();gust();}else if(e.key===' '){e.preventDefault();toggle();}}
 function dispose(){if(disposed)return;disposed=true;pause();observer&&observer.disconnect();intersection&&intersection.disconnect();document.removeEventListener('visibilitychange',onVisibility);reduced.removeEventListener('change',onMotion);windEl.removeEventListener('input',onWind);btn.removeEventListener('click',toggle);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('keydown',key);window.removeEventListener('resize',resize);}
 windEl.addEventListener('input',onWind);btn.addEventListener('click',toggle);canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('keydown',key);document.addEventListener('visibilitychange',onVisibility);reduced.addEventListener('change',onMotion);
@@ -533,7 +524,25 @@ if(intersection)intersection.observe(stage);
 window.addEventListener('pagehide',function(e){if(e.persisted)pause();else dispose();});window.addEventListener('pageshow',function(e){if(e.persisted)play();});
 setWind(parseFloat(windEl.value));resize();stage.classList.add('enhanced');canvas.tabIndex=0;document.getElementById('controls').hidden=false;setPlaying(!reduced.matches);
 if(new URLSearchParams(location.search).get('inspect')==='1')window.canopyArt={
-  seek:function(at){setPlaying(false);tm=Math.max(0,Number(at)||0);boost=0;render(tm);},pause:function(){setPlaying(false);},play:function(){setPlaying(true);},setWind:setWind,dispose:dispose,
+  seek:function(at){setPlaying(false);tm=Math.max(0,Number(at)||0);field.clear();render(tm);},pause:function(){setPlaying(false);},play:function(){setPlaying(true);},setWind:setWind,dispose:dispose,gust:gust,
+  advance:function(at){setPlaying(false);tm=Math.max(tm,Number(at)||0);render(tm);},
+  samplePose:function(){return allBranches.flatMap(function(b){return Array.from(b.wx).flatMap(function(x,i){return[x,b.wy[i]];});});},
+  get motion(){
+    var result={attachmentError:0,maxStretch:0,rootError:0,maxBranchOffset:0,heavyTipOffset:0,twigTipOffset:0,maxLeafFlutter:0,gusts:field.count(tm)};
+    allBranches.forEach(function(b){
+      if(b.parent)result.attachmentError=Math.max(result.attachmentError,Math.hypot(b.wx[0]-b.parent.wx[b.pNode],b.wy[0]-b.parent.wy[b.pNode]));
+      else result.rootError=Math.max(result.rootError,Math.hypot(b.wx[0]-b.rx[0],b.wy[0]-b.ry[0]));
+      for(var i=0;i<b.n;i++){
+        var offset=Math.hypot(b.wx[i]-b.rx[i],b.wy[i]-b.ry[i]);
+        result.maxBranchOffset=Math.max(result.maxBranchOffset,offset);
+        if(i===b.n-1&&b.w[0]>=15)result.heavyTipOffset=Math.max(result.heavyTipOffset,offset);
+        if(i===b.n-1&&b.w[0]<=2)result.twigTipOffset=Math.max(result.twigTipOffset,offset);
+        if(i>0)result.maxStretch=Math.max(result.maxStretch,Math.abs(Math.hypot(b.wx[i]-b.wx[i-1],b.wy[i]-b.wy[i-1])-b.len[i-1]));
+      }
+    });
+    groups.forEach(function(g){g.leaves.forEach(function(l){result.maxLeafFlutter=Math.max(result.maxLeafFlutter,Math.abs(l.flutter||0));});});
+    return result;
+  },
   get specimens(){return{leaves:atlas.leafMeta,flowers:atlas.flowerMeta};},
   get layout(){return allBranches.map(function(b){return[b.parent?allBranches.indexOf(b.parent):-1,b.pNode,b.rx,b.ry,b.ph];});},
   get state(){return{seed:seed,at:tm,frames:frames,playing:playing,reduced:reduced.matches,branches:allBranches.length,leaves:groups.reduce(function(n,g){return n+g.leaves.length;},0),width:canvas.width,height:canvas.height,dpr:DPR};}

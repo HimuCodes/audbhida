@@ -1,0 +1,117 @@
+{
+  "seed": "73F2",
+  "sourceHash": "57cfea99e1fc2699ac35c1efa045573d60d986dc5072626f0ec02dcb64f6000c",
+  "layoutHash": "ad2ff5382133453d3aceae7ecbe9a36856b34d285eb75525ea3accea9e6d4ef5",
+  "cadenceReplay": {
+    "directHash": "e8942b9e38f96ae9e89e392bbac7247e7ee6d1a62bba2c93c62e41c88452df84",
+    "steppedHash": "e8942b9e38f96ae9e89e392bbac7247e7ee6d1a62bba2c93c62e41c88452df84",
+    "gustDirectHash": "75674e465aac18a50d73ee6bf1908ea37ade5e2df268bbc63499aac375d0c762",
+    "identical": true
+  },
+  "windSnapshots": {
+    "calmHash": "4475538921aaeb126cf1b6d666f330691cd409ef829270c1933a0e04d9b51a4c",
+    "breezeHash": "c2a8cbca074ab0066226b6c7f13359a79179ee8d67219918fb813ea7265ec493",
+    "gustyHash": "14e17de312ecca4a6f46f5314089500ecd029cbf80d8760a2c37e16650c7b97e"
+  },
+  "motion": {
+    "calm": {
+      "attachmentError": 0,
+      "maxStretch": 0.00008863431479255723,
+      "rootError": 0,
+      "maxBranchOffset": 0.00015271619719467853,
+      "heavyTipOffset": 0.0000152587890625,
+      "twigTipOffset": 0.00014445748216024352,
+      "maxLeafFlutter": 0,
+      "gusts": 0
+    },
+    "breeze": {
+      "attachmentError": 0,
+      "maxStretch": 0.00011154768177945584,
+      "rootError": 0,
+      "maxBranchOffset": 6.025665174681102,
+      "heavyTipOffset": 0.04654503599452176,
+      "twigTipOffset": 6.025665174681102,
+      "maxLeafFlutter": 0.018231329107021715,
+      "gusts": 0
+    },
+    "gusty": {
+      "attachmentError": 0,
+      "maxStretch": 0.00011368100431319306,
+      "rootError": 0,
+      "maxBranchOffset": 18.865333731787114,
+      "heavyTipOffset": 0.14579918700716823,
+      "twigTipOffset": 18.865333731787114,
+      "maxLeafFlutter": 0.05716570718948954,
+      "gusts": 0
+    },
+    "pausedKeyboardGustDelta": 14.446044921875,
+    "afterPausedGust": {
+      "attachmentError": 0,
+      "maxStretch": 0.000098406778432647,
+      "rootError": 0,
+      "maxBranchOffset": 20.471436880837434,
+      "heavyTipOffset": 0.600612197581486,
+      "twigTipOffset": 20.471436880837434,
+      "maxLeafFlutter": 0.08068342456927934,
+      "gusts": 1
+    },
+    "afterClear": {
+      "attachmentError": 0,
+      "maxStretch": 0.00011154768177945584,
+      "rootError": 0,
+      "maxBranchOffset": 6.025665174681102,
+      "heavyTipOffset": 0.04654503599452176,
+      "twigTipOffset": 6.025665174681102,
+      "maxLeafFlutter": 0.018231329107021715,
+      "gusts": 0
+    },
+    "hiddenHeld": true,
+    "offscreenHeld": true,
+    "reduced": {
+      "initial": {
+        "state": {
+          "seed": "73F2",
+          "at": 3.4,
+          "frames": 0,
+          "playing": false,
+          "reduced": true,
+          "branches": 862,
+          "leaves": 3450,
+          "width": 744,
+          "height": 992,
+          "dpr": 1
+        },
+        "motion": {
+          "attachmentError": 0,
+          "maxStretch": 0.00011154768177945584,
+          "rootError": 0,
+          "maxBranchOffset": 6.025665174681102,
+          "heavyTipOffset": 0.04654503599452176,
+          "twigTipOffset": 6.025665174681102,
+          "maxLeafFlutter": 0.018231329107021715,
+          "gusts": 0
+        }
+      },
+      "heldFrames": 0,
+      "finalFrames": 0
+    }
+  },
+  "checks": {
+    "deterministicAcrossCadence": true,
+    "acceptedPlantLayoutUnchanged": true,
+    "trueStillAtZeroWind": true,
+    "gustReplayAndExpiry": true,
+    "reducedGustSurvivesResize": true,
+    "windChangesPoseAndRemainsBounded": true,
+    "jointsLengthsAndRootsInvariant": true,
+    "keyboardAndPointerGusts": true,
+    "pausedGustIsImmediateAndBounded": true,
+    "pauseResumeNoCatchup": true,
+    "hiddenAndOffscreenStop": true,
+    "reducedMotionDiscreteOnly": true,
+    "mobileFits": true,
+    "fallbackPoster": true
+  },
+  "errors": [],
+  "externalRequests": []
+}

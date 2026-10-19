@@ -142,5 +142,27 @@ export function createGeometry(seed=20261019){
       if(random()<.4)spray(end[0],end[1],2.1,rr(8,13),5,branchAngle+side*.8,true);
     }
   });
-  return{vertices:new Float32Array(data),leafInstances:new Float32Array(instances),stride:STRIDE,leaves,stems,woodVertices,branchHash:hash(JSON.stringify(BRANCHES)),seed,reference:[WIDTH,HEIGHT]};
+  const sourceLeafStart=leaves,sourceVertexStart=data.length/STRIDE;
+  const sourceRandom=rng(seed^0x58e2af31),sr=(a,b)=>a+(b-a)*sourceRandom();
+  // Source-side foliage lives outside the camera, as Memory's shadow casters
+  // do above its ground view. Its actual silhouettes cast broad moving pools
+  // onto the pictured canopy. The photographed branch scaffold stays fixed.
+  const outside=(p,r=0)=>p[0]-r>1.025||p[1]-r>HALF_HEIGHT+.025;
+  for(const [cx,cy,cz] of [[1.65,2.55,6.55],[2.65,2.10,6.65],[1.30,3.45,6.4]]){
+    for(let sprayIndex=0;sprayIndex<24;sprayIndex++){
+      const angle=sr(0,TAU),length=sr(.30,.85),start=[cx+sr(-.26,.26),cy+sr(-.26,.26)],end=[start[0]+Math.cos(angle)*length,start[1]+Math.sin(angle)*length];
+      const phase=1.3+sr(-.04,.04),depth=cz+sr(-.07,.07);
+      if(outside(start,.015)&&outside(end,.015)&&(Math.min(start[0],end[0])>1.025||Math.min(start[1],end[1])>HALF_HEIGHT+.025)){
+        const toImage=p=>[(p[0]+1)*WIDTH/2,HEIGHT/2-p[1]*WIDTH/2];
+        tube([toImage(start),toImage(end)],[2.1,.5],depth,[.16,.23,.09],false);
+      }
+      for(let station=0;station<7;station++){
+        const t=.12+station/7*.85,p=[start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t];
+        const size=sr(64,116)*(1-.24*t),radius=size*2/WIDTH;
+        if(!outside(p,radius))continue;
+        for(const side of [-1,1])leaf((p[0]+1)*WIDTH/2,HEIGHT/2-p[1]*WIDTH/2,depth,(-angle+side*sr(.5,1.15)),size,[.17,.37,.04],phase);
+      }
+    }
+  }
+  return{vertices:new Float32Array(data),leafInstances:new Float32Array(instances),stride:STRIDE,leaves,stems,woodVertices,sourceLeafStart,sourceVertexStart,sourceLeaves:leaves-sourceLeafStart,branchHash:hash(JSON.stringify(BRANCHES)),seed,reference:[WIDTH,HEIGHT]};
 }

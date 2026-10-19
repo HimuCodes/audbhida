@@ -5,6 +5,11 @@
 `codex/audbhida-canopy-art-direction` at Himu's request. The earlier flowering
 canopy, public Memory page, musical engine and website integration are unchanged.
 
+The current pass follows Himu's subsequent request: remove grain, strengthen
+layered light and shade, add thin-leaf transmission, then increase the soft halo
+around bright canopy gaps. The grain texture, random leaf speckle and Paper
+control are removed. Shadows, Backlight and Halo can be compared separately.
+
 Run from the repository root:
 
 ```sh
@@ -59,19 +64,50 @@ There is no ground/grass plane or invalid upward camera/ground intersection.
    map, 2048² desktop / 1024² compact. PCSS performs 16 blocker searches and
    24 finite-source visibility samples with blocker/receiver separation.
    This is projected light visibility, not a painted dapple overlay.
-3. The camera renders the same geometry with that visibility, warm/cool leaf
-   shading, a small wrapped fill on wood, and restrained bark/vein marks. The
-   two-sided leaf response is an illustration approximation, not physical SSS.
-   Rounded leaf fans are instanced rather than uploading every leaf vertex.
-4. A separate color target, quarter-resolution Gaussian luminance passes and
+3. An additional 1,008 source-side leaves sit completely outside the camera,
+   above the pictured canopy. Their larger real silhouettes cast broader
+   dappled pools onto the visible leaves and branches. They use the same wind
+   deformation and shadow projection. Removing them with illumination disabled
+   changes zero camera pixels; enabling light reveals their shadows. The
+   original 106,936 canopy leaf placements and 23 traced limbs are retained.
+4. A separate wood-only depth map prevents light from passing through opaque
+   branches. A small additive RGBA8 field accumulates leaf optical depth in four
+   source-height bands: 1.45–2.25, 2.25–3.4, 3.4–4.6 and 4.6–7. Each receiver
+   integrates the bands above it, subtracting its own contribution in its band.
+   Beer–Lambert attenuation reduces light through deeper stacks. This is a
+   bounded four-band approximation; ordering within a band is interpolated and
+   optical depth saturates at eight units per channel.
+5. One shared thickness profile keeps fine blade margins transmissive and veins
+   and leaf bases thicker. An authored 1.4 refractive index adjusts the internal
+   optical path length, and green-biased absorption colors the transmitted
+   sunlight. A forward backlight lobe supplies the thin-leaf scattering cue.
+   Front reflection and backlit transport have separate weights. Wood receives
+   surface light and stays opaque. These are illustrative thin-leaf transport
+   approximations, with no full cross-surface BSSRDF/diffusion simulation or
+   refractive background distortion. The absorption coefficients, thickness
+   units and index are art parameters rather than measurements of a species.
+6. A separate color target, quarter-resolution Gaussian luminance passes and
    OKLab tinting follow Memory's separation of light and finish. The tint
    palette/strength are adapted to this green canopy; they are not a claim of
-   identical Memory grading parameters. The finish uses original fixed R8 grain
-   and restrained desaturation. No grass drawing or Fara leaf image is copied
-   into this study. MSAA resolves the small leaf edges before grading.
+   identical Memory grading parameters. The widened blur also carries a
+   thresholded highlight field in its alpha channel. Warm bloom spreads from
+   actual bright leaf/gap radiance. Resolved material coverage protects the
+   dark wood core while allowing soft falloff at its outline; a highlight
+   shoulder keeps pale leaf pools colored. This halo needs no extra targets.
+   There is no grain composite or grain texture. MSAA resolves leaf edges before
+   grading. No grass drawing or Fara leaf image is copied into this study.
+
+The depth-dependent transmittance model is informed by
+[Deep Shadow Maps](https://graphics.pixar.com/library/DeepShadows/paper.pdf).
+The thin-material approximation follows the distinction between surface
+reflection and internal transport discussed in
+[GPU Gems, chapter 16](https://developer.nvidia.com/gpugems/gpugems/part-iii-materials/chapter-16-real-time-approximations-subsurface-scattering).
+Neither reference is a claim that this four-band illustration implements its
+complete scattering or visibility model.
 
 The Shadows checkbox isolates projected visibility; surface shading remains.
-Paper independently toggles the finish. Breeze and Pause/Play are keyboard
+Backlight switches the thin-leaf material response, and Halo isolates highlight bloom.
+Breeze and Pause/Play are keyboard
 controls. The scene is silent, has no sound engine, and uses no cloud shader,
 particle sparkle field, visible sun orb or procedural-music integration.
 
@@ -85,11 +121,13 @@ held state. Resize reallocates fixed targets only when dimensions change.
 Navigation disposes owned programs, buffers, textures, framebuffers and
 renderbuffers. The still works without JavaScript or WebGL2.
 
-The fixed seed creates 106,936 instanced leaves and 7,623 wood/twig paths;
+The fixed seed creates 107,944 instanced leaves and 7,695 wood/twig paths;
 the 23 large traced paths have fingerprint `62fb8b6f`. Geometry/instances use
-11,468,160 logical buffer bytes. The backing width caps at 736 desktop / 560
+11,544,192 logical buffer bytes. The backing width caps at 736 desktop / 560
 compact, with 4× / 2× MSAA and 30 / 24 fps scheduling caps. Shadow maps and
 all post-processing/MSAA targets are included in `stats.renderBytes`.
+The two transport maps use 512² desktop / 256² compact and together add
+2,097,152 / 524,288 bytes; paper allocation is zero.
 These are logical byte estimates, excluding browser/GPU allocation overhead,
 the default framebuffer, CPU generation arrays and decoded stills.
 The GPU checks cover the maximum desktop backing size and compact DPR 3;
@@ -99,12 +137,15 @@ logical buffers plus targets stay below 64 MiB and 32 MiB respectively.
 
 ```sh
 node experiments/memory-canopy-reference/verify.mjs
+node experiments/memory-canopy-reference/verify-transmission.mjs
 node experiments/memory-canopy-reference/capture-motion.mjs
 ```
 
-Both use the repository's existing Playwright, local Edge, and (for the silent
-video) ffmpeg-static. Captures and results are in `review/reference-v1/`.
-`verify.mjs` regenerates the canonical fallback from the real live renderer.
+These use the repository's existing Playwright, local Edge, and (for the silent
+video) ffmpeg-static. Current captures/results are in `review/transmission-v1/`,
+with the lifecycle suite in its `lifecycle/` subfolder. `review/reference-v1/`
+is the archived grain-on `b2c391d` study. `verify.mjs` regenerates the canonical
+fallback from the real live renderer.
 
 The GPU suite checks exact fixed-state replay; identical zero-wind frames at
 3.4 and 9.4 seconds; moving leaves and shadows; an isolated wood-only GPU replay
@@ -112,6 +153,15 @@ whose geometry and image stay fixed; hard/soft source differences; keyboard
 controls; compact fit; reduced motion; simulated document visibility; real
 IntersectionObserver suspension; context loss/restoration; disposal; no-JS and
 unavailable-WebGL fallbacks; zero GL/page errors and no remote requests.
+
+The transmission suite uses a visible receiver leaf behind one, two, three,
+then four additional leaves. Mean diagnostic intensity decreases from about
+105 to 34; increasing optical thickness also dims the result. Adding opaque
+wood reduces the measured transmitted light to zero. It checks exact replay,
+the above-camera shadow contribution, separate keyboard Backlight/Halo
+controls, and zero grain allocation. Four trunk-core samples change zero RGB
+values when Halo is toggled. Matched halo-on/off, transmission-on/off and the
+old paper-on baseline captures support visual review.
 
 An independent aperture fixture places four real opaque panels around a hole,
 behind a visible receiver. Raising them from Z=1 to Z=3 increases the projected
@@ -124,8 +174,8 @@ onward, wind .7. It demonstrates fixed branches with moving leaves/shadows;
 offline capture is not a real-time benchmark. `capture.json` separately records
 a short headless desktop live sample. Viewport emulation does not establish
 physical-phone, GPU-time or thermal performance.
-The four-second headless Edge sample at 1440×1080, DPR 1 recorded 121 renders
-over about 4.02 seconds (about 30.13 Hz), consistent with the desktop scheduling cap.
+The current short live sample, settings and observed render count are recorded
+in `capture.json`; no physical-device or GPU-time claim follows from it.
 
 Keep this branch as a separate comparison. No public integration, merge or
 deployment is part of this study.

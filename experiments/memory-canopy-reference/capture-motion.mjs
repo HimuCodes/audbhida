@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const require=createRequire(import.meta.url),{chromium}=require('playwright'),ffmpeg=require('ffmpeg-static');
-const out=new URL('./review/reference-v1/',import.meta.url),fps=24,seconds=4;
+const out=new URL('./review/transmission-v1/',import.meta.url),fps=24,seconds=4;
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
 let encoder;

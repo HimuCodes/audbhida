@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const origin = 'http://127.0.0.1:4398';
-const outputDir = new URL('./review/reference-v1/', import.meta.url);
+const outputDir = new URL('./review/transmission-v1/lifecycle/', import.meta.url);
 const output = name => fileURLToPath(new URL(name, outputDir));
 const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -92,7 +92,7 @@ async function runAperture(page, blockerZ, key) {
       })(), leafInstances:new Float32Array(0), stride:16, leaves:0, stems:5,
     };
     const renderer = await createRenderer(host, fixture, true);
-    renderer.render(3.4,{wind:0,shadows:true,paper:false,view:'lighting',direction:[0,0],sunRadius:.04});
+    renderer.render(3.4,{wind:0,shadows:true,transmission:false,view:'lighting',direction:[0,0],sunRadius:.04});
     const gl=host.getContext('webgl2'),rgba=new Uint8Array(host.width*host.height*4);
     gl.readPixels(0,0,host.width,host.height,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
     const png=host.toDataURL('image/png');
@@ -136,47 +136,47 @@ try {
   assert.equal(initial.state.options.wind, 0.7);
   assert.ok(await page.locator('#controls').isVisible());
   assert.equal(await page.locator('#shadows').isChecked(), true);
-  assert.equal(await page.locator('#paper').isChecked(), true);
+  assert.equal(await page.locator('#transmission').isChecked(), true);
 
-  const canonical = await capture(page, 'desktop', 3.4, { wind: .7, shadows: true, paper: true, view: 'finished' });
+  const canonical = await capture(page, 'desktop', 3.4, { wind: .7, shadows: true, transmission: true, view: 'finished' });
   const posterPath = output('actualposter.png');
   await writeFile(posterPath, Buffer.from(canonical.png.slice('data:image/png;base64,'.length), 'base64'));
   await writeFile(new URL('./poster.png',import.meta.url), Buffer.from(canonical.png.slice('data:image/png;base64,'.length), 'base64'));
-  const sameReplay = await capture(page, 'desktop-replay', 3.4, { wind: .7, shadows: true, paper: true, view: 'finished' }, false);
+  const sameReplay = await capture(page, 'desktop-replay', 3.4, { wind: .7, shadows: true, transmission: true, view: 'finished' }, false);
   assert.equal(sameReplay.sha256, canonical.sha256, 'same seed, time and options replay to identical pixels');
 
-  const lightOff = await capture(page, 'light-off', 3.4, { wind: 0, shadows: false, paper: false, view: 'finished' });
-  const lightOn = await capture(page, 'light-on', 3.4, { wind: 0, shadows: true, paper: false, view: 'finished' });
+  const lightOff = await capture(page, 'light-off', 3.4, { wind: 0, shadows: false, transmission: false, halo: false, view: 'finished' });
+  const lightOn = await capture(page, 'light-on', 3.4, { wind: 0, shadows: true, transmission: false, halo: false, view: 'finished' });
   const lightDiff = await compareFrames(page, 'light-off', 'light-on');
   assert.ok(lightDiff.changedPixels > 100, 'real depth-map shadows change visible canopy pixels');
   assert.ok(lightDiff.changedFraction < .95, 'shadow toggle does not replace the whole image');
   assert.notEqual(lightOff.sha256, lightOn.sha256);
 
   // Exercise the visible checkbox with Space, at a held clock and zero wind.
-  await page.evaluate(() => { window.canopyReference.pause(); window.canopyReference.setOptions({ wind: 0, shadows: false, paper: false, view: 'finished' }); });
+  await page.evaluate(() => { window.canopyReference.pause(); window.canopyReference.setOptions({ wind: 0, shadows: false, transmission: false, view: 'finished' }); });
   const beforeKeyboard = await page.evaluate(() => window.canopyReference.state.time);
   await page.locator('#shadows').focus(); await page.keyboard.press('Space');
   assert.equal(await page.locator('#shadows').isChecked(), true, 'Space enables the light control');
   assert.equal((await page.evaluate(() => window.canopyReference.state)).time, beforeKeyboard, 'light toggle does not advance the held scene clock');
-  await page.locator('#paper').focus(); await page.keyboard.press('Space');
-  assert.equal(await page.locator('#paper').isChecked(), true, 'Space toggles the paper control on');
-  await page.locator('#paper').focus(); await page.keyboard.press('Space');
-  assert.equal(await page.locator('#paper').isChecked(), false);
+  await page.locator('#transmission').focus(); await page.keyboard.press('Space');
+  assert.equal(await page.locator('#transmission').isChecked(), true, 'Space toggles the backlight control on');
+  await page.locator('#transmission').focus(); await page.keyboard.press('Space');
+  assert.equal(await page.locator('#transmission').isChecked(), false);
   await page.locator('#shadows').focus(); await page.keyboard.press('Space');
   assert.equal(await page.locator('#shadows').isChecked(), false);
   const keyboardState = await page.evaluate(() => window.canopyReference.state);
   assert.equal(keyboardState.time, beforeKeyboard);
 
-  const hard = await capture(page, 'hard-light', 3.4, { wind: 0, shadows: true, paper: false, view: 'lighting', sunRadius: 0, direction: [.35, .45] }, false);
-  const soft = await capture(page, 'soft-light', 3.4, { wind: 0, shadows: true, paper: false, view: 'lighting', sunRadius: .04, direction: [.35, .45] }, false);
+  const hard = await capture(page, 'hard-light', 3.4, { wind: 0, shadows: true, transmission: false, view: 'lighting', sunRadius: 0, direction: [.35, .45] }, false);
+  const soft = await capture(page, 'soft-light', 3.4, { wind: 0, shadows: true, transmission: false, view: 'lighting', sunRadius: .04, direction: [.35, .45] }, false);
   const softDiff = await compareFrames(page, 'hard-light', 'soft-light');
   assert.ok(softDiff.changedPixels > 0, 'finite sun disk changes actual shadow visibility');
   assert.ok(hard.stats.glError === 0 && soft.stats.glError === 0, 'lighting views report no WebGL errors');
 
-  const zero34 = await capture(page, 'wind-zero', 3.4, { wind: 0, shadows: true, paper: false, view: 'finished' });
-  const zero94 = await capture(page, 'wind-zero-later', 9.4, { wind: 0, shadows: true, paper: false, view: 'finished' }, false);
+  const zero34 = await capture(page, 'wind-zero', 3.4, { wind: 0, shadows: true, transmission: false, view: 'finished' });
+  const zero94 = await capture(page, 'wind-zero-later', 9.4, { wind: 0, shadows: true, transmission: false, view: 'finished' }, false);
   assert.equal(zero34.sha256, zero94.sha256, 'zero wind holds the same pose and lighting at different scene times');
-  const breeze = await capture(page, 'wind-breeze', 9.4, { wind: .7, shadows: true, paper: false, view: 'finished' });
+  const breeze = await capture(page, 'wind-breeze', 9.4, { wind: .7, shadows: true, transmission: false, view: 'finished' });
   const windDiff = await compareFrames(page, 'wind-zero-later', 'wind-breeze');
   assert.ok(windDiff.changedPixels > 100, 'nonzero wind changes visible foliage and its shadow at fixed time');
 
@@ -190,7 +190,7 @@ try {
     for (let i = 0; i < count; i += 16) for (let j = 8; j < 12; j++) maxBend = Math.max(maxBend, Math.abs(vertices[i + j]));
     const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 456; document.body.append(canvas);
     const renderer = await createRenderer(canvas, { ...source, vertices, leafInstances:new Float32Array(0), leaves:0 }, true);
-    const read = time => { renderer.render(time,{wind:.7,shadows:false,paper:false}); const gl=canvas.getContext('webgl2'),p=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,p);return Array.from(p); };
+    const read = time => { renderer.render(time,{wind:.7,shadows:false,transmission:false}); const gl=canvas.getContext('webgl2'),p=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,p);return Array.from(p); };
     const first=read(3.4),later=read(9.4),equal=first.every((value,index)=>value===later[index]);
     const glError=canvas.getContext('webgl2').getError();renderer.dispose();canvas.remove();
     return { woodVertices:source.woodVertices,maxBend,equal,glError };
@@ -248,10 +248,17 @@ try {
   await reduced.waitForTimeout(200);
   const reducedWind = await reduced.evaluate(() => window.canopyReference.state);
   assert.equal(reducedWind.time, reducedBefore.time);
+  await reduced.locator('#transmission').focus();await reduced.keyboard.press('Space');
+  await reduced.locator('#halo').focus();await reduced.keyboard.press('Space');
+  const reducedMaterials=await reduced.evaluate(()=>window.canopyReference.state);
+  await reduced.waitForTimeout(200);
+  const reducedMaterialsHeld=await reduced.evaluate(()=>window.canopyReference.state);
+  assert.equal(reducedMaterials.time,reducedBefore.time,'material controls keep reduced-motion time fixed');
+  assert.equal(reducedMaterialsHeld.frames,reducedMaterials.frames,'backlight and halo controls do not start a reduced-motion loop');
   await reduced.locator('#stage').screenshot({ path: output('reduced-page.png') });
   await reduced.close();
 
-  await page.evaluate(() => { window.canopyReference.setOptions({ wind: .7 }); window.canopyReference.play(); });
+  await page.evaluate(() => { window.canopyReference.setOptions({ wind: .7, transmission: true, halo: true, sunRadius: .018 }); window.canopyReference.play(); });
   await page.waitForTimeout(300);
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
   const hidden = await page.evaluate(() => window.canopyReference.state);
@@ -321,7 +328,7 @@ try {
     aperture: { lowBlockerZ1: apertureLow, highBlockerZ3: apertureHigh },
     mobile: mobileState,
     logicalResourceBounds:{large:largeBudget,compactHighDpi:compactBudget,limitation:'Logical byte estimates omit allocation overhead, default framebuffer and CPU/decoded assets.'},
-    reducedMotion: { before: reducedBefore, held: reducedHeld, afterKeyboardWind: reducedWind },
+    reducedMotion: { before: reducedBefore, held: reducedHeld, afterKeyboardWind: reducedWind,afterMaterialControls:reducedMaterialsHeld },
     lifecycle: { hidden, hiddenHeld, visibleAgain, offscreen, offscreenHeld, contextRestored: finalState },
     fallbacks: { noJavaScript: true, unavailableWebGL: true },
     checks: { noExternalRequests: externalRequests.length === 0, noBrowserErrors: errors.length === 0 },

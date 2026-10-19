@@ -1,0 +1,551 @@
+{
+  "origin": "http://127.0.0.1:4398",
+  "browser": "Microsoft Edge / Playwright",
+  "baseline": {
+    "revision": "b2c391d",
+    "captured": true
+  },
+  "canonical": {
+    "sha256": "c377b4f03c10c8f279f9b747f87f2a2b0987dba333a1201afbe4bddc31534191",
+    "state": {
+      "time": 3.4,
+      "frames": 9,
+      "playing": false,
+      "reduced": false,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished",
+        "sunRadius": 0.018,
+        "direction": [
+          0.35,
+          0.45
+        ],
+        "thicknessScale": 1
+      },
+      "width": 539,
+      "height": 958
+    },
+    "stats": {
+      "vertices": 2366244,
+      "woodVertices": 42720,
+      "meshBytes": 11544192,
+      "leaves": 107944,
+      "stems": 7695,
+      "branchHash": "62fb8b6f",
+      "shadowSize": 2048,
+      "transportSize": 512,
+      "samples": 4,
+      "paperBytes": 0,
+      "opticalSize": 512,
+      "transportBytes": 2097152,
+      "renderBytes": 37722600,
+      "glError": 0,
+      "sourceLeaves": 1008
+    }
+  },
+  "toggle": {
+    "enabledHash": "c377b4f03c10c8f279f9b747f87f2a2b0987dba333a1201afbe4bddc31534191",
+    "disabledHash": "fcfd94f844ca350d5aa11274bc87460f7f98b862672e1d6f3c1aa9ec1b85fd48",
+    "delta": {
+      "changedPixels": 439054,
+      "changedFraction": 0.8502833283626603,
+      "meanAbsoluteChannelDelta": 29.41252196456491,
+      "maxChannelDelta": 428,
+      "secondLuminanceHistogram": [
+        26490,
+        130999,
+        173351,
+        98697,
+        41440,
+        25363,
+        17541,
+        2481
+      ],
+      "skyDiagnostics": [
+        {
+          "at": [
+            430,
+            1125
+          ],
+          "before": [
+            62,
+            105,
+            49
+          ],
+          "after": [
+            45,
+            67,
+            33
+          ]
+        },
+        {
+          "at": [
+            500,
+            770
+          ],
+          "before": [
+            126,
+            178,
+            152
+          ],
+          "after": [
+            108,
+            146,
+            143
+          ]
+        },
+        {
+          "at": [
+            700,
+            580
+          ],
+          "before": [
+            79,
+            101,
+            67
+          ],
+          "after": [
+            51,
+            59,
+            44
+          ]
+        },
+        {
+          "at": [
+            120,
+            255
+          ],
+          "before": [
+            111,
+            176,
+            185
+          ],
+          "after": [
+            97,
+            166,
+            180
+          ]
+        }
+      ]
+    },
+    "keyboardTimeHeld": 3.4
+  },
+  "halo": {
+    "enabledHash": "c377b4f03c10c8f279f9b747f87f2a2b0987dba333a1201afbe4bddc31534191",
+    "disabledHash": "42152aebbabe5b0691bcbbfeb6bb09c3fd1f098aefaf3df8e59ce1d22748033e",
+    "delta": {
+      "changedPixels": 425983,
+      "changedFraction": 0.8249696918053614,
+      "meanAbsoluteChannelDelta": 17.292961139665582,
+      "maxChannelDelta": 401,
+      "secondLuminanceHistogram": [
+        22782,
+        102795,
+        173888,
+        111477,
+        73222,
+        30176,
+        2022,
+        0
+      ],
+      "skyDiagnostics": [
+        {
+          "at": [
+            430,
+            1125
+          ],
+          "before": [
+            62,
+            105,
+            49
+          ],
+          "after": [
+            62,
+            105,
+            49
+          ]
+        },
+        {
+          "at": [
+            500,
+            770
+          ],
+          "before": [
+            126,
+            178,
+            152
+          ],
+          "after": [
+            87,
+            149,
+            129
+          ]
+        },
+        {
+          "at": [
+            700,
+            580
+          ],
+          "before": [
+            79,
+            101,
+            67
+          ],
+          "after": [
+            54,
+            77,
+            38
+          ]
+        },
+        {
+          "at": [
+            120,
+            255
+          ],
+          "before": [
+            111,
+            176,
+            185
+          ],
+          "after": [
+            89,
+            161,
+            177
+          ]
+        }
+      ]
+    },
+    "opaqueTrunk": [
+      {
+        "at": [
+          40,
+          726
+        ],
+        "delta": 0
+      },
+      {
+        "at": [
+          48,
+          578
+        ],
+        "delta": 0
+      },
+      {
+        "at": [
+          75,
+          482
+        ],
+        "delta": 0
+      },
+      {
+        "at": [
+          129,
+          314
+        ],
+        "delta": 0
+      }
+    ],
+    "keyboardTimeHeld": 3.4
+  },
+  "shadows": {
+    "offHash": "149325e373a0c8ac0177fcc285c1b101bb2970fca0e081369c031f5e813400c5",
+    "onHash": "1d1bd5a0229463323aea066b7a7045cd513cb7b0197a9edc563d8028cde2c6d6",
+    "delta": {
+      "changedPixels": 353419,
+      "changedFraction": 0.6844403732265348,
+      "meanAbsoluteChannelDelta": 146.6433025668039,
+      "maxChannelDelta": 765,
+      "secondLuminanceHistogram": [
+        260101,
+        50347,
+        55680,
+        10589,
+        32839,
+        22253,
+        10012,
+        74541
+      ],
+      "skyDiagnostics": [
+        {
+          "at": [
+            430,
+            1125
+          ],
+          "before": [
+            153,
+            153,
+            153
+          ],
+          "after": [
+            26,
+            26,
+            26
+          ]
+        },
+        {
+          "at": [
+            500,
+            770
+          ],
+          "before": [
+            62,
+            62,
+            62
+          ],
+          "after": [
+            62,
+            62,
+            62
+          ]
+        },
+        {
+          "at": [
+            700,
+            580
+          ],
+          "before": [
+            255,
+            255,
+            255
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "at": [
+            120,
+            255
+          ],
+          "before": [
+            79,
+            79,
+            79
+          ],
+          "after": [
+            79,
+            79,
+            79
+          ]
+        }
+      ]
+    }
+  },
+  "transmissionFixture": {
+    "layers": [
+      {
+        "key": "leaf-transport-one-layer",
+        "mean": 105.10005238344684,
+        "nonzeroFraction": 0.9897852278679937,
+        "hist": [
+          39,
+          335,
+          513,
+          2474,
+          457,
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 143
+      },
+      {
+        "key": "leaf-transport-two-layers",
+        "mean": 70.69460450497643,
+        "nonzeroFraction": 0.9897852278679937,
+        "hist": [
+          313,
+          623,
+          2877,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 113
+      },
+      {
+        "key": "leaf-transport-three-layers",
+        "mean": 48.68779465688842,
+        "nonzeroFraction": 0.9897852278679937,
+        "hist": [
+          705,
+          2196,
+          917,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 90
+      },
+      {
+        "key": "leaf-transport-four-layers",
+        "mean": 34.03143006809848,
+        "nonzeroFraction": 0.9897852278679937,
+        "hist": [
+          1280,
+          2535,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 72
+      }
+    ],
+    "thickness": {
+      "half": 85.3889470927187,
+      "high": 13.87847040335254
+    },
+    "opaqueWood": {
+      "transmitted": 34.03143006809848,
+      "blocked": 0
+    },
+    "replayExact": true
+  },
+  "transmissionView": {
+    "sha256": "38aae9c8fa4070ca2cbc71289dbb90000a711bc23fa25f0c66b111696ca306f1",
+    "stats": {
+      "vertices": 2366244,
+      "woodVertices": 42720,
+      "meshBytes": 11544192,
+      "leaves": 107944,
+      "stems": 7695,
+      "branchHash": "62fb8b6f",
+      "shadowSize": 2048,
+      "transportSize": 512,
+      "samples": 4,
+      "paperBytes": 0,
+      "opticalSize": 512,
+      "transportBytes": 2097152,
+      "renderBytes": 37722600,
+      "glError": 0,
+      "sourceLeaves": 1008
+    },
+    "maxChannelSpread": 0,
+    "nearBlackFraction": 0.2571877868627048,
+    "openSkyCandidates": [
+      {
+        "at": [
+          430,
+          1125
+        ],
+        "rgb": [
+          73,
+          73,
+          73
+        ]
+      },
+      {
+        "at": [
+          500,
+          770
+        ],
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "at": [
+          700,
+          580
+        ],
+        "rgb": [
+          105,
+          105,
+          105
+        ]
+      },
+      {
+        "at": [
+          120,
+          255
+        ],
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "woodCandidates": [
+      {
+        "at": [
+          40,
+          726
+        ],
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "at": [
+          48,
+          578
+        ],
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "at": [
+          75,
+          482
+        ],
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "at": [
+          129,
+          314
+        ],
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "sourceCanopy": {
+    "leaves": 1008,
+    "cameraGeometryChangedPixels": 0,
+    "lightChangedPixels": 155476,
+    "glErrors": [
+      0,
+      0
+    ]
+  },
+  "checks": {
+    "noPaperAllocation": true,
+    "noExternalRequests": true,
+    "noBrowserErrors": true
+  }
+}

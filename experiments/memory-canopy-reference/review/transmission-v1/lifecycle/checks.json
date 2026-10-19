@@ -1,0 +1,478 @@
+{
+  "origin": "http://127.0.0.1:4398",
+  "browser": "Microsoft Edge / Playwright",
+  "canonical": {
+    "sha256": "c377b4f03c10c8f279f9b747f87f2a2b0987dba333a1201afbe4bddc31534191",
+    "poster": "actualposter.png",
+    "state": {
+      "time": 3.4,
+      "frames": 8,
+      "playing": false,
+      "reduced": false,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished"
+      },
+      "width": 539,
+      "height": 958
+    },
+    "stats": {
+      "vertices": 2366244,
+      "woodVertices": 42720,
+      "meshBytes": 11544192,
+      "leaves": 107944,
+      "stems": 7695,
+      "branchHash": "62fb8b6f",
+      "shadowSize": 2048,
+      "transportSize": 512,
+      "samples": 4,
+      "paperBytes": 0,
+      "opticalSize": 512,
+      "transportBytes": 2097152,
+      "renderBytes": 37722600,
+      "glError": 0,
+      "sourceLeaves": 1008
+    }
+  },
+  "deterministicReplay": {
+    "first": "c377b4f03c10c8f279f9b747f87f2a2b0987dba333a1201afbe4bddc31534191",
+    "replay": "c377b4f03c10c8f279f9b747f87f2a2b0987dba333a1201afbe4bddc31534191",
+    "exact": true
+  },
+  "light": {
+    "off": "e31a6a8fea1a9fca1ac65e1eff0f47dc1f7a53756af9a5d3a5ba70bd1a65f8f2",
+    "on": "4b0b7acf91640b1442c312e8ef014aba7eea86b2feb74085982706f40117638c",
+    "diff": {
+      "width": 539,
+      "height": 958,
+      "changedPixels": 425256,
+      "changedFraction": 0.8235617648084096,
+      "meanAbsoluteChannelDelta": 61.8719696646926,
+      "secondIntermediatePixels": 515968
+    },
+    "softDiskDiff": {
+      "width": 539,
+      "height": 958,
+      "changedPixels": 375056,
+      "changedFraction": 0.7263431468620851,
+      "meanAbsoluteChannelDelta": 45.18021852886154,
+      "secondIntermediatePixels": 414206
+    },
+    "hardStats": {
+      "vertices": 2366244,
+      "woodVertices": 42720,
+      "meshBytes": 11544192,
+      "leaves": 107944,
+      "stems": 7695,
+      "branchHash": "62fb8b6f",
+      "shadowSize": 2048,
+      "transportSize": 512,
+      "samples": 4,
+      "paperBytes": 0,
+      "opticalSize": 512,
+      "transportBytes": 2097152,
+      "renderBytes": 37722600,
+      "glError": 0,
+      "sourceLeaves": 1008
+    },
+    "softStats": {
+      "vertices": 2366244,
+      "woodVertices": 42720,
+      "meshBytes": 11544192,
+      "leaves": 107944,
+      "stems": 7695,
+      "branchHash": "62fb8b6f",
+      "shadowSize": 2048,
+      "transportSize": 512,
+      "samples": 4,
+      "paperBytes": 0,
+      "opticalSize": 512,
+      "transportBytes": 2097152,
+      "renderBytes": 37722600,
+      "glError": 0,
+      "sourceLeaves": 1008
+    }
+  },
+  "wind": {
+    "zeroAt3_4": "75d14eb8c43b0202e9da06c4f4050269f5dbd1ab70e3c5b27b5a0fffcc9aedf5",
+    "zeroAt9_4": "75d14eb8c43b0202e9da06c4f4050269f5dbd1ab70e3c5b27b5a0fffcc9aedf5",
+    "breezeAt9_4": "9819d240600ab17a5ab66a0188d13f4d45ace103d27f5431fca8782137167157",
+    "zeroExactAcrossTime": true,
+    "pixelDiff": {
+      "width": 539,
+      "height": 958,
+      "changedPixels": 361061,
+      "changedFraction": 0.6992400680143,
+      "meanAbsoluteChannelDelta": 14.342387704749768,
+      "secondIntermediatePixels": 516295
+    },
+    "fixedWoodGpuReplay": {
+      "woodVertices": 42720,
+      "maxBend": 0,
+      "equal": true,
+      "glError": 0
+    }
+  },
+  "aperture": {
+    "lowBlockerZ1": {
+      "thresholdPixels": 417,
+      "centroid": [
+        255.49696491275824,
+        455.4176443367722
+      ],
+      "rmsRadius": 6.09959217963279,
+      "brightest": 255,
+      "roiPixels": 15099.4944
+    },
+    "highBlockerZ3": {
+      "thresholdPixels": 2391,
+      "centroid": [
+        255.5298972408771,
+        454.95075113952043
+      ],
+      "rmsRadius": 18.76666087761577,
+      "brightest": 32,
+      "roiPixels": 15099.4944
+    }
+  },
+  "mobile": {
+    "state": {
+      "time": 3.4,
+      "frames": 5,
+      "playing": false,
+      "reduced": false,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished"
+      },
+      "width": 366,
+      "height": 650
+    },
+    "stage": {
+      "x": 12,
+      "y": 64.59375,
+      "width": 366,
+      "height": 650.4375,
+      "top": 64.59375,
+      "right": 378,
+      "bottom": 715.03125,
+      "left": 12
+    },
+    "scrollWidth": 390,
+    "innerWidth": 390
+  },
+  "logicalResourceBounds": {
+    "large": {
+      "state": {
+        "time": 3.408800000002235,
+        "frames": 4,
+        "playing": false,
+        "reduced": false,
+        "visible": true,
+        "lost": false,
+        "disposed": false,
+        "options": {
+          "wind": 0.7,
+          "shadows": true,
+          "transmission": true,
+          "halo": true,
+          "view": "finished"
+        },
+        "width": 736,
+        "height": 1308
+      },
+      "stats": {
+        "vertices": 2366244,
+        "woodVertices": 42720,
+        "meshBytes": 11544192,
+        "leaves": 107944,
+        "stems": 7695,
+        "branchHash": "62fb8b6f",
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "samples": 4,
+        "paperBytes": 0,
+        "opticalSize": 512,
+        "transportBytes": 2097152,
+        "renderBytes": 54012480,
+        "glError": 0,
+        "sourceLeaves": 1008
+      }
+    },
+    "compactHighDpi": {
+      "state": {
+        "time": 3.40210000000149,
+        "frames": 4,
+        "playing": false,
+        "reduced": false,
+        "visible": true,
+        "lost": false,
+        "disposed": false,
+        "options": {
+          "wind": 0.7,
+          "shadows": true,
+          "transmission": true,
+          "halo": true,
+          "view": "finished"
+        },
+        "width": 549,
+        "height": 976
+      },
+      "stats": {
+        "vertices": 2366244,
+        "woodVertices": 42720,
+        "meshBytes": 11544192,
+        "leaves": 107944,
+        "stems": 7695,
+        "branchHash": "62fb8b6f",
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "samples": 2,
+        "paperBytes": 0,
+        "opticalSize": 256,
+        "transportBytes": 524288,
+        "renderBytes": 15704448,
+        "glError": 0,
+        "sourceLeaves": 1008
+      }
+    },
+    "limitation": "Logical byte estimates omit allocation overhead, default framebuffer and CPU/decoded assets."
+  },
+  "reducedMotion": {
+    "before": {
+      "time": 3.4,
+      "frames": 2,
+      "playing": false,
+      "reduced": true,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished"
+      },
+      "width": 539,
+      "height": 958
+    },
+    "held": {
+      "time": 3.4,
+      "frames": 2,
+      "playing": false,
+      "reduced": true,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished"
+      },
+      "width": 539,
+      "height": 958
+    },
+    "afterKeyboardWind": {
+      "time": 3.4,
+      "frames": 3,
+      "playing": false,
+      "reduced": true,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.75,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished"
+      },
+      "width": 539,
+      "height": 958
+    },
+    "afterMaterialControls": {
+      "time": 3.4,
+      "frames": 5,
+      "playing": false,
+      "reduced": true,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.75,
+        "shadows": true,
+        "transmission": false,
+        "halo": false,
+        "view": "finished"
+      },
+      "width": 539,
+      "height": 958
+    }
+  },
+  "lifecycle": {
+    "hidden": {
+      "time": 9.697700000000747,
+      "frames": 48,
+      "playing": true,
+      "reduced": false,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished",
+        "sunRadius": 0.018,
+        "direction": [
+          0.35,
+          0.45
+        ]
+      },
+      "width": 539,
+      "height": 958
+    },
+    "hiddenHeld": {
+      "time": 9.697700000000747,
+      "frames": 48,
+      "playing": true,
+      "reduced": false,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished",
+        "sunRadius": 0.018,
+        "direction": [
+          0.35,
+          0.45
+        ]
+      },
+      "width": 539,
+      "height": 958
+    },
+    "visibleAgain": {
+      "time": 9.984500000003726,
+      "frames": 58,
+      "playing": true,
+      "reduced": false,
+      "visible": true,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished",
+        "sunRadius": 0.018,
+        "direction": [
+          0.35,
+          0.45
+        ]
+      },
+      "width": 539,
+      "height": 958
+    },
+    "offscreen": {
+      "time": 10.017800000003728,
+      "frames": 59,
+      "playing": true,
+      "reduced": false,
+      "visible": false,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished",
+        "sunRadius": 0.018,
+        "direction": [
+          0.35,
+          0.45
+        ]
+      },
+      "width": 539,
+      "height": 958
+    },
+    "offscreenHeld": {
+      "time": 10.017800000003728,
+      "frames": 59,
+      "playing": true,
+      "reduced": false,
+      "visible": false,
+      "lost": false,
+      "disposed": false,
+      "options": {
+        "wind": 0.7,
+        "shadows": true,
+        "transmission": true,
+        "halo": true,
+        "view": "finished",
+        "sunRadius": 0.018,
+        "direction": [
+          0.35,
+          0.45
+        ]
+      },
+      "width": 539,
+      "height": 958
+    },
+    "contextRestored": {
+      "state": {
+        "time": 10.017800000003728,
+        "frames": 60,
+        "playing": false,
+        "reduced": false,
+        "visible": true,
+        "lost": false,
+        "disposed": false,
+        "options": {
+          "wind": 0.7,
+          "shadows": true,
+          "transmission": true,
+          "halo": true,
+          "view": "finished",
+          "sunRadius": 0.018,
+          "direction": [
+            0.35,
+            0.45
+          ]
+        },
+        "width": 539,
+        "height": 958
+      },
+      "glError": 0
+    }
+  },
+  "fallbacks": {
+    "noJavaScript": true,
+    "unavailableWebGL": true
+  },
+  "checks": {
+    "noExternalRequests": true,
+    "noBrowserErrors": true
+  }
+}

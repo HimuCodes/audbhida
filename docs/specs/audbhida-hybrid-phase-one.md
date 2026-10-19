@@ -27,3 +27,11 @@ No shadows, transmission, halo, flowers, paper, wind, signal responses or hero w
 ## Evidence
 
 The [baseline record](../verification/audbhida-hybrid-baseline.md) links the eight original captures and source manifest. The study README records material reuse, deliberate exclusions, current geometry limits and review captures.
+
+## Reference refinement after the first composition review
+
+Himu clarified the meaning of hybrid with a [new four-panel canopy reference](../../experiments/audbhida-hybrid-composition/review/composition-v2/reference.png): retain the original canopy's cute leaf silhouettes and combine them with the Memory canopy's cel-shaded leaf appearance. The four panels also establish a stronger blue-sky/green-leaf relationship with pale gold, copper and blush accents.
+
+This revision translates that feedback into stronger colour separation and a fuller upward-looking canopy. The landscape framing and same-seed comparison are implementation choices for reviewing the four colour readings: a shared 1200 × 900 scene makes material differences easier to judge. The first pass remains preserved in `review/composition-v1/` and commit `98f7fbc`.
+
+The change remains a composition/material study. Flat cel colour planes are not the later geometry-driven shadow or transmission pipeline. Flowers, clouds, grain, wind, audio responses and public-site integration remain outside this revision.

@@ -7,7 +7,7 @@ const WOOD = [
   { base: '#47513f', lit: '#7a856a', dark: '#334438' },
 ];
 
-function drawWood(ctx, branch) {
+function drawWood(ctx, branch, scene) {
   const steps = branch.curves.length * 28, left = [], right = [], centers = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps, p = pointOn(branch, t);
@@ -17,7 +17,7 @@ function drawWood(ctx, branch) {
     right.push([p.x - nx * radius, p.y - ny * radius]);
     centers.push(p);
   }
-  const palette = WOOD[branch.depth];
+  const palette = { ...WOOD[branch.depth], base: scene.palette.wood[branch.depth] };
   ctx.fillStyle = palette.base;
   ctx.beginPath();
   left.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
@@ -47,13 +47,13 @@ export function renderComposition(canvas, scene, options = {}) {
   ctx.setTransform(sx, 0, 0, sy, 0, 0);
   ctx.fillStyle = scene.background; ctx.fillRect(0, 0, scene.width, scene.height);
   for (let depth = 0; depth < scene.depthBands; depth++) {
-    for (const branch of scene.branches) if (branch.depth === depth) drawWood(ctx, branch);
+    for (const branch of scene.branches) if (branch.depth === depth) drawWood(ctx, branch, scene);
     for (const leaf of scene.leaves) {
       if (leaf.depth !== depth) continue;
       ctx.save(); ctx.translate(leaf.x, leaf.y);
       // Distant material is lower contrast. This is illustration, not transmission.
-      ctx.globalAlpha = depth === 0 ? .70 : 1;
-      drawLeaf(ctx, leaf); ctx.restore();
+      ctx.globalAlpha = depth === 0 ? .86 : 1;
+      drawLeaf(ctx, leaf, scene.palette); ctx.restore();
     }
   }
   return true;

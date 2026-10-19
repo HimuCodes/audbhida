@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light">
+  <title>Audbhida — four colour studies</title>
+  <style>
+    :root{color-scheme:light;font:12px/1.5 system-ui,sans-serif;background:#f8f7f5;color:#3e463c}*{box-sizing:border-box}body{margin:0}main{max-width:1320px;margin:auto;padding:24px}
+    header{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin-bottom:22px}h1{font-size:14px;font-weight:500;margin:0}header p{margin:0;font-size:11px;color:#73766f}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px}figure{margin:0}figure>a{display:block;position:relative;aspect-ratio:4/3;overflow:hidden;background:#87b4c8}img,canvas{display:block;width:100%;height:100%}canvas{position:absolute;inset:0;visibility:hidden}.enhanced canvas{visibility:visible}.enhanced img{visibility:hidden}figcaption{padding-top:8px;font-size:11px;color:#667061;display:flex;justify-content:space-between}figcaption span{color:#899083;font-size:10px}
+    form{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:25px;font-size:11px}input,button{font:inherit;border:0;border-bottom:1px solid #c6cbc2;background:transparent;color:inherit;padding:4px}input{width:60px;text-transform:uppercase}button{cursor:pointer}:focus-visible{outline:2px solid #52745d;outline-offset:4px}noscript p{text-align:center;font-size:11px}
+    @media(max-width:600px){main{padding:19px 13px 24px}header{align-items:center}.grid{grid-template-columns:1fr;gap:22px}h1{font-size:13px}header p{font-size:10px}}
+  </style>
+</head>
+<body><main>
+  <header><h1>Audbhida · four colour studies</h1><p><a href="index.html" data-back>Single view ↗</a></p></header>
+  <div class="grid">
+    <figure data-colorway="daylight"><a href="index.html?colorway=daylight" aria-label="Open Clear light study"><img src="poster-daylight.png" alt="Green and pale gold leaves around blue sky" width="1200" height="900"><canvas aria-hidden="true"></canvas></a><figcaption>01 · Clear light<span>Green / pale gold</span></figcaption></figure>
+    <figure data-colorway="amber"><a href="index.html?colorway=amber" aria-label="Open Amber canopy study"><img src="poster-amber.png" alt="Olive and copper leaves around cool grey-blue sky" width="1200" height="900"><canvas aria-hidden="true"></canvas></a><figcaption>02 · Amber canopy<span>Olive / copper</span></figcaption></figure>
+    <figure data-colorway="blush"><a href="index.html?colorway=blush" aria-label="Open Blush air study"><img src="poster-blush.png" alt="Fresh green and blush leaves around soft blue sky" width="1200" height="900"><canvas aria-hidden="true"></canvas></a><figcaption>03 · Blush air<span>Fresh green / blush</span></figcaption></figure>
+    <figure data-colorway="azure"><a href="index.html?colorway=azure" aria-label="Open Deep blue study"><img src="poster-azure.png" alt="Jade and golden leaves around deeper blue sky" width="1200" height="900"><canvas aria-hidden="true"></canvas></a><figcaption>04 · Deep blue<span>Jade / warm ochre</span></figcaption></figure>
+  </div>
+  <form method="get"><label for="seed">Same seed across all four</label><input id="seed" name="seed" value="73F2" pattern="[A-Fa-f0-9]{4}" maxlength="4" aria-label="Four digit hexadecimal seed"><button type="submit">View</button></form>
+  <noscript><p>Canonical stills shown, seed 73F2.</p></noscript>
+</main><script type="module" src="compare.js"></script></body></html>

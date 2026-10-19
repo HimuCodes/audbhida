@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const origin = process.env.HYBRID_ORIGIN ?? 'http://127.0.0.1:4399';
-const out = new URL('./review/composition-v1/checks.json', import.meta.url);
+const out = new URL('./review/composition-v2/checks.json', import.meta.url);
 const baselinePath = new URL('../baseline/source-sha256.json', out);
 const baseline = JSON.parse(await readFile(baselinePath, 'utf8'));
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -54,9 +54,10 @@ try {
   const seedFrames = {}, geometryBySeed = {};
   for (const seed of seedList) {
     const captured = await page.evaluate(async seedValue => {
-      const { pointOn } = await import(new URL('composition.js', location.href).href);
+      const { pointOn, createComposition } = await import(new URL('composition.js', location.href).href);
+      const { COLORWAY_IDS } = await import(new URL('colorways.js', location.href).href);
       window.hybridStudy.select(seedValue);
-      window.hybridStudy.renderAtWidth(900);
+      window.hybridStudy.renderAtWidth(1200);
       const scene = window.hybridStudy.scene, branches = new Map(scene.branches.map(branch => [branch.id, branch]));
       let wrongAttachment = 0, maxAttachmentError = 0, missingParent = 0, wrongDepth = 0;
       for (const leaf of scene.leaves) {
@@ -84,16 +85,27 @@ try {
         c1.maxVectorDelta = Math.max(c1.maxVectorDelta, Math.hypot(a[0] - b[0], a[1] - b[1]));
         if (angle > .01) c1.angularBreaks++;
       }
+      const topology = candidate => {
+        const { colorway, palette, background, ...structure } = candidate;
+        structure.leaves = candidate.leaves.map(({ accent, ...leaf }) => leaf);
+        return JSON.stringify(structure);
+      };
+      const colorwayStructures = COLORWAY_IDS.map(id => topology(createComposition(seedValue, id)));
       return {
         frame: document.querySelector('canvas').toDataURL('image/png'),
         state: window.hybridStudy.state,
         depthCounts,
         attachment: { wrongAttachment, maxAttachmentError, wrongDepth, missingParent },
         c1,
+        colorwayTopologySame: new Set(colorwayStructures).size === 1,
+        colorwayIds: COLORWAY_IDS,
       };
     }, seed);
     seedFrames[seed] = hash(Buffer.from(captured.frame.slice(captured.frame.indexOf(',') + 1), 'base64'));
-    geometryBySeed[seed] = { state: captured.state, depthCounts: captured.depthCounts, attachment: captured.attachment, c1: captured.c1 };
+    geometryBySeed[seed] = {
+      state: captured.state, depthCounts: captured.depthCounts, attachment: captured.attachment,
+      c1: captured.c1, colorwayTopologySame: captured.colorwayTopologySame, colorwayIds: captured.colorwayIds,
+    };
   }
   check('six distinct seeded layouts', new Set(Object.values(seedFrames)).size === 6, { hashes: seedFrames });
   const allSeedGeometry = Object.values(geometryBySeed);
@@ -103,12 +115,37 @@ try {
     Object.fromEntries(Object.entries(geometryBySeed).map(([seed, { attachment }]) => [seed, attachment])));
   check('joined root curves are C1-continuous across all six seeds', allSeedGeometry.every(({ c1 }) => c1.angularBreaks === 0 && c1.maxVectorDelta < 1e-6),
     Object.fromEntries(Object.entries(geometryBySeed).map(([seed, { c1 }]) => [seed, c1])));
+  check('all colorways preserve topology for all six seeds', allSeedGeometry.every(({ colorwayTopologySame, colorwayIds }) => colorwayTopologySame &&
+    JSON.stringify(colorwayIds) === JSON.stringify(['daylight', 'amber', 'blush', 'azure'])), {
+    colorwayIds: allSeedGeometry[0]?.colorwayIds,
+    sameTopology: Object.fromEntries(Object.entries(geometryBySeed).map(([seed, value]) => [seed, value.colorwayTopologySame])),
+  });
+
+  const colorwayFrames = {}, colorwayStates = {};
+  for (const colorway of ['daylight', 'amber', 'blush', 'azure']) {
+    const captured = await page.evaluate(id => {
+      window.hybridStudy.select('73F2');
+      window.hybridStudy.setColorway(id);
+      window.hybridStudy.renderAtWidth(1200);
+      return {
+        frame: document.querySelector('canvas').toDataURL('image/png'),
+        state: window.hybridStudy.state,
+        query: Object.fromEntries(new URL(location.href).searchParams),
+        current: document.querySelector(`[data-colorway="${id}"]`)?.getAttribute('aria-current'),
+      };
+    }, colorway);
+    colorwayFrames[colorway] = hash(Buffer.from(captured.frame.slice(captured.frame.indexOf(',') + 1), 'base64'));
+    colorwayStates[colorway] = { ...captured.state, query: captured.query, current: captured.current };
+  }
+  check('four colorways render distinct pixel palettes', new Set(Object.values(colorwayFrames)).size === 4, colorwayFrames);
+  check('colorway control keeps the seed and updates URL and selection', Object.entries(colorwayStates).every(([id, state]) =>
+    state.seed === '73F2' && state.colorway === id && state.query.seed === '73F2' && state.query.colorway === id && state.current === 'true'), colorwayStates);
 
   const replay = await page.evaluate(async seeds => {
     const { pointOn } = await import(new URL('composition.js', location.href).href);
     const target = seeds[0];
     window.hybridStudy.select(target);
-    const capture = () => { window.hybridStudy.renderAtWidth(900); return document.querySelector('canvas').toDataURL('image/png'); };
+    const capture = () => { window.hybridStudy.renderAtWidth(1200); return document.querySelector('canvas').toDataURL('image/png'); };
     const first = capture();
     for (const seed of seeds.slice(1)) window.hybridStudy.select(seed);
     window.hybridStudy.select(target);
@@ -154,7 +191,8 @@ try {
 
   const canonical = await page.evaluate(() => {
     window.hybridStudy.select('73F2');
-    window.hybridStudy.renderAtWidth(900);
+    window.hybridStudy.setColorway('daylight');
+    window.hybridStudy.renderAtWidth(1200);
     const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
     const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const flatColor = window.hybridStudy.scene.background;
@@ -165,6 +203,8 @@ try {
     return { width: canvas.width, height: canvas.height, matterPixelRatio: matter / (canvas.width * canvas.height), flatColor };
   });
   report.details.matterCoverage = canonical;
+  const canonicalDimensions = await page.evaluate(() => ({ width: document.querySelector('canvas').width, height: document.querySelector('canvas').height, posterWidth: document.querySelector('figure img').naturalWidth, posterHeight: document.querySelector('figure img').naturalHeight }));
+  check('main canonical artwork and poster are 1200×900', canonicalDimensions.width === 1200 && canonicalDimensions.height === 900 && canonicalDimensions.posterWidth === 1200 && canonicalDimensions.posterHeight === 900, canonicalDimensions);
   check('static composition reports no sound or WebGL', replay.state.static && replay.state.sound === false && replay.state.webgl === false, replay.state);
   const stableBefore = await page.evaluate(() => ({ renders: window.hybridStudy.state.renders, pixels: document.querySelector('canvas').toDataURL() }));
   const rafBefore = await page.evaluate(() => window.__rafCount ?? 0);
@@ -192,6 +232,42 @@ try {
   await page.locator('.enhanced canvas').waitFor({ state: 'visible' });
   const invalidQuery = await page.evaluate(() => ({ seed: window.hybridStudy.state.seed, status: document.querySelector('[data-status]').textContent }));
   check('invalid URL seed falls back to canonical seed', invalidQuery.seed === '73F2' && invalidQuery.status.includes('73F2'), invalidQuery);
+  await page.goto(`${origin}/?seed=0A44&colorway=not-a-colorway`, { waitUntil: 'domcontentloaded' });
+  await page.locator('.enhanced canvas').waitFor({ state: 'visible' });
+  const invalidColorway = await page.evaluate(() => ({
+    seed: window.hybridStudy.state.seed, colorway: window.hybridStudy.state.colorway,
+    background: window.hybridStudy.scene.background, status: document.querySelector('[data-status]').textContent,
+  }));
+  check('invalid initial colorway safely falls back to daylight', invalidColorway.seed === '0A44' && invalidColorway.colorway === 'daylight' && invalidColorway.status.includes('Clear light'), invalidColorway);
+
+  await page.goto(`${origin}/?seed=A104&colorway=amber`, { waitUntil: 'domcontentloaded' });
+  await page.locator('.enhanced canvas').waitFor({ state: 'visible' });
+  await page.locator('[data-colorway="blush"]').press('Enter');
+  await page.waitForFunction(() => window.hybridStudy.state.seed === 'A104' && window.hybridStudy.state.colorway === 'blush');
+  const keyboardColorway = await page.evaluate(() => ({
+    seed: window.hybridStudy.state.seed, colorway: window.hybridStudy.state.colorway,
+    query: Object.fromEntries(new URL(location.href).searchParams),
+    current: document.querySelector('[data-colorway="blush"]')?.getAttribute('aria-current'),
+  }));
+  check('keyboard colorway change keeps seed and canonical query', keyboardColorway.seed === 'A104' && keyboardColorway.colorway === 'blush' &&
+    keyboardColorway.query.seed === 'A104' && keyboardColorway.query.colorway === 'blush' && keyboardColorway.current === 'true', keyboardColorway);
+  await page.locator('[data-review-seed="E621"]').press('Enter');
+  await page.waitForFunction(() => window.hybridStudy.state.seed === 'E621' && window.hybridStudy.state.colorway === 'blush');
+  const seedKeepsColorway = await page.evaluate(() => ({
+    seed: window.hybridStudy.state.seed, colorway: window.hybridStudy.state.colorway,
+    query: Object.fromEntries(new URL(location.href).searchParams),
+  }));
+  check('keyboard seed change preserves selected colorway', seedKeepsColorway.seed === 'E621' && seedKeepsColorway.colorway === 'blush' &&
+    seedKeepsColorway.query.seed === 'E621' && seedKeepsColorway.query.colorway === 'blush', seedKeepsColorway);
+  await page.locator('#seed').fill('a104');
+  await page.locator('#seed').press('Enter');
+  await page.waitForFunction(() => window.hybridStudy.state.seed === 'A104' && window.hybridStudy.state.colorway === 'blush');
+  const formKeepsColorway = await page.evaluate(() => ({
+    seed: window.hybridStudy.state.seed, colorway: window.hybridStudy.state.colorway,
+    query: Object.fromEntries(new URL(location.href).searchParams),
+  }));
+  check('keyboard seed form preserves selected colorway', formKeepsColorway.seed === 'A104' && formKeepsColorway.colorway === 'blush' &&
+    formKeepsColorway.query.seed === 'A104' && formKeepsColorway.query.colorway === 'blush', formKeepsColorway);
 
   const mobileContext = await createContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const mobile = await mobileContext.newPage();
@@ -200,12 +276,87 @@ try {
   const mobileState = await mobile.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, bodyWidth: document.body.scrollWidth }));
   check('mobile layout has no horizontal overflow', mobileResponse?.status() === 200 && mobileState.documentWidth <= mobileState.width && mobileState.bodyWidth <= mobileState.width, mobileState);
 
+  const comparisonContext = await createContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
+  const comparisonPage = await comparisonContext.newPage();
+  const comparisonErrors = [];
+  comparisonPage.on('pageerror', error => comparisonErrors.push(error.message));
+  const comparisonResponse = await comparisonPage.goto(`${origin}/compare.html?seed=73F2`, { waitUntil: 'domcontentloaded' });
+  await comparisonPage.waitForFunction(() => window.hybridComparison && document.querySelectorAll('figure.enhanced').length === 4);
+  const comparison = await comparisonPage.evaluate(async () => {
+    const topology = candidate => {
+      const { colorway, palette, background, ...structure } = candidate;
+      structure.leaves = candidate.leaves.map(({ accent, ...leaf }) => leaf);
+      return JSON.stringify(structure);
+    };
+    const scenes = window.hybridComparison.scenes;
+    const posters = await Promise.all([...document.querySelectorAll('figure img')].map(async image => {
+      await image.decode().catch(() => {});
+      return {
+        src: new URL(image.getAttribute('src'), location.href).pathname.split('/').at(-1),
+        width: image.naturalWidth, height: image.naturalHeight, alt: image.alt,
+      };
+    }));
+    return {
+      seed: window.hybridComparison.seed, static: window.hybridComparison.static,
+      colors: scenes.map(scene => scene.colorway), backgrounds: scenes.map(scene => scene.background),
+      paletteFingerprints: scenes.map(scene => JSON.stringify(scene.palette)),
+      geometryFingerprints: scenes.map(topology),
+      canvases: [...document.querySelectorAll('figure canvas')].map(canvas => canvas.toDataURL('image/png')),
+      contextTypes: window.__canvasContextTypes ?? [], posters,
+    };
+  });
+  const comparisonHashes = comparison.canvases.map(data => hash(Buffer.from(data.slice(data.indexOf(',') + 1), 'base64')));
+  const sameComparisonGeometry = new Set(comparison.geometryFingerprints).size === 1;
+  check('comparison mounts four same-seed scenes with shared geometry and distinct palettes', comparisonResponse?.status() === 200 && comparison.seed === '73F2' && comparison.static === true &&
+    JSON.stringify(comparison.colors) === JSON.stringify(['daylight', 'amber', 'blush', 'azure']) && sameComparisonGeometry &&
+    new Set(comparison.paletteFingerprints).size === 4 && new Set(comparisonHashes).size === 4 && comparison.posters.every((poster, index) =>
+      poster.src === `poster-${comparison.colors[index]}.png` && poster.width === 1200 && poster.height === 900), {
+    seed: comparison.seed, static: comparison.static, colors: comparison.colors, backgrounds: comparison.backgrounds,
+    topologySame: sameComparisonGeometry, paletteCount: new Set(comparison.paletteFingerprints).size,
+    pixelHashes: comparisonHashes, posters: comparison.posters,
+  });
+  check('comparison page has no runtime errors', comparisonErrors.length === 0, { errors: comparisonErrors });
+
+  const comparisonMobileContext = await createContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const comparisonMobile = await comparisonMobileContext.newPage();
+  const comparisonMobileResponse = await comparisonMobile.goto(`${origin}/compare.html?seed=4F09`, { waitUntil: 'domcontentloaded' });
+  await comparisonMobile.waitForFunction(() => window.hybridComparison && document.querySelectorAll('figure.enhanced').length === 4);
+  const comparisonMobileState = await comparisonMobile.evaluate(() => ({
+    width: innerWidth, documentWidth: document.documentElement.scrollWidth, bodyWidth: document.body.scrollWidth,
+    figures: document.querySelectorAll('figure').length, mounted: document.querySelectorAll('figure.enhanced canvas').length,
+    seeds: window.hybridComparison.scenes.map(scene => scene.seed),
+  }));
+  check('comparison mobile has four mounted scenes without horizontal overflow', comparisonMobileResponse?.status() === 200 && comparisonMobileState.width === 390 &&
+    comparisonMobileState.documentWidth <= 390 && comparisonMobileState.bodyWidth <= 390 && comparisonMobileState.figures === 4 && comparisonMobileState.mounted === 4 &&
+    comparisonMobileState.seeds.every(seed => seed === '4F09'), comparisonMobileState);
+
+  const comparisonNoJsContext = await createContext({ viewport: { width: 1440, height: 1000 }, javaScriptEnabled: false });
+  const comparisonNoJs = await comparisonNoJsContext.newPage();
+  await comparisonNoJs.goto(`${origin}/compare.html?seed=19BD`, { waitUntil: 'domcontentloaded' });
+  const comparisonFallback = await comparisonNoJs.evaluate(async () => {
+    const figures = [...document.querySelectorAll('figure')];
+    const posters = await Promise.all(figures.map(async figure => {
+      const image = figure.querySelector('img');
+      await image.decode().catch(() => {});
+      return {
+        src: new URL(image.getAttribute('src'), location.href).pathname.split('/').at(-1),
+        width: image.naturalWidth, height: image.naturalHeight,
+        visible: getComputedStyle(image).visibility !== 'hidden' && getComputedStyle(image).display !== 'none',
+        alt: image.alt, enhanced: figure.classList.contains('enhanced'),
+      };
+    }));
+    return { figures: figures.length, posters, noScriptCopy: document.querySelector('noscript')?.textContent.trim() ?? '' };
+  });
+  check('comparison no-JavaScript fallback shows four named 1200×900 stills', comparisonFallback.figures === 4 && comparisonFallback.posters.length === 4 &&
+    comparisonFallback.posters.every((poster, index) => poster.src === `poster-${['daylight', 'amber', 'blush', 'azure'][index]}.png` &&
+      poster.width === 1200 && poster.height === 900 && poster.visible && !poster.enhanced && Boolean(poster.alt)) && comparisonFallback.noScriptCopy.includes('Canonical stills'), comparisonFallback);
+
   const stillContext = await createContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   const stillPage = await stillContext.newPage();
   await stillPage.goto(`${origin}/?seed=73F2`, { waitUntil: 'domcontentloaded' });
   await stillPage.locator('.enhanced canvas').waitFor({ state: 'visible' });
-  const reducedFrame = await stillPage.evaluate(() => { window.hybridStudy.renderAtWidth(900); return document.querySelector('canvas').toDataURL(); });
-  const standardFrame = await page.evaluate(() => { window.hybridStudy.select('73F2'); window.hybridStudy.renderAtWidth(900); return document.querySelector('canvas').toDataURL(); });
+  const reducedFrame = await stillPage.evaluate(() => { window.hybridStudy.renderAtWidth(1200); return document.querySelector('canvas').toDataURL(); });
+  const standardFrame = await page.evaluate(() => { window.hybridStudy.select('73F2'); window.hybridStudy.setColorway('daylight'); window.hybridStudy.renderAtWidth(1200); return document.querySelector('canvas').toDataURL(); });
   check('reduced-motion mode retains canonical still', reducedFrame === standardFrame);
 
   const noJsContext = await createContext({ viewport: { width: 1440, height: 1000 }, javaScriptEnabled: false });
@@ -216,7 +367,7 @@ try {
     const style = getComputedStyle(image), figure = document.querySelector('figure');
     return { naturalWidth: image.naturalWidth, visible: style.visibility !== 'hidden' && style.display !== 'none', visibility: style.visibility, display: style.display, figureClass: figure.className, accessibleDescription: figure.getAttribute('aria-label'), hasNoScriptCopy: Boolean(document.querySelector('noscript')?.textContent.includes('canonical still')) };
   });
-  check('no-JavaScript route presents useful canonical poster', poster.naturalWidth === 900 && poster.visible && Boolean(poster.accessibleDescription) && poster.hasNoScriptCopy, poster);
+  check('no-JavaScript route presents useful canonical poster', poster.naturalWidth === 1200 && poster.visible && Boolean(poster.accessibleDescription) && poster.hasNoScriptCopy, poster);
 
   const noCanvasContext = await createContext({ viewport: { width: 1440, height: 1000 } });
   const noCanvas = await noCanvasContext.newPage();
@@ -232,7 +383,7 @@ try {
   check('missing Canvas2D keeps poster visible without fatal errors', !fallback.enhanced && fallback.posterVisible && !fallback.canvasVisible && noCanvasErrors.length === 0, { ...fallback, errors: noCanvasErrors });
 
   const assets = await page.evaluate(() => ({ audioElements: document.querySelectorAll('audio,video').length, state: window.hybridStudy.state, contextTypes: window.__canvasContextTypes ?? [] }));
-  const webglCalls = assets.contextTypes.filter(type => /webgl|gpu/i.test(type));
+  const webglCalls = [...assets.contextTypes, ...comparison.contextTypes].filter(type => /webgl|gpu/i.test(type));
   check('no external audio, requests, or WebGL', externalRequests.length === 0 && assets.audioElements === 0 && webglCalls.length === 0, {
     externalRequests, audioElements: assets.audioElements, webglCalls,
   });
@@ -255,6 +406,7 @@ try {
   report.error = error?.stack ?? String(error);
 } finally {
   await browser?.close();
+  await mkdir(new URL('.', out), { recursive: true });
   await writeFile(out, JSON.stringify(report, null, 2) + '\n');
 }
 

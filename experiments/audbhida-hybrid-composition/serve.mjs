@@ -8,7 +8,11 @@ const assets = {
   '/composition.js': ['composition.js', 'text/javascript; charset=utf-8'],
   '/botanicals.js': ['botanicals.js', 'text/javascript; charset=utf-8'],
   '/renderer.js': ['renderer.js', 'text/javascript; charset=utf-8'],
+  '/colorways.js': ['colorways.js', 'text/javascript; charset=utf-8'],
+  '/compare.html': ['compare.html', 'text/html; charset=utf-8'],
+  '/compare.js': ['compare.js', 'text/javascript; charset=utf-8'],
   '/poster.png': ['poster.png', 'image/png'],
+  ...Object.fromEntries(['daylight', 'amber', 'blush', 'azure'].map(id => [`/poster-${id}.png`, [`poster-${id}.png`, 'image/png']])),
 };
 const port = Number(process.env.PORT || 4399);
 createServer(async (req, res) => {

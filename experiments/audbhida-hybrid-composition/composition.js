@@ -1,9 +1,10 @@
 // Phase 1 only: authored structure with bounded, independently addressed variation.
 // This has no clock and consumes no musical randomness. Depth is kept for Phase 2.
-export const WIDTH = 900;
-export const HEIGHT = 1200;
+import { COLORWAYS, normalizeColorway } from './colorways.js';
+export const WIDTH = 1200;
+export const HEIGHT = 900;
 export const REVIEW_SEEDS = Object.freeze(['73F2', 'A104', 'C8E3', '19BD', 'E621', '4F09']);
-export const BACKGROUND = '#e4edef';
+export const BACKGROUND = COLORWAYS.daylight.background;
 export const LIMITS = Object.freeze({ leaves: 1100, branches: 230, depthBands: 3 });
 
 export function normalizeSeed(value) {
@@ -14,7 +15,7 @@ export function normalizeSeed(value) {
 // Addressed visual streams cannot advance the composition/audio generator.
 function stream(seed, address) {
   let state = 2166136261;
-  for (const letter of `${seed}:hybrid-composition-v1:${address}`) state = Math.imul(state ^ letter.charCodeAt(0), 16777619);
+  for (const letter of `${seed}:hybrid-composition-v2:${address}`) state = Math.imul(state ^ letter.charCodeAt(0), 16777619);
   return () => {
     state = state + 0x6d2b79f5 | 0;
     let value = Math.imul(state ^ state >>> 15, state | 1);
@@ -33,13 +34,16 @@ export function pointOn(branch, t) {
   return { x, y, angle: Math.atan2(dy, dx) };
 }
 
-export function createComposition(value = '73F2') {
+export function createComposition(value = '73F2', colorwayValue = 'daylight') {
   const seed = normalizeSeed(value), branches = [], leaves = [];
+  const colorway = normalizeColorway(colorwayValue), palette = COLORWAYS[colorway];
+  const opening = { x: 650, y: 445, radiusX: 264, radiusY: 205 };
   const groups = [
-    { id: 'sweep', name: 'main rising bough', depth: 1, family: 0, leafScale: 1.02 },
-    { id: 'counter', name: 'upper-left counterweight', depth: 0, family: 1, leafScale: .88 },
-    { id: 'near', name: 'foreground side bough', depth: 2, family: 2, leafScale: 1.22 },
-    { id: 'far', name: 'small distant top fragment', depth: 0, family: 0, leafScale: .78 },
+    { id: 'sweep', name: 'left and overhead bough', depth: 1, family: 0, leafScale: 1.08, warmth: .6 },
+    { id: 'counter', name: 'lower-right rising canopy', depth: 1, family: 1, leafScale: .98, warmth: 1.7 },
+    { id: 'near', name: 'close upper-right leaves', depth: 2, family: 2, leafScale: 1.48, warmth: 2 },
+    { id: 'far', name: 'distant lower-left foliage', depth: 0, family: 0, leafScale: .74, warmth: .45 },
+    { id: 'veil', name: 'distant overhead foliage', depth: 0, family: 0, leafScale: .90, warmth: .25 },
   ];
   function addBranch(id, group, curves, width, tip = .35, parent = null, at = 0) {
     const branch = { id, group: group.id, depth: group.depth, curves, width, tip, parent: parent?.id ?? null, at };
@@ -80,11 +84,14 @@ export function createComposition(value = '73F2') {
       const p = pointOn(shoot, t), alternating = i % 2 ? 1 : -1;
       const pair = r() > .68 ? 2 : 1;
       for (let sideIndex = 0; sideIndex < pair; sideIndex++) {
+        if (leaves.length >= LIMITS.leaves) return;
         const side = sideIndex === 0 ? alternating : -alternating;
         const size = (29 + r() * 34) * group.leafScale * scale * (1 - t * .14);
         const angle = p.angle + side * (.65 + r() * .88);
         const cx = p.x + Math.cos(angle) * size * .5, cy = p.y + Math.sin(angle) * size * .5;
-        if (((cx - 300) / 198) ** 2 + ((cy - 640) / 315) ** 2 < 1) continue;
+        const ox = (cx - opening.x) / opening.radiusX, oy = (cy - opening.y) / opening.radiusY;
+        const theta = Math.atan2(oy, ox);
+        if (Math.hypot(ox, oy) < .90 + Math.sin(theta * 3) * .09 + Math.cos(theta * 5) * .06) continue;
         leaves.push({
           id: `${address}:${i}:${sideIndex}`, branch: shoot.id, at: t,
           group: group.id, depth: group.depth, z: [4.3, 2.6, .9][group.depth],
@@ -94,6 +101,7 @@ export function createComposition(value = '73F2') {
           pitch: (r() - .5) * 1.9,
           tone: .18 + r() * .68,
           thickness: .35 + r() * .5,
+          accent: r() < palette.accentFraction * group.warmth,
           // A future event may awaken this eligible site; Phase 1 is a still.
           maturity: 1,
         });
@@ -118,51 +126,79 @@ export function createComposition(value = '73F2') {
   }
 
   const sweep = rootBranch('sweep:axis', groups[0], [
-    [1000, 1160], [820, 1080], [910, 875], [824, 720],
-    [770, 625], [657, 611], [679, 458],
-    [698, 330], [747, 276], [670, 141],
-    [613, 72], [565, 85], [536, -65],
-  ], 28, 1.3);
+    [-110, 970], [274, 870], [155, 750], [230, 585],
+    [275, 480], [250, 380], [340, 270],
+    [420, 180], [480, 130], [590, 85],
+    [720, 30], [830, 50], [930, -50],
+  ], 43, 1.5);
   const laterals = [
-    [.14, -.90, 185, 6.1, -.23, 4, 109],
-    [.23, .92, 171, 5.3, .16, 4, 113],
-    [.34, -.74, 199, 6.0, -.18, 5, 119],
-    [.44, .90, 205, 5.0, .22, 5, 108],
-    [.54, -.85, 177, 4.2, -.15, 4, 99],
-    [.65, 1.00, 178, 3.4, .18, 4, 94],
-    [.77, -.83, 139, 2.7, -.20, 3, 83],
-    [.86, .84, 118, 2.1, .16, 3, 79],
+    [.10, -.92, 180, 7.6, -.20, 3, 113],
+    [.21, .92, 191, 6.3, .16, 4, 117],
+    [.32, -.83, 173, 6.1, -.18, 4, 118],
+    [.43, .90, 179, 5.5, .20, 3, 109],
+    [.53, -.85, 184, 4.8, -.17, 4, 112],
+    [.64, 1.00, 181, 3.8, .18, 4, 101],
+    [.75, -.81, 145, 3.0, -.20, 3, 89],
+    [.86, .84, 138, 2.3, .16, 3, 81],
   ];
   laterals.forEach(([at, angle, length, width, curl, count, shootLength], i) => {
     const limb = sprout(`sweep:limb:${i}`, groups[0], sweep, at, angle, length, width, curl);
     leafing(limb, groups[0], count, shootLength);
   });
   // Light growth near the bough's tip preserves continuity into the frame edge.
-  leafing(sweep, groups[0], 5, 76, .77);
+  leafing(sweep, groups[0], 4, 84, .78);
 
   const counter = rootBranch('counter:axis', groups[1], [
-    [-80, 10], [8, 92], [91, 58], [173, 105],
-    [216, 131], [238, 181], [264, 204],
-  ], 6.2, .45);
-  leafing(counter, groups[1], 8, 90, .14);
-  const counterTip = sprout('counter:pendant', groups[1], counter, .57, .68, 135, 1.8, .26);
-  leafing(counterTip, groups[1], 4, 72, .2);
+    [1300, 1000], [1130, 880], [1140, 760], [1032, 678],
+    [1000, 620], [1030, 560], [974, 495],
+  ], 25, .7);
+  for (let i = 0; i < 5; i++) {
+    const limb = sprout(`counter:limb:${i}`, groups[1], counter, .14 + i * .16, i % 2 ? .87 : -.95, 167 - i * 11, 4.8 - i * .63, i % 2 ? .18 : -.2);
+    leafing(limb, groups[1], 3, 101 - i * 3);
+  }
+  leafing(counter, groups[1], 4, 87, .74);
 
-  const near = sprout('near:axis', groups[2], sweep, .11, -.82, 309, 8.9, -.18);
-  leafing(near, groups[2], 8, 127, .13);
+  const near = rootBranch('near:axis', groups[2], [
+    [1290, -100], [1185, 36], [1140, 150], [995, 180],
+    [950, 190], [945, 235], [890, 255],
+  ], 17, .8);
+  leafing(near, groups[2], 11, 127, .12);
   const nearTip = sprout('near:side', groups[2], near, .48, -.85, 123, 2.1, -.22);
-  leafing(nearTip, groups[2], 3, 83);
+  leafing(nearTip, groups[2], 2, 87);
 
   const far = rootBranch('far:axis', groups[3], [
-    [990, 37], [941, 49], [899, 16], [864, -22],
-  ], 2.7, .23);
-  leafing(far, groups[3], 3, 64, .3);
+    [-70, 920], [179, 883], [336, 850], [455, 765],
+  ], 5, .3);
+  leafing(far, groups[3], 7, 103, .17);
+
+  const veil = rootBranch('veil:axis', groups[4], [
+    [-60, -44], [154, 84], [360, 62], [531, -28],
+  ], 4.9, .4);
+  for (let i = 0; i < 5; i++) {
+    const twig = sprout(`veil:limb:${i}`, groups[4], veil, .12 + i * .17, i % 2 ? .5 : .95, 138 + i * 9, 1.8, .22);
+    leafing(twig, groups[4], 4, 77);
+  }
+
+  // The opening is an eligibility field, not a leaf-shaped clipping mask.
+  // Remove terminal shoots with no leaf sites instead of leaving bare scaffolds.
+  const leafy = new Set(leaves.map(leaf => leaf.branch));
+  let removed;
+  do {
+    removed = false;
+    const parents = new Set(branches.map(branch => branch.parent));
+    for (let i = branches.length - 1; i >= 0; i--) {
+      const branch = branches[i];
+      if (!branch.id.endsWith(':axis') && !leafy.has(branch.id) && !parents.has(branch.id)) {
+        branches.splice(i, 1); removed = true;
+      }
+    }
+  } while (removed);
 
   if (branches.length > LIMITS.branches || leaves.length > LIMITS.leaves) throw new Error('Static composition exceeded its population cap');
   return {
-    version: 1, seed, width: WIDTH, height: HEIGHT, background: BACKGROUND,
+    version: 2, seed, colorway, palette, width: WIDTH, height: HEIGHT, background: palette.background,
     groups, branches, leaves, depthBands: LIMITS.depthBands,
     // An open composition field, not a space that procedural growth should fill.
-    protectedOpening: { x: 300, y: 640, radiusX: 198, radiusY: 315 },
+    protectedOpening: opening,
   };
 }

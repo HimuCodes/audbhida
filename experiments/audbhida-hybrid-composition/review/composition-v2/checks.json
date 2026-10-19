@@ -1,0 +1,741 @@
+{
+  "runAt": "2026-10-19T20:45:53.645Z",
+  "origin": "http://127.0.0.1:4399",
+  "checks": {
+    "six distinct seeded layouts": {
+      "pass": true,
+      "hashes": {
+        "73F2": "7bc71b7fabe86852433b6298176222ee998181ca1f2e38ec7f09f09629ff3ca1",
+        "A104": "9087869bb33adfaffaa32b2056f9e69ac484d45aa61d43968c60f8d3b6dad957",
+        "C8E3": "db17dcebbdb5a2db65bae6126a402f8682689bc1e987d3398da3bd762bceb021",
+        "19BD": "f5830f612d180e1815fac30272fb403a36ec1be77095abf03a113b3be7dece4d",
+        "E621": "1dc5213c4b11df48dcf81ae0cfc2d85b42842f07181d3cd6b50c7de680af8256",
+        "4F09": "48d482bf3e1c5da865eef9a2b393c1b259f8290319da7501726595ae0e5999fc"
+      }
+    },
+    "three depth groups and population caps across all six seeds": {
+      "pass": true,
+      "73F2": {
+        "state": {
+          "seed": "73F2",
+          "colorway": "daylight",
+          "leaves": 951,
+          "branches": 135,
+          "depthBands": 3,
+          "renders": 3,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 39,
+            "leaves": 300
+          },
+          "1": {
+            "branches": 79,
+            "leaves": 512
+          },
+          "2": {
+            "branches": 17,
+            "leaves": 139
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 5,
+          "angularBreaks": 0,
+          "maxAngleRadians": 0,
+          "maxVectorDelta": 1.1368683772161603e-13
+        },
+        "colorwayTopologySame": true,
+        "colorwayIds": [
+          "daylight",
+          "amber",
+          "blush",
+          "azure"
+        ]
+      },
+      "A104": {
+        "state": {
+          "seed": "A104",
+          "colorway": "daylight",
+          "leaves": 995,
+          "branches": 138,
+          "depthBands": 3,
+          "renders": 5,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 41,
+            "leaves": 300
+          },
+          "1": {
+            "branches": 78,
+            "leaves": 540
+          },
+          "2": {
+            "branches": 19,
+            "leaves": 155
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 5,
+          "angularBreaks": 0,
+          "maxAngleRadians": 1.4901161193847656e-8,
+          "maxVectorDelta": 5.684341886080802e-14
+        },
+        "colorwayTopologySame": true,
+        "colorwayIds": [
+          "daylight",
+          "amber",
+          "blush",
+          "azure"
+        ]
+      },
+      "C8E3": {
+        "state": {
+          "seed": "C8E3",
+          "colorway": "daylight",
+          "leaves": 907,
+          "branches": 126,
+          "depthBands": 3,
+          "renders": 7,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 38,
+            "leaves": 285
+          },
+          "1": {
+            "branches": 70,
+            "leaves": 480
+          },
+          "2": {
+            "branches": 18,
+            "leaves": 142
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 5,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.1073424255447017e-8,
+          "maxVectorDelta": 1.1368683772161603e-13
+        },
+        "colorwayTopologySame": true,
+        "colorwayIds": [
+          "daylight",
+          "amber",
+          "blush",
+          "azure"
+        ]
+      },
+      "19BD": {
+        "state": {
+          "seed": "19BD",
+          "colorway": "daylight",
+          "leaves": 955,
+          "branches": 134,
+          "depthBands": 3,
+          "renders": 9,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 38,
+            "leaves": 274
+          },
+          "1": {
+            "branches": 76,
+            "leaves": 520
+          },
+          "2": {
+            "branches": 20,
+            "leaves": 161
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 5,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.1073424255447017e-8,
+          "maxVectorDelta": 5.859285502108464e-14
+        },
+        "colorwayTopologySame": true,
+        "colorwayIds": [
+          "daylight",
+          "amber",
+          "blush",
+          "azure"
+        ]
+      },
+      "E621": {
+        "state": {
+          "seed": "E621",
+          "colorway": "daylight",
+          "leaves": 892,
+          "branches": 129,
+          "depthBands": 3,
+          "renders": 11,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 38,
+            "leaves": 270
+          },
+          "1": {
+            "branches": 71,
+            "leaves": 471
+          },
+          "2": {
+            "branches": 20,
+            "leaves": 151
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 5,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.1073424255447017e-8,
+          "maxVectorDelta": 6.355287432313019e-14
+        },
+        "colorwayTopologySame": true,
+        "colorwayIds": [
+          "daylight",
+          "amber",
+          "blush",
+          "azure"
+        ]
+      },
+      "4F09": {
+        "state": {
+          "seed": "4F09",
+          "colorway": "daylight",
+          "leaves": 948,
+          "branches": 133,
+          "depthBands": 3,
+          "renders": 13,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 37,
+            "leaves": 260
+          },
+          "1": {
+            "branches": 76,
+            "leaves": 535
+          },
+          "2": {
+            "branches": 20,
+            "leaves": 153
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 5,
+          "angularBreaks": 0,
+          "maxAngleRadians": 0,
+          "maxVectorDelta": 1.1368683772161603e-13
+        },
+        "colorwayTopologySame": true,
+        "colorwayIds": [
+          "daylight",
+          "amber",
+          "blush",
+          "azure"
+        ]
+      }
+    },
+    "leaf roots match declared branch points across all six seeds": {
+      "pass": true,
+      "73F2": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "A104": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "C8E3": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "19BD": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "E621": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "4F09": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      }
+    },
+    "joined root curves are C1-continuous across all six seeds": {
+      "pass": true,
+      "73F2": {
+        "joints": 5,
+        "angularBreaks": 0,
+        "maxAngleRadians": 0,
+        "maxVectorDelta": 1.1368683772161603e-13
+      },
+      "A104": {
+        "joints": 5,
+        "angularBreaks": 0,
+        "maxAngleRadians": 1.4901161193847656e-8,
+        "maxVectorDelta": 5.684341886080802e-14
+      },
+      "C8E3": {
+        "joints": 5,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.1073424255447017e-8,
+        "maxVectorDelta": 1.1368683772161603e-13
+      },
+      "19BD": {
+        "joints": 5,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.1073424255447017e-8,
+        "maxVectorDelta": 5.859285502108464e-14
+      },
+      "E621": {
+        "joints": 5,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.1073424255447017e-8,
+        "maxVectorDelta": 6.355287432313019e-14
+      },
+      "4F09": {
+        "joints": 5,
+        "angularBreaks": 0,
+        "maxAngleRadians": 0,
+        "maxVectorDelta": 1.1368683772161603e-13
+      }
+    },
+    "all colorways preserve topology for all six seeds": {
+      "pass": true,
+      "colorwayIds": [
+        "daylight",
+        "amber",
+        "blush",
+        "azure"
+      ],
+      "sameTopology": {
+        "73F2": true,
+        "A104": true,
+        "C8E3": true,
+        "19BD": true,
+        "E621": true,
+        "4F09": true
+      }
+    },
+    "four colorways render distinct pixel palettes": {
+      "pass": true,
+      "daylight": "7bc71b7fabe86852433b6298176222ee998181ca1f2e38ec7f09f09629ff3ca1",
+      "amber": "2bb4db827d3e5c0a6145e10f0852d9f1b103d6e603b1a2c16af094688d7cdd2d",
+      "blush": "c1fd88e873e6ba467ee63b268b19a5ecaece70e9624fa17d77d8faa402b83c52",
+      "azure": "72f010f92ca6825282fbfbd926df3ab4677fc2e8ee726ca06e557093e59ef3cd"
+    },
+    "colorway control keeps the seed and updates URL and selection": {
+      "pass": true,
+      "daylight": {
+        "seed": "73F2",
+        "colorway": "daylight",
+        "leaves": 951,
+        "branches": 135,
+        "depthBands": 3,
+        "renders": 16,
+        "static": true,
+        "sound": false,
+        "grain": false,
+        "webgl": false,
+        "query": {
+          "seed": "73F2",
+          "colorway": "daylight"
+        },
+        "current": "true"
+      },
+      "amber": {
+        "seed": "73F2",
+        "colorway": "amber",
+        "leaves": 951,
+        "branches": 135,
+        "depthBands": 3,
+        "renders": 19,
+        "static": true,
+        "sound": false,
+        "grain": false,
+        "webgl": false,
+        "query": {
+          "seed": "73F2",
+          "colorway": "amber"
+        },
+        "current": "true"
+      },
+      "blush": {
+        "seed": "73F2",
+        "colorway": "blush",
+        "leaves": 951,
+        "branches": 135,
+        "depthBands": 3,
+        "renders": 22,
+        "static": true,
+        "sound": false,
+        "grain": false,
+        "webgl": false,
+        "query": {
+          "seed": "73F2",
+          "colorway": "blush"
+        },
+        "current": "true"
+      },
+      "azure": {
+        "seed": "73F2",
+        "colorway": "azure",
+        "leaves": 951,
+        "branches": 135,
+        "depthBands": 3,
+        "renders": 25,
+        "static": true,
+        "sound": false,
+        "grain": false,
+        "webgl": false,
+        "query": {
+          "seed": "73F2",
+          "colorway": "azure"
+        },
+        "current": "true"
+      }
+    },
+    "same seed is pixel-identical after seed switching": {
+      "pass": true,
+      "seed": "73F2"
+    },
+    "main canonical artwork and poster are 1200×900": {
+      "pass": true,
+      "width": 1200,
+      "height": 900,
+      "posterWidth": 1200,
+      "posterHeight": 900
+    },
+    "static composition reports no sound or WebGL": {
+      "pass": true,
+      "seed": "73F2",
+      "colorway": "azure",
+      "leaves": 951,
+      "branches": 135,
+      "depthBands": 3,
+      "renders": 34,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    "held still does not render or schedule animation frames": {
+      "pass": true,
+      "rendersBefore": 37,
+      "rendersAfter": 37,
+      "rafBefore": 0,
+      "rafAfter": 0
+    },
+    "keyboard form canonicalizes lowercase valid seed": {
+      "pass": true,
+      "seed": "A104",
+      "query": "A104"
+    },
+    "keyboard seed link selects and marks current seed": {
+      "pass": true,
+      "seed": "C8E3",
+      "current": "true"
+    },
+    "invalid keyboard seed stays safe": {
+      "pass": true,
+      "valid": false,
+      "currentSeed": "C8E3",
+      "urlSeed": "C8E3"
+    },
+    "invalid URL seed falls back to canonical seed": {
+      "pass": true,
+      "seed": "73F2",
+      "status": "Seed 73F2. Clear light. Static composition."
+    },
+    "invalid initial colorway safely falls back to daylight": {
+      "pass": true,
+      "seed": "0A44",
+      "colorway": "daylight",
+      "background": "#6da4be",
+      "status": "Seed 0A44. Clear light. Static composition."
+    },
+    "keyboard colorway change keeps seed and canonical query": {
+      "pass": true,
+      "seed": "A104",
+      "colorway": "blush",
+      "query": {
+        "seed": "A104",
+        "colorway": "blush"
+      },
+      "current": "true"
+    },
+    "keyboard seed change preserves selected colorway": {
+      "pass": true,
+      "seed": "E621",
+      "colorway": "blush",
+      "query": {
+        "seed": "E621",
+        "colorway": "blush"
+      }
+    },
+    "keyboard seed form preserves selected colorway": {
+      "pass": true,
+      "seed": "A104",
+      "colorway": "blush",
+      "query": {
+        "seed": "A104",
+        "colorway": "blush"
+      }
+    },
+    "mobile layout has no horizontal overflow": {
+      "pass": true,
+      "width": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390
+    },
+    "comparison mounts four same-seed scenes with shared geometry and distinct palettes": {
+      "pass": true,
+      "seed": "73F2",
+      "static": true,
+      "colors": [
+        "daylight",
+        "amber",
+        "blush",
+        "azure"
+      ],
+      "backgrounds": [
+        "#6da4be",
+        "#a5bdc4",
+        "#adcbd5",
+        "#518aa6"
+      ],
+      "topologySame": true,
+      "paletteCount": 4,
+      "pixelHashes": [
+        "19307ce1db9298d9d558af9800c93493d2f4f2a4320d9a4205fe1999b27dfeed",
+        "91fe45da66a6e60aa1afdefcc59fb3d22fe14476ae2e78672a5b17373c5b93c2",
+        "587b7bd8add5ece73aeb2240c71ec4ae0e653226bbd989c0ed58cb45639d29cd",
+        "8ddecea97ce2ebafb5784e2e58640415d6edd610553e4f1f79c8bcd2e22e1557"
+      ],
+      "posters": [
+        {
+          "src": "poster-daylight.png",
+          "width": 1200,
+          "height": 900,
+          "alt": "Green and pale gold leaves around blue sky"
+        },
+        {
+          "src": "poster-amber.png",
+          "width": 1200,
+          "height": 900,
+          "alt": "Olive and copper leaves around cool grey-blue sky"
+        },
+        {
+          "src": "poster-blush.png",
+          "width": 1200,
+          "height": 900,
+          "alt": "Fresh green and blush leaves around soft blue sky"
+        },
+        {
+          "src": "poster-azure.png",
+          "width": 1200,
+          "height": 900,
+          "alt": "Jade and golden leaves around deeper blue sky"
+        }
+      ]
+    },
+    "comparison page has no runtime errors": {
+      "pass": true,
+      "errors": []
+    },
+    "comparison mobile has four mounted scenes without horizontal overflow": {
+      "pass": true,
+      "width": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "figures": 4,
+      "mounted": 4,
+      "seeds": [
+        "4F09",
+        "4F09",
+        "4F09",
+        "4F09"
+      ]
+    },
+    "comparison no-JavaScript fallback shows four named 1200×900 stills": {
+      "pass": true,
+      "figures": 4,
+      "posters": [
+        {
+          "src": "poster-daylight.png",
+          "width": 1200,
+          "height": 900,
+          "visible": true,
+          "alt": "Green and pale gold leaves around blue sky",
+          "enhanced": false
+        },
+        {
+          "src": "poster-amber.png",
+          "width": 1200,
+          "height": 900,
+          "visible": true,
+          "alt": "Olive and copper leaves around cool grey-blue sky",
+          "enhanced": false
+        },
+        {
+          "src": "poster-blush.png",
+          "width": 1200,
+          "height": 900,
+          "visible": true,
+          "alt": "Fresh green and blush leaves around soft blue sky",
+          "enhanced": false
+        },
+        {
+          "src": "poster-azure.png",
+          "width": 1200,
+          "height": 900,
+          "visible": true,
+          "alt": "Jade and golden leaves around deeper blue sky",
+          "enhanced": false
+        }
+      ],
+      "noScriptCopy": "Canonical stills shown, seed 73F2."
+    },
+    "reduced-motion mode retains canonical still": {
+      "pass": true
+    },
+    "no-JavaScript route presents useful canonical poster": {
+      "pass": true,
+      "naturalWidth": 1200,
+      "visible": true,
+      "visibility": "visible",
+      "display": "block",
+      "figureClass": "",
+      "accessibleDescription": "Rounded leaves in crisp green light and shade frame an irregular blue sky opening. Static upward-looking canopy study.",
+      "hasNoScriptCopy": true
+    },
+    "missing Canvas2D keeps poster visible without fatal errors": {
+      "pass": true,
+      "enhanced": false,
+      "posterVisible": true,
+      "canvasVisible": false,
+      "errors": []
+    },
+    "no external audio, requests, or WebGL": {
+      "pass": true,
+      "externalRequests": [],
+      "audioElements": 0,
+      "webglCalls": []
+    },
+    "all 200 baseline sources remain unchanged": {
+      "pass": true,
+      "unchanged": 200,
+      "expected": 200,
+      "changed": []
+    },
+    "no page errors during interactive checks": {
+      "pass": true,
+      "errors": []
+    }
+  },
+  "details": {
+    "matterCoverage": {
+      "width": 1200,
+      "height": 900,
+      "matterPixelRatio": 0.2902490740740741,
+      "flatColor": "#6da4be"
+    },
+    "seedPixelHashes": {
+      "73F2": "7bc71b7fabe86852433b6298176222ee998181ca1f2e38ec7f09f09629ff3ca1",
+      "A104": "9087869bb33adfaffaa32b2056f9e69ac484d45aa61d43968c60f8d3b6dad957",
+      "C8E3": "db17dcebbdb5a2db65bae6126a402f8682689bc1e987d3398da3bd762bceb021",
+      "19BD": "f5830f612d180e1815fac30272fb403a36ec1be77095abf03a113b3be7dece4d",
+      "E621": "1dc5213c4b11df48dcf81ae0cfc2d85b42842f07181d3cd6b50c7de680af8256",
+      "4F09": "48d482bf3e1c5da865eef9a2b393c1b259f8290319da7501726595ae0e5999fc"
+    },
+    "c1Continuity": {
+      "joints": 5,
+      "angularBreaks": 0,
+      "maxAngleRadians": 0,
+      "maxVectorDelta": 1.1368683772161603e-13
+    },
+    "pageErrors": [],
+    "baselineCommit": "e4b60b9a781a54c18b0c8fce12c22a3ace76c1dc",
+    "baselineSources": {
+      "count": 200,
+      "unchanged": 200
+    }
+  },
+  "result": "passed"
+}

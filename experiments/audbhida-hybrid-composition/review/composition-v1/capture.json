@@ -1,0 +1,198 @@
+{
+  "origin": "http://127.0.0.1:4399",
+  "static": true,
+  "summaries": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "seed": "73F2",
+      "leaves": 664,
+      "branches": 90,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "seed": "A104",
+      "leaves": 685,
+      "branches": 90,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "seed": "C8E3",
+      "leaves": 661,
+      "branches": 93,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "seed": "19BD",
+      "leaves": 688,
+      "branches": 92,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "seed": "E621",
+      "leaves": 681,
+      "branches": 91,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "seed": "4F09",
+      "leaves": 679,
+      "branches": 88,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "seed": "73F2",
+      "leaves": 664,
+      "branches": 90,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "seed": "A104",
+      "leaves": 685,
+      "branches": 90,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "seed": "C8E3",
+      "leaves": 661,
+      "branches": 93,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "seed": "19BD",
+      "leaves": 688,
+      "branches": 92,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "seed": "E621",
+      "leaves": 681,
+      "branches": 91,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "seed": "4F09",
+      "leaves": 679,
+      "branches": 88,
+      "depthBands": 3,
+      "renders": 1,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    }
+  ]
+}

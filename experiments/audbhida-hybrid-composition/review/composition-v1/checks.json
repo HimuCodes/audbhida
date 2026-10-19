@@ -1,0 +1,447 @@
+{
+  "runAt": "2026-10-19T20:28:27.962Z",
+  "origin": "http://127.0.0.1:4399",
+  "checks": {
+    "six distinct seeded layouts": {
+      "pass": true,
+      "hashes": {
+        "73F2": "c019f547593cb873d14fd746490e4de30586d70dbb77e93576ccb454fc9f36b0",
+        "A104": "f947dd6fa7f4b1a1894bd93f585617449d30d7a0bafa4e26ef917091713fb6a9",
+        "C8E3": "3ff4246dc8aa9dea71df3b693da804fdd989cb59f616948b31e3525e8bda5e7b",
+        "19BD": "b8e7cc9b75d4b5e1e5afbc6ba9e94260c9736668680dbcd0f141f10eb935c8fa",
+        "E621": "0bcfaf981949eeb6fff66303e4fce4bf92f518feb678cea1eefb5f771484fcf7",
+        "4F09": "05a3b2e101e4f243054069306ccbaabca76ea49266a779bf501ed9fe149d19a7"
+      }
+    },
+    "three depth groups and population caps across all six seeds": {
+      "pass": true,
+      "73F2": {
+        "state": {
+          "seed": "73F2",
+          "leaves": 664,
+          "branches": 90,
+          "depthBands": 3,
+          "renders": 3,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 19,
+            "leaves": 137
+          },
+          "1": {
+            "branches": 56,
+            "leaves": 420
+          },
+          "2": {
+            "branches": 15,
+            "leaves": 107
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 4,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.580956827951785e-8,
+          "maxVectorDelta": 1.4210854715202004e-14
+        }
+      },
+      "A104": {
+        "state": {
+          "seed": "A104",
+          "leaves": 685,
+          "branches": 90,
+          "depthBands": 3,
+          "renders": 5,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 22,
+            "leaves": 176
+          },
+          "1": {
+            "branches": 53,
+            "leaves": 389
+          },
+          "2": {
+            "branches": 15,
+            "leaves": 120
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 4,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.580956827951785e-8,
+          "maxVectorDelta": 5.684341886080802e-14
+        }
+      },
+      "C8E3": {
+        "state": {
+          "seed": "C8E3",
+          "leaves": 661,
+          "branches": 93,
+          "depthBands": 3,
+          "renders": 7,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 23,
+            "leaves": 180
+          },
+          "1": {
+            "branches": 54,
+            "leaves": 372
+          },
+          "2": {
+            "branches": 16,
+            "leaves": 109
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 4,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.1073424255447017e-8,
+          "maxVectorDelta": 1.4210854715202004e-14
+        }
+      },
+      "19BD": {
+        "state": {
+          "seed": "19BD",
+          "leaves": 688,
+          "branches": 92,
+          "depthBands": 3,
+          "renders": 9,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 19,
+            "leaves": 143
+          },
+          "1": {
+            "branches": 58,
+            "leaves": 415
+          },
+          "2": {
+            "branches": 15,
+            "leaves": 130
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 4,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.1073424255447017e-8,
+          "maxVectorDelta": 5.684341886080802e-14
+        }
+      },
+      "E621": {
+        "state": {
+          "seed": "E621",
+          "leaves": 681,
+          "branches": 91,
+          "depthBands": 3,
+          "renders": 11,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 21,
+            "leaves": 163
+          },
+          "1": {
+            "branches": 56,
+            "leaves": 407
+          },
+          "2": {
+            "branches": 14,
+            "leaves": 111
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 4,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.1073424255447017e-8,
+          "maxVectorDelta": 5.684341886080802e-14
+        }
+      },
+      "4F09": {
+        "state": {
+          "seed": "4F09",
+          "leaves": 679,
+          "branches": 88,
+          "depthBands": 3,
+          "renders": 13,
+          "static": true,
+          "sound": false,
+          "grain": false,
+          "webgl": false
+        },
+        "depthCounts": {
+          "0": {
+            "branches": 23,
+            "leaves": 184
+          },
+          "1": {
+            "branches": 49,
+            "leaves": 374
+          },
+          "2": {
+            "branches": 16,
+            "leaves": 121
+          }
+        },
+        "attachment": {
+          "wrongAttachment": 0,
+          "maxAttachmentError": 0,
+          "wrongDepth": 0,
+          "missingParent": 0
+        },
+        "c1": {
+          "joints": 4,
+          "angularBreaks": 0,
+          "maxAngleRadians": 2.580956827951785e-8,
+          "maxVectorDelta": 1.5888218580782548e-14
+        }
+      }
+    },
+    "leaf roots match declared branch points across all six seeds": {
+      "pass": true,
+      "73F2": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "A104": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "C8E3": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "19BD": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "E621": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      },
+      "4F09": {
+        "wrongAttachment": 0,
+        "maxAttachmentError": 0,
+        "wrongDepth": 0,
+        "missingParent": 0
+      }
+    },
+    "joined root curves are C1-continuous across all six seeds": {
+      "pass": true,
+      "73F2": {
+        "joints": 4,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.580956827951785e-8,
+        "maxVectorDelta": 1.4210854715202004e-14
+      },
+      "A104": {
+        "joints": 4,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.580956827951785e-8,
+        "maxVectorDelta": 5.684341886080802e-14
+      },
+      "C8E3": {
+        "joints": 4,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.1073424255447017e-8,
+        "maxVectorDelta": 1.4210854715202004e-14
+      },
+      "19BD": {
+        "joints": 4,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.1073424255447017e-8,
+        "maxVectorDelta": 5.684341886080802e-14
+      },
+      "E621": {
+        "joints": 4,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.1073424255447017e-8,
+        "maxVectorDelta": 5.684341886080802e-14
+      },
+      "4F09": {
+        "joints": 4,
+        "angularBreaks": 0,
+        "maxAngleRadians": 2.580956827951785e-8,
+        "maxVectorDelta": 1.5888218580782548e-14
+      }
+    },
+    "same seed is pixel-identical after seed switching": {
+      "pass": true,
+      "seed": "73F2"
+    },
+    "static composition reports no sound or WebGL": {
+      "pass": true,
+      "seed": "73F2",
+      "leaves": 664,
+      "branches": 90,
+      "depthBands": 3,
+      "renders": 22,
+      "static": true,
+      "sound": false,
+      "grain": false,
+      "webgl": false
+    },
+    "held still does not render or schedule animation frames": {
+      "pass": true,
+      "rendersBefore": 24,
+      "rendersAfter": 24,
+      "rafBefore": 0,
+      "rafAfter": 0
+    },
+    "keyboard form canonicalizes lowercase valid seed": {
+      "pass": true,
+      "seed": "A104",
+      "query": "A104"
+    },
+    "keyboard seed link selects and marks current seed": {
+      "pass": true,
+      "seed": "C8E3",
+      "current": "true"
+    },
+    "invalid keyboard seed stays safe": {
+      "pass": true,
+      "valid": false,
+      "currentSeed": "C8E3",
+      "urlSeed": "C8E3"
+    },
+    "invalid URL seed falls back to canonical seed": {
+      "pass": true,
+      "seed": "73F2",
+      "status": "Seed 73F2. Static composition."
+    },
+    "mobile layout has no horizontal overflow": {
+      "pass": true,
+      "width": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390
+    },
+    "reduced-motion mode retains canonical still": {
+      "pass": true
+    },
+    "no-JavaScript route presents useful canonical poster": {
+      "pass": true,
+      "naturalWidth": 900,
+      "visible": true,
+      "visibility": "visible",
+      "display": "block",
+      "figureClass": "",
+      "accessibleDescription": "A curved green bough with layered leaf clusters, a fine upper-left twig, and an open pale sky. Static botanical composition.",
+      "hasNoScriptCopy": true
+    },
+    "missing Canvas2D keeps poster visible without fatal errors": {
+      "pass": true,
+      "enhanced": false,
+      "posterVisible": true,
+      "canvasVisible": false,
+      "errors": []
+    },
+    "no external audio, requests, or WebGL": {
+      "pass": true,
+      "externalRequests": [],
+      "audioElements": 0,
+      "webglCalls": []
+    },
+    "all 200 baseline sources remain unchanged": {
+      "pass": true,
+      "unchanged": 200,
+      "expected": 200,
+      "changed": []
+    },
+    "no page errors during interactive checks": {
+      "pass": true,
+      "errors": []
+    }
+  },
+  "details": {
+    "matterCoverage": {
+      "width": 900,
+      "height": 1200,
+      "matterPixelRatio": 0.20275833333333335,
+      "flatColor": "#e4edef"
+    },
+    "seedPixelHashes": {
+      "73F2": "c019f547593cb873d14fd746490e4de30586d70dbb77e93576ccb454fc9f36b0",
+      "A104": "f947dd6fa7f4b1a1894bd93f585617449d30d7a0bafa4e26ef917091713fb6a9",
+      "C8E3": "3ff4246dc8aa9dea71df3b693da804fdd989cb59f616948b31e3525e8bda5e7b",
+      "19BD": "b8e7cc9b75d4b5e1e5afbc6ba9e94260c9736668680dbcd0f141f10eb935c8fa",
+      "E621": "0bcfaf981949eeb6fff66303e4fce4bf92f518feb678cea1eefb5f771484fcf7",
+      "4F09": "05a3b2e101e4f243054069306ccbaabca76ea49266a779bf501ed9fe149d19a7"
+    },
+    "c1Continuity": {
+      "joints": 4,
+      "angularBreaks": 0,
+      "maxAngleRadians": 2.580956827951785e-8,
+      "maxVectorDelta": 1.4210854715202004e-14
+    },
+    "pageErrors": [],
+    "baselineCommit": "e4b60b9a781a54c18b0c8fce12c22a3ace76c1dc",
+    "baselineSources": {
+      "count": 200,
+      "unchanged": 200
+    }
+  },
+  "result": "passed"
+}

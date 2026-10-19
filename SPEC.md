@@ -1,9 +1,19 @@
 # himu.me — current specification (staging: hey.himu.me)
 
-For the botanical environment branch, read the approved
-[Audbhida botanical contract](docs/specs/audbhida-botanical-environment.md)
-before changing immersive Audbhida. It supersedes the immersive Canvas/music
-prototype below. Memory and the separate musical workbench retain their contracts.
+The next Audbhida art direction follows the researched
+[flowering-canopy plan](docs/specs/audbhida-canopy-art-and-light-plan.md):
+plants, wind, light and transmission are reviewed as standalone studies before
+Memory adaptation or musical/site integration. Himu's latest direction makes
+the eventual canopy an evolving procedural-music visualizer. This replaces the
+earlier silent orthographic garden as the future target; current public
+behavior stays unchanged until the integration milestone updates its contract.
+
+The earlier botanical environment milestone is recorded in the
+[Audbhida botanical contract](docs/specs/audbhida-botanical-environment.md).
+Its silent orthographic direction is historical for the next art study;
+the canopy plan above governs that study. Existing immersive behavior,
+Memory and the separate musical workbench retain their current contracts
+until their respective integration reviews.
 
 Version 0.9.6. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,

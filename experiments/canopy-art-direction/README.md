@@ -28,3 +28,28 @@ hook with exact time, wind and pause controls. Seed 73F2 preserves the supplied
 layout; other seed values vary the fine twigs while retaining the authored
 large branches. The current scene is not connected to procedural music.
 That work and website integration wait for art-direction feedback.
+
+## Plants / first pass
+
+The first plant pass follows the [canopy plan](../../docs/specs/audbhida-canopy-art-and-light-plan.md).
+The authored and procedural branch paths, ancestry, wind phases, 862-branch
+count, and sky drawing remain identical to local baseline `4054e57`. Short
+collars blend child widths into their parent. Existing organs get staggered
+attachment positions and independent, addressed pose/size variation; the
+original layout random stream is not advanced for the new variation.
+
+`botanicals.js` builds cached painted materials: 24 broad/curled/edge-on leaf
+variants and 24 open/cupped/bud flower variants, with visible petioles and
+pedicels. The accepted green palette is retained. This pass adds no dynamic
+lighting, shadow, transmission, musical mapping, or website integration.
+`specimens.html` is a review sheet using those same materials; it is served
+at <http://127.0.0.1:4397/specimens.html>.
+
+Run `node experiments/canopy-art-direction/verify.mjs` with the preview running
+to capture `review/plants-v1/`. This uses the existing Playwright dependency
+and local Edge. It compares branch-layout fingerprints with the baseline,
+captures matched whole frames and junction/leaf/flower details, updates the
+fallback print, and verifies keyboard controls, deterministic stills, reduced
+motion, mobile fit, no-JS/no-Canvas fallback, and source preservation. The
+hidden-state check simulates `document.hidden` and `visibilitychange` to
+exercise our handler; it does not claim a physical background-tab test.

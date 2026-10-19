@@ -47,6 +47,13 @@ plant, the illumination, and the drawing finish separately, then judge their
 combination. This is our design inference from her work, not a claim that
 Garden implements leaf subsurface scattering.
 
+[Touch of sun](https://farayan.me/touch) supplies another material reference:
+direct inspection after a poke revealed a warm hand against blue sky, with
+a bright source exposed between fingers. Our inference is to study blocked
+versus exposed light and warmth around a backlit form in the later leaf/petal
+pass. The page does not document its rendering method; this is not evidence
+that it uses a scattering shader.
+
 Our [Memory implementation](../verification/memory-study-reference.md) already
 demonstrates live geometry, shared wind, silhouette-aware depth, PCSS, separate
 light and grading passes, and a static print. Reuse that causal discipline.

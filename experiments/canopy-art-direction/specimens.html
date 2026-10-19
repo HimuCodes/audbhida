@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canopy · plant specimens</title>
+<style>
+body{margin:0;padding:24px;background:#f8f7f2;color:#34463a;font:14px system-ui,sans-serif}main{max-width:900px;margin:auto}h1{font-size:18px;font-weight:500;margin:0 0 8px}p{color:#6c7268;margin:0 0 16px}canvas{display:block;width:100%;height:auto}
+</style>
+<main>
+<h1>Canopy · plant specimens</h1>
+<p>Painted leaf profiles and flowering stages used in the canopy. Enlarged for review.</p>
+<canvas width="900" height="640" aria-label="Three leaf profiles, a bud, a partly open flower and an open flower, with green and ivory-blush palette variants."></canvas>
+</main>
+<script src="./botanicals.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const atlas=CanopyBotanicals.createAtlas((w,h,ox,oy,draw)=>{
+  const c=document.createElement('canvas');c.width=w*5;c.height=h*5;
+  const g=c.getContext('2d');g.scale(5,5);g.translate(ox,oy);draw(g);
+  return{c,w,h,ox,oy};
+});
+function sprite(sp,x,y,scale){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.drawImage(sp.c,-sp.ox,-sp.oy,sp.w,sp.h);ctx.restore();}
+function label(text,x,y,size=14){ctx.fillStyle='#60705f';ctx.font=`${size}px system-ui`;ctx.fillText(text,x,y);}
+ctx.fillStyle='#f8f7f2';ctx.fillRect(0,0,900,640);
+label('Leaf profiles',20,32,17);
+['Broad · asymmetric blade','Curled · visible fold','Edge-on · narrow profile'].forEach((text,i)=>{
+  sprite(atlas.leaves[i],55+i*290,105,6);label(text,30+i*290,185);
+});
+label('Flowering stages',20,247,17);
+['Bud · closed petals and calyx','Cup · overlapping petals','Open · irregular petals and centre'].forEach((text,i)=>{
+  sprite(atlas.flowers[[20,17,4][i]],110+i*290,335,5);label(text,30+i*290,422);
+});
+label('Palette and small-scale variation',20,480,17);
+for(let i=0;i<8;i++)sprite(atlas.leaves[i*3],35+i*105,527,3);
+for(let i=0;i<8;i++)sprite(atlas.flowers[i*2],60+i*105,598,2.7);
+</script>
+</html>

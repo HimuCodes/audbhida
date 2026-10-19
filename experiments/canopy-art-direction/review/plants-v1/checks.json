@@ -1,0 +1,36 @@
+{
+  "deterministicPng": true,
+  "keyboardWind": true,
+  "keyboardPauseAndResume": true,
+  "hiddenFramesStop": true,
+  "visibilityMethod": "simulated document.hidden + visibilitychange handler",
+  "skyCodeUnchanged": true,
+  "branchLayoutAndWindPhasesUnchanged": true,
+  "branchLayoutHash": "ad2ff5382133453d3aceae7ecbe9a36856b34d285eb75525ea3accea9e6d4ef5",
+  "plantMaterials": {
+    "leafVariants": 24,
+    "flowerVariants": 24
+  },
+  "reducedMotionNoRAF": true,
+  "mobileFits": true,
+  "noJavaScriptPoster": true,
+  "noCanvas2dPoster": true,
+  "unavailableMaterialsPoster": true,
+  "suppliedOriginalUnchanged": true,
+  "canonicalBranchCount": 862,
+  "sourceHash": "57cfea99e1fc2699ac35c1efa045573d60d986dc5072626f0ec02dcb64f6000c",
+  "errors": [],
+  "externalRequests": [],
+  "state": {
+    "seed": "73F2",
+    "at": 3.4,
+    "frames": 0,
+    "playing": false,
+    "reduced": false,
+    "branches": 862,
+    "leaves": 3450,
+    "width": 744,
+    "height": 992,
+    "dpr": 1
+  }
+}

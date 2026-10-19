@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Audbhida — canopy colour study</title>
+<style>
+:root{color-scheme:light;--sky-deep:#0a6a8c;--ink:#f6f1e7;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}body{background:var(--sky-deep);color:var(--ink);padding:14px 16px;overflow-x:hidden}
+.wrap{min-height:100%;display:grid;place-items:center}.study{margin:0;width:min(calc(100vw - 32px),calc((100svh - 88px)*.75));max-width:900px}
+.stage{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:3px;background:#0c86b1;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+canvas,.poster{display:block;width:100%;height:100%}.poster{position:absolute;inset:0;object-fit:cover}.stage.enhanced .poster{visibility:hidden}
+canvas{position:relative;touch-action:pan-y;outline-offset:-4px}.controls{display:flex;align-items:center;gap:12px;padding:14px 2px 0;font-size:12px;line-height:1.4;color:rgba(246,241,231,.8)}
+.controls label{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.readout{min-width:5ch;font-variant-numeric:tabular-nums}
+input[type=range]{width:clamp(80px,24vw,160px);accent-color:#e4c5c7;cursor:pointer}button{margin-left:auto;border:0;border-bottom:1px solid rgba(246,241,231,.4);padding:4px 0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;min-width:40px}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #f5ead5;outline-offset:4px}
+.controls[hidden]{display:none}.study-title{margin:0 0 10px;font-size:12px;font-weight:400;letter-spacing:.025em;color:rgba(246,241,231,.7)}
+@media(max-width:420px){body{padding:12px}.study{width:min(calc(100vw - 24px),calc((100svh - 94px)*.75))}.controls{gap:10px}.controls label{font-size:10px}.study-title{font-size:11px}}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <figure class="study">
+    <h1 class="study-title">Audbhida · a canopy colour study</h1>
+    <div class="stage" id="stage">
+      <img class="poster" src="./poster.png" alt="Deep green leaves and ivory and pink blossoms frame a clear blue opening between curved branches.">
+      <canvas id="c" role="img" tabindex="-1" aria-label="A flowering canopy moving in the breeze. Enter sends a small gust through the branches."></canvas>
+    </div>
+    <figcaption class="controls" id="controls" hidden>
+      <label for="wind">Wind</label>
+      <input id="wind" type="range" min="0" max="2" step="0.01" value="0.55">
+      <span class="readout" id="windName">Light</span>
+      <button id="toggle" type="button" aria-pressed="false">Pause</button>
+    </figcaption>
+  </figure>
+</main>
+<script>
+(function () {
+'use strict';
+// Derived from the user-supplied Autumn Canopy.html; see README.md for provenance.
+
+/* ---------- constants & helpers ---------- */
+var W = 900, H = 1200;                       // virtual scene size (3:4)
+var canvas = document.getElementById('c');
+var ctx = canvas.getContext('2d');
+if (!ctx) return; // The local still stays visible.
+var S = 1, DPR = 1;                          // S = device px per virtual unit
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+// Preserve the reference's authored composition and original layout seed.
+var seed = new URLSearchParams(location.search).get('seed') || '73F2';
+var layoutSeed = seed === '73F2' ? 20261019 : Array.from(seed).reduce(function(h,c){return Math.imul(h ^ c.charCodeAt(0),16777619) >>> 0;},2166136261);
+var rnd = mulberry32(layoutSeed);
+function rr(a, b) { return a + (b - a) * rnd(); }
+function ri(a, b) { return Math.floor(rr(a, b + 1)); }
+function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+function angDiff(a, b) {
+  var d = a - b;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  return d;
+}
+function P(arr) { return arr.map(function (p) { return { x: p[0], y: p[1] }; }); }
+
+function shade(hex, k) {            // k>0 lighten, k<0 darken
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  var t = k < 0 ? 0 : 255, f = Math.abs(k);
+  r = Math.round(r + (t - r) * f); g = Math.round(g + (t - g) * f); b = Math.round(b + (t - b) * f);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+/* Catmull-Rom densify so thick limbs bend smoothly */
+function smooth(pts, step) {
+  var out = [];
+  for (var i = 0; i < pts.length - 1; i++) {
+    var p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    var d = Math.hypot(p2.x - p1.x, p2.y - p1.y), n = Math.max(1, Math.round(d / step));
+    for (var k = 0; k < n; k++) {
+      var t = k / n, t2 = t * t, t3 = t2 * t;
+      out.push({
+        x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+        y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+      });
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/* random-walk polyline used for twigs */
+function walk(x, y, a, n, sl, curv, jit, pullAng, pullK, minY) {
+  var pts = [{ x: x, y: y }];
+  for (var i = 0; i < n; i++) {
+    a += curv + rr(-jit, jit);
+    if (pullK) a += angDiff(pullAng, a) * pullK;
+    var l = sl * rr(0.8, 1.15);
+    x += Math.cos(a) * l; y += Math.sin(a) * l;
+    if (minY != null && y < minY) break;
+    pts.push({ x: x, y: y });
+  }
+  return pts;
+}
+
+/* ---------- branch model (forward kinematics) ---------- */
+var groups = [];                     // drawn back to front
+var G = null;                        // current group
+function newGroup() { G = { branches: [], leaves: [] }; groups.push(G); return G; }
+var allBranches = [];
+
+function makeBranch(parent, pNode, pts, w0, w1, opt) {
+  var o = opt || {};
+  if (parent) { pts = pts.slice(); pts[0] = { x: parent.rx[pNode], y: parent.ry[pNode] }; }
+  var n = pts.length;
+  var b = {
+    parent: parent, pNode: pNode, n: n,
+    depth: o.depth || 0, flex: o.flex == null ? 1 : o.flex, color: o.color || '#2a1b13',
+    hi: o.hi || 0, hiColor: o.hiColor || 'rgba(214,184,140,0.5)',
+    rx: [], ry: [], w: [], len: [], ang: [], rel: [], lean: [],
+    wx: new Float32Array(n), wy: new Float32Array(n), wa: new Float32Array(n - 1),
+    ph: rnd() * 6.283
+  };
+  b.f1 = 1.1 + 0.22 * b.depth; b.f2 = 2.6 + 0.4 * b.depth;
+  for (var i = 0; i < n; i++) {
+    b.rx.push(pts[i].x); b.ry.push(pts[i].y);
+    b.w.push((w0 + (w1 - w0) * (i / (n - 1))) * (w0 >= 7 ? 1 + 0.07 * Math.sin(i * 0.9 + b.ph) : 1));
+  }
+  for (i = 0; i < n - 1; i++) {
+    var dx = pts[i + 1].x - pts[i].x, dy = pts[i + 1].y - pts[i].y;
+    b.len.push(Math.hypot(dx, dy)); b.ang.push(Math.atan2(dy, dx));
+    b.lean.push(-Math.sin(b.ang[i]));
+  }
+  for (i = 0; i < n - 1; i++) {
+    var ref = i > 0 ? b.ang[i - 1] : (parent ? parent.ang[Math.min(pNode, parent.ang.length - 1)] : 0);
+    b.rel.push(angDiff(b.ang[i], ref));
+  }
+  G.branches.push(b); allBranches.push(b);
+  return b;
+}
+
+function nearest(b, x, y) {
+  var bi = 0, bd = 1e12;
+  for (var i = 0; i < b.n; i++) {
+    var d = (b.rx[i] - x) * (b.rx[i] - x) + (b.ry[i] - y) * (b.ry[i] - y);
+    if (d < bd) { bd = d; bi = i; }
+  }
+  return bi;
+}
+
+function addLeaf(b, node, off, size, kind, si) {
+  G.leaves.push({ b: b, node: node, off: off, size: size, kind: kind, si: si, ph: rnd() * 6.283, f: rnd() * 1.4, amp: rr(0.14, 0.3) });
+}
+
+/* ---------- wind ---------- */
+var AMP = 0.0021;                    // bend per px of branch at flex 1
+var wind = 1, boost = 0;
+function gustPulse(t) { return 0.5 + 0.5 * Math.sin(t * 0.37 + 1.0) * Math.sin(t * 0.16 + 0.4); }
+
+function solve(t) {
+  var gp = gustPulse(t);
+  var k = (0.5 + 0.5 * gp) * (wind + boost);
+  var leanK = 0.4 + gp;
+  for (var bi = 0; bi < allBranches.length; bi++) {
+    var b = allBranches[bi], n = b.len.length, x, y, ref;
+    if (b.parent) {
+      x = b.parent.wx[b.pNode]; y = b.parent.wy[b.pNode];
+      ref = b.parent.wa[Math.min(b.pNode, b.parent.wa.length - 1)];
+    } else { x = b.rx[0]; y = b.ry[0]; ref = 0; }
+    b.wx[0] = x; b.wy[0] = y;
+    var base = b.flex * AMP * k;
+    for (var i = 0; i < n; i++) {
+      var ph = b.ph * 0.3 + b.rx[i] * 0.0065 + b.ry[i] * 0.004;          // wave travels across the canopy
+      var osc = 0.62 * Math.sin(t * b.f1 + ph) + 0.28 * Math.sin(t * b.f2 + ph * 1.7 + 1.3);
+      var s = base * b.len[i] * (1 + i * 0.03) * (osc + 0.8 * b.lean[i] * leanK);
+      var a = ref + b.rel[i] + s;
+      b.wa[i] = a; ref = a;
+      x += Math.cos(a) * b.len[i]; y += Math.sin(a) * b.len[i];
+      b.wx[i + 1] = x; b.wy[i + 1] = y;
+    }
+  }
+}
+
+/* ---------- local painted materials ---------- */
+var goldSprites = [], redSprites = [], petalSprites = [];
+var GOLD_BASE = ['#3d6d38','#4b7b3e','#608e49','#345f37','#719656','#6f9650','#466e35','#819e5c'];
+var GOLD_TIP = ['#94b565','#a7c778','#b8cf88','#87aa61','#b0c47c','#b6cc87','#91ad69','#bfce96'];
+var RED_COL = ['#fff7e8','#f3e9d7','#f6eadc','#f1d8d7','#e8bbc3','#fcf5e9','#f8ecdf','#edccd1','#e5b2bd','#f3dfdc'];
+function makeSprite(wv,hv,ox,oy,fn){
+  var rs=Math.max(.8,S*1.5),c=document.createElement('canvas');
+  c.width=Math.max(2,Math.ceil(wv*rs));c.height=Math.max(2,Math.ceil(hv*rs));
+  var g=c.getContext('2d');g.scale(rs,rs);g.translate(ox,oy);fn(g);
+  return{c:c,w:wv,h:hv,ox:ox,oy:oy};
+}
+function buildSprites(){
+  goldSprites=[];redSprites=[];petalSprites=[];
+  var srnd=mulberry32(77);
+  for(var i=0;i<GOLD_BASE.length;i++)(function(i){
+    goldSprites.push(makeSprite(25,21,1,10.5,function(g){
+      var rolled=i===3||i===6,spread=rolled?.61:1,tip=i%2?22:23;
+      var grad=g.createLinearGradient(0,-7,21,5);
+      grad.addColorStop(0,GOLD_TIP[i]);grad.addColorStop(.42,GOLD_BASE[i]);grad.addColorStop(1,shade(GOLD_BASE[i],-.20));
+      g.fillStyle=grad;g.beginPath();g.moveTo(0,0);
+      g.bezierCurveTo(4,-7*spread,15,-10*spread,tip,-1.1);
+      g.quadraticCurveTo(tip+1.2,0,tip,.8);
+      g.bezierCurveTo(15,8.5*spread,4,8*spread,0,0);g.fill();
+      g.strokeStyle='rgba(209,224,165,.36)';g.lineWidth=.55;g.stroke();
+      g.strokeStyle='rgba(33,70,37,.50)';g.lineWidth=.65;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(11,-.8,tip-2,0);g.stroke();
+      g.strokeStyle='rgba(194,211,150,.30)';g.lineWidth=.35;
+      for(var v=1;v<5;v++){var x=3+v*3;g.beginPath();g.moveTo(x,0);g.quadraticCurveTo(x+1,-2*spread,x+3,-Math.sin(x/tip*Math.PI)*6*spread);g.stroke();g.beginPath();g.moveTo(x,0);g.quadraticCurveTo(x+1,2*spread,x+3,Math.sin(x/tip*Math.PI)*5.5*spread);g.stroke();}
+      if(i%3===0){g.fillStyle='rgba(35,69,37,.16)';for(var k=0;k<3;k++){g.beginPath();g.ellipse(5+srnd()*12,(srnd()-.5)*6,.5+srnd()*.4,.25,0,0,6.283);g.fill();}}
+    }));
+  })(i);
+  for(var j=0;j<RED_COL.length;j++)(function(j){
+    redSprites.push(makeSprite(30,30,15,15,function(g){
+      var profile=j===2||j===7,petals=5+(j===5?1:0),phase=srnd()*6.283;
+      if(profile){
+        g.save();g.rotate(-.35);var side=g.createLinearGradient(-5,-6,8,5);side.addColorStop(0,'#fff8e8');side.addColorStop(.55,RED_COL[j]);side.addColorStop(1,'#c798a2');g.fillStyle=side;
+        for(var b=0;b<3;b++){g.beginPath();g.moveTo(-5,1);g.bezierCurveTo(-8,-5,-1-b,-11,6-b*1.2,-8+b);g.bezierCurveTo(11,-4,6,3,-5,1);g.fill();}
+        g.strokeStyle='rgba(122,100,80,.45)';g.lineWidth=.65;g.beginPath();g.moveTo(-9,5);g.quadraticCurveTo(-6,2,-4,1);g.stroke();g.restore();
+      }else{
+        for(var p=0;p<petals;p++){
+          var a=p/petals*6.283+phase+(srnd()-.5)*.10,r=9+srnd()*3,w=3.4+srnd()*1.2;
+          g.save();g.rotate(a);var fill=g.createLinearGradient(1,0,r,0);
+          fill.addColorStop(0,j%3===1?'#d7a8b1':'#e6bfc2');fill.addColorStop(.38,RED_COL[j]);fill.addColorStop(1,j%3===1?'#f3dce0':'#fff9ed');
+          g.fillStyle=fill;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(r*.18,-w*.70,r*.64,-w*1.28,r*.96,-w*.22);g.quadraticCurveTo(r*1.12,0,r*.93,w*.28);g.bezierCurveTo(r*.62,w*1.14,r*.15,w*.65,0,0);g.fill();
+          g.strokeStyle='rgba(173,130,136,.16)';g.lineWidth=.35;g.stroke();
+          g.strokeStyle='rgba(255,252,236,.48)';g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(r*.55,-.3,r*.87,0);g.stroke();g.restore();
+        }
+        g.fillStyle='#a18648';g.beginPath();g.ellipse(0,0,1.7,1.4,.3,0,6.283);g.fill();
+        for(var s=0;s<6;s++){var a=s/6*6.283,xx=Math.cos(a)*2.6,yy=Math.sin(a)*2.2;g.strokeStyle='rgba(169,133,69,.6)';g.lineWidth=.4;g.beginPath();g.moveTo(0,0);g.lineTo(xx,yy);g.stroke();g.fillStyle='#e8d59c';g.beginPath();g.arc(xx,yy,.52,0,6.283);g.fill();}
+      }
+    }));
+    petalSprites.push(makeSprite(15,11,2,5.5,function(g){var fill=g.createLinearGradient(0,0,12,0);fill.addColorStop(0,'#ddb6bf');fill.addColorStop(1,RED_COL[j]);g.fillStyle=fill;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(4,-5,11,-5,12,-1);g.quadraticCurveTo(13,2,9,3.5);g.quadraticCurveTo(3,5,0,0);g.fill();}));
+  })(j);
+}
+
+/* ---------- tree construction ---------- */
+function inBounds(x, y) { return x > -90 && x < W + 90 && y > -90 && y < H + 90; }
+
+/* golden canopy (upper tree) */
+function goldDens(x, y) {
+  var d = 1.12 - x / 950;
+  if (y > 640) d *= 0.4;
+  return Math.max(0.3, Math.min(1, d));
+}
+var GOLD_COLOR = ['#2a1b13', '#33231a', '#3d2a1e', '#4a3123'];
+var GOLD_FLEX = [0.01, 0.4, 0.8, 1.2];
+var GCFG = [
+  { p: 0.4, n: [5, 8], sl: [16, 25], ang: [0.5, 1.15], w: [2.8, 1.3], pull: 0.02, leaf: 0.1 },
+  { p: 0.45, n: [3, 5], sl: [10, 17], ang: [0.45, 1.2], w: [1.7, 0.95], pull: 0.01, leaf: 0.36 },
+  { p: 0.42, n: [2, 3], sl: [7, 11], ang: [0.5, 1.2], w: [1.15, 0.7], pull: 0, leaf: 0.62 }
+];
+
+function goldLeaves(b, dens, pLeaf) {
+  var n = b.n;
+  for (var j = 1; j < n; j++) {
+    if (rnd() < pLeaf * (0.5 + 0.7 * dens)) {
+      addLeaf(b, j, rr(0.45, 1.1), rr(0.85, 1.35), 'g', ri(0, 7));
+      if (rnd() < 0.7) addLeaf(b, j, -rr(0.45, 1.1), rr(0.85, 1.3), 'g', ri(0, 7));
+    }
+  }
+  if (rnd() < 0.25 + 0.5 * dens) {
+    addLeaf(b, n - 1, rr(-0.3, 0.3), rr(0.9, 1.4), 'g', ri(0, 7));
+    if (rnd() < 0.6) addLeaf(b, n - 1, rr(0.5, 1.0) * (rnd() < 0.5 ? -1 : 1), rr(0.85, 1.2), 'g', ri(0, 7));
+  }
+}
+
+function growGold(b) {
+  var d = b.depth;
+  if (d >= 3) return;
+  var C = GCFG[d], n = b.len.length;
+  for (var i = (d === 0 ? 1 : 0); i < n; i++) {
+    var dens = goldDens(b.rx[i], b.ry[i]);
+    if (rnd() > C.p * (0.45 + 0.75 * dens)) continue;
+    if (!inBounds(b.rx[i], b.ry[i])) continue;
+    var side = rnd() < 0.5 ? -1 : 1;
+    var a = b.ang[Math.min(i, n - 1)] + side * rr(C.ang[0], C.ang[1]);
+    var pts = walk(b.rx[i], b.ry[i], a, ri(C.n[0], C.n[1]), rr(C.sl[0], C.sl[1]),
+                   side * rr(-0.05, 0.14), 0.2, Math.PI / 2, C.pull);
+    var c = makeBranch(b, i, pts, C.w[0], C.w[1], { depth: d + 1, flex: GOLD_FLEX[d + 1], color: GOLD_COLOR[d + 1] });
+    var cd = goldDens(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    goldLeaves(c, cd, C.leaf);
+    growGold(c);
+  }
+}
+
+function buildGold() {
+  newGroup();
+  var A1 = makeBranch(null, 0, smooth(P([[168, -14], [141, 54], [108, 103], [81, 157], [49, 206], [-20, 242]]), 26), 64, 30,
+    { flex: 0.008, color: '#2a1b13', hi: 1, hiColor: '#6f5b47' });
+  var A2 = makeBranch(null, 0, smooth(P([[-20, 134], [33, 104], [70, 83], [122, 70]]), 22), 24, 11,
+    { flex: 0.012, color: '#2d1d14', hi: 1 });
+  var B = makeBranch(null, 0, smooth(P([[857, -14], [846, 65], [808, 125], [759, 174], [751, 228], [781, 271], [770, 300],
+    [721, 336], [651, 380], [570, 418], [488, 442], [407, 461], [325, 483], [244, 502], [163, 529], [81, 553], [-20, 580]]), 26),
+    66, 12, { flex: 0.008, color: '#2a1b13', hi: 1, hiColor: '#6f5b47' });
+  var D = makeBranch(B, nearest(B, 781, 271), smooth(P([[781, 271], [830, 259], [880, 248], [940, 236]]), 22), 26, 13,
+    { flex: 0.02, color: '#2d1d14', hi: 1 });
+  var E = makeBranch(A1, nearest(A1, 81, 157), smooth(P([[81, 157], [120, 176], [170, 192], [228, 205], [304, 210], [380, 215],
+    [450, 222], [521, 231], [597, 233], [678, 240], [748, 238]]), 22), 15, 6, { flex: 0.03, color: '#2f1f16', hi: 0.6, hiColor: '#6f5b47' });
+  var F = makeBranch(B, nearest(B, 570, 418), smooth(P([[570, 418], [525, 450], [455, 472], [385, 494], [305, 516], [215, 541],
+    [125, 566], [30, 592], [-20, 604]]), 22), 15, 6, { flex: 0.025, color: '#2f1f16', hi: 0.6, hiColor: '#6f5b47' });
+  var Hh = makeBranch(B, nearest(B, 570, 418), smooth(P([[570, 418], [592, 455], [633, 474], [665, 503], [678, 548], [676, 597],
+    [665, 642], [645, 682]]), 18), 8, 2.6, { flex: 0.25, color: '#33231a' });
+  var Gp = makeBranch(B, nearest(B, 488, 442), smooth(P([[488, 442], [450, 424], [410, 426], [375, 438], [350, 455]]), 14), 7, 2.6,
+    { flex: 0.3, color: '#cbb99d' });
+
+  [A1, A2, B, D, E, F, Hh].forEach(function (b) { growGold(b); });
+  // leaves along the dangling twig and its tip
+  for (var j = 3; j < Hh.n; j++) {
+    if (rnd() < 0.7) {
+      addLeaf(Hh, j, rr(0.5, 1.1), rr(0.9, 1.3), 'g', ri(0, 7));
+      if (rnd() < 0.6) addLeaf(Hh, j, -rr(0.5, 1.1), rr(0.9, 1.3), 'g', ri(0, 7));
+    }
+  }
+  addLeaf(Hh, Hh.n - 1, 0, 1.3, 'g', 2);
+  addLeaf(Gp, Gp.n - 1, 0.3, 1.0, 'g', 5);
+}
+
+/* red-leaved trees (lower tree) */
+var RED_SETS = [[0, 1, 2, 3, 5, 7, 8, 4], [4, 6, 9, 2, 0, 6, 9], [3, 7, 1, 0, 9, 2, 8]];
+var RED_TRUNK = '#a9ad91', RED_LIMB = '#92987e', RED_TWIG = '#69795f', RED_TIP = '#4c6650';
+var RCFG = [
+  { from: 0.06, p: 0.5, n: [6, 11], sl: [22, 30], ang: [0.35, 0.95], w: [3.6, 1.3], pull: 0.04 },
+  { from: 0.12, p: 0.52, n: [3, 6], sl: [12, 19], ang: [0.4, 0.95], w: [1.9, 0.95], pull: 0.03 },
+  { from: 0, p: 0.42, n: [2, 4], sl: [8, 12], ang: [0.4, 1.0], w: [1.1, 0.7], pull: 0 }
+];
+
+function redLeaves(b, set, pLeaf, tip) {
+  for (var j = 1; j < b.n; j++) {
+    if (rnd() < pLeaf) {
+      addLeaf(b, j, rr(0.2, 1.5) * (rnd() < 0.5 ? -1 : 1), rr(0.75, 1.25), 'r', pick(set));
+      if (rnd() < 0.35) addLeaf(b, j, rr(0.2, 1.5) * (rnd() < 0.5 ? -1 : 1), rr(0.7, 1.1), 'r', pick(set));
+    }
+  }
+  if (tip) {
+    var m = ri(1, 3);
+    for (var k = 0; k < m; k++) addLeaf(b, b.n - 1, rr(-1.1, 1.1), rr(0.75, 1.2), 'r', pick(set));
+  }
+}
+
+function growRed(b, set, bias, lift) {
+  var d = b.depth;
+  if (d >= 3) return;
+  var C = RCFG[d], n = b.len.length;
+  for (var i = Math.floor(n * C.from); i < n; i++) {
+    if (rnd() > C.p * bias) continue;
+    if (!inBounds(b.rx[i], b.ry[i])) continue;
+    var side = rnd() < 0.5 ? -1 : 1;
+    var a = b.ang[Math.min(i, n - 1)] + side * rr(C.ang[0], C.ang[1]);
+    var pts = walk(b.rx[i], b.ry[i], a, ri(C.n[0], C.n[1]), rr(C.sl[0], C.sl[1]),
+                   side * rr(-0.04, 0.09), 0.2, -Math.PI / 2 + lift, C.pull, 625);
+    if (pts.length < 2) continue;
+    var col = d === 0 ? RED_LIMB : (d === 1 ? RED_TWIG : RED_TIP);
+    var c = makeBranch(b, i, pts, C.w[0], C.w[1], { depth: d + 1, flex: [0.03, 0.3, 0.65, 1.0][d + 1], color: col });
+    if (d + 1 === 1) redLeaves(c, set, 0.25, true);
+    else if (d + 1 === 2) redLeaves(c, set, 0.42, true);
+    else redLeaves(c, set, 0.6, true);
+    growRed(c, set, bias, lift);
+  }
+}
+
+function buildRed() {
+  newGroup();
+  var T = [
+    { pts: [[355, 1224], [352, 1085], [358, 977], [352, 868], [380, 787], [402, 705], [392, 645], [380, 600]], w: [10, 2], set: 0, bias: 1.0, lift: 0.05 },
+    { pts: [[562, 1224], [568, 1100], [598, 1000], [640, 905], [668, 855]], w: [8, 2], set: 0, bias: 0.9, lift: 0.0 },
+    { pts: [[828, 1214], [800, 1031], [788, 949], [803, 879], [812, 840]], w: [7, 2], set: 1, bias: 0.85, lift: 0.1 },
+    { pts: [[30, 1214], [22, 1058], [38, 922], [60, 814], [72, 745]], w: [7, 2], set: 2, bias: 0.85, lift: 0.0 }
+  ];
+  T.forEach(function (t) {
+    var wob = t.pts.map(function (p, i) { return [p[0] + (i > 0 && i < t.pts.length - 1 ? rr(-11, 11) : 0), p[1]]; });
+    var tr = makeBranch(null, 0, smooth(P(wob), 30), t.w[0], t.w[1], { flex: 0.015, color: RED_TRUNK, hi: 0.5, hiColor: '#d3c9b9' });
+    growRed(tr, RED_SETS[t.set], t.bias, t.lift);
+    redLeaves(tr, RED_SETS[t.set], 0.0, true);
+  });
+}
+
+/* falling leaves */
+var falling = [];
+function buildFalling() {
+  for (var i = 0; i < 3; i++) {
+    falling.push({
+      x0: rr(80, 820), y0: rr(0, H + 80), v: rr(14, 26), ph: rnd() * 6.283, sw: rr(18, 38),
+      spin: rr(0.6, 1.4) * (rnd() < 0.5 ? -1 : 1), kind: rnd() < 0.5 ? 'g' : 'r', si: ri(0, 7), size: rr(0.75, 1.1)
+    });
+  }
+}
+
+buildRed();
+buildGold();
+buildFalling();
+// Sparse blossoms also belong to the upper tree. Their own stream leaves every
+// authored branch and original foliage placement unchanged.
+var flowerRandom=mulberry32(layoutSeed^0x5f47);
+var upper=groups[1],originalLeaves=upper.leaves.slice();
+originalLeaves.forEach(function(leaf){if(flowerRandom()<.055){upper.leaves.push({b:leaf.b,node:leaf.node,off:leaf.off+.35,size:.78+flowerRandom()*.25,kind:'r',si:Math.floor(flowerRandom()*10),ph:leaf.ph,f:leaf.f,amp:leaf.amp*.7});}});
+
+/* ---------- rendering ---------- */
+var bg = document.createElement('canvas');
+
+function buildBackground() {
+  bg.width = canvas.width; bg.height = canvas.height;
+  var g = bg.getContext('2d'), w = bg.width, h = bg.height;
+  var sky = g.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#0b83ad'); sky.addColorStop(0.55, '#1590b8'); sky.addColorStop(1, '#2b9dc1');
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  var glow = g.createRadialGradient(w * 0.78, h * 0.1, 0, w * 0.78, h * 0.1, w * 0.9);
+  glow.addColorStop(0, 'rgba(120,214,240,0.16)'); glow.addColorStop(1, 'rgba(120,214,240,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  var vig = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.78);
+  vig.addColorStop(0, 'rgba(0,38,58,0)'); vig.addColorStop(1, 'rgba(0,38,58,0.22)');
+  g.fillStyle = vig; g.fillRect(0, 0, w, h);
+}
+
+function drawBranches(grp) {
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  var list = grp.branches;
+  for (var bi = 0; bi < list.length; bi++) {
+    var b = list[bi], n = b.len.length, i;
+    ctx.strokeStyle = b.color;
+    if (Math.abs(b.w[0] - b.w[b.n - 1]) < 1.0) {
+      ctx.lineWidth = (b.w[0] + b.w[b.n - 1]) * 0.5;
+      ctx.beginPath(); ctx.moveTo(b.wx[0], b.wy[0]);
+      for (i = 1; i <= n; i++) ctx.lineTo(b.wx[i], b.wy[i]);
+      ctx.stroke();
+    } else {
+      for (i = 0; i < n; i++) {
+        ctx.lineWidth = (b.w[i] + b.w[i + 1]) * 0.5;
+        ctx.beginPath(); ctx.moveTo(b.wx[i], b.wy[i]); ctx.lineTo(b.wx[i + 1], b.wy[i + 1]); ctx.stroke();
+      }
+    }
+    if (b.hi && b.w[0] >= 7) {                 // sunlit edge on the thick limbs
+      ctx.strokeStyle = b.hiColor;
+      for (i = 0; i < n; i++) {
+        var a = b.wa[i], nx = Math.sin(a), ny = -Math.cos(a);
+        if (ny > 0) { nx = -nx; ny = -ny; }
+        var wm = (b.w[i] + b.w[i + 1]) * 0.5, off = wm * 0.24 * b.hi + wm * 0.1;
+        ctx.lineWidth = Math.max(0.8, wm * 0.26);
+        ctx.beginPath();
+        ctx.moveTo(b.wx[i] + nx * off, b.wy[i] + ny * off);
+        ctx.lineTo(b.wx[i + 1] + nx * off, b.wy[i + 1] + ny * off);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function drawLeaves(grp, t) {
+  var list = grp.leaves, k = Math.min(1.6, wind + boost) * (0.45 + 0.55 * gustPulse(t));
+  for (var i = 0; i < list.length; i++) {
+    var L = list[i], b = L.b;
+    var x = b.wx[L.node], y = b.wy[L.node];
+    if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+    var seg = Math.min(L.node, b.wa.length - 1);
+    var fl = Math.sin(t * (2.3 + L.f) + L.ph);
+    var a = b.wa[seg] + L.off + fl * L.amp * k;
+    var sp = (L.kind === 'g' ? goldSprites : redSprites)[L.si];
+    var size = L.size * (L.kind === 'g' ? 1 : .75);
+    var sx = size * (1 + 0.08 * Math.sin(t * (1.7 + L.f) + L.ph * 2) * k), sy = size;
+    var ca = Math.cos(a), sa = Math.sin(a);
+    ctx.setTransform(S * ca * sx, S * sa * sx, -S * sa * sy, S * ca * sy, S * x, S * y);
+    ctx.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h);
+  }
+}
+
+function drawFalling(t) {
+  var sw = 0.6 + 0.4 * Math.min(1.6, wind + boost);
+  for (var i = 0; i < falling.length; i++) {
+    var f = falling[i];
+    var y = ((f.y0 + f.v * t) % (H + 100)) - 50;
+    var x = f.x0 + Math.sin(t * 0.7 + f.ph) * f.sw * sw;
+    var a = f.spin * t * 0.6 + Math.sin(t * 1.6 + f.ph) * 0.9;
+    var flip = Math.cos(t * 1.3 + f.ph * 1.7) * 0.8 + (Math.cos(t * 1.3 + f.ph * 1.7) < 0 ? -0.2 : 0.2);
+    var sp = (f.kind === 'g' ? goldSprites : petalSprites)[f.si % (f.kind === 'g' ? goldSprites.length : petalSprites.length)];
+    var ca = Math.cos(a), sa = Math.sin(a), s = f.size * 1.15;
+    ctx.setTransform(S * ca * s, S * sa * s, -S * sa * s * flip, S * ca * s * flip, S * x, S * y);
+    ctx.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h);
+  }
+}
+
+function render(t) {
+  solve(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bg, 0, 0);
+  for (var gi = 0; gi < groups.length; gi++) { drawBranches(groups[gi]); drawLeaves(groups[gi], t); }
+  drawFalling(t);
+}
+
+/* ---------- sizing ---------- */
+var stage = document.getElementById('stage');
+function resize() {
+  var cw = stage.clientWidth;
+  if (!cw) return;
+  DPR = Math.min(window.devicePixelRatio || 1, cw < 650 ? 1.5 : 2);
+  if (cw * DPR > 1300) DPR = 1300 / cw;
+  canvas.width = Math.round(cw * DPR);
+  canvas.height = Math.round(cw * DPR * H / W);
+  S = canvas.width / W;
+  buildBackground();
+  buildSprites();
+  render(tm);
+}
+
+/* ---------- small local controls and lifecycle ---------- */
+var tm=3.4,last=0,lastPaint=0,frames=0,playing=true,raf=0,visible=true,disposed=false;
+var windEl=document.getElementById('wind'),nameEl=document.getElementById('windName'),btn=document.getElementById('toggle');
+var reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function windName(v){return v<.08?'Still':v<.7?'Light':v<1.3?'Breeze':v<1.75?'Gusty':'Gale';}
+function setWind(v){wind=v*v*.9+v*.1;wind=v<=0?0:Math.max(.05,wind);windEl.value=String(v);nameEl.textContent=windName(v);if(goldSprites.length&&(!playing||reduced.matches))render(tm);}
+function frame(now){
+  raf=0;if(reduced.matches){setPlaying(false);return;}if(disposed||document.hidden||!visible||!playing)return;
+  var dt=last?Math.min(.05,(now-last)/1000):0;last=now;tm+=dt;boost*=Math.exp(-dt*1.1);
+  if(now-lastPaint>=1000/30-1){render(tm);frames++;lastPaint=now;}
+  raf=requestAnimationFrame(frame);
+}
+function play(){if(playing&&!raf&&!document.hidden&&visible&&!disposed&&!reduced.matches){last=0;raf=requestAnimationFrame(frame);}}
+function pause(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+function setPlaying(p){playing=Boolean(p)&&!reduced.matches;btn.textContent=reduced.matches?'Still':playing?'Pause':'Play';btn.disabled=reduced.matches;btn.setAttribute('aria-pressed',String(!playing));if(playing)play();else pause();}
+function onWind(){setWind(parseFloat(windEl.value));}
+function toggle(){setPlaying(!playing);}
+function onVisibility(){if(document.hidden)pause();else play();}
+function onMotion(){pause();setPlaying(!reduced.matches);if(reduced.matches){tm=3.4;boost=0;render(tm);}}
+function gust(){if(reduced.matches){boost=.24;render(tm);boost=0;}else{boost=Math.min(.65,boost+.35);if(!playing)render(tm);}}
+var down;
+function pointerDown(e){if(e.button===0)down={id:e.pointerId,x:e.clientX,y:e.clientY};}
+function pointerUp(e){if(down&&down.id===e.pointerId&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10)gust();down=undefined;}
+function key(e){if(e.key==='Enter'){e.preventDefault();gust();}else if(e.key===' '){e.preventDefault();toggle();}}
+function dispose(){if(disposed)return;disposed=true;pause();observer&&observer.disconnect();intersection&&intersection.disconnect();document.removeEventListener('visibilitychange',onVisibility);reduced.removeEventListener('change',onMotion);windEl.removeEventListener('input',onWind);btn.removeEventListener('click',toggle);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('keydown',key);window.removeEventListener('resize',resize);}
+windEl.addEventListener('input',onWind);btn.addEventListener('click',toggle);canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('keydown',key);document.addEventListener('visibilitychange',onVisibility);reduced.addEventListener('change',onMotion);
+var observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
+if(observer)observer.observe(stage);else window.addEventListener('resize',resize);
+var intersection=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(function(entries){visible=entries[0].isIntersecting;if(visible)play();else pause();}):null;
+if(intersection)intersection.observe(stage);
+window.addEventListener('pagehide',function(e){if(e.persisted)pause();else dispose();});window.addEventListener('pageshow',function(e){if(e.persisted)play();});
+setWind(parseFloat(windEl.value));resize();stage.classList.add('enhanced');canvas.tabIndex=0;document.getElementById('controls').hidden=false;setPlaying(!reduced.matches);
+if(new URLSearchParams(location.search).get('inspect')==='1')window.canopyArt={
+  seek:function(at){setPlaying(false);tm=Math.max(0,Number(at)||0);boost=0;render(tm);},pause:function(){setPlaying(false);},play:function(){setPlaying(true);},setWind:setWind,dispose:dispose,
+  get state(){return{seed:seed,at:tm,frames:frames,playing:playing,reduced:reduced.matches,branches:allBranches.length,leaves:groups.reduce(function(n,g){return n+g.leaves.length;},0),width:canvas.width,height:canvas.height,dpr:DPR};}
+};
+})();
+</script>
+
+</body></html>

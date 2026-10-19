@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "exactStillRepeat": true,
+    "keyboardWind": true,
+    "hiddenStopsFrames": true,
+    "reducedMotionStill": true,
+    "mobileFits": true,
+    "noJavaScriptPoster": true,
+    "noCanvasPoster": true,
+    "suppliedOriginalUnchanged": true
+  },
+  "errors": [],
+  "externalRequests": [],
+  "sourceHash": "57cfea99e1fc2699ac35c1efa045573d60d986dc5072626f0ec02dcb64f6000c",
+  "state": {
+    "seed": "73F2",
+    "at": 3.5999,
+    "frames": 7,
+    "playing": false,
+    "reduced": true,
+    "branches": 862,
+    "leaves": 3450,
+    "width": 684,
+    "height": 912,
+    "dpr": 1
+  }
+}

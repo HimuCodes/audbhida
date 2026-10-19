@@ -10,10 +10,11 @@
 .wrap{min-height:100%;display:grid;place-items:center}.study{margin:0;width:min(calc(100vw - 32px),calc((100svh - 88px)*.75));max-width:900px}
 .stage{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:3px;background:#0c86b1;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 canvas,.poster{display:block;width:100%;height:100%}.poster{position:absolute;inset:0;object-fit:cover}.stage.enhanced .poster{visibility:hidden}
-canvas{position:relative;touch-action:pan-y;outline-offset:-4px}.controls{display:flex;align-items:center;gap:12px;padding:14px 2px 0;font-size:12px;line-height:1.4;color:rgba(246,241,231,.8)}
+canvas{position:relative;touch-action:pan-y;outline-offset:-4px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 2px 0;font-size:12px;line-height:1.4;color:rgba(246,241,231,.8)}
 .controls label{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.readout{min-width:5ch;font-variant-numeric:tabular-nums}
 input[type=range]{width:clamp(80px,24vw,160px);accent-color:#e4c5c7;cursor:pointer}button{margin-left:auto;border:0;border-bottom:1px solid rgba(246,241,231,.4);padding:4px 0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;min-width:40px}
 button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #f5ead5;outline-offset:4px}
+.material-controls{display:flex;align-items:center;gap:10px}.controls .material{display:flex;align-items:center;gap:5px;letter-spacing:0;text-transform:none;white-space:nowrap;font-size:12px}.material input{accent-color:#e4c5c7}
 .controls[hidden]{display:none}.study-title{margin:0 0 10px;font-size:12px;font-weight:400;letter-spacing:.025em;color:rgba(246,241,231,.7)}
 @media(max-width:420px){body{padding:12px}.study{width:min(calc(100vw - 24px),calc((100svh - 94px)*.75))}.controls{gap:10px}.controls label{font-size:10px}.study-title{font-size:11px}}
 </style>
@@ -24,7 +25,7 @@ button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,ca
   <figure class="study">
     <h1 class="study-title">Audbhida · a canopy colour study</h1>
     <div class="stage" id="stage">
-      <img class="poster" src="./poster.png" alt="Deep green leaves and ivory and pink blossoms frame a clear blue opening between curved branches.">
+      <img class="poster" src="./poster.png" alt="Deep green leaves and ivory and pink blossoms frame a clear blue opening. A small warm sun peeks through the foliage, with fine paper grain across the illustration.">
       <canvas id="c" role="img" tabindex="-1" aria-label="A flowering canopy moving in the breeze. Enter sends a small gust through the branches."></canvas>
     </div>
     <figcaption class="controls" id="controls" hidden>
@@ -32,11 +33,17 @@ button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,ca
       <input id="wind" type="range" min="0" max="2" step="0.01" value="0.55">
       <span class="readout" id="windName">Light</span>
       <button id="toggle" type="button" aria-pressed="false">Pause</button>
+      <span class="material-controls">
+        <label class="material"><input id="sunlight" type="checkbox" checked> Sunlight</label>
+        <label class="material"><input id="paper" type="checkbox" checked> Paper</label>
+      </span>
     </figcaption>
   </figure>
 </main>
 <script src="./botanicals.js"></script>
 <script src="./wind.js"></script>
+<script src="./lighting.js"></script>
+<script src="./paper.js"></script>
 <script>
 (function () {
 'use strict';
@@ -46,7 +53,7 @@ button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,ca
 var W = 900, H = 1200;                       // virtual scene size (3:4)
 var canvas = document.getElementById('c');
 var ctx = canvas.getContext('2d');
-if (!ctx || !globalThis.CanopyBotanicals || !globalThis.CanopyWind) return; // Keep the local still if enhancement is unavailable.
+if (!ctx || !globalThis.CanopyBotanicals || !globalThis.CanopyWind || !globalThis.CanopyLight || !globalThis.CanopyPaper) return; // Keep the local still if enhancement is unavailable.
 var S = 1, DPR = 1;                          // S = device px per virtual unit
 
 function mulberry32(a) {
@@ -191,7 +198,8 @@ function solve(t){
 }
 
 /* ---------- local painted materials ---------- */
-var goldSprites = [], redSprites = [], petalSprites = [], atlas;
+var goldSprites = [], redSprites = [], petalSprites = [], atlas,light,lightEnabled=true;
+var paper=CanopyPaper.create(layoutSeed),paperEnabled=true;
 function makeSprite(wv,hv,ox,oy,fn){
   var rs=Math.max(.8,S*1.5),c=document.createElement('canvas');
   c.width=Math.max(2,Math.ceil(wv*rs));c.height=Math.max(2,Math.ceil(hv*rs));
@@ -201,6 +209,7 @@ function makeSprite(wv,hv,ox,oy,fn){
 function buildSprites(){
   atlas=CanopyBotanicals.createAtlas(makeSprite);
   goldSprites=atlas.leaves;redSprites=atlas.flowers;petalSprites=atlas.petals;
+  light=CanopyLight.create(atlas);
 }
 
 /* ---------- tree construction ---------- */
@@ -372,6 +381,28 @@ groups.forEach(function(group, groupIndex){
   });
 });
 
+// Stable surface-pose proxies and local crowding; neither consumes layout RNG.
+// These are illustration controls, not measured 3D normals or projected shadows.
+var occupied=new Map();
+function cell(x,y){return Math.floor(x/32)+','+Math.floor(y/32);}
+groups.forEach(function(group){group.leaves.forEach(function(l){
+  var prev=Math.max(0,l.node-1),a=l.along==null?1:l.along;
+  l.lightX=l.b.rx[prev]+(l.b.rx[l.node]-l.b.rx[prev])*a;
+  l.lightY=l.b.ry[prev]+(l.b.ry[l.node]-l.b.ry[prev])*a;
+  var key=cell(l.lightX,l.lightY);occupied.set(key,(occupied.get(key)||0)+1);
+});});
+groups.forEach(function(group){group.leaves.forEach(function(l,ordinal){
+  var r=mulberry32(layoutSeed^Math.imul(l.b.id+1,0x6c8e9cf5)^Math.imul(ordinal+1,0x1b873593));
+  var pose=l.kind==='g'?['broad','curl','edge'][l.si%3]:(l.si<16?'open':l.si<20?'cup':'bud');
+  var angle=l.b.ang[Math.max(0,l.node-1)]+l.off;
+  var tilt=(pose==='edge'?.90:pose==='curl'?.64:pose==='cup'?.58:.40)*(r()<.5?-1:1);
+  var nx=Math.sin(angle)*tilt,ny=-Math.cos(angle)*tilt,nz=Math.sqrt(1-tilt*tilt),sun=CanopyLight.sun;
+  l.lightFacing=nx*sun.x+ny*sun.y+nz*sun.z;
+  var cx=Math.floor(l.lightX/32),cy=Math.floor(l.lightY/32),count=0;
+  for(var yy=-1;yy<=1;yy++)for(var xx=-1;xx<=1;xx++)count+=occupied.get((cx+xx)+','+(cy+yy))||0;
+  l.lightCrowding=count/(count+24);
+});});
+
 /* ---------- rendering ---------- */
 var bg = document.createElement('canvas');
 
@@ -395,6 +426,7 @@ function drawBranches(grp) {
   var list = grp.branches;
   for (var bi = 0; bi < list.length; bi++) {
     var b = list[bi], n = b.len.length, i;
+    if(lightEnabled){light.wood(ctx,b);continue;}
     ctx.strokeStyle = b.color;
     if (Math.abs(b.w[0] - b.w[b.n - 1]) < 1.0) {
       ctx.lineWidth = (b.w[0] + b.w[b.n - 1]) * 0.5;
@@ -438,7 +470,7 @@ function drawLeaves(grp, t) {
     var flutter=flow*(L.kind==='g'?.075:.035)*Math.sin(t*(2.3+L.f)+L.ph);
     flutter=Math.max(-.12,Math.min(.12,flutter));L.flutter=flutter;
     var a = b.wa[seg] + L.off + flutter;
-    var sp = (L.kind === 'g' ? goldSprites : redSprites)[L.si];
+    var sp = lightEnabled?light.organ(L.kind,L.si,L.lightFacing,L.lightCrowding):(L.kind === 'g' ? goldSprites : redSprites)[L.si];
     var size = L.size * (L.kind === 'g' ? 1 : .75);
     var sx = size * (1 + .025 * Math.sin(t * (1.7 + L.f) + L.ph * 2) * Math.min(1,Math.abs(flow))), sy = size;
     var surface=b.w[L.node]*.34,side=L.off<0?-1:1;
@@ -454,7 +486,9 @@ function render(t) {
   solve(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(bg, 0, 0);
+  if(lightEnabled)light.drawSun(ctx,S);
   for (var gi = 0; gi < groups.length; gi++) { drawBranches(groups[gi]); drawLeaves(groups[gi], t); }
+  if(paperEnabled)paper.draw(ctx,canvas.width,canvas.height);
 }
 
 /* ---------- sizing ---------- */
@@ -475,7 +509,14 @@ function resize() {
 /* ---------- small local controls and lifecycle ---------- */
 var tm=3.4,startedAt=0,startedTime=tm,lastPaint=0,frames=0,playing=true,raf=0,visible=true,disposed=false;
 var windEl=document.getElementById('wind'),nameEl=document.getElementById('windName'),btn=document.getElementById('toggle');
-var reduced=matchMedia('(prefers-reduced-motion: reduce)');
+var reduced=matchMedia('(prefers-reduced-motion: reduce)'),sunlightEl=document.getElementById('sunlight');
+var paperEl=document.getElementById('paper');
+function setLighting(enabled){lightEnabled=Boolean(enabled);sunlightEl.checked=lightEnabled;if(light)render(tm);}
+function onLighting(){setLighting(sunlightEl.checked);}
+sunlightEl.addEventListener('change',onLighting);
+function setPaper(enabled){paperEnabled=Boolean(enabled);paperEl.checked=paperEnabled;if(light)render(tm);}
+function onPaper(){setPaper(paperEl.checked);}
+paperEl.addEventListener('change',onPaper);
 function windName(v){return v===0?'Still':v<.7?'Light':v<1.3?'Breeze':v<1.75?'Gusty':'Gale';}
 function setWind(v){
   v=Math.max(0,Math.min(2,Number(v)||0));wind=v*.7+v*v*.3;
@@ -515,7 +556,7 @@ function pointerUp(e){
   down=undefined;
 }
 function key(e){if(e.key==='Enter'){e.preventDefault();gust();}else if(e.key===' '){e.preventDefault();toggle();}}
-function dispose(){if(disposed)return;disposed=true;pause();observer&&observer.disconnect();intersection&&intersection.disconnect();document.removeEventListener('visibilitychange',onVisibility);reduced.removeEventListener('change',onMotion);windEl.removeEventListener('input',onWind);btn.removeEventListener('click',toggle);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('keydown',key);window.removeEventListener('resize',resize);}
+function dispose(){if(disposed)return;disposed=true;pause();sunlightEl.removeEventListener('change',onLighting);paperEl.removeEventListener('change',onPaper);observer&&observer.disconnect();intersection&&intersection.disconnect();document.removeEventListener('visibilitychange',onVisibility);reduced.removeEventListener('change',onMotion);windEl.removeEventListener('input',onWind);btn.removeEventListener('click',toggle);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('keydown',key);window.removeEventListener('resize',resize);}
 windEl.addEventListener('input',onWind);btn.addEventListener('click',toggle);canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('keydown',key);document.addEventListener('visibilitychange',onVisibility);reduced.addEventListener('change',onMotion);
 var observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
 if(observer)observer.observe(stage);else window.addEventListener('resize',resize);
@@ -524,7 +565,9 @@ if(intersection)intersection.observe(stage);
 window.addEventListener('pagehide',function(e){if(e.persisted)pause();else dispose();});window.addEventListener('pageshow',function(e){if(e.persisted)play();});
 setWind(parseFloat(windEl.value));resize();stage.classList.add('enhanced');canvas.tabIndex=0;document.getElementById('controls').hidden=false;setPlaying(!reduced.matches);
 if(new URLSearchParams(location.search).get('inspect')==='1')window.canopyArt={
-  seek:function(at){setPlaying(false);tm=Math.max(0,Number(at)||0);field.clear();render(tm);},pause:function(){setPlaying(false);},play:function(){setPlaying(true);},setWind:setWind,dispose:dispose,gust:gust,
+  seek:function(at){setPlaying(false);tm=Math.max(0,Number(at)||0);field.clear();render(tm);},pause:function(){setPlaying(false);},play:function(){setPlaying(true);},setWind:setWind,dispose:dispose,gust:gust,setLighting:setLighting,setPaper:setPaper,
+  get lighting(){return{enabled:lightEnabled,...light.info};},
+  get paper(){return{enabled:paperEnabled,...paper.info};},
   advance:function(at){setPlaying(false);tm=Math.max(tm,Number(at)||0);render(tm);},
   samplePose:function(){return allBranches.flatMap(function(b){return Array.from(b.wx).flatMap(function(x,i){return[x,b.wy[i]];});});},
   get motion(){

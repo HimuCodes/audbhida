@@ -1,6 +1,6 @@
 # Audbhida: flowering canopy, plants before light
 
-19 October 2026 · researched implementation plan · no rendering changes in this revision
+19 October 2026 · researched plan and standalone implementation record
 
 ## Decision and authority
 
@@ -77,8 +77,13 @@ counterpart. Sky remains a substantial connected opening. Colour stays inside
 the artwork; the site shell retains its quiet paper and graphite treatment.
 
 Keep the approved portrait framing and deliberate fit on mobile. Do not
-stretch it into a landscape hero or fill every sky gap. Keep the present sky
-unchanged through the plant and lighting studies. Clouds, pond simulation,
+stretch it into a landscape hero or fill every sky gap. Keep the present blue
+background drawing. During Step 3, Himu explicitly requested a visible sun and
+more paper texture/grain, citing Touch of sun, Dappled light, Sparkles and our
+Memory study. That updates the earlier sky-unchanged constraint: a small warm
+source behind the plants and an independently switchable seeded print finish
+are now part of this pass. It does not authorize changing the sky composition.
+Clouds, pond simulation,
 sparkle fields, drifting particle systems, extra interface chrome, and musical
 effects are outside those studies.
 
@@ -104,7 +109,7 @@ accepted state instead of adding another effect to compensate.
 | --- | --- | --- |
 | **1. Plants, still** | A small contact sheet of representative leaves, buds, flowers, and junctions, plus one whole-canopy revision. Preserve major limbs and framing. Refine taper, forks, petiole attachment, asymmetric leaves with a readable midrib, a few curled/edge-on forms, and restrained branch highlights. Flowers get bud, partial-open, and open poses, varied petal overlap and a small readable centre. Vary clusters and gaps rather than scattering more flowers. | Baseline/new whole frame and matched close-ups at the same seed/time. Plants remain convincing with all new lighting disabled. No obvious detached leaves, repeated rosettes, pasted flower discs, or abrupt trunk/twig joins at intended viewing size. |
 | **2. Wind** | One settled view and one short breeze recording of that accepted plant pass. Larger limbs stay heavy; finer twigs flex; attached leaves and petals follow their parent before small local movement. Keep the existing shared branch field and remove any motion that makes forms detach. | Calm/breeze/gust comparisons; continuous junctions and fixed roots; pause/resume holds state; reduced motion remains still with discrete input; hidden/offscreen rendering stops. Wind must not create branches or change the seed layout. |
-| **3. Surface illumination** | Add one authored sun direction, cool sky fill, and local occlusion. Lit green leaves can lean warmer; shaded leaves keep shape. Branch light follows curvature. Ivory petals retain cream and blush detail. Start with cached material/pose variants in Canvas. | Light off/on at identical state; one close-up on each material; no sky change, white clipping, glowing trunks, generic screen gradient, or loss of the approved drawn appearance. |
+| **3. Surface illumination, sun and paper** | Add one authored sun direction, cool sky fill, and restrained local contact/crowding tone. Lit green leaves can lean warmer; shaded leaves keep shape. Branch light follows curvature. Ivory petals retain cream and blush detail. Use cached material/pose variants in Canvas. Himu's additional request places a visible sun behind the foliage and adds original seeded paper grain as a separate finish. | Light off/on and paper off/on at identical state, plus close-ups of each material. Both off must reproduce the wind pass. Preserve the base sky drawing and cream petals; avoid glowing trunks, a whole-screen light wash, texture shimmer, and loss of the drawn appearance. Source brightness is assessed separately from petal clipping. |
 | **4. Cast shadows** | First a small two-depth leaf/branch overlap study. Use actual current silhouettes and the same wind positions to cast onto lower foliage/wood. A Canvas depth-band projection is an explicitly stylized approximation. Wider separation may soften a shadow; same-plane contact stays tighter. Full-canopy adoption waits for this study. | Caster, receiver and sun are identifiable; silhouettes and masks agree; the shadow follows its moving caster and stays on its receiver. If depth-band stamps visibly slide or double the foliage, stop and run the focused GPU comparison below. |
 | **5. Leaf/petal transmission** | Compare no transmission with a bounded backlight treatment on the same accepted lit leaves and blossoms. Give thin areas a warmer/greener transmitted contribution, keep veins and thicker bases less transmissive, and respect occlusion. Light visibility and leaf orientation must explain the change. | Side-by-side frontlit/backlit/occluded samples. Only thin materials respond; no halo around all edges or light through opaque wood. Whole-image review must still prefer the result. Label this thin-material transmission, with its approximation stated. |
 | **6. Memory companion study** | In a separate experiment, apply the accepted silhouette family, line quality and material restraint to Memory's own ground-facing scene. First test one caster cluster and grass receiver. Compare existing Memory, new plants with old light, then one changed light/material layer. | Preserve Memory's composition, passive silent behavior, original credited baseline and fallback. Verify the new caster masks in its real depth pass. The upward sky image cannot be reused as a ground shadow or a universal scene. Public Memory replacement requires its own visual review. |
@@ -114,7 +119,11 @@ accepted state instead of adding another effect to compensate.
 Step 1 landed in `db3576f`. Himu then requested Step 2, the standalone wind
 pass; its behavior and evidence are recorded in the
 [study README](../../experiments/canopy-art-direction/README.md#wind--second-pass).
-The next visual layer after that review is Step 3, surface illumination.
+Step 3 now has a standalone surface-light, visible-sun and paper comparison in
+`review/light-v1/`; the study README records its method, limits and checks.
+The next planned layer after Himu's visual review is Step 4's small overlap
+shadow study. The current crowding tone does not implement projected dappled
+shadows, and the sun halo does not implement leaf/petal transmission.
 
 ## Lighting method and renderer decision
 

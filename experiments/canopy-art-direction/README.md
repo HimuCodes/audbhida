@@ -47,7 +47,7 @@ lighting, shadow, transmission, musical mapping, or website integration.
 at <http://127.0.0.1:4397/specimens.html>.
 
 The historical `verify.mjs` run at `db3576f` captured `review/plants-v1/`.
-Use the wind harness below for current code; the old harness writes into the
+Use the light harness below for current code; the old harness writes into the
 plant review folder. That harness uses the existing Playwright dependency
 and local Edge. It compares branch-layout fingerprints with the baseline,
 captures matched whole frames and junction/leaf/flower details, updates the
@@ -74,8 +74,8 @@ continues the envelope from that held time. Pause, hidden and offscreen states
 hold time without catch-up. The visible loop is capped at 30 fps and uses
 elapsed active time rather than accumulating one delta per frame.
 
-Run `node experiments/canopy-art-direction/verify-wind.mjs` to generate
-`review/wind-v1/` and update the canonical fallback print. It checks calm,
+The wind revision's `node experiments/canopy-art-direction/verify-wind.mjs` generated
+`review/wind-v1/` and updated its canonical fallback print. It checked calm,
 breeze and gust poses; accepted layout; fixed roots, connected joints and
 constant segment lengths; event replay and expiry; bounded rapid inputs;
 pause/resume, hidden/offscreen stop; reduced-motion gust/resize; mobile and
@@ -88,3 +88,58 @@ It samples the paused deterministic scene at 24 fixed frames per second,
 seed 73F2, wind .85, from time 3.4 seconds. This is a motion reference, not a
 real-time performance benchmark. It uses the existing local Playwright and
 ffmpeg-static dependencies. `plants-v1/` remains the earlier comparison.
+
+## Surface light, sun and paper / third pass
+
+Himu requested the next light layer, then explicitly asked for a visible sun
+and more paper grain, especially referencing Fara Yan's
+[Touch of sun](https://farayan.me/touch),
+[Dappled light](https://farayan.me/dappled),
+[Sparkles](https://farayan.me/sparkles) and our Memory study. The blue background
+drawing stays intact. A small warm source and local corona are drawn behind
+all plant layers, so the existing moving foliage covers the sun directly.
+Its canonical position is partly obscured by a nearby blossom. The original
+plant materials, authored geometry and wind remain unchanged.
+
+`lighting.js` caches five masked tonal variants for each of the 48 accepted
+leaf/flower sprites. A fixed upper-left sun direction, stable rest-pose normal
+proxies and bounded neighborhood crowding choose the tone. Cool fill and
+modest warm exposure preserve veins, cream petals and blush detail. Curved
+wood receives a narrow light-facing band with smoothed neighboring normals;
+the contrast stays low to preserve the painted appearance. These are authored
+illustration cues. Crowding is not geometric ambient occlusion; it does not
+calculate which object blocks a ray. Projected dappled shadows and thin-leaf
+transmission remain the subsequent studies. No physical SSS is implemented.
+
+`paper.js` makes original, seeded fine grain, interpolated tooth and sparse
+short fibers once at 900×1200. A restrained soft-light composite covers the
+finished illustration. The texture stays anchored to the print as plants move;
+drawing consumes no random numbers and adds no temporal grain shimmer. No
+Fara or Memory image asset is reused by this canopy finish.
+
+Sunlight switches the source and surface tones together; Paper independently
+switches the finish. Both default on. Both off exactly reproduce wind commit
+`591e504` at seed 73F2, time 3.4 seconds, wind .55. Toggling either holds the
+current tree, wind pose, gust queue and presentation time. Controls work by
+keyboard, stay discrete in reduced motion, and group on a second mobile row.
+
+Run `node experiments/canopy-art-direction/verify-light.mjs` for current
+verification and the canonical fallback print. `review/light-v1/` contains
+the isolated light pair, matched leaf/flower/wood details, paper pair, combined
+`desktop-finish.png`, mobile/reduced-motion views, no-JS print and `checks.json`.
+The harness verifies exact baseline/replay pixels; unchanged topology, pose,
+clock and gust state; visible sun; unclipped canonical flower detail; fixed
+paper replay; keyboard controls; reduced motion; hidden/offscreen stop; and
+no-JS/no-Canvas/missing-module fallbacks. Visibility is simulated; offscreen
+uses the real IntersectionObserver. It also bounds the material cache at
+the 1300-pixel backing-width cap. The archived plant/wind harnesses write into
+their old review folders and should not regenerate those historical captures.
+
+In local headless Edge at viewport 1440×1080, DPR 1, the 744×992 backing uses
+240 lit sprites, 282,840 cached pixels / 1,131,360 RGBA bytes. Paper adds one
+fixed 4,320,000-byte RGBA canvas. These are logical cache sizes, excluding
+original materials, frame/background buffers and browser/GPU overhead. The
+large-viewport check keeps lit sprites below one million pixels. These checks
+are not a physical-phone or frame-time performance benchmark. The study has
+no external network requests or new dependency; no public route, Memory
+renderer or musical engine is changed.

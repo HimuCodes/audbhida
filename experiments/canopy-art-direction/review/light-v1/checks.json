@@ -1,0 +1,331 @@
+{
+  "baselineCommit": "591e504",
+  "state": {
+    "seed": "73F2",
+    "at": 3.4,
+    "branches": 862,
+    "dpr": 1
+  },
+  "baseline": {
+    "offHash": "c2a8cbca074ab0066226b6c7f13359a79179ee8d67219918fb813ea7265ec493",
+    "baselineHash": "c2a8cbca074ab0066226b6c7f13359a79179ee8d67219918fb813ea7265ec493",
+    "exactMatch": true
+  },
+  "lighting": {
+    "enabled": true,
+    "sun": {
+      "x": -0.4451581051915747,
+      "y": -0.6798778333834958,
+      "z": 0.582752428614425
+    },
+    "sunSource": {
+      "x": 232,
+      "y": 154,
+      "radius": 12,
+      "haloRadius": 125
+    },
+    "cachedSprites": 240,
+    "cachePixels": 282840,
+    "cacheBytes": 1131360,
+    "tones": 5
+  },
+  "imageComparison": {
+    "offHash": "c2a8cbca074ab0066226b6c7f13359a79179ee8d67219918fb813ea7265ec493",
+    "onHash": "f1677d07c2971f69661d1e10847a2e8ae68e148c6949d863638f468f14d78f38",
+    "offReplayHash": "c2a8cbca074ab0066226b6c7f13359a79179ee8d67219918fb813ea7265ec493",
+    "offLeaf": "6f9cb6c95256ede8916da6a3adf273a518970e3a201d472e59179a4ee5a22c71",
+    "onLeaf": "0d53e8d290fff5eff3d49cbb361b96c7c09147ed519da48991e8c7742f1502ff",
+    "offFlower": "612a1d3f66a0e1ae922712ce8f2c3881f45ae73e733e1afe7da55833aa0eb451",
+    "onFlower": "24aa48d204b4b7e0ede8ec34513539ed529340efbf0c04c78591e5312ed1c884",
+    "offWood": "fd43aa0a02457f2ec80b883e8967da46e77c06991cd8211b209961f30e6c69c9",
+    "onWood": "18ea9f676496a7c5e7a0fdddee6f8e198474a1930f587a2bc280406f54a2a6b5",
+    "desktopFinishHash": "66d048dc4a7421b370e73a9de2e78970b8277c9a68bd8337efa4bdef390208d2",
+    "width": 744,
+    "height": 992,
+    "changedPixels": 181541,
+    "changedFraction": 0.24597451656260838,
+    "meanAbsoluteChannelDelta": 2.204982602757544,
+    "maxChannelDelta": 236,
+    "regions": {
+      "leaf": {
+        "pixels": 49104,
+        "changedPixels": 22625,
+        "absoluteDelta": 542397,
+        "clippedNearWhitePixels": 0,
+        "changedFraction": 0.460756761159987,
+        "meanAbsoluteChannelDelta": 3.68196073639622
+      },
+      "flower": {
+        "pixels": 53320,
+        "changedPixels": 10366,
+        "absoluteDelta": 295840,
+        "clippedNearWhitePixels": 0,
+        "changedFraction": 0.19441110277569393,
+        "meanAbsoluteChannelDelta": 1.8494623655913978
+      },
+      "wood": {
+        "pixels": 61504,
+        "changedPixels": 20604,
+        "absoluteDelta": 638442,
+        "clippedNearWhitePixels": 0,
+        "changedFraction": 0.3350026014568158,
+        "meanAbsoluteChannelDelta": 3.4601651925078043
+      }
+    },
+    "clippedNearWhitePixels": 0,
+    "clippedNearWhiteFraction": 0,
+    "sunSource": {
+      "x": 232,
+      "y": 154,
+      "radius": 12,
+      "haloRadius": 125
+    },
+    "sky": [
+      [
+        23,
+        136,
+        175,
+        255
+      ],
+      [
+        25,
+        139,
+        177,
+        255
+      ],
+      [
+        26,
+        139,
+        176,
+        255
+      ],
+      [
+        24,
+        139,
+        178,
+        255
+      ],
+      [
+        27,
+        142,
+        180,
+        255
+      ],
+      [
+        28,
+        141,
+        179,
+        255
+      ]
+    ],
+    "sunCore": {
+      "source": {
+        "x": 232,
+        "y": 154,
+        "radius": 12,
+        "haloRadius": 125
+      },
+      "corePixels": 309,
+      "brightCorePixels": 5,
+      "baselineBrightCorePixels": 0,
+      "changedCorePixels": 308,
+      "brightest": 255,
+      "brightCoreFraction": 0.016181229773462782
+    },
+    "paper": {
+      "offHash": "f1677d07c2971f69661d1e10847a2e8ae68e148c6949d863638f468f14d78f38",
+      "onHash": "66d048dc4a7421b370e73a9de2e78970b8277c9a68bd8337efa4bdef390208d2",
+      "offReplayHash": "f1677d07c2971f69661d1e10847a2e8ae68e148c6949d863638f468f14d78f38",
+      "onReplayHash": "66d048dc4a7421b370e73a9de2e78970b8277c9a68bd8337efa4bdef390208d2",
+      "paperDiff": {
+        "width": 744,
+        "height": 992,
+        "changedPixels": 211361,
+        "changedFraction": 0.286378392733264,
+        "meanAbsoluteChannelDelta": 1.4617405191351602,
+        "maxChannelDelta": 7,
+        "regions": {
+          "leaf": {
+            "pixels": 49104,
+            "changedPixels": 14438,
+            "absoluteDelta": 230842,
+            "clippedNearWhitePixels": 0,
+            "changedFraction": 0.29402899967416096,
+            "meanAbsoluteChannelDelta": 1.5670278049310307
+          },
+          "flower": {
+            "pixels": 53320,
+            "changedPixels": 13376,
+            "absoluteDelta": 208148,
+            "clippedNearWhitePixels": 0,
+            "changedFraction": 0.2508627156789197,
+            "meanAbsoluteChannelDelta": 1.3012503125781445
+          },
+          "wood": {
+            "pixels": 61504,
+            "changedPixels": 17841,
+            "absoluteDelta": 278476,
+            "clippedNearWhitePixels": 0,
+            "changedFraction": 0.2900786940686785,
+            "meanAbsoluteChannelDelta": 1.5092568505029482
+          }
+        },
+        "clippedNearWhitePixels": 0,
+        "clippedNearWhiteFraction": 0,
+        "sunSource": null,
+        "sky": [
+          [
+            25,
+            138,
+            176,
+            255
+          ],
+          [
+            26,
+            140,
+            178,
+            255
+          ],
+          [
+            25,
+            136,
+            174,
+            255
+          ],
+          [
+            23,
+            136,
+            176,
+            255
+          ],
+          [
+            26,
+            140,
+            178,
+            255
+          ],
+          [
+            32,
+            144,
+            181,
+            255
+          ]
+        ]
+      },
+      "metrics": {
+        "enabled": true,
+        "width": 900,
+        "height": 1200,
+        "bytes": 4320000
+      }
+    },
+    "perceptualScope": "Pixel counts and selected sky samples verify rendering behavior; they are not a complete perceptual assessment."
+  },
+  "invariants": {
+    "timeFramesGustsGeometryAndPoseUnaffected": true,
+    "offOnOffPixelReplay": true,
+    "backgroundSourceUnchanged": true,
+    "keyboardCheckbox": true,
+    "paperOnByDefault": true,
+    "paperOnOffOnNoShimmer": true,
+    "canonicalLitPaperPoster": true,
+    "reducedMotionTogglesWithoutRAF": true,
+    "mobileFits": true,
+    "mobileControlsWrap": {
+      "sunlight": {
+        "x": 14,
+        "y": 693.890625,
+        "right": 82.703125
+      },
+      "paper": {
+        "x": 92.703125,
+        "y": 693.890625,
+        "right": 147.625
+      },
+      "wind": {
+        "y": 662.984375
+      }
+    },
+    "hiddenAndOffscreenStop": true,
+    "noJsNoCanvasNoAtlasNoWindNoLightingNoPaperFallbacks": true,
+    "cacheBoundAtMaximumBackingSize": true
+  },
+  "reduced": {
+    "before": {
+      "seed": "73F2",
+      "at": 3.4,
+      "frames": 0,
+      "playing": false,
+      "reduced": true,
+      "branches": 862,
+      "leaves": 3450,
+      "width": 744,
+      "height": 992,
+      "dpr": 1
+    },
+    "afterLighting": {
+      "seed": "73F2",
+      "at": 3.4,
+      "frames": 0,
+      "playing": false,
+      "reduced": true,
+      "branches": 862,
+      "leaves": 3450,
+      "width": 744,
+      "height": 992,
+      "dpr": 1
+    },
+    "afterPaper": {
+      "seed": "73F2",
+      "at": 3.4,
+      "frames": 0,
+      "playing": false,
+      "reduced": true,
+      "branches": 862,
+      "leaves": 3450,
+      "width": 744,
+      "height": 992,
+      "dpr": 1
+    }
+  },
+  "lifecycle": {
+    "live": {
+      "seed": "73F2",
+      "at": 3.6465999999992547,
+      "frames": 11,
+      "playing": true,
+      "reduced": false,
+      "branches": 862,
+      "leaves": 3450,
+      "width": 744,
+      "height": 992,
+      "dpr": 1
+    },
+    "hiddenHeld": {
+      "seed": "73F2",
+      "at": 3.6465999999992547,
+      "frames": 11,
+      "playing": true,
+      "reduced": false,
+      "branches": 862,
+      "leaves": 3450,
+      "width": 744,
+      "height": 992,
+      "dpr": 1
+    },
+    "offscreenHeld": {
+      "seed": "73F2",
+      "at": 3.8148999999981372,
+      "frames": 16,
+      "playing": true,
+      "reduced": false,
+      "branches": 862,
+      "leaves": 3450,
+      "width": 744,
+      "height": 992,
+      "dpr": 1
+    }
+  },
+  "errors": [],
+  "externalRequests": []
+}

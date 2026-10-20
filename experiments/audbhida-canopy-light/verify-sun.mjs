@@ -875,8 +875,8 @@ async function runSolarShaderChecks() {
       const sunAndRays = frame({ sun:true, rays:true, lensFlare:false, halo:false, bloom:false });
       const raysOnly = frame({ sun:false, rays:true, lensFlare:false, halo:false, bloom:false });
       const flareOnly = frame({ sun:false, rays:false, lensFlare:true, halo:false, bloom:false });
-      const haloOnly = frame({ sun:false, rays:false, lensFlare:false, halo:true, bloom:false });
-      const bloomOnly = frame({ sun:false, rays:false, lensFlare:false, halo:false, bloom:true });
+      const sunWithHalo = frame({ sun:true, rays:false, lensFlare:false, halo:true, bloom:false });
+      const sunWithBloom = frame({ sun:true, rays:false, lensFlare:false, halo:false, bloom:true });
       const solarCenter = [Math.floor(.802 * canvas.width), Math.floor(.849 * canvas.height)];
       const differenceSummary = (before, after) => {
         let count = 0, maxDelta = 0; const bounds = [Infinity, Infinity, -Infinity, -Infinity], samples = [];
@@ -893,8 +893,11 @@ async function runSolarShaderChecks() {
           before:Array.from(before.slice(centerOffset,centerOffset+4)),after:Array.from(after.slice(centerOffset,centerOffset+4))},
           coordinateOrigin:'framebuffer bottom-left'};
       };
-      const toggleDiagnostics = Object.fromEntries(Object.entries({sun:sunOnly,rays:raysOnly,lensFlare:flareOnly,halo:haloOnly,bloom:bloomOnly,
-        sunAndRays}).map(([name,pixels])=>[name,differenceSummary(clearBase,pixels)]));
+      const toggleDiagnostics = {
+        sun:differenceSummary(clearBase,sunOnly), rays:differenceSummary(clearBase,raysOnly),
+        lensFlare:differenceSummary(clearBase,flareOnly), halo:differenceSummary(sunOnly,sunWithHalo),
+        bloom:differenceSummary(sunOnly,sunWithBloom), sunAndRays:differenceSummary(clearBase,sunAndRays),
+      };
       let sourceChanged = 0, rayChanged = 0, spokeChanged = 0, offAxisChanged = 0;
       let spokeEnergy = 0, offAxisEnergy = 0, maxRayRadius = 0;
       const sourceUV = [.802,.849];

@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-10-20T14:44:37.691Z",
+  "runAt": "2026-10-20T14:45:35.233Z",
   "phase": "all",
   "approvedRevision": "9ed2067",
   "seeds": [
@@ -280,24 +280,24 @@
       "resumed": true,
       "paused": true,
       "frozen": true,
-      "pauseDelta": 0.2336999999999998
+      "pauseDelta": 0.26700000000000035
     },
     "hidden tabs freeze the clock and resume when shown": {
       "pass": true,
       "hiddenStable": true,
       "resumed": true,
-      "hiddenStart": 6.333699999999999,
-      "hiddenEnd": 6.333699999999999,
-      "visibleEnd": 6.467399999999999
+      "hiddenStart": 6.367,
+      "hiddenEnd": 6.367,
+      "visibleEnd": 6.5336
     },
     "offscreen canopy freezes and resumes when it returns": {
       "pass": true,
       "offscreen": true,
       "stable": true,
       "resumed": true,
-      "offscreenStart": 6.517199999999999,
-      "offscreenEnd": 6.517199999999999,
-      "onScreenEnd": 6.683899999999999,
+      "offscreenStart": 6.5336,
+      "offscreenEnd": 6.5336,
+      "onScreenEnd": 6.7173,
       "scrollY": 0,
       "scrollHeight": 2600,
       "stageTop": -1535,
@@ -307,16 +307,16 @@
     "gust reaches its peak and returns to its resting wind": {
       "pass": true,
       "gustAccepted": true,
-      "peak": 0.7019368554046423,
+      "peak": 0.7022075557578491,
       "ended": true,
       "endWind": 0,
-      "endTime": 11.017
+      "endTime": 11.000200000000005
     },
     "active renderer stays within the 30 fps draw cap": {
       "pass": true,
-      "rendered": 18,
-      "elapsed": 0.7498719999999999,
-      "fps": 24.004096699169995
+      "rendered": 16,
+      "elapsed": 0.7174000000000014,
+      "fps": 22.302759966545818
     },
     "dispose stops the renderer and the page remains silent/local": {
       "pass": true,
@@ -366,22 +366,22 @@
       "pass": true,
       "initial": {
         "paused": true,
-        "time": 4.0003,
+        "time": 3.983299999999999,
         "effectiveWind": 0.42,
-        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+        "hash": "69717448ed44d5fe24a199633f63c58dcb5df1f6013c9483eafd792827d5bde9"
       },
       "hidden": {
-        "time": 4.0003,
+        "time": 3.983299999999999,
         "effectiveWind": 0.42,
         "paused": true,
-        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+        "hash": "69717448ed44d5fe24a199633f63c58dcb5df1f6013c9483eafd792827d5bde9"
       },
       "offscreen": {
-        "time": 4.0003,
+        "time": 3.983299999999999,
         "effectiveWind": 0.42,
         "paused": true,
         "visible": false,
-        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+        "hash": "69717448ed44d5fe24a199633f63c58dcb5df1f6013c9483eafd792827d5bde9"
       }
     },
     "refresh restores every selected control flag and the exact paused pose": {
@@ -390,14 +390,14 @@
       "refreshQueryOK": true,
       "refreshed": {
         "paused": true,
-        "time": 4.0003,
+        "time": 3.983299999999999,
         "effectiveWind": 0.42,
-        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+        "hash": "69717448ed44d5fe24a199633f63c58dcb5df1f6013c9483eafd792827d5bde9"
       },
       "initial": {
-        "time": 4.0003,
+        "time": 3.983299999999999,
         "effectiveWind": 0.42,
-        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+        "hash": "69717448ed44d5fe24a199633f63c58dcb5df1f6013c9483eafd792827d5bde9"
       }
     },
     "changing seed preserves all selected controls and paused pose through a second refresh": {
@@ -410,10 +410,10 @@
         "seed": "A104",
         "branchHash": "87f8d003",
         "paused": true,
-        "time": 4.0003,
+        "time": 3.983299999999999,
         "effectiveWind": 0.42,
-        "firstCanvasHash": "b1a2840660ea694217db2d3d22ab818d993ef654343ee9bd988e8f45e956ee1b",
-        "explicitRedrawHash": "b1a2840660ea694217db2d3d22ab818d993ef654343ee9bd988e8f45e956ee1b",
+        "firstCanvasHash": "26caadc7276b1103035cd3cb97b204d67591dca1da9a79261b1674848a765175",
+        "explicitRedrawHash": "26caadc7276b1103035cd3cb97b204d67591dca1da9a79261b1674848a765175",
         "directPixelDiff": {
           "changedPixels": 0,
           "maxChannelDelta": 0,
@@ -425,7 +425,7 @@
         "seed": "A104",
         "branchHash": "87f8d003",
         "paused": true,
-        "time": 4.0003,
+        "time": 3.983299999999999,
         "effectiveWind": 0.42,
         "firstFramePixelDiff": {
           "changedPixels": 0,
@@ -438,21 +438,21 @@
     "wind resumes with the documented smoothstep transition from the paused pose": {
       "pass": true,
       "from": 0.42,
-      "startTime": 4.0003,
+      "startTime": 3.983299999999999,
       "early": {
-        "time": 4.034,
-        "wind": 0.43249319923311924
+        "time": 4.066599999999998,
+        "wind": 0.48862533887999926
       },
       "middle": {
-        "time": 4.166899999999999,
-        "wind": 0.6427332710399979
+        "time": 4.1667999999999985,
+        "wind": 0.6774719636151594
       },
       "end": {
-        "time": 4.483699999999999,
+        "time": 4.449899999999999,
         "wind": 0.9
       },
-      "progress": 0.4759999999999971,
-      "expected": 0.6427332710399979,
+      "progress": 0.524285714285713,
+      "expected": 0.6774719636151594,
       "error": 0
     },
     "pause persistence checks use local assets and have no browser errors": {
@@ -1650,46 +1650,148 @@
           "coordinateOrigin": "framebuffer bottom-left"
         },
         "halo": {
-          "count": 0,
-          "bounds": null,
-          "maxDelta": 0,
-          "samples": [],
+          "count": 104902,
+          "bounds": [
+            580,
+            392,
+            999,
+            726
+          ],
+          "maxDelta": 62,
+          "samples": [
+            {
+              "x": 794,
+              "y": 392,
+              "before": [
+                107,
+                158,
+                188
+              ],
+              "after": [
+                110,
+                159,
+                189
+              ],
+              "delta": 3
+            },
+            {
+              "x": 795,
+              "y": 392,
+              "before": [
+                107,
+                158,
+                188
+              ],
+              "after": [
+                110,
+                159,
+                189
+              ],
+              "delta": 3
+            },
+            {
+              "x": 796,
+              "y": 392,
+              "before": [
+                107,
+                158,
+                188
+              ],
+              "after": [
+                110,
+                159,
+                189
+              ],
+              "delta": 3
+            }
+          ],
           "center": {
             "x": 802,
             "y": 617,
             "before": [
-              115,
-              166,
-              196,
+              255,
+              255,
+              255,
               255
             ],
             "after": [
-              115,
-              166,
-              196,
+              255,
+              255,
+              255,
               255
             ]
           },
           "coordinateOrigin": "framebuffer bottom-left"
         },
         "bloom": {
-          "count": 0,
-          "bounds": null,
-          "maxDelta": 0,
-          "samples": [],
+          "count": 2006,
+          "bounds": [
+            775,
+            590,
+            828,
+            644
+          ],
+          "maxDelta": 89,
+          "samples": [
+            {
+              "x": 793,
+              "y": 590,
+              "before": [
+                115,
+                165,
+                195
+              ],
+              "after": [
+                118,
+                167,
+                196
+              ],
+              "delta": 3
+            },
+            {
+              "x": 794,
+              "y": 590,
+              "before": [
+                115,
+                165,
+                195
+              ],
+              "after": [
+                118,
+                167,
+                196
+              ],
+              "delta": 3
+            },
+            {
+              "x": 795,
+              "y": 590,
+              "before": [
+                115,
+                165,
+                195
+              ],
+              "after": [
+                118,
+                167,
+                196
+              ],
+              "delta": 3
+            }
+          ],
           "center": {
             "x": 802,
             "y": 617,
             "before": [
-              115,
-              166,
-              196,
+              255,
+              255,
+              255,
               255
             ],
             "after": [
-              115,
-              166,
-              196,
+              255,
+              255,
+              255,
               255
             ]
           },

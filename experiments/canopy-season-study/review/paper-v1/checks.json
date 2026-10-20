@@ -1,0 +1,36 @@
+{
+  "checks": [
+    "Paper off restores exact approved 853f971 print pixels",
+    "Paper toggle works by keyboard",
+    "Paper visibly changes the output",
+    "Paper leaves the branch geometry intact",
+    "Identical seed/time/paper replays exact pixels",
+    "Moving foliage never regenerates paper",
+    "The parent/child attachment survives the finish",
+    "Paper toggle preserves held visual time",
+    "Selected finish survives a seed change",
+    "Print link preserves the paper selection",
+    "All paper pixel bytes are counted",
+    "Desktop logical raster stays below 8 MiB",
+    "Paper version retains mobile fit",
+    "Paper does not create a reduced-motion loop",
+    "Missing optional paper module preserves the flat artwork"
+  ],
+  "comparisons": [
+    "blue-spring",
+    "blush-bloom",
+    "night-bloom"
+  ],
+  "scope": "Paper-only finish. Musical integration is a proposal; composer and voices are not running.",
+  "paper": {
+    "enabled": true,
+    "bytes": 1920000,
+    "builds": 1,
+    "signature": 2919044545,
+    "edgeContours": 3,
+    "generationMs": 38.6000000089407,
+    "generationScratchTypedBytes": 2476912
+  },
+  "logicalRasterBytes": 6120576,
+  "passed": 15
+}

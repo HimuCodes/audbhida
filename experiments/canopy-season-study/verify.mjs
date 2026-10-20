@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-const here=new URL('./',import.meta.url),review=new URL('review/season-v1/',here);
+const here=new URL('./',import.meta.url),review=new URL(process.env.AUDBHIDA_REVIEW_PATH||'review/paper-v1/regression/',here);
 await mkdir(review,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.AUDBHIDA_BROWSER||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
 const report={checks:[],errors:[],sheets:[],performance:{scope:'Standalone silent art study in local headless Edge; composer absent. CPU submission timings exclude GPU/compositor completion. Logical raster bytes exclude browser overhead and JS heap.'}};

@@ -1,0 +1,24 @@
+{
+  "captured": "2026-10-21",
+  "purpose": "Visual research only; not runtime assets",
+  "observations": [
+    {
+      "project": "garden",
+      "url": "https://farayan.me/garden",
+      "status": 200,
+      "canvases": 1
+    },
+    {
+      "project": "dappled",
+      "url": "https://farayan.me/dappled",
+      "status": 200,
+      "canvases": 1
+    },
+    {
+      "project": "sparkles",
+      "url": "https://farayan.me/sparkles",
+      "status": 200,
+      "canvases": 1
+    }
+  ]
+}

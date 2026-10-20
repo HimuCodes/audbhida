@@ -8,7 +8,7 @@
     var ctx=canvas.getContext('2d',{alpha:false});
     if(!ctx)return null;
     var numberSeed=SeasonalSheets.hashSeed(seed),model=SeasonalScaffold.create(numberSeed),groups=model.groups,branches=model.branches;
-    var S=1,atlas=null,sky=document.createElement('canvas'),stats={frames:0,cpuSamples:[],width:0,height:0,bytes:0,sprites:0,drawnOrgans:0,seed:seed,sheet:sheet.id};
+    var S=1,atlas=null,sky=document.createElement('canvas'),paper=root.SeasonalPaper?root.SeasonalPaper.create(seed):null,paperEnabled=true,stats={frames:0,cpuSamples:[],width:0,height:0,bytes:0,sprites:0,drawnOrgans:0,seed:seed,sheet:sheet.id};
     var allOrgans=[];
     branches.forEach(function(b){b.color=b.depth>1?sheet.palette.twig:sheet.palette.wood;b.hiColor=sheet.palette.woodLight;});
     groups.forEach(function(group,groupIndex){
@@ -121,6 +121,7 @@
     function render(time,strength){
       var started=performance.now();pose(time,strength);ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(sky,0,0);
       groups.forEach(function(group){drawWood(group);drawOrgans(group,time,strength);});
+      if(paperEnabled&&paper)paper.draw(ctx,canvas.width,canvas.height,sheet.id==='night-bloom');
       stats.frames++;stats.cpuSamples.push(performance.now()-started);if(stats.cpuSamples.length>180)stats.cpuSamples.shift();
     }
     function resize(width,dpr){
@@ -128,17 +129,17 @@
       if(canvas.width===backing&&atlas)return;
       canvas.width=backing;canvas.height=Math.round(backing*H/W);S=backing/W;
       if(atlas)atlas.leaves.concat(atlas.flowers,atlas.petals).forEach(function(s){s.c.width=s.c.height=0;});
-      atlas=SeasonalMaterials.createAtlas(makeSprite,sheet.palette);paintSky();
+      atlas=SeasonalMaterials.createAtlas(makeSprite,sheet.palette);paintSky();if(paper)paper.resize(canvas.width,canvas.height);
       var sprites=atlas.leaves.concat(atlas.flowers,atlas.petals),atlasBytes=sprites.reduce(function(n,s){return n+s.c.width*s.c.height*4;},0);
-      stats.width=canvas.width;stats.height=canvas.height;stats.sprites=sprites.length;stats.skyBytes=sky.width*sky.height*4;stats.bytes=canvas.width*canvas.height*4+stats.skyBytes+atlasBytes;stats.drawnOrgans=allOrgans.length;
+      stats.width=canvas.width;stats.height=canvas.height;stats.sprites=sprites.length;stats.skyBytes=sky.width*sky.height*4;stats.paperBytes=paper?paper.info().bytes:0;stats.bytes=canvas.width*canvas.height*4+stats.skyBytes+atlasBytes+stats.paperBytes;stats.drawnOrgans=allOrgans.length;
     }
     function info(){
       var sorted=stats.cpuSamples.slice().sort(function(a,b){return a-b;});
-      return Object.assign({},stats,{cpuSamples:undefined,branches:branches.length,segments:branches.reduce(function(n,b){return n+b.len.length;},0),cpuP50:sorted[Math.floor(sorted.length*.5)]||0,cpuP95:sorted[Math.floor(sorted.length*.95)]||0,poseBytes:branches.reduce(function(n,b){return n+b.wx.byteLength+b.wy.byteLength+b.wa.byteLength;},0)});
+      return Object.assign({},stats,{cpuSamples:undefined,paper:paper?Object.assign({enabled:paperEnabled},paper.info()):{enabled:false,bytes:0},branches:branches.length,segments:branches.reduce(function(n,b){return n+b.len.length;},0),cpuP50:sorted[Math.floor(sorted.length*.5)]||0,cpuP95:sorted[Math.floor(sorted.length*.95)]||0,poseBytes:branches.reduce(function(n,b){return n+b.wx.byteLength+b.wy.byteLength+b.wa.byteLength;},0)});
     }
     function attachmentError(){return branches.reduce(function(max,b){return b.parent?Math.max(max,Math.hypot(b.wx[0]-b.parent.wx[b.pNode],b.wy[0]-b.parent.wy[b.pNode])):max;},0);}
-    function dispose(){if(atlas)atlas.leaves.concat(atlas.flowers,atlas.petals).forEach(function(s){s.c.width=s.c.height=0;});sky.width=sky.height=0;atlas=null;stats.cpuSamples=[];}
-    return{render:render,resize:resize,info:info,dispose:dispose,attachmentError:attachmentError,layout:function(){return branches.map(function(b){return[b.parent?b.parent.id:-1,b.pNode,b.rx,b.ry];});}};
+    function dispose(){if(atlas)atlas.leaves.concat(atlas.flowers,atlas.petals).forEach(function(s){s.c.width=s.c.height=0;});sky.width=sky.height=0;if(paper)paper.dispose();atlas=null;stats.cpuSamples=[];}
+    return{render:render,resize:resize,info:info,dispose:dispose,setPaper:function(on){paperEnabled=Boolean(on);},attachmentError:attachmentError,layout:function(){return branches.map(function(b){return[b.parent?b.parent.id:-1,b.pNode,b.rx,b.ry];});}};
   }
   root.SeasonalCanopy=Object.freeze({create:create});
 })(globalThis);

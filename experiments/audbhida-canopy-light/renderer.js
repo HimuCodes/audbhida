@@ -85,7 +85,7 @@ void main(){
 }`;
 const CANOPY_FS=P+`
 uniform sampler2D shadowDepth,opaqueDepth,opticalDepth;uniform vec2 sunDirection,shadowExtent;
-uniform float canopyTop,sunRadius,shadowSize,shadows,inspectLight,transmissionOn,thicknessScale,inspectTransmission,transportSize,lightingOn;
+uniform float canopyTop,sunRadius,shadowSize,shadows,inspectLight,transmissionOn,thicknessScale,inspectTransmission,inspectCoverage,transportSize,lightingOn;
 in vec3 world,normalV,colorV;in vec2 uvV;flat in float kindV;out vec4 outColor;
 ${LEAF_THICKNESS}
 vec2 disk(int i,int n,float a){float t=float(i)*2.39996323+a;return vec2(cos(t),sin(t))*sqrt((float(i)+.5)/float(n));}
@@ -113,18 +113,26 @@ float opaqueVisibility(){
  float v=0.;for(int i=0;i<12;i++)v+=step(receiver,opaqueDepthAt(uv+disk(i,12,0.)*radius));return v/12.;
 }
 float aboveBand(float z,float lo,float hi){return clamp((hi-max(z,lo))/(hi-lo),0.,1.);}
+float pigmentWarmth(vec3 pigment){return smoothstep(.12,.24,pigment.r-pigment.g*.90);}
 vec3 transmission(){
  vec2 uv=(world.xy-sunDirection*world.z)/(2.*shadowExtent)+.5;vec4 rawBands=vec4(0.);if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))rawBands=texture(opticalDepth,uv)*8.;
  vec4 weights=vec4(aboveBand(world.z,canopyTop*.21,canopyTop*.33),aboveBand(world.z,canopyTop*.33,canopyTop*.50),aboveBand(world.z,canopyTop*.50,canopyTop*.68),aboveBand(world.z,canopyTop*.68,canopyTop));
  vec4 currentBand=vec4(0.);if(world.z>=canopyTop*.21&&world.z<canopyTop*.33)currentBand.r=1.;else if(world.z>=canopyTop*.33&&world.z<canopyTop*.50)currentBand.g=1.;else if(world.z>=canopyTop*.50&&world.z<canopyTop*.68)currentBand.b=1.;else if(world.z>=canopyTop*.68&&world.z<canopyTop)currentBand.a=1.;
  float own=leafThickness(uvV,normalV,vec3(sunDirection,1.));float tauAbove=max(0.,dot(rawBands,weights)-own*dot(currentBand,weights));
  vec3 coeff=vec3(1.2,.5,2.3);vec3 layers=exp(-tauAbove*coeff);
- vec3 ownT=exp(-own*coeff);
+ float warmth=pigmentWarmth(colorV);
+ float blush=warmth*smoothstep(.22,.26,colorV.b)*(1.-smoothstep(.29,.34,colorV.g));
+ float gold=warmth*smoothstep(.28,.34,colorV.g)*(1.-blush);
+ vec3 ownCoeff=mix(coeff,vec3(.45,1.1,1.9),warmth);
+ ownCoeff=mix(ownCoeff,vec3(.45,.8,.95),blush);
+ ownCoeff=mix(ownCoeff,vec3(.55,.65,1.9),gold);
+ vec3 ownT=exp(-own*ownCoeff);
  vec3 n=normalize(normalV),l=normalize(vec3(sunDirection,1.)),facing=dot(n,l)<0.?-n:n;vec3 ray=normalize(refract(-l,facing,1./1.4));
  float lobe=mix(.65,1.1,pow(max(dot(ray,vec3(0.,0.,-1.)),0.),1.7));
  return layers*ownT*lobe*opaqueVisibility();
 }
 void main(){
+ if(inspectCoverage>.5){outColor=vec4(0.,0.,0.,1.);return;}
  float vis=visibility();if(inspectLight>.5){outColor=vec4(vec3(vis),1.);return;}
  if(inspectTransmission>.5){if(kindV<.5){outColor=vec4(0.,0.,0.,1.);return;}vec3 tr=transmission();outColor=vec4(vec3(dot(tr,vec3(.2126,.7152,.0722))),1.);return;}
  vec3 n=normalize(normalV),lightDir=normalize(vec3(sunDirection,1.));
@@ -137,33 +145,49 @@ void main(){
  vec3 transmitted=vec3(0.);if(kindV>.5&&transmissionOn>.5)transmitted=transmission();
  float direct=kindV>.5?(transmissionOn>.5?vis*(max(rawFace,0.)*.82+.12):vis*(.42+.52*face)):vis*(face*.72+.28);
  if(kindV>.5){
-  float mid=1.-smoothstep(.012,.044,abs(uvV.y-.5));
-  float side=(.5+.5*sin(uvV.x*43.+floor(uvV.x*9.)*.7))*smoothstep(.16,.34,abs(uvV.y-.5))*(1.-smoothstep(.72,.98,abs(uvV.y-.5)));
-  albedo=mix(albedo,albedo*vec3(.72,.78,.59),max(mid*.09,side*.035));
+  float u=uvV.x, lateral=(uvV.y-.5)/.27;
+  float depth=clamp((world.z-1.5)/4.4,0.,1.);
+  float facetBoundary=-.08+.12*sin(3.14159265*u);
+  float shadowPlane=1.-smoothstep(facetBoundary-.045,facetBoundary+.045,lateral);
+  float lightPlane=smoothstep(.34,.54,lateral);
+  float bladeEnd=smoothstep(.035,.18,u)*(1.-smoothstep(.84,.99,u));
+  float warmth=pigmentWarmth(albedo);
+  vec3 celShadow=albedo*mix(vec3(.76,.86,.69),vec3(.82,.78,.72),warmth);
+  vec3 celLight=albedo*mix(vec3(1.055,1.075,.91),vec3(1.12,.99,.78),warmth);
+  albedo=mix(albedo,celShadow,shadowPlane*(.22*(1.-depth*.22))*bladeEnd);
+  albedo=mix(albedo,celLight,lightPlane*(.16*(1.-depth*.28))*bladeEnd);
+  float mid=1.-smoothstep(.008,.028,abs(lateral-facetBoundary));
+  albedo*=1.-mid*.035*bladeEnd*(1.-depth*.5);
+  albedo=mix(albedo,vec3(dot(albedo,vec3(.24,.62,.14)))*vec3(.89,1.01,1.04),depth*.075);
  }else{
   float sweep=sin(uvV.y*54.+sin(uvV.x*12.)*1.7+sin(uvV.x*49.+uvV.y*7.)*.24);
   float ridge=smoothstep(.53,.92,sweep*.5+.5);
   float longGrain=sin(uvV.x*22.+sin(uvV.y*8.)*1.2);
-  float barkTone=.94+.075*ridge+.018*longGrain;
+  float barkTone=.96+.045*ridge+.012*longGrain;
   albedo*=barkTone;
-  albedo*=mix(vec3(.94,.87,.69),vec3(1.03,1.02,.86),.5+.5*sin(uvV.x*5.+uvV.y*3.));
+  albedo*=mix(vec3(.96,.91,.78),vec3(1.01,1.00,.88),.5+.5*sin(uvV.x*5.+uvV.y*3.));
+  if(kindV< -1.5) albedo=mix(albedo,albedo*vec3(1.12,1.12,.91),.28);
+  else if(kindV<-.5) albedo=mix(albedo,albedo*vec3(1.06,1.09,.93),.16);
  }
  vec3 reflected=albedo*(lightingOn>.5?tint*(diffuse+direct):vec3(1.));
  if(kindV>.5)reflected+=albedo*vec3(1.12,1.08,.76)*transmitted*.90*smoothstep(.05,.45,-rawFace);
+ if(kindV< -1.5)reflected+=albedo*vec3(.035,.045,.028);
  outColor=vec4(clamp(reflected,0.,1.),kindV>.5?1.:0.);
 }`;
 const FULL_VS=P+`out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const EXTRACT_FS=P+`
 uniform sampler2D scene;uniform vec2 sourceTexel;in vec2 uv;out vec4 color;
 const vec3 L=vec3(.2126,.7152,.0722);
-vec3 extractAt(vec2 p){vec4 s=texture(scene,p);float y=dot(s.rgb,L);return s.rgb*s.a*smoothstep(.30,.50,y);}
+vec3 extractAt(vec2 p){vec4 s=texture(scene,p);float y=dot(s.rgb,L);return s.rgb*smoothstep(.75,1.,s.a)*smoothstep(.30,.50,y);}
 void main(){vec2 d=sourceTexel*2.;vec3 c=(extractAt(uv+vec2(-d.x,-d.y))+extractAt(uv+vec2(d.x,-d.y))+extractAt(uv+vec2(-d.x,d.y))+extractAt(uv+d))*.25;color=vec4(c,1.);}`;
 const BLUR_FS=P+`
 uniform sampler2D source;uniform vec2 stepUV;in vec2 uv;out vec4 color;
 void main(){vec4 c=texture(source,uv)*.227027;
  c+=(texture(source,uv+stepUV*1.384615)+texture(source,uv-stepUV*1.384615))*.316216;
  c+=(texture(source,uv+stepUV*3.230769)+texture(source,uv-stepUV*3.230769))*.070270;color=c;}`;
-const SKY_FS=P+`in vec2 uv;uniform float inspectLight,inspectTransmission;out vec4 color;void main(){vec3 c=mix(vec3(.045,.20,.32),vec3(.08,.30,.42),smoothstep(0.,1.,uv.y));if(inspectLight>.5)c=vec3(dot(c,vec3(.2126,.7152,.0722)));if(inspectTransmission>.5)c=vec3(0.);color=vec4(c,1.);}`;
+// Scene alpha is material metadata: wood=0, sky=.5, leaves=1. The finish pass
+// uses >0 to let canopy glow spread onto sky; extraction accepts leaves only.
+const SKY_FS=P+`in vec2 uv;uniform float inspectLight,inspectTransmission,inspectCoverage;uniform vec2 sunDirection;out vec4 color;void main(){if(inspectCoverage>.5){color=vec4(1.);return;}vec3 c=mix(vec3(.07,.30,.51),vec3(.095,.40,.64),smoothstep(0.,1.,uv.y));vec2 lightUV=vec2(.53+.12*sunDirection.x,.53+.12*sunDirection.y);float airlight=exp(-dot((uv-lightUV)*vec2(1.,.82),(uv-lightUV)*vec2(1.,.82))*7.5);c=mix(c,vec3(.29,.53,.66),airlight*.10);if(inspectLight>.5)c=vec3(dot(c,vec3(.2126,.7152,.0722)));if(inspectTransmission>.5)c=vec3(0.);color=vec4(c,.5);}`;
 const FINISH_FS=P+`
 uniform sampler2D scene,bloomTexture,haloTexture;uniform float inspectView,bloomOn,haloOn,bloomStrength,haloStrength;in vec2 uv;out vec4 color;
 const vec3 L=vec3(.2126,.7152,.0722);
@@ -330,7 +354,8 @@ export async function createRenderer(canvas, mesh, compact = false) {
       const wind = options.wind == null ? 0 : Math.max(0, options.wind);
       const shadows = options.shadows !== false, transmission = options.transmission !== false;
       const inspect = options.view === 'lighting', inspectTransmission = options.view === 'transmission';
-      const fxAllowed = !inspect && !inspectTransmission;
+      const inspectCoverage = options.view === 'coverage';
+      const fxAllowed = !inspect && !inspectTransmission && !inspectCoverage;
       const bloom = fxAllowed && options.bloom === true, halo = fxAllowed && options.halo === true;
       const bloomStrength = options.bloomStrength == null ? .28 : Math.max(0, Math.min(1, options.bloomStrength));
       const haloStrength = options.haloStrength == null ? .32 : Math.max(0, Math.min(1, options.haloStrength));
@@ -372,10 +397,12 @@ export async function createRenderer(canvas, mesh, compact = false) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, msaa.frame); gl.viewport(0, 0, width, height);
       gl.disable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       skyProgram.use(); skyProgram.f('inspectLight', inspect ? 1 : 0); skyProgram.f('inspectTransmission', inspectTransmission ? 1 : 0);
+      skyProgram.f('inspectCoverage', inspectCoverage ? 1 : 0); skyProgram.v('sunDirection', ...sun);
       gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
       canopyProgram.use(); setWoodFrame(canopyProgram); canopyProgram.f('sunRadius', sunRadius); canopyProgram.f('shadowSize', shadowSize);
       canopyProgram.f('shadows', shadows ? 1 : 0); canopyProgram.f('inspectLight', inspect ? 1 : 0);
+      canopyProgram.f('inspectCoverage', inspectCoverage ? 1 : 0);
       canopyProgram.i('shadowDepth', 0); canopyProgram.i('opaqueDepth', 1); canopyProgram.i('opticalDepth', 2);
       canopyProgram.f('transportSize', transportSize); canopyProgram.f('transmissionOn', transmission ? 1 : 0);
       canopyProgram.f('thicknessScale', thicknessScale); canopyProgram.f('inspectTransmission', inspectTransmission ? 1 : 0);
@@ -386,6 +413,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
         leafCanopyProgram.f('canopyTop', canopyTop); leafCanopyProgram.f('imageWidth', imageWidth); leafCanopyProgram.f('cameraHalfHeight', cameraHalfHeight);
         leafCanopyProgram.f('sunRadius', sunRadius); leafCanopyProgram.f('shadowSize', shadowSize); leafCanopyProgram.f('shadows', shadows ? 1 : 0);
         leafCanopyProgram.f('inspectLight', inspect ? 1 : 0); leafCanopyProgram.v('sunDirection', ...sun); leafCanopyProgram.v('shadowExtent', ...extent);
+        leafCanopyProgram.f('inspectCoverage', inspectCoverage ? 1 : 0);
         leafCanopyProgram.i('shadowDepth', 0); leafCanopyProgram.i('opaqueDepth', 1); leafCanopyProgram.i('opticalDepth', 2);
         leafCanopyProgram.f('transportSize', transportSize); leafCanopyProgram.f('transmissionOn', transmission ? 1 : 0);
         leafCanopyProgram.f('thicknessScale', thicknessScale); leafCanopyProgram.f('inspectTransmission', inspectTransmission ? 1 : 0);
@@ -418,7 +446,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
         }
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-      finishProgram.use(); finishProgram.i('scene', 0); finishProgram.f('inspectView', inspect || inspectTransmission ? 1 : 0);
+      finishProgram.use(); finishProgram.i('scene', 0); finishProgram.f('inspectView', inspect || inspectTransmission || inspectCoverage ? 1 : 0);
       finishProgram.i('bloomTexture', 1); finishProgram.i('haloTexture', 2);
       finishProgram.f('bloomOn', bloom ? 1 : 0); finishProgram.f('haloOn', halo ? 1 : 0);
       finishProgram.f('bloomStrength', bloomStrength); finishProgram.f('haloStrength', haloStrength);

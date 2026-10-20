@@ -1,6 +1,6 @@
 # Audbhida hybrid: current implementation scope
 
-The latest follow-up is the [denser Memory-light canopy study](audbhida-canopy-light-study.md), approved after Himu's review of the flat hybrid. Its accepted baseline is preserved, with independent, default-off Halo and Bloom controls added at Himu's request. The phase-one record below is retained as history rather than approval of the flat style as the final direction.
+The latest follow-up is the [open-sky botanical colour and Memory-light canopy study](audbhida-canopy-light-study.md), approved after Himu's review of the flat hybrid. Continue its existing open composition with multicoloured foliage, softened wood and independent, default-off Halo and Bloom controls. Earlier captures remain preserved. The phase-one record below is retained as history rather than approval of the flat style as the final direction.
 
 Himu approved proceeding with the [supplied hybrid specification](audbhida-hybrid-implementation.md) on 2026-10-20. That file preserves the supplied document verbatim. This note records the implementation scope agreed in the review conversation.
 

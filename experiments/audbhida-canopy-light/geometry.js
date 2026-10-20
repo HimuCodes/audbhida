@@ -12,16 +12,16 @@ const DEPTHS = Object.freeze({ near: [1.5, 2.25], mid: [2.5, 3.4], far: [3.5, 5.
 
 // Curves establish the poster gesture. Seeded variation is applied only to child shoots.
 const LIMBS = Object.freeze([
-  { id: 'left-rise', parent: null, rootAnchor: [-122, 842], points: [[-122, 842], [-7, 762], [58, 638], [74, 521], [169, 424], [232, 291], [337, 171]], widths: [46, 33, 23, 14, 8, 3], z: 0.76, color: [0.095, 0.17, 0.08], weight: 1.25 },
-  { id: 'upper-left-sweep', parent: 'left-rise', rootAnchor: [73, 522], points: [[73, 522], [25, 427], [-15, 315], [27, 204], [133, 124], [269, 67], [434, 33]], widths: [24, 17, 11, 6, 3, 1], z: 0.84, color: [0.12, 0.20, 0.085], weight: 1.0 },
-  { id: 'top-crossing', parent: 'left-rise', rootAnchor: [232, 291], points: [[232, 291], [367, 256], [499, 192], [639, 112], [786, 45], [943, 3], [1122, -34]], widths: [22, 16, 11, 7, 3, 1], z: 0.91, color: [0.13, 0.21, 0.09], weight: 1.0 },
-  { id: 'upper-middle-fork', parent: 'top-crossing', rootAnchor: [639, 112], points: [[639, 112], [604, 41], [625, -23], [702, -93]], widths: [10, 6, 3, 1], z: 0.98, color: [0.12, 0.20, 0.08], weight: 0.82 },
-  { id: 'left-edge-wisp', parent: 'upper-left-sweep', rootAnchor: [22, 205], points: [[22, 205], [-33, 133], [-62, 47], [-91, -35]], widths: [8, 5, 2, 0.8], z: 1.02, color: [0.14, 0.23, 0.095], weight: 0.72 },
-  { id: 'upper-right-spray', parent: 'top-crossing', rootAnchor: [786, 45], points: [[786, 45], [819, -12], [904, -46], [1005, -55], [1125, -29]], widths: [15, 10, 6, 3, 1], z: 0.72, color: [0.10, 0.18, 0.075], weight: 1.15 },
-  { id: 'lower-right-counter', parent: null, rootAnchor: [1138, 852], points: [[1138, 852], [1070, 756], [1001, 678], [915, 631], [841, 572]], widths: [21, 15, 10, 5, 1.7], z: 0.88, color: [0.11, 0.19, 0.08], weight: 0.94 },
-  { id: 'right-counter-fork', parent: 'lower-right-counter', rootAnchor: [1001, 678], points: [[1001, 678], [1052, 607], [1101, 537], [1154, 449]], widths: [9, 6, 3, 0.8], z: 0.97, color: [0.13, 0.21, 0.085], weight: 0.74 },
-  { id: 'left-lower-fork', parent: 'left-rise', rootAnchor: [-7, 762], points: [[-7, 762], [79, 708], [182, 701], [273, 733], [344, 789]], widths: [21, 15, 10, 5, 1], z: 0.94, color: [0.13, 0.21, 0.085], weight: 0.85 },
-  { id: 'mid-left-fine', parent: 'upper-left-sweep', rootAnchor: [27, 204], points: [[27, 204], [137, 246], [242, 253], [345, 216]], widths: [11, 7, 4, 1], z: 1.04, color: [0.14, 0.22, 0.09], weight: 0.72 },
+  { id: 'left-rise', parent: null, rootAnchor: [-122, 842], points: [[-122, 842], [-7, 762], [58, 638], [74, 521], [169, 424], [232, 291], [337, 171]], widths: [46, 33, 23, 14, 8, 3], z: 0.76, color: [0.19, 0.17, 0.105], weight: 1.25 },
+  { id: 'upper-left-sweep', parent: 'left-rise', rootAnchor: [73, 522], points: [[73, 522], [25, 427], [-15, 315], [27, 204], [133, 124], [269, 67], [434, 33]], widths: [24, 17, 11, 6, 3, 1], z: 0.84, color: [0.20, 0.185, 0.11], weight: 1.0 },
+  { id: 'top-crossing', parent: 'left-rise', rootAnchor: [232, 291], points: [[232, 291], [367, 256], [499, 192], [639, 112], [786, 45], [943, 3], [1122, -34]], widths: [22, 16, 11, 7, 3, 1], z: 0.91, color: [0.205, 0.19, 0.115], weight: 1.0 },
+  { id: 'upper-middle-fork', parent: 'top-crossing', rootAnchor: [639, 112], points: [[639, 112], [604, 41], [625, -23], [702, -93]], widths: [10, 6, 3, 1], z: 0.98, color: [0.20, 0.185, 0.11], weight: 0.82 },
+  { id: 'left-edge-wisp', parent: 'upper-left-sweep', rootAnchor: [22, 205], points: [[22, 205], [-33, 133], [-62, 47], [-91, -35]], widths: [8, 5, 2, 0.8], z: 1.02, color: [0.21, 0.195, 0.12], weight: 0.72 },
+  { id: 'upper-right-spray', parent: 'top-crossing', rootAnchor: [786, 45], points: [[786, 45], [819, -12], [904, -46], [1005, -55], [1125, -29]], widths: [15, 10, 6, 3, 1], z: 0.72, color: [0.19, 0.175, 0.105], weight: 1.15 },
+  { id: 'lower-right-counter', parent: null, rootAnchor: [1138, 852], points: [[1138, 852], [1070, 756], [1001, 678], [915, 631], [841, 572]], widths: [21, 15, 10, 5, 1.7], z: 0.88, color: [0.20, 0.185, 0.11], weight: 0.94 },
+  { id: 'right-counter-fork', parent: 'lower-right-counter', rootAnchor: [1001, 678], points: [[1001, 678], [1052, 607], [1101, 537], [1154, 449]], widths: [9, 6, 3, 0.8], z: 0.97, color: [0.205, 0.19, 0.115], weight: 0.74 },
+  { id: 'left-lower-fork', parent: 'left-rise', rootAnchor: [-7, 762], points: [[-7, 762], [79, 708], [182, 701], [273, 733], [344, 789]], widths: [21, 15, 10, 5, 1], z: 0.94, color: [0.205, 0.19, 0.115], weight: 0.85 },
+  { id: 'mid-left-fine', parent: 'upper-left-sweep', rootAnchor: [27, 204], points: [[27, 204], [137, 246], [242, 253], [345, 216]], widths: [11, 7, 4, 1], z: 1.04, color: [0.21, 0.195, 0.12], weight: 0.72 },
 ]);
 
 function seedHash(value) {
@@ -115,14 +115,53 @@ function canopyDensity(x, y) {
   return Math.max(0.06, Math.min(1, edgeMass - irregularOpening * 0.90));
 }
 
-function greenAt(x, y, seedBias) {
-  // Large spatial fields keep color families broad and quiet rather than speckled.
-  const a = Math.sin(x * 0.0034 + y * 0.0015 + seedBias) * 0.5 + 0.5;
-  const b = Math.sin(y * 0.0041 - x * 0.0017 + seedBias * 0.63) * 0.5 + 0.5;
-  const band = Math.max(0, Math.min(1, 0.13 + a * 0.54 + b * 0.18));
-  const shadow = [0.035, 0.18, 0.055];
-  const sunlit = [0.55, 0.77, 0.11];
-  return shadow.map((value, index) => value + (sunlit[index] - value) * band);
+const LEAF_PALETTE = Object.freeze({
+  jade: [0.105, 0.31, 0.205],
+  fern: [0.205, 0.375, 0.135],
+  fresh: [0.255, 0.405, 0.16],
+  lime: [0.415, 0.45, 0.125],
+  sage: [0.155, 0.325, 0.285],
+  copper: [0.47, 0.235, 0.115],
+  coral: [0.53, 0.215, 0.19],
+  blush: [0.66, 0.26, 0.36],
+  peach: [0.55, 0.33, 0.215],
+});
+
+function colorHash(seedNumber, x, y, tier) {
+  let value = seedNumber ^ Math.imul(Math.floor(x / 82) + 0x9e3779b9, 0x85ebca6b)
+    ^ Math.imul(Math.floor(y / 82) + 0xc2b2ae35, 0x27d4eb2f);
+  for (let i = 0; i < tier.length; i += 1) value = Math.imul(value ^ tier.charCodeAt(i), 16777619);
+  value ^= value >>> 16;
+  value = Math.imul(value, 0x7feb352d);
+  value ^= value >>> 15;
+  value = Math.imul(value, 0x846ca68b);
+  return (value ^ (value >>> 16)) >>> 0;
+}
+
+function leafFamily(seedNumber, x, y, tier) {
+  const value = colorHash(seedNumber, x, y, tier) / 4294967296;
+  if (value < 0.52) {
+    const green = colorHash(seedNumber ^ 0x68bc21eb, x, y, tier) % 3;
+    return ['jade', 'fern', 'fresh'][green];
+  }
+  if (value < 0.65) return 'lime';
+  if (value < 0.75) return 'sage';
+  if (value < 0.84) return 'copper';
+  if (value < 0.91) return 'coral';
+  if (value < 0.96) return 'blush';
+  return 'peach';
+}
+
+function leafColor(family) {
+  return LEAF_PALETTE[family];
+}
+
+function leafColorAt(family, t, seedNumber, x, y, tier) {
+  // A broad deterministic gradient follows the spray without introducing
+  // per-leaf palette noise or consuming any of the geometry RNG stream.
+  const phase = colorHash(seedNumber ^ 0x51ed270b, x, y, tier) / 4294967296 * TAU;
+  const wave = Math.sin(phase + t * Math.PI * 1.4);
+  return leafColor(family).map((channel, index) => channel * (1 + wave * [0.12, 0.085, 0.11][index]));
 }
 
 function addVertex(data, position, normal, uv, bend, color, kind) {
@@ -136,6 +175,7 @@ function createTube(data, points, widthProfile, z, color, options = {}) {
   const phase = options.phase || 0;
   const wind = options.wind ?? 0.18;
   const stem = options.stem === true;
+  const woodKind = options.woodKind ?? 0;
   const widths = Array.isArray(widthProfile) ? widthProfile : [widthProfile, widthProfile];
   const rings = [];
   for (let i = 0; i < path.length; i += 1) {
@@ -170,14 +210,14 @@ function createTube(data, points, widthProfile, z, color, options = {}) {
       const c = rings[i + 1][side];
       const d = rings[i + 1][(side + 1) % sides];
       for (const v of [a, b, c, b, d, c]) {
-        addVertex(data, v.position, v.normal, v.uv, [wind, phase, stem ? 1 : 0, phase + 1.7], color, 0);
+        addVertex(data, v.position, v.normal, v.uv, [wind, phase, stem ? 1 : 0, phase + 1.7], color, woodKind);
       }
     }
   }
   return 1;
 }
 
-function createDepthConnector(data, x, y, parentZ, childZ, color, phase = 0) {
+function createDepthConnector(data, x, y, parentZ, childZ, color, phase = 0, woodKind = -2) {
   const leftBottom = world(x - 0.38, y, parentZ);
   const rightBottom = world(x + 0.38, y, parentZ);
   const leftTop = world(x - 0.38, y, childZ);
@@ -189,12 +229,12 @@ function createDepthConnector(data, x, y, parentZ, childZ, color, phase = 0) {
   ];
   for (const index of [0, 1, 2, 1, 3, 2]) {
     const item = v[index];
-    addVertex(data, item.p, normal, item.uv, [0, phase, 1, phase + 1.7], color, 0);
+    addVertex(data, item.p, normal, item.uv, [0, phase, 1, phase + 1.7], color, woodKind);
   }
   return 1;
 }
 
-function createFlatConnector(data, points, z, color, startWidth, phase = 0) {
+function createFlatConnector(data, points, z, color, startWidth, phase = 0, woodKind = -2) {
   // The middle point defines a soft bend. Sample the quadratic at four steps
   // so long field tethers read as quiet, continuous twigs instead of elbows.
   const [start, middle, end] = points;
@@ -229,7 +269,7 @@ function createFlatConnector(data, points, z, color, startWidth, phase = 0) {
     ];
     for (const index of [0, 1, 2, 1, 3, 2]) {
       addVertex(data, corners[index], [0, 0, 1], [index < 2 ? 0 : 1, index % 2],
-        [0, phase, 1, phase + 1.7], color, 0);
+        [0, phase, 1, phase + 1.7], color, woodKind);
     }
   }
   return curve;
@@ -272,7 +312,11 @@ function createGeometry(seed = '73F2') {
   let midLeaves = 0;
   let farLeaves = 0;
   let sourceStems = 0;
-  const greenBias = random() * TAU;
+  const paletteCategories = ['green', 'lime', 'sage', 'copper', 'coral', 'blush', 'peach'];
+  const paletteCounts = Object.fromEntries(paletteCategories.map((category) => [category, 0]));
+  const paletteTierCounts = Object.fromEntries(['near', 'mid', 'far', 'source'].map((tier) =>
+    [tier, Object.fromEntries(paletteCategories.map((category) => [category, 0]))]));
+  random(); // Reserve the original palette draw so botanical positions replay unchanged.
 
   // Authored major wood enters from the lower-left and sweeps toward the upper canopy.
   const mainWoodZ = 0.76;
@@ -288,7 +332,7 @@ function createGeometry(seed = '73F2') {
     const sampled = smooth(jittered, 12);
     const widths = limb.widths;
     stems += createTube(vertices, jittered, widths, mainWoodZ, limb.color,
-      { spacing: 12, sides: 8, wind: 0, phase: rand(0, TAU) });
+      { spacing: 12, sides: 8, wind: 0, phase: rand(0, TAU), woodKind: 0 });
     const node = { id: limb.id, parent: limb.parent, rootAnchor: [...jittered[0]], depth: mainWoodZ,
       points: sampled.map((p) => [...p]), width: [...widths], kind: 'limb' };
     scaffold.push(node);
@@ -330,9 +374,9 @@ function createGeometry(seed = '73F2') {
         ? [x, y]
         : [x + rand(-11, 11), y + rand(-10, 10)]);
       const curve = smooth(control, 15);
-      const color = tier === 'mid' ? [0.08, 0.16, 0.06] : [0.07, 0.15, 0.055];
+      const color = tier === 'mid' ? [0.15, 0.205, 0.12] : [0.135, 0.18, 0.12];
       stems += createTube(vertices, control, spec.width, spec.z, color,
-        { spacing: 15, sides: 7, wind: tier === 'mid' ? 0.10 : 0.06, phase: rand(0, TAU), stem: true });
+        { spacing: 15, sides: 7, wind: tier === 'mid' ? 0.10 : 0.06, phase: rand(0, TAU), stem: true, woodKind: -1 });
       const branch = { id: spec.id, limb: { id: spec.id }, points: curve, z: spec.z, tier };
       backbonesByTier[tier].push(branch);
       scaffold.push({ id: spec.id, parent: null, rootAnchor: [...curve[0]], depth: spec.z,
@@ -340,7 +384,7 @@ function createGeometry(seed = '73F2') {
     }
   }
 
-  function addLeaf(x, y, z, angle, size, phase, widthRatio, shapeVariant, color, windWeight, tier, tilt = 0, fold = 0) {
+  function addLeaf(x, y, z, angle, size, phase, widthRatio, shapeVariant, color, windWeight, tier, family, tilt = 0, fold = 0) {
     if (leaves >= MAX_LEAVES) return false;
     const [wx, wy, wz] = world(x, y, z);
     leafInstances.push(wx, wy, wz, angle, size, tilt, fold, phase,
@@ -350,6 +394,9 @@ function createGeometry(seed = '73F2') {
     else if (tier === 'mid') midLeaves += 1;
     else if (tier === 'far') farLeaves += 1;
     else sourceLeaves += 1;
+    const paletteCategory = ['jade', 'fern', 'fresh'].includes(family) ? 'green' : family;
+    paletteCounts[paletteCategory] += 1;
+    paletteTierCounts[tier][paletteCategory] += 1;
     return true;
   }
 
@@ -371,16 +418,16 @@ function createGeometry(seed = '73F2') {
       [root[0] + Math.cos(angle + bend * 0.48) * length * 0.50, root[1] + Math.sin(angle + bend * 0.48) * length * 0.50],
       [root[0] + Math.cos(angle + bend) * length, root[1] + Math.sin(angle + bend) * length]];
     const phase = rand(0, TAU);
-    const twigColor = [0.095, 0.17, 0.065];
+    const twigColor = [0.19, 0.185, 0.12];
     if (Math.abs(z - parentZ) > 0.035) stems += createDepthConnector(vertices, root[0], root[1], parentZ, z, twigColor, phase);
     stems += createTube(vertices, points, [tier === 'near' ? 1.25 : 0.78, 0.16], z, twigColor,
-      { spacing: 24, sides: 5, wind: tier === 'near' ? 0.62 : 0.46, phase, stem: true });
+      { spacing: 24, sides: 5, wind: tier === 'near' ? 0.62 : 0.46, phase, stem: true, woodKind: -2 });
     const twigCurve = smooth(points, 24);
     const shootId = `shoot-${tier}-${scaffold.length}`;
     scaffold.push({ id: shootId, parent: branch.id, rootAnchor: [...root], depth: z,
       points: twigCurve.map((p) => [...p]), width: [tier === 'near' ? 1.25 : 0.78, 0.16], kind: 'shoot' });
 
-    const leafColor = greenAt(root[0], root[1], greenBias);
+    const family = leafFamily(seedNumber, root[0], root[1], tier);
     const mainAngle = Math.atan2(points[2][1] - points[0][1], points[2][0] - points[0][0]);
     for (let i = 0; i < leavesPerSpray; i += 1) {
       if (leaves >= MAX_LEAVES) break;
@@ -397,7 +444,8 @@ function createGeometry(seed = '73F2') {
       const fold = rand(-0.22, 0.22);
       // Leaf shader consumes tilt/fold/phase; tilt variation yields edge-on profiles.
       addLeaf(stemPoint[0], stemPoint[1], z, angleLeaf, size, phase + t * 0.25,
-        widthRatio, shapeVariant, leafColor, tier === 'near' ? 0.72 : 0.48, tier, pitch, fold);
+        widthRatio, shapeVariant, leafColorAt(family, t, seedNumber, root[0], root[1], tier),
+        tier === 'near' ? 0.72 : 0.48, tier, family, pitch, fold);
     }
   }
 
@@ -455,7 +503,7 @@ function createGeometry(seed = '73F2') {
     const connectorId = `field-${tier}-${index}`;
     const connectorWidth = tier === 'mid' ? 0.36 : 0.24;
     const smoothedConnector = createFlatConnector(vertices, connectorPoints, branch.z,
-      [0.085, 0.16, 0.06], connectorWidth, rand(0, TAU));
+      [0.19, 0.185, 0.12], connectorWidth, rand(0, TAU), -2);
     stems += smoothedConnector.length - 1;
     scaffold.push({ id: connectorId, parent: branch.id, rootAnchor: [...attachment.point], depth: branch.z,
       points: smoothedConnector.map((p) => [...p]), width: [connectorWidth, 0.08], kind: 'field-connector' });
@@ -504,8 +552,8 @@ function createGeometry(seed = '73F2') {
     const parent = seededById.get(wisp.parent);
     if (!parent) throw new Error(`Missing parent limb: ${wisp.parent}`);
     points[0] = nearestPoint(parent.points, wisp.p[0]);
-    stems += createDepthConnector(vertices, points[0][0], points[0][1], mainWoodZ, 1.0, [0.12, 0.20, 0.075], rand(0, TAU));
-    stems += createTube(vertices, points, [3.0, 0.35], 1.0, [0.12, 0.20, 0.075], { spacing: 13, sides: 6, wind: 0.52, phase: rand(0, TAU), stem: true });
+    stems += createDepthConnector(vertices, points[0][0], points[0][1], mainWoodZ, 1.0, [0.21, 0.19, 0.12], rand(0, TAU), -2);
+    stems += createTube(vertices, points, [3.0, 0.35], 1.0, [0.21, 0.19, 0.12], { spacing: 13, sides: 6, wind: 0.52, phase: rand(0, TAU), stem: true, woodKind: -2 });
     scaffold.push({ id: `wisp-${scaffold.length}`, parent: wisp.parent, rootAnchor: [...points[0]], depth: 1.0,
       points: smooth(points, 13).map((p) => [...p]), width: [3.0, 0.35], kind: 'wisp' });
   }
@@ -526,7 +574,7 @@ function createGeometry(seed = '73F2') {
     const sourceControl = [twigRoot, [(twigRoot[0] + twigTip[0]) / 2, (twigRoot[1] + twigTip[1]) / 2], twigTip];
     const sourceCurve = smooth(sourceControl, 22);
     stems += createTube(vertices, sourceControl,
-      [2.1, 1.0, 0.3], z, [0.10, 0.18, 0.055], { spacing: 22, sides: 6, wind: 0.16, phase: rand(0, TAU), stem: true });
+      [2.1, 1.0, 0.3], z, [0.21, 0.195, 0.13], { spacing: 22, sides: 6, wind: 0.16, phase: rand(0, TAU), stem: true, woodKind: -2 });
     sourceStems += 1;
     scaffold.push({ id: `source-${group}`, parent: null, rootAnchor: [...twigRoot], depth: z,
       points: sourceCurve.map((p) => [...p]), width: [2.1, 0.3], kind: 'source' });
@@ -543,8 +591,11 @@ function createGeometry(seed = '73F2') {
       const direction = Math.atan2(twigTip[1] - twigRoot[1], twigTip[0] - twigRoot[0]);
       const side = i % 2 === 0 ? -1 : 1;
       const leafAngle = direction + side * rand(0.48, 1.22);
-      const leafColor = greenAt(targetX, targetY, greenBias);
-      addLeaf(p[0], p[1], z, leafAngle, size, rand(0, TAU), rand(0.92, 1.45), rand(0, 1), leafColor, 0.18, 'source', rand(-0.25, 0.25), rand(-0.14, 0.14));
+      const family = leafFamily(seedNumber, targetX, targetY, 'source');
+      const leafT = (i + 0.5) / count;
+      addLeaf(p[0], p[1], z, leafAngle, size, rand(0, TAU), rand(0.92, 1.45), rand(0, 1),
+        leafColorAt(family, leafT, seedNumber, targetX, targetY, 'source'), 0.18, 'source', family,
+        rand(-0.25, 0.25), rand(-0.14, 0.14));
     }
   }
 
@@ -564,7 +615,7 @@ function createGeometry(seed = '73F2') {
     branchHash,
     reference: [WIDTH, HEIGHT],
     scaffold: actualScaffold,
-    stats: { tierCounts, sourceStems, authoredWoodVertices: woodVertices, totalVertices: vertices.length / STRIDE, leafInstanceFloats: leafInstances.length,
+    stats: { tierCounts, paletteCounts, paletteTierCounts, sourceStems, authoredWoodVertices: woodVertices, totalVertices: vertices.length / STRIDE, leafInstanceFloats: leafInstances.length,
       cap: MAX_LEAVES, zBands: DEPTHS },
   };
 }

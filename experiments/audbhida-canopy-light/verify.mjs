@@ -5,17 +5,30 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const origin = process.env.HYBRID_ORIGIN ?? 'http://127.0.0.1:4404';
-const outDir = new URL('./review/optics-v1/', import.meta.url);
+const outDir = new URL('./review/botanical-v1/', import.meta.url);
 const out = new URL('checks.json', outDir);
 const baseline = JSON.parse(await readFile(new URL('../audbhida-hybrid-composition/review/baseline/source-sha256.json', import.meta.url), 'utf8'));
 const baselineRoot = new URL('../../', import.meta.url);
-const approvedRevision = 'd5b2b48';
-const approvedPoster = execFileSync('git', ['show', `${approvedRevision}:experiments/audbhida-canopy-light/poster.png`], {
-  cwd: fileURLToPath(baselineRoot), maxBuffer: 8 * 1024 * 1024,
-});
-const approvedGeometryHash = execFileSync('git', ['rev-parse', `${approvedRevision}:experiments/audbhida-canopy-light/geometry.js`], {
+const approvedRevision = '7be7d94';
+const approvedGeometrySource = execFileSync('git', ['show', `${approvedRevision}:experiments/audbhida-canopy-light/geometry.js`], {
   cwd: fileURLToPath(baselineRoot), encoding: 'utf8',
-}).trim();
+});
+const previousGeometry = await import(`data:text/javascript;base64,${Buffer.from(approvedGeometrySource).toString('base64')}`);
+const currentGeometry = await import('./geometry.js');
+const geometryAgreement = ['73F2', 'A104', 'C8E3', '19BD', 'E621', '4F09'].map(seed => {
+  const before = previousGeometry.createGeometry(seed), after = currentGeometry.createGeometry(seed);
+  let changedWoodAttributes = 0, changedLeafAttributes = 0;
+  if (before.vertices.length !== after.vertices.length) changedWoodAttributes++;
+  if (before.leafInstances.length !== after.leafInstances.length) changedLeafAttributes++;
+  for (let i = 0; i < before.vertices.length; i++) {
+    if (i % 16 < 12 && before.vertices[i] !== after.vertices[i]) changedWoodAttributes++;
+  }
+  for (let i = 0; i < before.leafInstances.length; i++) {
+    if ((i % 14 < 8 || i % 14 > 10) && before.leafInstances[i] !== after.leafInstances[i]) changedLeafAttributes++;
+  }
+  return { seed, sameScaffold: before.branchHash === after.branchHash, changedWoodAttributes, changedLeafAttributes,
+    leaves: after.leaves, tiers: after.stats.tierCounts, palette: after.stats.paletteCounts };
+});
 const hash = value => createHash('sha256').update(value).digest('hex');
 const report = { runAt: new Date().toISOString(), origin, browser: 'Microsoft Edge / Playwright', checks: {}, details: {} };
 const externalRequests = [], browserErrors = [];
@@ -69,32 +82,7 @@ try {
     audio: document.querySelectorAll('audio,video').length, canvasVisible: getComputedStyle(document.querySelector('#canopy')).visibility,
   }));
   const initialFrame = await frame(page), initialHash = dataHash(initialFrame);
-  const approvedPosterData = `data:image/png;base64,${approvedPoster.toString('base64')}`;
-  const approvedPosterComparison = await page.evaluate(async ({ expectedUrl, liveUrl }) => {
-    const decode = async src => { const image = new Image(); image.src = src; await image.decode(); return image; };
-    const [expected, live] = await Promise.all([decode(expectedUrl), decode(liveUrl)]);
-    if (expected.naturalWidth !== live.naturalWidth || expected.naturalHeight !== live.naturalHeight) {
-      return { exact: false, dimensionsMatch: false, expected: [expected.naturalWidth, expected.naturalHeight], live: [live.naturalWidth, live.naturalHeight] };
-    }
-    const canvas = document.createElement('canvas'); canvas.width = live.naturalWidth; canvas.height = live.naturalHeight;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(expected, 0, 0); const reference = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(live, 0, 0);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let changed = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i] !== reference[i] || pixels[i + 1] !== reference[i + 1] || pixels[i + 2] !== reference[i + 2] || pixels[i + 3] !== reference[i + 3]) changed++;
-    }
-    const woodPoints = [[40, 610], [60, 560], [245, 265], [280, 250]];
-    const wood = woodPoints.map(([x, y]) => {
-      const i = (y * canvas.width + x) * 4;
-      return { x, y, reference: Array.from(reference.slice(i, i + 3)), live: Array.from(pixels.slice(i, i + 3)),
-        luminance: (reference[i] + reference[i + 1] + reference[i + 2]) / 3 };
-    });
-    return { exact: changed === 0, dimensionsMatch: true, width: canvas.width, height: canvas.height,
-      changedPixels: changed, pixelCount: canvas.width * canvas.height, wood,
-      woodCoreSamplesValid: wood.length === 4 && wood.every(sample => sample.luminance < 48 && sample.reference.every((value, i) => value === sample.live[i])) };
-  }, { expectedUrl: approvedPosterData, liveUrl: initialFrame });
+  const materialBaselineData = initialFrame;
   const pixelRange = await page.evaluate(async dataUrl => {
     const image = new Image(); image.src = dataUrl; await image.decode();
     const sample = document.createElement('canvas'); sample.width = image.naturalWidth; sample.height = image.naturalHeight;
@@ -121,7 +109,7 @@ try {
     return { exact: changed === 0, dimensionsMatch: true, width, height, posterWidth: poster.naturalWidth, posterHeight: poster.naturalHeight, changedPixels: changed, pixelCount: width * height, maxChannelDelta };
   }, initialFrame);
   check('canonical poster matches the current fixed-time 73F2 render pixel-for-pixel', posterComparison.exact && posterComparison.width === 1000 && posterComparison.height === 727, posterComparison);
-  check('default optics reproduce approved d5b2b48 poster pixel-for-pixel and preserve four dark wood cores', approvedPosterComparison.exact && approvedPosterComparison.width === 1000 && approvedPosterComparison.height === 727 && approvedPosterComparison.woodCoreSamplesValid, approvedPosterComparison);
+  check('six seeds retain the accepted scaffold, wood positions and leaf geometry exactly', geometryAgreement.every(value => value.sameScaffold && value.changedWoodAttributes === 0 && value.changedLeafAttributes === 0), { approvedRevision, seeds: geometryAgreement });
   check('halo and bloom default off', initial.state.options?.halo === false && initial.state.options?.bloom === false && initial.stats.halo === false && initial.stats.bloom === false, {
     options: initial.state.options, halo: initial.stats.halo, bloom: initial.stats.bloom,
   });
@@ -138,6 +126,27 @@ try {
   const canonicalFrame = await frame(page), canonicalHash = dataHash(canonicalFrame);
   const replayHash = dataHash(await frame(page));
   check('fixed-time zero-wind render replays pixel-identically', canonicalHash === replayHash && initial.stats.glError === 0, { canonicalHash, replayHash, glError: initial.stats.glError });
+
+  const palette = initial.stats.geometry.paletteCounts;
+  const warmCount = palette.copper + palette.coral + palette.blush + palette.peach;
+  check('one scene contains clustered green, lime, sage and visible warm families', Object.values(palette).every(value => value > 0)
+    && warmCount / initial.stats.leaves > .15 && warmCount / initial.stats.leaves < .35,
+    { palette, warmShare: warmCount / initial.stats.leaves, tierCounts: initial.stats.geometry.paletteTierCounts });
+  await page.evaluate(() => window.canopyLight.setOptions({ view: 'coverage', halo: false, bloom: false }));
+  const coverage = await page.evaluate(async () => {
+    const image = new Image(); image.src = window.canopyLight.snapshot(); await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let sky = 0, centerSky = 0, centerPixels = 0;
+    for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+      const fraction = pixels[(y * canvas.width + x) * 4] / 255; sky += fraction;
+      if (x > canvas.width * .35 && x < canvas.width * .75 && y > canvas.height * .38 && y < canvas.height * .62) { centerSky += fraction; centerPixels++; }
+    }
+    return { width: canvas.width, height: canvas.height, skyFraction: sky / (canvas.width * canvas.height), centerSkyFraction: centerSky / centerPixels };
+  });
+  check('depth-tested mask retains the existing open sky and clear central aperture', coverage.skyFraction > .45 && coverage.skyFraction < .65 && coverage.centerSkyFraction > .85, coverage);
+  await page.evaluate(() => window.canopyLight.setOptions({ view: 'finished' }));
 
   const seeds = ['73F2', 'A104', 'C8E3', '19BD', 'E621', '4F09'];
   const seedHashes = {}, branchHashes = {}, geometryContracts = [];
@@ -259,17 +268,17 @@ try {
     });
     return { dimensions: [canvas.width, canvas.height], samples,
       unchanged: samples.length === 4 && samples.every(sample => sample.approved.every((value, i) => value === sample.bothOn[i])) };
-  }, { expectedUrl: approvedPosterData, liveUrl: bothOnFrame });
-  check('both post effects preserve the four approved unshadowed wood-core samples', bothOnWood.unchanged && bothOnWood.dimensions[0] === 1000 && bothOnWood.dimensions[1] === 727, bothOnWood);
+  }, { expectedUrl: materialBaselineData, liveUrl: bothOnFrame });
+  check('both post effects preserve the four current opaque wood-core samples', bothOnWood.unchanged && bothOnWood.dimensions[0] === 1000 && bothOnWood.dimensions[1] === 727, bothOnWood);
   const diagnosticOptics = {};
-  for (const view of ['lighting', 'transmission']) {
+  for (const view of ['lighting', 'transmission', 'coverage']) {
     for (const [key, fx] of Object.entries({ off: { halo: false, bloom: false }, on: { halo: true, bloom: true } })) {
       await page.evaluate(({ view, fx }) => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view, ...fx }), { view, fx });
       diagnosticOptics[`${view}-${key}`] = dataHash(await frame(page));
     }
   }
   check('lighting and transmission diagnostic views bypass both post effects pixel-for-pixel',
-    diagnosticOptics['lighting-off'] === diagnosticOptics['lighting-on'] && diagnosticOptics['transmission-off'] === diagnosticOptics['transmission-on'], diagnosticOptics);
+    ['lighting', 'transmission', 'coverage'].every(view => diagnosticOptics[`${view}-off`] === diagnosticOptics[`${view}-on`]), diagnosticOptics);
   await page.evaluate(() => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view: 'finished', halo: false, bloom: false }));
   const opticsOffRestored = dataHash(await frame(page));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -280,7 +289,7 @@ try {
   const opticsOffAfterResize = dataHash(await frame(page));
   await page.evaluate(async () => { await window.canopyLight.select('A104'); await window.canopyLight.select('73F2'); });
   const opticsOffAfterSeedReplay = dataHash(await frame(page));
-  check('both effects off restore the approved still after toggling, resize, and seed replay',
+  check('both effects off restore the current material still after toggling, resize, and seed replay',
     opticsOffRestored === canonicalHash && opticsOffAfterResize === canonicalHash && opticsOffAfterSeedReplay === canonicalHash,
     { canonicalHash, opticsOffRestored, opticsOffAfterResize, opticsOffAfterSeedReplay });
 
@@ -424,6 +433,26 @@ try {
   report.details.opticsPersistence = { queryInitial, haloKeyboard, bloomKeyboard, afterSeed, afterRefresh, afterContextRestore };
   await opticsQuery.ctx.close();
 
+  const skyOnly = await page.evaluate(async () => {
+    const { createRenderer } = await import('./renderer.js');
+    const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 233;
+    const mesh = { vertices: new Float32Array(), leafInstances: new Float32Array(), stride: 16, leafStride: 14, reference: [1100, 800] };
+    const renderer = await createRenderer(canvas, mesh, true), gl = canvas.getContext('webgl2');
+    const images = [];
+    for (const enabled of [false, true]) {
+      renderer.render(3.4, { wind: 0, halo: enabled, bloom: enabled });
+      const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels); images.push(pixels);
+    }
+    let changedPixels = 0;
+    for (let i = 0; i < images[0].length; i += 4) {
+      if (images[0][i] !== images[1][i] || images[0][i + 1] !== images[1][i + 1] || images[0][i + 2] !== images[1][i + 2]) changedPixels++;
+    }
+    const glError = gl.getError(); renderer.dispose();
+    return { changedPixels, pixelCount: canvas.width * canvas.height, glError };
+  });
+  check('brighter sky alone cannot originate halo or bloom', skyOnly.changedPixels === 0 && skyOnly.glError === 0, skyOnly);
+
   const fixture = await page.evaluate(async () => {
     const { createRenderer } = await import('./renderer.js');
     const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 233; document.body.append(canvas);
@@ -488,11 +517,10 @@ try {
   report.details.rendererSourceSha256 = hash(await readFile(sourceBase));
   report.details.baselineCommit = baseline.gitHead;
   report.details.currentHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: fileURLToPath(baselineRoot), encoding: 'utf8' }).trim();
-  const currentGeometryHash = execFileSync('git', ['hash-object', '--path=experiments/audbhida-canopy-light/geometry.js', 'experiments/audbhida-canopy-light/geometry.js'], {
-    cwd: fileURLToPath(baselineRoot), encoding: 'utf8',
-  }).trim();
-  check('geometry.js remains byte-identical to approved d5b2b48 scaffold', currentGeometryHash === approvedGeometryHash,
-    { approvedRevision, approvedGeometryHash, currentGeometryHash });
+  const oldEvidence = execFileSync('git', ['diff', approvedRevision, '--',
+    'experiments/audbhida-canopy-light/review/light-v1', 'experiments/audbhida-canopy-light/review/optics-v1'],
+    { cwd: fileURLToPath(baselineRoot), encoding: 'utf8' });
+  check('accepted green canopy and optics evidence remain unchanged', oldEvidence.length === 0, { approvedRevision });
   let unchanged = 0; const changed = [];
   for (const [file, expected] of Object.entries(baseline.files)) {
     const bytes = await readFile(new URL(`../../${file}`, import.meta.url));
@@ -503,7 +531,8 @@ try {
   check('browser reports no page or console errors', browserErrors.length === 0, { errors: browserErrors });
   report.details.initial = initial;
   report.details.initial.frameHash = initialHash;
-  report.details.approvedPosterComparison = approvedPosterComparison;
+  report.details.geometryAgreement = geometryAgreement;
+  report.details.coverage = coverage;
   report.details.bothOnWoodCores = bothOnWood;
   report.details.canonicalFrameHash = canonicalHash;
   report.details.seedHashes = seedHashes;

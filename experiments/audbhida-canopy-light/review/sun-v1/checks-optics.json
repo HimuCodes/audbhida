@@ -1,0 +1,874 @@
+{
+  "runAt": "2026-10-20T14:41:26.504Z",
+  "phase": "all",
+  "result": "passed",
+  "passCount": 13,
+  "failureCount": 0,
+  "checks": {
+    "Sun, rays, and lens flare toggle independently and restore the baseline": {
+      "pass": true,
+      "deltaPixels": {
+        "sun": 524,
+        "rays": 442048,
+        "lensFlare": 1013
+      },
+      "independent": {
+        "sun": true,
+        "rays": true,
+        "lensFlare": true
+      },
+      "restoredPixelsChanged": 0
+    },
+    "desktop solar and motion additions stay within 4 MiB and 64 MiB total budgets": {
+      "pass": true,
+      "solarBytes": 3276004,
+      "poseBytes": 16384,
+      "motionMapBytes": 249622,
+      "addedBytes": 3542010,
+      "gpuBytes": 57440162,
+      "budgetBytes": 4194304,
+      "totalBudgetBytes": 67108864
+    },
+    "mobile solar and motion additions stay within 2 MiB at DPR 3 and 32 MiB total budgets": {
+      "pass": true,
+      "solarBytes": 1344004,
+      "poseBytes": 16384,
+      "motionMapBytes": 249622,
+      "addedBytes": 1610010,
+      "gpuBytes": 20596786,
+      "canvas": [
+        640,
+        465
+      ],
+      "deviceScaleFactor": 3,
+      "expectedCanvasWidth": 640,
+      "budgetBytes": 2097152,
+      "totalBudgetBytes": 33554432
+    },
+    "fixed visible solar source reports partially transmitted source coverage": {
+      "pass": true,
+      "rgba": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ],
+      "expected": "partially transmitted leaf/sky aperture at the authored source point"
+    },
+    "camera solar mask clears to full sky transmission and clear aperture": {
+      "pass": true,
+      "rgba": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stats": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 100,
+          "height": 73,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 29200,
+          "bytes": 175200,
+          "raySamples": 24
+        },
+        "bytes": 525604,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      }
+    },
+    "camera solar mask transmits leaf pigment in RGB while marking covered aperture": {
+      "pass": true,
+      "rgba": [
+        0.2901960784313726,
+        0.6,
+        0.09411764705882353,
+        0
+      ],
+      "expected": "0 < RGB < 1; alpha clear fraction 0",
+      "stats": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 100,
+          "height": 73,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 29200,
+          "bytes": 175200,
+          "raySamples": 24
+        },
+        "bytes": 525604,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      }
+    },
+    "camera solar mask makes ordinary and fine wood fully opaque": {
+      "pass": true,
+      "ordinaryWood": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "fineWood": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "solar mask fixtures compile and stay within their documented budgets": {
+      "pass": true,
+      "glErrors": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": [
+        525604,
+        525604,
+        525604,
+        525604,
+        525604
+      ],
+      "budgets": [
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        }
+      ]
+    },
+    "solar diagnostic fixture uses only local assets and has no browser errors": {
+      "pass": true,
+      "externalRequests": [],
+      "errors": [],
+      "status": 200
+    },
+    "ordinary wood covering only the solar disk blocks source effects while adjacent sky stays clear": {
+      "pass": true,
+      "blockedVisibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "adjacentClear": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "sourceCenterBase": [
+        130,
+        127,
+        98,
+        255
+      ],
+      "sourceCenterAll": [
+        130,
+        127,
+        98,
+        255
+      ],
+      "toggleDiffs": {
+        "sun": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "rays": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "lensFlare": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunCore": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunBloom": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunHalo": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "all": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        }
+      },
+      "glError": 0,
+      "stats": {
+        "vertices": 6,
+        "woodVertices": 6,
+        "leafVertexInvocationsPerPass": 0,
+        "meshBytes": 384,
+        "leaves": 0,
+        "leafStride": 14,
+        "motionMapBytes": 0,
+        "poseBytes": 4096,
+        "motionNodes": 0,
+        "sourceLeaves": 0,
+        "stems": 0,
+        "branchHash": null,
+        "sourceStems": 0,
+        "tierCounts": null,
+        "scaffoldNodes": 0,
+        "maxLeaves": null,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 0.25375,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 49236852,
+        "glError": 0
+      },
+      "pixelCount": 727000
+    },
+    "fine wood covering only the solar disk blocks source effects while adjacent sky stays clear": {
+      "pass": true,
+      "blockedVisibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "adjacentClear": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "sourceCenterBase": [
+        142,
+        143,
+        110,
+        255
+      ],
+      "sourceCenterAll": [
+        142,
+        143,
+        110,
+        255
+      ],
+      "toggleDiffs": {
+        "sun": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "rays": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "lensFlare": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunCore": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunBloom": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunHalo": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "all": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        }
+      },
+      "glError": 0,
+      "stats": {
+        "vertices": 6,
+        "woodVertices": 6,
+        "leafVertexInvocationsPerPass": 0,
+        "meshBytes": 384,
+        "leaves": 0,
+        "leafStride": 14,
+        "motionMapBytes": 0,
+        "poseBytes": 4096,
+        "motionNodes": 0,
+        "sourceLeaves": 0,
+        "stems": 0,
+        "branchHash": null,
+        "sourceStems": 0,
+        "tierCounts": null,
+        "scaffoldNodes": 0,
+        "maxLeaves": null,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 0.25375,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 49236852,
+        "glError": 0
+      },
+      "pixelCount": 727000
+    },
+    "clear-sky and full-wood finish-pass fixtures stay under the renderer solar budget": {
+      "pass": true,
+      "ordinarySolar": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 500,
+          "height": 364,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 1456000,
+          "resolveBytes": 728000
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 250,
+          "height": 182,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 182000,
+          "bytes": 1092000,
+          "raySamples": 24
+        },
+        "bytes": 3276004,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      },
+      "fineSolar": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 500,
+          "height": 364,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 1456000,
+          "resolveBytes": 728000
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 250,
+          "height": 182,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 182000,
+          "bytes": 1092000,
+          "raySamples": 24
+        },
+        "bytes": 3276004,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      },
+      "ordinaryGpuBytes": 49236852,
+      "fineGpuBytes": 49236852,
+      "budgetBytes": 4194304
+    },
+    "solar finish-pass fixtures use local assets and have no browser errors": {
+      "pass": true,
+      "externalRequests": [],
+      "errors": [],
+      "status": 200
+    }
+  },
+  "details": {
+    "solarMaskFixtures": {
+      "clear": {
+        "rgba": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "leaf": {
+        "rgba": [
+          0.2901960784313726,
+          0.6,
+          0.09411764705882353,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "wood": {
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "fineWood": {
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "canonicalFineConnector": {
+        "rgba": [
+          0.0392156862745098,
+          0.23137254901960785,
+          0.00392156862745098,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      }
+    }
+  }
+}

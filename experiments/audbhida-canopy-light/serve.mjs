@@ -7,6 +7,7 @@ const assets = {
   '/geometry.js': ['geometry.js', 'text/javascript; charset=utf-8'],
   '/renderer.js': ['renderer.js', 'text/javascript; charset=utf-8'],
   '/motion.js': ['motion.js', 'text/javascript; charset=utf-8'],
+  '/solar.js': ['solar.js', 'text/javascript; charset=utf-8'],
   '/poster.png': ['poster.png', 'image/png'],
 };
 const port = Number(process.env.PORT || 4404);

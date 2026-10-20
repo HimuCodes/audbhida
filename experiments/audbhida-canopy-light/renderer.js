@@ -1,5 +1,6 @@
 /* Shared attached motion and isolated optics on the authored canopy renderer. */
 import { createPoseState, updatePose } from './motion.js';
+import { createSolarShaders, createSolarTargetLayout, SOLAR_UV, SOLAR_RADIUS } from './solar.js';
 const P = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -223,11 +224,17 @@ void main(){vec4 c=texture(source,uv)*.227027;
 const SKY_FS=P+`${SKY_COLOR}
 in vec2 uv;uniform float inspectLight,inspectTransmission,inspectCoverage;uniform vec2 sunDirection;out vec4 color;void main(){if(inspectCoverage>.5){color=vec4(1.);return;}vec3 c=canopySkyColor(uv,sunDirection);if(inspectLight>.5)c=vec3(dot(c,vec3(.2126,.7152,.0722)));if(inspectTransmission>.5)c=vec3(0.);color=vec4(c,.5);}`;
 const FINISH_FS=P+`
-uniform sampler2D scene,bloomTexture,haloTexture;uniform float inspectView,bloomOn,haloOn,bloomStrength,haloStrength;in vec2 uv;out vec4 color;
+uniform sampler2D scene,bloomTexture,haloTexture,cameraMask,solarSource,solarRays,solarBloomTexture,solarHaloTexture,sourceVisibility;
+uniform float inspectView,bloomOn,haloOn,bloomStrength,haloStrength,solarOn,raysOn,lensFlareOn,solarBloomOn,solarHaloOn,solarExposure;
+uniform vec2 solarUV;uniform float imageAspect,sourceRadius,pixelWidth;
+in vec2 uv;out vec4 color;
 const vec3 L=vec3(.2126,.7152,.0722);
 vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
+${createSolarShaders(LEAF_THICKNESS).ghosts}
+${createSolarShaders(LEAF_THICKNESS).disk}
 void main(){
  vec4 sourcePixel=texture(scene,uv);vec3 source=sourcePixel.rgb;
+ vec3 diskEnergy=solarDisk(uv,solarUV,sourceRadius,imageAspect,pixelWidth);
  if(inspectView>.5){float y=dot(source,L);color=vec4(vec3(y),1.);return;}
  float y=max(dot(source,L),0.);
  vec3 cool=vec3(.50,.60,.69),warm=vec3(1.08,1.04,.82);
@@ -240,6 +247,18 @@ void main(){
  if(sourcePixel.a>0.){
   if(bloomOn>.5)linear+=texture(bloomTexture,uv).rgb*bloomStrength;
   if(haloOn>.5)linear+=texture(haloTexture,uv).rgb*vec3(1.08,1.04,.80)*haloStrength;
+  if(solarOn>.5)linear+=diskEnergy*texture(cameraMask,uv).rgb*solarExposure;
+  if(raysOn>.5){float aperture=dot(texture(cameraMask,uv).rgb,vec3(.2126,.7152,.0722));linear+=texture(solarRays,uv).rgb*aperture;}
+  if(solarBloomOn>.5)linear+=texture(solarBloomTexture,uv).rgb*solarExposure*.80;
+  if(solarHaloOn>.5){
+   vec3 exposed=texture(sourceVisibility,vec2(.5)).rgb;
+   float radius=length((uv-solarUV)*vec2(1.,imageAspect));
+   // Broad source glare is visibility-gated separately from leaf extraction.
+   // Its smooth envelope also avoids sparse blur lobes around a tiny disk.
+   vec3 glare=exposed*(.15*exp(-radius*28.)+.025*exp(-radius*9.));
+   linear+=(texture(solarHaloTexture,uv).rgb*.42+glare)*vec3(1.04,1.06,.96)*solarExposure;
+  }
+  if(lensFlareOn>.5){vec4 v=texture(sourceVisibility,vec2(.5));float amount=max(v.a,dot(v.rgb,L));linear+=solarLensGhosts(uv,solarUV,imageAspect,amount);}
  }
  float gray=dot(linear,L);
  linear=mix(vec3(gray),linear,.82);
@@ -309,15 +328,30 @@ export async function createRenderer(canvas, mesh, compact = false) {
     function multisampleTarget(width, height) {
       const frame = framebuffer(), color = gl.createRenderbuffer(), depth = gl.createRenderbuffer(); renderbuffers.push(color, depth);
       gl.bindRenderbuffer(gl.RENDERBUFFER, color); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, width, height);
-      gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, width, height);
+      const actualSamples = gl.getRenderbufferParameter(gl.RENDERBUFFER, gl.RENDERBUFFER_SAMPLES);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, actualSamples, gl.DEPTH_COMPONENT24, width, height);
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, color);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth); gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Canopy multisample framebuffer unavailable');
-      return { frame, color, depth, width, height };
+      return { frame, color, depth, width, height, samples: actualSamples };
+    }
+    function multisampleColorTarget(width, height, sampleCount) {
+      const frame = framebuffer(), color = gl.createRenderbuffer(); renderbuffers.push(color);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, color); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, sampleCount, gl.RGBA8, width, height);
+      const actualSamples = gl.getRenderbufferParameter(gl.RENDERBUFFER, gl.RENDERBUFFER_SAMPLES);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, color); gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Solar mask multisample framebuffer unavailable');
+      return { frame, color, width, height, samples: actualSamples };
     }
     const shadowProgram = makeProgram(SHADOW_VS, DEPTH_FS), canopyProgram = makeProgram(CANOPY_VS, CANOPY_FS);
     const leafShadowProgram = makeProgram(LEAF_VS, DEPTH_FS), leafCanopyProgram = makeProgram(LEAF_VS, CANOPY_FS);
     const opticalProgram = makeProgram(LEAF_VS, OPTICAL_FS), skyProgram = makeProgram(FULL_VS, SKY_FS);
+    const solarShaders = createSolarShaders(LEAF_THICKNESS);
+    const solarMaskWoodProgram = makeProgram(CANOPY_VS, solarShaders.maskWood);
+    const solarMaskLeafProgram = makeProgram(LEAF_VS, solarShaders.maskLeaves);
+    const solarVisibilityProgram = makeProgram(FULL_VS, solarShaders.visibility);
+    const solarSourceProgram = makeProgram(FULL_VS, solarShaders.source);
+    const solarRaysProgram = makeProgram(FULL_VS, solarShaders.rays);
     const finishProgram = makeProgram(FULL_VS, FINISH_FS), extractProgram = makeProgram(FULL_VS, EXTRACT_FS), blurProgram = makeProgram(FULL_VS, BLUR_FS);
     const woodVao = vao(), woodBuffer = gl.createBuffer(); buffers.push(woodBuffer);
     gl.bindBuffer(gl.ARRAY_BUFFER, woodBuffer); gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
@@ -364,6 +398,16 @@ export async function createRenderer(canvas, mesh, compact = false) {
     const scene = colorTarget(1, 1), msaa = multisampleTarget(1, 1);
     const extractTarget = colorTarget(1, 1), bloomHorizontal = colorTarget(1, 1), bloomVertical = colorTarget(1, 1);
     const haloHorizontal = colorTarget(1, 1), haloVertical = colorTarget(1, 1);
+    const initialSolarLayout = createSolarTargetLayout(1, 1);
+    const solarMaskMsaa = multisampleColorTarget(initialSolarLayout.mask.width, initialSolarLayout.mask.height, initialSolarLayout.mask.samples);
+    const solarMask = colorTarget(initialSolarLayout.mask.width, initialSolarLayout.mask.height);
+    const solarVisibility = colorTarget(1, 1);
+    const solarSource = colorTarget(initialSolarLayout.quarter.width, initialSolarLayout.quarter.height);
+    const solarRays = colorTarget(initialSolarLayout.quarter.width, initialSolarLayout.quarter.height);
+    const solarBloomHorizontal = colorTarget(initialSolarLayout.quarter.width, initialSolarLayout.quarter.height);
+    const solarBloomVertical = colorTarget(initialSolarLayout.quarter.width, initialSolarLayout.quarter.height);
+    const solarHaloHorizontal = colorTarget(initialSolarLayout.quarter.width, initialSolarLayout.quarter.height);
+    const solarHaloVertical = colorTarget(initialSolarLayout.quarter.width, initialSolarLayout.quarter.height);
     const resizeColor = (target, width, height) => {
       if (target.width === width && target.height === height) return;
       target.width = width; target.height = height; gl.bindTexture(gl.TEXTURE_2D, target.image);
@@ -374,14 +418,24 @@ export async function createRenderer(canvas, mesh, compact = false) {
     const resizeMsaa = (target, width, height) => {
       if (target.width === width && target.height === height) return;
       target.width = width; target.height = height; gl.bindRenderbuffer(gl.RENDERBUFFER, target.color);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, width, height);
-      gl.bindRenderbuffer(gl.RENDERBUFFER, target.depth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, width, height);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, target.samples, gl.RGBA8, width, height);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, target.depth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, target.samples, gl.DEPTH_COMPONENT24, width, height);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Resized multisample framebuffer unavailable');
+    };
+    const resizeSolarMsaa = (target, width, height) => {
+      if (target.width === width && target.height === height) return;
+      target.width = width; target.height = height; gl.bindRenderbuffer(gl.RENDERBUFFER, target.color);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, target.samples, gl.RGBA8, width, height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Resized solar mask framebuffer unavailable');
     };
     const bind = (unit, value) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, value); };
     let activeHalo = false, activeBloom = false;
     const targetBytes = target => target.width * target.height * 4;
+    let activeSun = false, activeRays = false, activeLensFlare = false;
+    const solarBytes = () => solarMaskMsaa.width * solarMaskMsaa.height * solarMaskMsaa.samples * 4 + targetBytes(solarMask) + targetBytes(solarVisibility) +
+      targetBytes(solarSource) + targetBytes(solarRays) + targetBytes(solarBloomHorizontal) + targetBytes(solarBloomVertical) + targetBytes(solarHaloHorizontal) + targetBytes(solarHaloVertical);
     const stats = {
       vertices: vertexCount + leafCount * 48, woodVertices: vertexCount, leafVertexInvocationsPerPass: leafCount * 48,
       meshBytes: mesh.vertices.byteLength + mesh.leafInstances.byteLength + motionMapBytes, leaves: leafCount, leafStride: 14,
@@ -390,17 +444,65 @@ export async function createRenderer(canvas, mesh, compact = false) {
       sourceStems: mesh.stats?.sourceStems ?? 0, tierCounts: mesh.stats?.tierCounts ?? null,
       scaffoldNodes: mesh.scaffold?.length ?? 0, maxLeaves: mesh.stats?.cap ?? null,
       reference: [...mesh.reference], imageWidth, cameraHalfHeight, canopyTop,
-      shadowSize, transportSize, maxTextureSize, samples,
+      shadowSize, transportSize, maxTextureSize, get samples() { return msaa.samples; },
       get halo() { return activeHalo; }, get bloom() { return activeBloom; },
       get haloBytes() { return targetBytes(haloHorizontal) + targetBytes(haloVertical); },
       get bloomBytes() { return targetBytes(bloomHorizontal) + targetBytes(bloomVertical); },
       get postBytes() { return targetBytes(extractTarget) + this.haloBytes + this.bloomBytes; },
       transportBytes: transportSize * transportSize * 8,
       get canvasWidth() { return canvas.width; }, get canvasHeight() { return canvas.height; },
-      get framebufferBytes() { return scene.width * scene.height * 4 + msaa.width * msaa.height * samples * 8 + shadowSize * shadowSize * 4 + transportSize * transportSize * 8 + this.postBytes; },
-      get gpuBytes() { return this.meshBytes + this.poseBytes + this.framebufferBytes; },
+      get framebufferBytes() { return scene.width * scene.height * 4 + msaa.width * msaa.height * msaa.samples * 8 + shadowSize * shadowSize * 4 + transportSize * transportSize * 8 + this.postBytes; },
+      get solar() {
+        const layout = createSolarTargetLayout(canvas.width || 1, canvas.height || 1);
+        return { sourceUV: [...SOLAR_UV], radius: SOLAR_RADIUS,
+          mask: { ...layout.mask, width: solarMask.width, height: solarMask.height, samples: solarMaskMsaa.samples,
+            msaaColorBytes: solarMaskMsaa.width * solarMaskMsaa.height * solarMaskMsaa.samples * 4, resolveBytes: targetBytes(solarMask) },
+          visibilityBytes: targetBytes(solarVisibility),
+          quarter: { ...layout.quarter, width: solarSource.width, height: solarSource.height,
+            bytesPerTarget: targetBytes(solarSource), bytes: targetBytes(solarSource) * 6 }, bytes: solarBytes(), withinBudget: solarBytes() <= layout.budgetBytes,
+          get active() { return activeSun; }, get rays() { return activeRays; }, get lensFlare() { return activeLensFlare; } };
+      },
+      get gpuBytes() { return this.meshBytes + this.poseBytes + this.framebufferBytes + solarBytes(); },
       get glError() { return gl.getError(); },
     };
+    const setMotion = (program, time, wind) => {
+      // Texture allocation may change the active unit's binding. Reassert the
+      // shared pose before every geometry pass, including a fresh first frame.
+      bind(3, poseTexture);
+      program.f('uTime', time); program.f('uWind', wind); program.f('motionOn', motion ? 1 : 0); program.i('motionPoses', 3);
+    };
+    const solarFrame = { time: 0, wind: 0, sun: [.35, .45], extent: [1.05 + Math.abs(.35) * canopyTop, cameraHalfHeight + .08 + Math.abs(.45) * canopyTop], thicknessScale: 1, width: 1, height: 1 };
+    function drawSolarMask(config) {
+      const halfWidth = Math.max(1, Math.ceil(config.width / 2)), halfHeight = Math.max(1, Math.ceil(config.height / 2));
+      resizeSolarMsaa(solarMaskMsaa, halfWidth, halfHeight); resizeColor(solarMask, halfWidth, halfHeight);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, solarMaskMsaa.frame); gl.viewport(0, 0, halfWidth, halfHeight);
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD);
+      gl.blendFuncSeparate(gl.ZERO, gl.SRC_COLOR, gl.ZERO, gl.SRC_ALPHA);
+      gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); bind(3, poseTexture);
+      solarMaskWoodProgram.use(); setMotion(solarMaskWoodProgram, config.time, config.wind);
+      solarMaskWoodProgram.f('canopyTop', canopyTop); solarMaskWoodProgram.f('cameraHalfHeight', cameraHalfHeight);
+      solarMaskWoodProgram.v('sunDirection', ...config.sun);
+      gl.bindVertexArray(woodVao); gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+      if (leafCount) {
+        solarMaskLeafProgram.use(); setMotion(solarMaskLeafProgram, config.time, config.wind);
+        solarMaskLeafProgram.f('shadowPass', 0); solarMaskLeafProgram.f('canopyTop', canopyTop);
+        solarMaskLeafProgram.f('imageWidth', imageWidth); solarMaskLeafProgram.f('cameraHalfHeight', cameraHalfHeight);
+        solarMaskLeafProgram.v('sunDirection', ...config.sun); solarMaskLeafProgram.f('thicknessScale', config.thicknessScale);
+        gl.bindVertexArray(leafVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 48, leafCount);
+      }
+      gl.disable(gl.BLEND); gl.depthMask(true);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, solarMaskMsaa.frame); gl.readBuffer(gl.COLOR_ATTACHMENT0);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, solarMask.frame);
+      gl.blitFramebuffer(0, 0, halfWidth, halfHeight, 0, 0, halfWidth, halfHeight, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    }
+    function drawSolarVisibility(uv, width, height, radius = SOLAR_RADIUS) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, solarVisibility.frame); gl.viewport(0, 0, 1, 1);
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
+      solarVisibilityProgram.use(); solarVisibilityProgram.i('cameraMask', 0);
+      solarVisibilityProgram.v('solarUV', uv[0], uv[1]); solarVisibilityProgram.f('sourceRadius', radius);
+      solarVisibilityProgram.f('imageAspect', height / Math.max(width, 1)); bind(0, solarMask.image);
+      gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
     function render(time = 0, options = {}) {
       const wind = options.wind == null ? 0 : Math.max(0, Math.min(1, options.wind));
       if (motion && wind > 0 && (poseTime !== time || poseWind !== wind)) {
@@ -414,20 +516,22 @@ export async function createRenderer(canvas, mesh, compact = false) {
       const inspectCoverage = options.view === 'coverage';
       const fxAllowed = !inspect && !inspectTransmission && !inspectCoverage;
       const bloom = fxAllowed && options.bloom === true, halo = fxAllowed && options.halo === true;
+      const sunOn = fxAllowed && options.sun === true;
+      const raysOn = fxAllowed && options.rays === true, lensFlareOn = fxAllowed && options.lensFlare === true;
+      const solarMaskOn = sunOn || raysOn || lensFlareOn;
+      const solarBloomOn = sunOn && bloom, solarHaloOn = sunOn && halo;
       const bloomStrength = options.bloomStrength == null ? .28 : Math.max(0, Math.min(1, options.bloomStrength));
       const haloStrength = options.haloStrength == null ? .32 : Math.max(0, Math.min(1, options.haloStrength));
-      activeBloom = bloom; activeHalo = halo;
+      activeBloom = bloom; activeHalo = halo; activeSun = sunOn; activeRays = raysOn; activeLensFlare = lensFlareOn;
       const thicknessScale = options.thicknessScale == null ? 1 : Math.max(0, options.thicknessScale);
       const lighting = options.lighting !== false;
       const sun = options.direction || [.35, .45], sunRadius = options.sunRadius == null ? .018 : Math.max(0, options.sunRadius);
       const extent = [1.05 + Math.abs(sun[0]) * canopyTop, cameraHalfHeight + .08 + Math.abs(sun[1]) * canopyTop];
       const width = Math.max(1, canvas.width), height = Math.max(1, canvas.height);
+      Object.assign(solarFrame, { time, wind, sun: [...sun], extent: [...extent], thicknessScale, width, height });
       resizeColor(scene, width, height); resizeMsaa(msaa, width, height);
-      const setMotion = program => {
-        program.f('uTime', time); program.f('uWind', wind); program.f('motionOn', motion ? 1 : 0); program.i('motionPoses', 3);
-      };
       const setWoodFrame = (program) => {
-        setMotion(program); program.f('canopyTop', canopyTop);
+        setMotion(program, time, wind); program.f('canopyTop', canopyTop);
         program.f('cameraHalfHeight', cameraHalfHeight); program.v('sunDirection', ...sun); program.v('shadowExtent', ...extent);
       };
       if (shadows) {
@@ -435,7 +539,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
         shadowProgram.use(); setWoodFrame(shadowProgram); gl.bindVertexArray(woodVao); gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
         if (leafCount) {
-          leafShadowProgram.use(); setMotion(leafShadowProgram); leafShadowProgram.f('shadowPass', 1);
+          leafShadowProgram.use(); setMotion(leafShadowProgram, time, wind); leafShadowProgram.f('shadowPass', 1);
           leafShadowProgram.f('canopyTop', canopyTop); leafShadowProgram.f('imageWidth', imageWidth); leafShadowProgram.f('cameraHalfHeight', cameraHalfHeight);
           leafShadowProgram.v('sunDirection', ...sun); leafShadowProgram.v('shadowExtent', ...extent);
           gl.bindVertexArray(leafVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 48, leafCount);
@@ -448,7 +552,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
       gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (leafCount) {
-        opticalProgram.use(); setMotion(opticalProgram); opticalProgram.f('shadowPass', 1);
+        opticalProgram.use(); setMotion(opticalProgram, time, wind); opticalProgram.f('shadowPass', 1);
         opticalProgram.f('canopyTop', canopyTop); opticalProgram.f('imageWidth', imageWidth); opticalProgram.f('cameraHalfHeight', cameraHalfHeight);
         opticalProgram.f('thicknessScale', thicknessScale); opticalProgram.v('sunDirection', ...sun); opticalProgram.v('shadowExtent', ...extent);
         gl.bindVertexArray(leafVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 48, leafCount);
@@ -469,7 +573,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
       canopyProgram.f('lightingOn', lighting ? 1 : 0); bind(0, shadow); bind(1, opaqueDepth); bind(2, opticalDepth);
       gl.bindVertexArray(woodVao); gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
       if (leafCount) {
-        leafCanopyProgram.use(); setMotion(leafCanopyProgram); leafCanopyProgram.f('shadowPass', 0);
+        leafCanopyProgram.use(); setMotion(leafCanopyProgram, time, wind); leafCanopyProgram.f('shadowPass', 0);
         leafCanopyProgram.f('canopyTop', canopyTop); leafCanopyProgram.f('imageWidth', imageWidth); leafCanopyProgram.f('cameraHalfHeight', cameraHalfHeight);
         leafCanopyProgram.f('sunRadius', sunRadius); leafCanopyProgram.f('shadowSize', shadowSize); leafCanopyProgram.f('shadows', shadows ? 1 : 0);
         leafCanopyProgram.f('inspectLight', inspect ? 1 : 0); leafCanopyProgram.v('sunDirection', ...sun); leafCanopyProgram.v('shadowExtent', ...extent);
@@ -482,6 +586,34 @@ export async function createRenderer(canvas, mesh, compact = false) {
       }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaa.frame); gl.readBuffer(gl.COLOR_ATTACHMENT0);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.frame); gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      if (solarMaskOn) {
+        const postWidth = Math.max(1, Math.ceil(width / 4)), postHeight = Math.max(1, Math.ceil(height / 4));
+        drawSolarMask(solarFrame); resizeColor(solarVisibility, 1, 1);
+        resizeColor(solarSource, postWidth, postHeight); resizeColor(solarRays, postWidth, postHeight);
+        resizeColor(solarBloomHorizontal, postWidth, postHeight); resizeColor(solarBloomVertical, postWidth, postHeight);
+        resizeColor(solarHaloHorizontal, postWidth, postHeight); resizeColor(solarHaloVertical, postWidth, postHeight);
+        drawSolarVisibility(SOLAR_UV, width, height);
+        gl.viewport(0, 0, postWidth, postHeight); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
+        if (sunOn) {
+          solarSourceProgram.use(); solarSourceProgram.i('cameraMask', 0); solarSourceProgram.v('solarUV', ...SOLAR_UV);
+          solarSourceProgram.f('sourceRadius', SOLAR_RADIUS); solarSourceProgram.f('imageAspect', height / width); bind(0, solarMask.image);
+          solarSourceProgram.f('pixelWidth', 1 / postWidth);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, solarSource.frame); gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        if (raysOn) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, solarRays.frame); solarRaysProgram.use();
+          solarRaysProgram.i('cameraMask', 0); solarRaysProgram.i('sourceVisibility', 1); solarRaysProgram.v('solarUV', ...SOLAR_UV);
+          solarRaysProgram.f('imageAspect', height / width); bind(0, solarMask.image); bind(1, solarVisibility.image);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        const solarBlur = (target, source, xRadius, yRadius) => {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame); gl.viewport(0, 0, postWidth, postHeight);
+          blurProgram.use(); blurProgram.i('source', 0); blurProgram.v('stepUV', xRadius / postWidth, yRadius / postHeight);
+          bind(0, source); gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        };
+        if (solarBloomOn) { solarBlur(solarBloomHorizontal, solarSource.image, 1, 0); solarBlur(solarBloomVertical, solarBloomHorizontal.image, 0, 1); }
+        if (solarHaloOn) { solarBlur(solarHaloHorizontal, solarSource.image, 4, 0); solarBlur(solarHaloVertical, solarHaloHorizontal.image, 0, 4); }
+      }
       if (bloom || halo) {
         const postWidth = Math.max(1, Math.ceil(width / 4)), postHeight = Math.max(1, Math.ceil(height / 4));
         resizeColor(extractTarget, postWidth, postHeight);
@@ -508,13 +640,53 @@ export async function createRenderer(canvas, mesh, compact = false) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
       finishProgram.use(); finishProgram.i('scene', 0); finishProgram.f('inspectView', inspect || inspectTransmission || inspectCoverage ? 1 : 0);
       finishProgram.i('bloomTexture', 1); finishProgram.i('haloTexture', 2);
+      finishProgram.i('cameraMask', 4); finishProgram.i('solarSource', 5); finishProgram.i('solarRays', 6);
+      finishProgram.i('solarBloomTexture', 7); finishProgram.i('solarHaloTexture', 8); finishProgram.i('sourceVisibility', 9);
       finishProgram.f('bloomOn', bloom ? 1 : 0); finishProgram.f('haloOn', halo ? 1 : 0);
       finishProgram.f('bloomStrength', bloomStrength); finishProgram.f('haloStrength', haloStrength);
+      finishProgram.f('solarOn', sunOn ? 1 : 0); finishProgram.f('raysOn', raysOn ? 1 : 0); finishProgram.f('lensFlareOn', lensFlareOn ? 1 : 0);
+      finishProgram.f('solarBloomOn', solarBloomOn ? 1 : 0); finishProgram.f('solarHaloOn', solarHaloOn ? 1 : 0); finishProgram.f('solarExposure', 1.65);
+      finishProgram.v('solarUV', ...SOLAR_UV); finishProgram.f('imageAspect', height / width); finishProgram.f('sourceRadius', SOLAR_RADIUS);
+      finishProgram.f('pixelWidth', 1 / width);
       bind(0, scene.image); bind(1, bloomVertical.image); bind(2, haloVertical.image);
+      bind(4, solarMask.image); bind(5, solarSource.image); bind(6, solarRays.image); bind(7, solarBloomVertical.image); bind(8, solarHaloVertical.image); bind(9, solarVisibility.image);
       gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null); gl.depthMask(true);
     }
+    function readSolarVisibility(uv = SOLAR_UV, radius = SOLAR_RADIUS) {
+      if (!Array.isArray(uv) || uv.length !== 2 || !uv.every(Number.isFinite) || uv.some(value => value < 0 || value > 1)) {
+        throw new TypeError('Solar visibility UV must be a two-number array in [0,1].');
+      }
+      if (!Number.isFinite(radius) || radius < 0) throw new RangeError('Solar visibility radius must be a finite nonnegative number.');
+      // Explicit diagnostics may inspect another aperture, without changing the
+      // fixed source consumed by the next visible frame or leaving an FBO bound.
+      const previous = {
+        read: gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), draw: gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING),
+        readBuffer: gl.getParameter(gl.READ_BUFFER), viewport: gl.getParameter(gl.VIEWPORT),
+        program: gl.getParameter(gl.CURRENT_PROGRAM), vao: gl.getParameter(gl.VERTEX_ARRAY_BINDING),
+        activeTexture: gl.getParameter(gl.ACTIVE_TEXTURE), depthMask: gl.getParameter(gl.DEPTH_WRITEMASK),
+        depth: gl.isEnabled(gl.DEPTH_TEST), blend: gl.isEnabled(gl.BLEND), clear: gl.getParameter(gl.COLOR_CLEAR_VALUE),
+        srcRGB: gl.getParameter(gl.BLEND_SRC_RGB), dstRGB: gl.getParameter(gl.BLEND_DST_RGB),
+        srcAlpha: gl.getParameter(gl.BLEND_SRC_ALPHA), dstAlpha: gl.getParameter(gl.BLEND_DST_ALPHA),
+      };
+      gl.activeTexture(gl.TEXTURE0); const texture0 = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      gl.activeTexture(gl.TEXTURE3); const texture3 = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      const pixel = new Uint8Array(4);
+      try {
+        drawSolarMask(solarFrame); drawSolarVisibility(uv, solarFrame.width, solarFrame.height, radius);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      } finally {
+        drawSolarVisibility(SOLAR_UV, solarFrame.width, solarFrame.height);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous.read); gl.readBuffer(previous.readBuffer);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, previous.draw); gl.viewport(...previous.viewport);
+        gl.useProgram(previous.program); gl.bindVertexArray(previous.vao); gl.depthMask(previous.depthMask);
+        gl[previous.depth ? 'enable' : 'disable'](gl.DEPTH_TEST); gl[previous.blend ? 'enable' : 'disable'](gl.BLEND);
+        gl.blendFuncSeparate(previous.srcRGB, previous.dstRGB, previous.srcAlpha, previous.dstAlpha); gl.clearColor(...previous.clear);
+        bind(0, texture0); bind(3, texture3); gl.activeTexture(previous.activeTexture);
+      }
+      return Array.from(pixel, value => value / 255);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
-    return { render, dispose, stats };
+    return { render, dispose, stats, readSolarVisibility };
   } catch (error) { dispose(); throw error; }
 }

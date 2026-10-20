@@ -1,0 +1,178 @@
+{
+  "origin": "http://127.0.0.1:4350",
+  "startedAt": "2026-10-20T20:52:35.102Z",
+  "checks": [
+    {
+      "name": "Sound-page Audbhida preview stays on the legacy SVG-backed renderer",
+      "passed": true,
+      "details": {
+        "ready": "true",
+        "workbench": "true",
+        "scene": "sky-bloom",
+        "hasSVG": true,
+        "hasPosterImage": false,
+        "fallbackHidden": true,
+        "seed": "73F2"
+      }
+    },
+    {
+      "name": "Sound workbench keeps its portal fallback hidden only after mounting",
+      "passed": true,
+      "details": {
+        "fallbackHidden": true
+      }
+    },
+    {
+      "name": "Sound portal entry preserves its exact canvas and legacy artwork",
+      "passed": true,
+      "details": {
+        "sameRoot": true,
+        "sameCanvas": true,
+        "workbench": "true",
+        "svg": true,
+        "image": false,
+        "url": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2"
+      }
+    },
+    {
+      "name": "Sound portal entry carries the workbench view in its shared URL",
+      "passed": true,
+      "details": {
+        "url": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2"
+      }
+    },
+    {
+      "name": "copy URL retains the legacy workbench view",
+      "passed": true,
+      "details": {
+        "copied": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2",
+        "current": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2"
+      }
+    },
+    {
+      "name": "Sound workbench print still downloads a semantic SVG",
+      "passed": true,
+      "details": {
+        "filename": "signal-73F2.svg",
+        "prefix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 500\" role=\"img\" aria-label=\"Audbhida, seed 73F2\"><rect width=\"1000\" height=\"500\" fill=\"#75c6e3\"/><elli",
+        "bytes": 14113
+      }
+    },
+    {
+      "name": "direct view=workbench selects the legacy scene and SVG export API",
+      "passed": true,
+      "details": {
+        "seed": "9A31",
+        "workbench": "true",
+        "svg": false,
+        "image": true,
+        "exportSVG": "function",
+        "exportPrint": "undefined",
+        "scene": "botanical-blueprint"
+      }
+    },
+    {
+      "name": "ordinary direct entry continues to select the seasonal artwork",
+      "passed": true,
+      "details": {
+        "scene": "seasonal-canopy",
+        "image": true,
+        "svg": false,
+        "exportSVG": "undefined",
+        "exportPrint": "function"
+      }
+    },
+    {
+      "name": "/ portal mounts the seasonal artwork",
+      "passed": true,
+      "details": {
+        "seed": "BA9C",
+        "workbench": "",
+        "scene": "seasonal-canopy",
+        "image": true,
+        "svg": false,
+        "ready": "true"
+      }
+    },
+    {
+      "name": "/lab/ portal mounts the seasonal artwork",
+      "passed": true,
+      "details": {
+        "seed": "CDCA",
+        "workbench": "",
+        "scene": "seasonal-canopy",
+        "image": true,
+        "svg": false,
+        "ready": "true"
+      }
+    },
+    {
+      "name": "direct no-Canvas2D entry retains the visible poster and readable Audbhida information",
+      "passed": true,
+      "details": {
+        "visible": true,
+        "readableTitle": "Audbhida",
+        "readableInfo": "info",
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "direct no-Canvas2D entry has no uncaught page errors",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "home no-Canvas2D portal keeps its static route fallback link",
+      "passed": true,
+      "details": {
+        "href": "/signal/?seed=590C"
+      }
+    },
+    {
+      "name": "home fallback entry reaches the static signal route when Canvas2D is unavailable",
+      "passed": true,
+      "details": {
+        "url": "http://127.0.0.1:4350/signal/?seed=0633",
+        "visible": true,
+        "title": "Audbhida",
+        "seed": "0633"
+      }
+    },
+    {
+      "name": "Canvas2D fallback handling has no uncaught page errors",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "page": "sound-workbench",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:4350/favicon.ico"
+    },
+    {
+      "page": "sound-workbench",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:4350/favicon.ico"
+    },
+    {
+      "page": "no-canvas-direct",
+      "text": "Error: Canvas2D unavailable\n    at Object.reset (http://127.0.0.1:4350/src/lib/seasonal/artwork.ts?t=1792528419257:20:28)\n    at mountInstrument (http://127.0.0.1:4350/src/lib/signal/runtime.ts?t=1792529291692:38:20)\n    at open (http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632:166:42)",
+      "url": "http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632"
+    },
+    {
+      "page": "no-canvas-home",
+      "text": "Error: Canvas2D unavailable\n    at Object.reset (http://127.0.0.1:4350/src/lib/seasonal/artwork.ts?t=1792528419257:20:28)\n    at mountInstrument (http://127.0.0.1:4350/src/lib/signal/runtime.ts?t=1792529291692:38:20)\n    at open (http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632:166:42)",
+      "url": "http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632"
+    }
+  ],
+  "exports": {
+    "sound": {
+      "filename": "signal-73F2.svg",
+      "prefix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 500\" role=\"img\" aria-label=\"Audbhida, seed 73F2\"><rect width=\"1000\" height=\"500\" fill=\"#75c6e3\"/><elli",
+      "bytes": 14113
+    }
+  },
+  "finishedAt": "2026-10-20T20:52:45.792Z"
+}

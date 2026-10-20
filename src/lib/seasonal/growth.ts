@@ -21,6 +21,7 @@ export interface SeasonalShoot {
   born: number;
   length: number;
   angle: number;
+  curvature: number;
   width: number;
   detailCount: number;
   budBorn?: number;
@@ -134,31 +135,30 @@ function incrementRecurrence(growth: SeasonalGrowth, key: string): number {
   return next;
 }
 
-function chooseSite(growth: SeasonalGrowth, r: () => number, weighted = true): AttachmentSite | undefined {
-  if (!growth.sites.length) return undefined;
+function chooseSite(growth: SeasonalGrowth, r: () => number, availableSites: readonly AttachmentSite[] = growth.sites): AttachmentSite | undefined {
+  if (!availableSites.length) return undefined;
   const supports = new Map(growth.support.map(item => [item.siteId, item.reinforcement]));
-  const weights = growth.sites.map(site => weighted
-    ? 1 + (supports.get(site.id) ?? 0) * 2 + Math.min(1, site.width / 12) * 0.15
-    : 1);
+  const weights = availableSites.map(site => 1 + (supports.get(site.id) ?? 0) * 2 + Math.min(1, site.width / 12) * 0.15);
   let needle = r() * weights.reduce((sum, value) => sum + value, 0);
-  for (let index = 0; index < growth.sites.length; index++) {
+  for (let index = 0; index < availableSites.length; index++) {
     needle -= weights[index];
-    if (needle < 0) return growth.sites[index];
+    if (needle < 0) return availableSites[index];
   }
-  return growth.sites.at(-1);
+  return availableSites.at(-1);
 }
 
-function choosePulseSite(growth: SeasonalGrowth, event: SignalEvent, r: () => number): AttachmentSite | undefined {
-  if (event.plant && event.anchor && growth.sites.length) {
+function choosePulseSite(growth: SeasonalGrowth, event: SignalEvent, r: () => number, used: Set<string>): AttachmentSite | undefined {
+  const available = growth.sites.filter(site => !used.has(site.id));
+  if (event.plant && event.anchor && available.length) {
     // Signal pointer anchors are in a 1000x500 world; map them into scaffold units.
     const x = event.anchor.x / 1000 * 900, y = event.anchor.y / 500 * 1200;
-    return growth.sites.reduce((nearest, site) => {
+    return available.reduce((nearest, site) => {
       const distance = Math.hypot(site.x - x, site.y - y);
       const nearestDistance = Math.hypot(nearest.x - x, nearest.y - y);
       return distance < nearestDistance || distance === nearestDistance && site.id < nearest.id ? site : nearest;
     });
   }
-  return chooseSite(growth, r);
+  return chooseSite(growth, r, available);
 }
 
 function reinforce(growth: SeasonalGrowth, event: SignalEvent, at: number, state: SignalState, recurrence: number) {
@@ -174,28 +174,36 @@ function reinforce(growth: SeasonalGrowth, event: SignalEvent, at: number, state
 
 function growPulse(growth: SeasonalGrowth, event: SignalEvent, at: number, state: SignalState, recurrence: number) {
   if (!growth.sites.length || growth.shoots.length >= growth.cap || recurrence < 3 || recurrence % 3 !== 0) return;
-  const r = addressed(growth, event, at, 'pulse-shoot');
-  const site = choosePulseSite(growth, event, r);
-  if (!site) return;
-  const support = growth.support.find(item => item.siteId === site.id)!;
-  const recentAtSite = growth.shoots.filter(shoot => shoot.siteId === site.id).at(-1)?.born ?? -Infinity;
-  if (at - recentAtSite < 4.5) return;
+  const growthLevel = Math.round(clamp(state.growth, 0, 4));
+  const shootBudget = [1, 1, 2, 2, 3][growthLevel];
+  const entropy = clamp(state.entropy, 0, 1), used = new Set<string>();
+  for (let index = 0; index < shootBudget && growth.shoots.length < growth.cap; index++) {
+    const r = addressed(growth, event, at, `pulse-shoot:${index}`);
+    const site = choosePulseSite(growth, event, r, used);
+    if (!site) break;
+    used.add(site.id);
+    const recentAtSite = growth.shoots.filter(shoot => shoot.siteId === site.id).at(-1)?.born ?? -Infinity;
+    if (at - recentAtSite < 4.5) continue;
 
-  const interval = event.interval ?? 0;
-  const mutation = clamp(state.mutation, 0, 4) / 4;
-  const angle = site.angle + (interval === 0 ? (r() < 0.5 ? -1 : 1) : -Math.sign(interval)) * (0.3 + Math.min(12, Math.abs(interval)) * 0.035) + (r() - 0.5) * mutation * 0.5;
-  const length = clamp(10 + event.velocity * 9 + Math.min(1.5, event.duration) * 3 + support.reinforcement * 3, 10, 29);
-  const id = `shoot:${event.id}:${Math.round(at * 1000)}:${site.id}`;
-  growth.shoots.push({
-    id,
-    siteId: site.id,
-    born: at,
-    length,
-    angle,
-    width: clamp(site.width * (0.09 + event.velocity * 0.035), MIN_SHOOT_WIDTH, MAX_SHOOT_WIDTH),
-    detailCount: 0,
-  });
-  growth.maturity = Math.min(1, growth.maturity + 0.085 + event.velocity * 0.035);
+    const support = growth.support.find(item => item.siteId === site.id)!;
+    const interval = event.interval ?? 0;
+    const baseTurn = interval === 0 ? (index % 2 ? 1 : -1) * 0.3 : -Math.sign(interval) * (0.3 + Math.min(12, Math.abs(interval)) * 0.035);
+    const angle = site.angle + baseTurn + (r() - 0.5) * entropy * 0.5;
+    const baseLength = 10 + event.velocity * 9 + Math.min(1.5, event.duration) * 3 + support.reinforcement * 3;
+    const length = clamp(baseLength + (r() - 0.5) * entropy * 4, 10, 29);
+    const id = `shoot:${event.id}:${Math.round(at * 1000)}:${index}:${site.id}`;
+    growth.shoots.push({
+      id,
+      siteId: site.id,
+      born: at,
+      length,
+      angle,
+      curvature: entropy === 0 ? 0 : (r() - 0.5) * entropy * 0.32,
+      width: clamp(site.width * (0.09 + event.velocity * 0.035), MIN_SHOOT_WIDTH, MAX_SHOOT_WIDTH),
+      detailCount: 0,
+    });
+    growth.maturity = Math.min(1, growth.maturity + 0.085 + event.velocity * 0.035);
+  }
 }
 
 function addGrainDetail(growth: SeasonalGrowth, event: SignalEvent, at: number) {
@@ -273,7 +281,10 @@ export function windAt(growth: SeasonalGrowth, at: number): number {
     if (elapsed < 0 || elapsed >= envelope.lifetime) continue;
     limit = Math.max(limit, envelope.amplitude);
     const decay = Math.exp(-3 * elapsed / envelope.lifetime);
-    value += Math.sin(envelope.phase + elapsed * Math.PI * 2 / Math.min(5, envelope.lifetime)) * envelope.amplitude * decay;
+    const attack = clamp(elapsed / 0.35, 0, 1);
+    const tail = clamp((envelope.lifetime - elapsed) / 0.35, 0, 1);
+    const fade = tail * tail * (3 - 2 * tail);
+    value += Math.sin(envelope.phase + elapsed * Math.PI * 2 / Math.min(5, envelope.lifetime)) * envelope.amplitude * decay * attack * fade;
   }
   return clamp(value, -limit, limit);
 }

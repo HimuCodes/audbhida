@@ -74,6 +74,39 @@ test('planted Pulse events attach to the nearest authored site and expose render
   assert.deepEqual(snapshot.stats,{events:3,shoots:1,blooms:0,shootCap:96,flowerCap:3,maturity:growth.maturity});
 });
 
+test('growth rate budgets only future qualifying shoots; entropy changes only new geometry',()=>{
+  const budgets=[1,1,2,2,3];
+  for(let level=0;level<=4;level++){
+    const state={...initialState('A19C'),growth:level,entropy:0},growth=createGrowth('A19C',sites);
+    for(let index=0;index<3;index++)feedGrowth(growth,event(`budget-${level}-${index}`,'pulse',60),index*5,state);
+    assert.equal(growth.shoots.length,budgets[level]);
+  }
+
+  const fixedState={...initialState('A19C'),growth:0,entropy:0},fixed=createGrowth('A19C',sites);
+  const mutableState={...fixedState},mutable=createGrowth('A19C',sites);
+  for(let index=0;index<3;index++){
+    const item=event(`same-first-${index}`,'pulse',60);
+    feedGrowth(fixed,item,index*5,fixedState);feedGrowth(mutable,item,index*5,mutableState);
+  }
+  const retained=snapshotGrowth(mutable).shoots[0];
+  mutableState.growth=4;mutableState.entropy=1;
+  const scoreBefore=generatePhrase(mutableState);
+  for(let index=0;index<3;index++)feedGrowth(mutable,event(`same-next-${index}`,'pulse',60),20+index*5,mutableState);
+  assert.deepEqual(snapshotGrowth(mutable).shoots[0],retained);
+  assert.ok(snapshotGrowth(mutable).shoots.length>1);
+  assert.deepEqual(generatePhrase(mutableState),scoreBefore);
+
+  const low=createGrowth('A19C',sites),high=createGrowth('A19C',sites),lowState={...initialState('A19C'),entropy:0},highState={...initialState('A19C'),entropy:1};
+  for(let index=0;index<3;index++){
+    const item=event(`entropy-${index}`,'pulse',64,{interval:2});
+    feedGrowth(low,item,index*5,lowState);feedGrowth(high,item,index*5,highState);
+  }
+  const still=low.shoots[0],organic=high.shoots[0];
+  assert.equal(still.curvature,0);
+  assert.ok(Math.abs(organic.curvature)>0);
+  assert.ok(still.angle!==organic.angle||still.length!==organic.length||still.curvature!==organic.curvature);
+});
+
 test('grain only adds bounded detail to existing shoots and join replays do nothing',()=>{
   const state=initialState('A19C'),growth=createGrowth('A19C',sites);
   feedGrowth(growth,event('grain-before','grain',72,{sampleRole:'accent'}),1,state);
@@ -149,6 +182,10 @@ test('gentle and gust Air envelopes stay within bounds, decay, and do not change
   const before=snapshotGrowth(growth);
   feedGrowth(growth,event('air-soft','air',72,{velocity:.12,duration:2}),10,state);
   const soft=Array.from({length:40},(_,index)=>windAt(growth,10+index*.5));
+  assert.equal(windAt(growth,10),0);
+  assert.ok(Math.abs(windAt(growth,10.1))<.1);
+  assert.ok(Math.abs(windAt(growth,10.35))<.35);
+  assert.ok(Math.abs(windAt(growth,17.8))<.05);
   assert.ok(soft.every(value=>Math.abs(value)<=.3500001));
   assert.ok(soft.some(value=>Math.abs(value)>.02));
   assert.equal(windAt(growth,100),0);

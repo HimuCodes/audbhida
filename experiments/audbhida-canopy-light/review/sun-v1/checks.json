@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-10-20T13:43:58.751Z",
+  "runAt": "2026-10-20T14:32:23.662Z",
   "origin": "http://127.0.0.1:4404",
   "browser": "Microsoft Edge / Playwright",
   "checks": {
@@ -239,6 +239,9 @@
         "transmission": true,
         "lighting": true,
         "view": "finished",
+        "sun": false,
+        "rays": false,
+        "lensFlare": false,
         "halo": false,
         "bloom": false
       },
@@ -258,6 +261,11 @@
         "compact": false,
         "width": 1000,
         "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
         "static": true,
         "halo": false,
         "bloom": false,
@@ -267,6 +275,9 @@
           "transmission": true,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": false
         }
@@ -313,7 +324,45 @@
         "canvasWidth": 1000,
         "canvasHeight": 727,
         "framebufferBytes": 45046388,
-        "gpuBytes": 53254178,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 1,
+            "height": 1,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 8,
+            "resolveBytes": 4
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 1,
+            "height": 1,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 4,
+            "bytes": 24,
+            "raySamples": 24
+          },
+          "bytes": 40,
+          "withinBudget": true,
+          "active": false,
+          "rays": false,
+          "lensFlare": false
+        },
+        "gpuBytes": 53254218,
         "glError": 0,
         "geometry": {
           "tierCounts": {
@@ -701,7 +750,7 @@
           "haloBytes": 364000,
           "bloomBytes": 8,
           "postBytes": 546008,
-          "gpuBytes": 53800166
+          "gpuBytes": 53800206
         },
         "bloomOnly": {
           "halo": false,
@@ -709,7 +758,7 @@
           "haloBytes": 364000,
           "bloomBytes": 364000,
           "postBytes": 910000,
-          "gpuBytes": 54164158
+          "gpuBytes": 54164198
         },
         "both": {
           "halo": true,
@@ -717,7 +766,7 @@
           "haloBytes": 364000,
           "bloomBytes": 364000,
           "postBytes": 910000,
-          "gpuBytes": 54164158
+          "gpuBytes": 54164198
         },
         "off": {
           "halo": false,
@@ -725,7 +774,7 @@
           "haloBytes": 364000,
           "bloomBytes": 364000,
           "postBytes": 910000,
-          "gpuBytes": 54164158
+          "gpuBytes": 54164198
         }
       },
       "memoryChecks": true,
@@ -819,7 +868,7 @@
       "height": 727,
       "meshBytes": 8191406,
       "framebufferBytes": 45046388,
-      "gpuBytes": 53254178,
+      "gpuBytes": 53254218,
       "limitBytes": 67108864
     },
     "hidden-tab renders are deferred and resume on visibility": {
@@ -841,7 +890,7 @@
       "scrollWidth": 640,
       "canvasWidth": 640,
       "canvasHeight": 465,
-      "gpuBytes": 19252782,
+      "gpuBytes": 19252822,
       "meshBytes": 8191406,
       "framebufferBytes": 11044992,
       "halo": true,
@@ -865,10 +914,10 @@
       "pass": true,
       "reachedOffscreen": true,
       "hidden": false,
-      "before": 4,
-      "whileHidden": 4,
+      "before": 3,
+      "whileHidden": 3,
       "returnedOnscreen": true,
-      "after": 5,
+      "after": 4,
       "visible": true
     },
     "reduced motion preserves the same static canonical still": {
@@ -891,6 +940,9 @@
           "transmission": true,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": false,
           "direction": [
@@ -907,6 +959,9 @@
           "transmission": false,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": false,
           "direction": [
@@ -953,6 +1008,9 @@
           "transmission": true,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": true
         },
@@ -961,7 +1019,16 @@
         "params": {
           "seed": "73F2",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "bloomKeyboard": {
@@ -971,6 +1038,9 @@
           "transmission": true,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": false
         },
@@ -979,7 +1049,16 @@
         "params": {
           "seed": "73F2",
           "halo": "0",
-          "bloom": "0"
+          "bloom": "0",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "independentToggles": true
@@ -994,7 +1073,16 @@
         "params": {
           "seed": "A104",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "afterRefresh": {
@@ -1006,7 +1094,16 @@
         "params": {
           "seed": "A104",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "afterContextRestore": {
@@ -1018,7 +1115,16 @@
         "params": {
           "seed": "A104",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "persistence": true
@@ -1136,6 +1242,11 @@
           "compact": false,
           "width": 1000,
           "height": 727,
+          "time": 3.4,
+          "paused": true,
+          "playing": false,
+          "effectiveWind": 0,
+          "reduced": false,
           "static": true,
           "halo": false,
           "bloom": false,
@@ -1145,6 +1256,9 @@
             "transmission": true,
             "lighting": true,
             "view": "finished",
+            "sun": false,
+            "rays": false,
+            "lensFlare": false,
             "halo": false,
             "bloom": false
           }
@@ -1215,6 +1329,9 @@
           "transmission": true,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": true
         },
@@ -1223,7 +1340,16 @@
         "params": {
           "seed": "73F2",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "bloomKeyboard": {
@@ -1233,6 +1359,9 @@
           "transmission": true,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": false
         },
@@ -1241,7 +1370,16 @@
         "params": {
           "seed": "73F2",
           "halo": "0",
-          "bloom": "0"
+          "bloom": "0",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "afterSeed": {
@@ -1251,7 +1389,16 @@
         "params": {
           "seed": "A104",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "afterRefresh": {
@@ -1263,7 +1410,16 @@
         "params": {
           "seed": "A104",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       },
       "afterContextRestore": {
@@ -1275,13 +1431,22 @@
         "params": {
           "seed": "A104",
           "halo": "0",
-          "bloom": "1"
+          "bloom": "1",
+          "shadows": "1",
+          "transmission": "1",
+          "sun": "0",
+          "rays": "0",
+          "lensFlare": "0",
+          "wind": "0.00",
+          "paused": "1",
+          "time": "3.4",
+          "poseWind": "0"
         }
       }
     },
-    "rendererSourceSha256": "8d855eaeb6444bdfaf8ee82065de3fa4834f47462e58e95d8259571634ac1de4",
+    "rendererSourceSha256": "80035a703109e38e92ad5df3b5fdaf5bd50b32f1b3d3791dfbe777fb37eff77f",
     "baselineCommit": "e4b60b9a781a54c18b0c8fce12c22a3ace76c1dc",
-    "currentHead": "9ed206761a963998d68d38104bcb61f9ebd0a640",
+    "currentHead": "465608e5cfa228ee6552c5ddb5c4bfbeb572dd18",
     "initial": {
       "state": {
         "seed": "73F2",
@@ -1293,6 +1458,11 @@
         "compact": false,
         "width": 1000,
         "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
         "static": true,
         "halo": false,
         "bloom": false,
@@ -1302,6 +1472,9 @@
           "transmission": true,
           "lighting": true,
           "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
           "halo": false,
           "bloom": false
         }
@@ -1348,7 +1521,45 @@
         "canvasWidth": 1000,
         "canvasHeight": 727,
         "framebufferBytes": 45046388,
-        "gpuBytes": 53254178,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 1,
+            "height": 1,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 8,
+            "resolveBytes": 4
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 1,
+            "height": 1,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 4,
+            "bytes": 24,
+            "raySamples": 24
+          },
+          "bytes": 40,
+          "withinBudget": true,
+          "active": false,
+          "rays": false,
+          "lensFlare": false
+        },
+        "gpuBytes": 53254218,
         "glError": 0,
         "geometry": {
           "tierCounts": {
@@ -1933,7 +2144,7 @@
         "haloBytes": 364000,
         "bloomBytes": 8,
         "postBytes": 546008,
-        "gpuBytes": 53800166
+        "gpuBytes": 53800206
       },
       "bloomOnly": {
         "halo": false,
@@ -1941,7 +2152,7 @@
         "haloBytes": 364000,
         "bloomBytes": 364000,
         "postBytes": 910000,
-        "gpuBytes": 54164158
+        "gpuBytes": 54164198
       },
       "both": {
         "halo": true,
@@ -1949,7 +2160,7 @@
         "haloBytes": 364000,
         "bloomBytes": 364000,
         "postBytes": 910000,
-        "gpuBytes": 54164158
+        "gpuBytes": 54164198
       },
       "off": {
         "halo": false,
@@ -1957,7 +2168,7 @@
         "haloBytes": 364000,
         "bloomBytes": 364000,
         "postBytes": 910000,
-        "gpuBytes": 54164158
+        "gpuBytes": 54164198
       }
     },
     "compactOpticsResources": {
@@ -1966,7 +2177,7 @@
       "haloBytes": 149760,
       "bloomBytes": 149760,
       "postBytes": 374400,
-      "gpuBytes": 19252782,
+      "gpuBytes": 19252822,
       "gpuLimitBytes": 33554432
     },
     "diagnosticOptics": {

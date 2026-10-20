@@ -1,0 +1,2077 @@
+{
+  "runAt": "2026-10-20T14:44:37.691Z",
+  "phase": "all",
+  "approvedRevision": "9ed2067",
+  "seeds": [
+    "73F2",
+    "A104",
+    "C8E3",
+    "19BD",
+    "E621",
+    "4F09"
+  ],
+  "checks": {
+    "six approved seeds preserve the original wood and leaf geometry bytes": {
+      "pass": true,
+      "seeds": [
+        {
+          "seed": "73F2",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7618944,
+          "currentVertexBytes": 7618944,
+          "baselineLeafBytes": 322840,
+          "currentLeafBytes": 322840,
+          "baselineVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+          "currentVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+          "baselineLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410",
+          "currentLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410"
+        },
+        {
+          "seed": "A104",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7792512,
+          "currentVertexBytes": 7792512,
+          "baselineLeafBytes": 334488,
+          "currentLeafBytes": 334488,
+          "baselineVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+          "currentVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+          "baselineLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c",
+          "currentLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c"
+        },
+        {
+          "seed": "C8E3",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7774080,
+          "currentVertexBytes": 7774080,
+          "baselineLeafBytes": 329896,
+          "currentLeafBytes": 329896,
+          "baselineVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+          "currentVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+          "baselineLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa",
+          "currentLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa"
+        },
+        {
+          "seed": "19BD",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7853568,
+          "currentVertexBytes": 7853568,
+          "baselineLeafBytes": 336784,
+          "currentLeafBytes": 336784,
+          "baselineVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+          "currentVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+          "baselineLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5",
+          "currentLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5"
+        },
+        {
+          "seed": "E621",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7820160,
+          "currentVertexBytes": 7820160,
+          "baselineLeafBytes": 335104,
+          "currentLeafBytes": 335104,
+          "baselineVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+          "currentVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+          "baselineLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082",
+          "currentLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082"
+        },
+        {
+          "seed": "4F09",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7633536,
+          "currentVertexBytes": 7633536,
+          "baselineLeafBytes": 327264,
+          "currentLeafBytes": 327264,
+          "baselineVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+          "currentVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+          "baselineLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd",
+          "currentLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd"
+        }
+      ]
+    },
+    "motion metadata and per-vertex/per-leaf node maps are valid": {
+      "pass": true,
+      "nodes": 959,
+      "woodVertices": 119046,
+      "leaves": 5765,
+      "attachedWoodVertices": 65322,
+      "attachedLeaves": 5765
+    },
+    "pose generation replays exactly at fixed times and wind amounts": {
+      "pass": true,
+      "times": [
+        3.4,
+        5.6,
+        8.1
+      ],
+      "winds": [
+        0,
+        0.35,
+        0.75
+      ],
+      "hashes": {
+        "0": {
+          "3.4": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+          "5.6": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+          "8.1": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524"
+        },
+        "0.35": {
+          "3.4": "7a2b48c451e42b0684b0884c4b75ffe0729238a193351f01ce25094ec10ab195",
+          "5.6": "e2c4720857a1ee78d39a557c94a03bbb52de08ea65a5ed991de3f40873c354bd",
+          "8.1": "2410889f6f9dcc617372adffa5d29bd7d0f03b866127dac099c8653e929e1e13"
+        },
+        "0.75": {
+          "3.4": "3ff58752d1c66545f1a9bd80c18a8be36fdffc726136c68267ad905521d7e967",
+          "5.6": "018d7311df89f6a9a7b6368f3859b86613bbe1292622b3911b6e31941cb82661",
+          "8.1": "6c9e5f5a7b6989f575df1260b1e3a1867ab049a56958116686b1e584f2b22f64"
+        }
+      }
+    },
+    "zero wind keeps every transform fixed and nonzero wind moves the pose": {
+      "pass": true,
+      "rootIdentity": true,
+      "zeroIsIdentity": true,
+      "poseChangedAtWind": true,
+      "allFinite": true,
+      "maxUnitError": 1.1388913656595889e-7,
+      "hashes": {
+        "zero": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+        "low": "e2c4720857a1ee78d39a557c94a03bbb52de08ea65a5ed991de3f40873c354bd",
+        "high": "018d7311df89f6a9a7b6368f3859b86613bbe1292622b3911b6e31941cb82661"
+      }
+    },
+    "every child pivot remains attached to its independently transformed parent point": {
+      "pass": true,
+      "maxPivotError": 4.168082856666279e-8,
+      "nodesChecked": 958,
+      "time": 5.6,
+      "wind": 0.75
+    },
+    "sampled leaf roots follow their supporting twig pose around an independent parent pivot": {
+      "pass": true,
+      "maxLeafAnchorError": 4.250835327960851e-8,
+      "sampledLeaves": 2883,
+      "totalLeaves": 5765,
+      "sampleStep": 2,
+      "time": 5.6,
+      "wind": 0.75
+    },
+    "wind input clamps to the supported zero-to-one range": {
+      "pass": true,
+      "belowZeroMatchesZero": true,
+      "aboveOneMatchesOne": true
+    },
+    "actual Edge WebGL zero-wind render matches the approved poster pixels": {
+      "pass": true,
+      "changedPixels": 0,
+      "pixelCount": 727000,
+      "maxChannelDelta": 0,
+      "renderer": "WebGL2"
+    },
+    "actual Edge WebGL zero-wind render replays pixel-identically": {
+      "pass": true,
+      "changedPixels": 0,
+      "pixelCount": 727000,
+      "maxChannelDelta": 0
+    },
+    "actual Edge WebGL wind changes the finished canopy at fixed presentation time": {
+      "pass": true,
+      "windLow": {
+        "changedPixels": 181394,
+        "pixelCount": 727000,
+        "maxChannelDelta": 155
+      },
+      "windHigh": {
+        "changedPixels": 189349,
+        "pixelCount": 727000,
+        "maxChannelDelta": 157
+      },
+      "hashes": {
+        "baseline": "2df2084640603d20b8b35c59ab132df68ded4e584ed2309e31cf18a2105a4aab",
+        "replay": "2df2084640603d20b8b35c59ab132df68ded4e584ed2309e31cf18a2105a4aab",
+        "low": "019de6a9f2bb995fd953655cf36d169e619b25b061408a33aeacea01d09791ff",
+        "high": "6bea8a623ff46f698a74ffbd75514f27760defef56efcc6da4e9bcc8468ca752"
+      },
+      "initialGlError": 0,
+      "glError": 0
+    },
+    "fresh 640×465 renderer first posed frame matches its repeat and contains canopy geometry": {
+      "pass": true,
+      "size": [
+        640,
+        465
+      ],
+      "wind": 0.35,
+      "time": 5.6,
+      "firstVsRepeat": {
+        "changedPixels": 0,
+        "pixelCount": 297600,
+        "maxChannelDelta": 0
+      },
+      "firstVsSky": {
+        "changedPixels": 118303,
+        "pixelCount": 297600,
+        "maxChannelDelta": 174
+      },
+      "firstPoseHash": "d7ef2623595e3d2f35b3986aa759368acbe71d3dfdd09f9e693e29394faed977",
+      "repeatedPoseHash": "d7ef2623595e3d2f35b3986aa759368acbe71d3dfdd09f9e693e29394faed977"
+    },
+    "renderer accounts for attached-motion GPU buffers within desktop budget": {
+      "pass": true,
+      "poseBytes": 16384,
+      "motionMapBytes": 249622,
+      "gpuBytes": 53254218,
+      "budgetBytes": 67108864
+    },
+    "Edge WebGL wind fixture stays local and reports no page errors": {
+      "pass": true,
+      "status": 200,
+      "externalRequests": [],
+      "errors": []
+    },
+    "Sun, rays, and lens flare toggle independently and restore the baseline": {
+      "pass": true,
+      "deltaPixels": {
+        "sun": 524,
+        "rays": 442048,
+        "lensFlare": 1013
+      },
+      "independent": {
+        "sun": true,
+        "rays": true,
+        "lensFlare": true
+      },
+      "restoredPixelsChanged": 0
+    },
+    "all controls persist their query values and option state, including wind": {
+      "pass": true,
+      "query": {
+        "seed": "73F2",
+        "shadows": "0",
+        "transmission": "0",
+        "sun": "1",
+        "rays": "1",
+        "lensFlare": "1",
+        "halo": "1",
+        "bloom": "1",
+        "wind": "0.35",
+        "paused": "0"
+      },
+      "fixedState": {
+        "seed": "73F2",
+        "time": 4.25,
+        "hash": "cd3f4c09ecd5f7cdaa0a3df7fc432cbb854804b8a6947626a2efe7893daa89bf"
+      }
+    },
+    "seed selection and fixed-time renders replay deterministically": {
+      "pass": true,
+      "seed": "A104",
+      "time": 5.6,
+      "exact": true,
+      "hash": "c8d0851a83c8d792260bd1792af36ed413ecf777b5e460115fada520d4187542"
+    },
+    "pause freezes the presentation clock and resume advances it": {
+      "pass": true,
+      "resumed": true,
+      "paused": true,
+      "frozen": true,
+      "pauseDelta": 0.2336999999999998
+    },
+    "hidden tabs freeze the clock and resume when shown": {
+      "pass": true,
+      "hiddenStable": true,
+      "resumed": true,
+      "hiddenStart": 6.333699999999999,
+      "hiddenEnd": 6.333699999999999,
+      "visibleEnd": 6.467399999999999
+    },
+    "offscreen canopy freezes and resumes when it returns": {
+      "pass": true,
+      "offscreen": true,
+      "stable": true,
+      "resumed": true,
+      "offscreenStart": 6.517199999999999,
+      "offscreenEnd": 6.517199999999999,
+      "onScreenEnd": 6.683899999999999,
+      "scrollY": 0,
+      "scrollHeight": 2600,
+      "stageTop": -1535,
+      "stageBottom": -735,
+      "observerVisible": true
+    },
+    "gust reaches its peak and returns to its resting wind": {
+      "pass": true,
+      "gustAccepted": true,
+      "peak": 0.7019368554046423,
+      "ended": true,
+      "endWind": 0,
+      "endTime": 11.017
+    },
+    "active renderer stays within the 30 fps draw cap": {
+      "pass": true,
+      "rendered": 18,
+      "elapsed": 0.7498719999999999,
+      "fps": 24.004096699169995
+    },
+    "dispose stops the renderer and the page remains silent/local": {
+      "pass": true,
+      "disposed": true,
+      "stable": true,
+      "audioElements": 0,
+      "externalRequests": [],
+      "errors": [],
+      "status": 200
+    },
+    "desktop solar and motion additions stay within 4 MiB and 64 MiB total budgets": {
+      "pass": true,
+      "solarBytes": 3276004,
+      "poseBytes": 16384,
+      "motionMapBytes": 249622,
+      "addedBytes": 3542010,
+      "gpuBytes": 57440162,
+      "budgetBytes": 4194304,
+      "totalBudgetBytes": 67108864
+    },
+    "reduced-motion mode holds a static zero-wind pose": {
+      "pass": true,
+      "reduced": true,
+      "playing": false,
+      "static": true,
+      "effectiveWind": 0,
+      "optionWind": 0.65,
+      "rafRequests": 0
+    },
+    "mobile solar and motion additions stay within 2 MiB at DPR 3 and 32 MiB total budgets": {
+      "pass": true,
+      "solarBytes": 1344004,
+      "poseBytes": 16384,
+      "motionMapBytes": 249622,
+      "addedBytes": 1610010,
+      "gpuBytes": 20596786,
+      "canvas": [
+        640,
+        465
+      ],
+      "deviceScaleFactor": 3,
+      "expectedCanvasWidth": 640,
+      "budgetBytes": 2097152,
+      "totalBudgetBytes": 33554432
+    },
+    "paused state holds the same time, effective wind, and pixels while hidden and offscreen": {
+      "pass": true,
+      "initial": {
+        "paused": true,
+        "time": 4.0003,
+        "effectiveWind": 0.42,
+        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+      },
+      "hidden": {
+        "time": 4.0003,
+        "effectiveWind": 0.42,
+        "paused": true,
+        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+      },
+      "offscreen": {
+        "time": 4.0003,
+        "effectiveWind": 0.42,
+        "paused": true,
+        "visible": false,
+        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+      }
+    },
+    "refresh restores every selected control flag and the exact paused pose": {
+      "pass": true,
+      "initialQueryOK": true,
+      "refreshQueryOK": true,
+      "refreshed": {
+        "paused": true,
+        "time": 4.0003,
+        "effectiveWind": 0.42,
+        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+      },
+      "initial": {
+        "time": 4.0003,
+        "effectiveWind": 0.42,
+        "hash": "ea760fd78306284723acd6eee9adf146a16d6a53de8f470881e97f5386447e0c"
+      }
+    },
+    "changing seed preserves all selected controls and paused pose through a second refresh": {
+      "pass": true,
+      "seedQueryOK": true,
+      "seedRefreshOK": true,
+      "refreshedSeed": "73F2",
+      "refreshedBranchHash": "f0899b42",
+      "changedSeed": {
+        "seed": "A104",
+        "branchHash": "87f8d003",
+        "paused": true,
+        "time": 4.0003,
+        "effectiveWind": 0.42,
+        "firstCanvasHash": "b1a2840660ea694217db2d3d22ab818d993ef654343ee9bd988e8f45e956ee1b",
+        "explicitRedrawHash": "b1a2840660ea694217db2d3d22ab818d993ef654343ee9bd988e8f45e956ee1b",
+        "directPixelDiff": {
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "bounds": null,
+          "pixelCount": 880000
+        }
+      },
+      "seedRefresh": {
+        "seed": "A104",
+        "branchHash": "87f8d003",
+        "paused": true,
+        "time": 4.0003,
+        "effectiveWind": 0.42,
+        "firstFramePixelDiff": {
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "pixelCount": 880000,
+          "dimensionsMatch": true
+        }
+      }
+    },
+    "wind resumes with the documented smoothstep transition from the paused pose": {
+      "pass": true,
+      "from": 0.42,
+      "startTime": 4.0003,
+      "early": {
+        "time": 4.034,
+        "wind": 0.43249319923311924
+      },
+      "middle": {
+        "time": 4.166899999999999,
+        "wind": 0.6427332710399979
+      },
+      "end": {
+        "time": 4.483699999999999,
+        "wind": 0.9
+      },
+      "progress": 0.4759999999999971,
+      "expected": 0.6427332710399979,
+      "error": 0
+    },
+    "pause persistence checks use local assets and have no browser errors": {
+      "pass": true,
+      "externalRequests": [],
+      "errors": [],
+      "status": 200
+    },
+    "fixed visible solar source reports partially transmitted source coverage": {
+      "pass": true,
+      "rgba": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ],
+      "expected": "partially transmitted leaf/sky aperture at the authored source point"
+    },
+    "camera solar mask clears to full sky transmission and clear aperture": {
+      "pass": true,
+      "rgba": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stats": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 100,
+          "height": 73,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 29200,
+          "bytes": 175200,
+          "raySamples": 24
+        },
+        "bytes": 525604,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      }
+    },
+    "camera solar mask transmits leaf pigment in RGB while marking covered aperture": {
+      "pass": true,
+      "rgba": [
+        0.2901960784313726,
+        0.6,
+        0.09411764705882353,
+        0
+      ],
+      "expected": "0 < RGB < 1; alpha clear fraction 0",
+      "stats": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 100,
+          "height": 73,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 29200,
+          "bytes": 175200,
+          "raySamples": 24
+        },
+        "bytes": 525604,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      }
+    },
+    "camera solar mask makes ordinary and fine wood fully opaque": {
+      "pass": true,
+      "ordinaryWood": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "fineWood": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "canonical fine-wood connector remains opaque at its subpixel centerline": {
+      "pass": true,
+      "rgba": [
+        0.0392156862745098,
+        0.23137254901960785,
+        0.00392156862745098,
+        0
+      ],
+      "sampleUV": [
+        0.6775271,
+        0.7999284
+      ],
+      "sampleRadius": 0.0003
+    },
+    "solar mask fixtures compile and stay within their documented budgets": {
+      "pass": true,
+      "glErrors": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": [
+        525604,
+        525604,
+        525604,
+        525604,
+        525604
+      ],
+      "budgets": [
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        },
+        {
+          "width": 200,
+          "height": 146,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 233600,
+          "resolveBytes": 116800
+        }
+      ]
+    },
+    "solar diagnostic fixture uses only local assets and has no browser errors": {
+      "pass": true,
+      "externalRequests": [],
+      "errors": [],
+      "status": 200
+    },
+    "clear sky exposes the source and eight-spoke aperture without off-axis shafts": {
+      "pass": true,
+      "sourcePixelsChanged": 524,
+      "rayPixels": 81783,
+      "spokePixels": 78400,
+      "offAxisPixels": 3383,
+      "spokeEnergy": 632752,
+      "offAxisEnergy": 15471,
+      "maxRayRadius": 0.7080182795701693,
+      "sourceUV": [
+        0.802,
+        0.849
+      ]
+    },
+    "ordinary wood covering only the solar disk blocks source effects while adjacent sky stays clear": {
+      "pass": true,
+      "blockedVisibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "adjacentClear": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "sourceCenterBase": [
+        130,
+        127,
+        98,
+        255
+      ],
+      "sourceCenterAll": [
+        130,
+        127,
+        98,
+        255
+      ],
+      "toggleDiffs": {
+        "sun": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "rays": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "lensFlare": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunCore": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunBloom": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunHalo": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "all": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        }
+      },
+      "glError": 0,
+      "stats": {
+        "vertices": 6,
+        "woodVertices": 6,
+        "leafVertexInvocationsPerPass": 0,
+        "meshBytes": 384,
+        "leaves": 0,
+        "leafStride": 14,
+        "motionMapBytes": 0,
+        "poseBytes": 4096,
+        "motionNodes": 0,
+        "sourceLeaves": 0,
+        "stems": 0,
+        "branchHash": null,
+        "sourceStems": 0,
+        "tierCounts": null,
+        "scaffoldNodes": 0,
+        "maxLeaves": null,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 0.25375,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 49236852,
+        "glError": 0
+      },
+      "pixelCount": 727000
+    },
+    "fine wood covering only the solar disk blocks source effects while adjacent sky stays clear": {
+      "pass": true,
+      "blockedVisibility": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "adjacentClear": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "sourceCenterBase": [
+        142,
+        143,
+        110,
+        255
+      ],
+      "sourceCenterAll": [
+        142,
+        143,
+        110,
+        255
+      ],
+      "toggleDiffs": {
+        "sun": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "rays": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "lensFlare": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunCore": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunBloom": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "sunHalo": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        },
+        "all": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": []
+        }
+      },
+      "glError": 0,
+      "stats": {
+        "vertices": 6,
+        "woodVertices": 6,
+        "leafVertexInvocationsPerPass": 0,
+        "meshBytes": 384,
+        "leaves": 0,
+        "leafStride": 14,
+        "motionMapBytes": 0,
+        "poseBytes": 4096,
+        "motionNodes": 0,
+        "sourceLeaves": 0,
+        "stems": 0,
+        "branchHash": null,
+        "sourceStems": 0,
+        "tierCounts": null,
+        "scaffoldNodes": 0,
+        "maxLeaves": null,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 0.25375,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 49236852,
+        "glError": 0
+      },
+      "pixelCount": 727000
+    },
+    "clear-sky and full-wood finish-pass fixtures stay under the renderer solar budget": {
+      "pass": true,
+      "ordinarySolar": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 500,
+          "height": 364,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 1456000,
+          "resolveBytes": 728000
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 250,
+          "height": 182,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 182000,
+          "bytes": 1092000,
+          "raySamples": 24
+        },
+        "bytes": 3276004,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      },
+      "fineSolar": {
+        "sourceUV": [
+          0.802,
+          0.849
+        ],
+        "radius": 0.012,
+        "mask": {
+          "width": 500,
+          "height": 364,
+          "samples": 2,
+          "format": "RGBA8",
+          "depth": false,
+          "msaaColorBytes": 1456000,
+          "resolveBytes": 728000
+        },
+        "visibilityBytes": 4,
+        "quarter": {
+          "width": 250,
+          "height": 182,
+          "format": "RGBA8",
+          "targets": [
+            "source",
+            "rays",
+            "bloomHorizontal",
+            "bloomVertical",
+            "haloHorizontal",
+            "haloVertical"
+          ],
+          "bytesPerTarget": 182000,
+          "bytes": 1092000,
+          "raySamples": 24
+        },
+        "bytes": 3276004,
+        "withinBudget": true,
+        "active": true,
+        "rays": true,
+        "lensFlare": true
+      },
+      "ordinaryGpuBytes": 49236852,
+      "fineGpuBytes": 49236852,
+      "budgetBytes": 4194304
+    },
+    "solar finish-pass fixtures use local assets and have no browser errors": {
+      "pass": true,
+      "externalRequests": [],
+      "errors": [],
+      "status": 200
+    }
+  },
+  "details": {
+    "arrayComparisons": [
+      {
+        "seed": "73F2",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7618944,
+        "currentVertexBytes": 7618944,
+        "baselineLeafBytes": 322840,
+        "currentLeafBytes": 322840,
+        "baselineVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+        "currentVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+        "baselineLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410",
+        "currentLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410"
+      },
+      {
+        "seed": "A104",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7792512,
+        "currentVertexBytes": 7792512,
+        "baselineLeafBytes": 334488,
+        "currentLeafBytes": 334488,
+        "baselineVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+        "currentVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+        "baselineLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c",
+        "currentLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c"
+      },
+      {
+        "seed": "C8E3",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7774080,
+        "currentVertexBytes": 7774080,
+        "baselineLeafBytes": 329896,
+        "currentLeafBytes": 329896,
+        "baselineVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+        "currentVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+        "baselineLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa",
+        "currentLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa"
+      },
+      {
+        "seed": "19BD",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7853568,
+        "currentVertexBytes": 7853568,
+        "baselineLeafBytes": 336784,
+        "currentLeafBytes": 336784,
+        "baselineVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+        "currentVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+        "baselineLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5",
+        "currentLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5"
+      },
+      {
+        "seed": "E621",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7820160,
+        "currentVertexBytes": 7820160,
+        "baselineLeafBytes": 335104,
+        "currentLeafBytes": 335104,
+        "baselineVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+        "currentVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+        "baselineLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082",
+        "currentLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082"
+      },
+      {
+        "seed": "4F09",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7633536,
+        "currentVertexBytes": 7633536,
+        "baselineLeafBytes": 327264,
+        "currentLeafBytes": 327264,
+        "baselineVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+        "currentVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+        "baselineLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd",
+        "currentLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd"
+      }
+    ],
+    "motionSummary": {
+      "nodes": 959,
+      "woodVertices": 119046,
+      "leaves": 5765,
+      "attachedWoodVertices": 65322,
+      "attachedLeaves": 5765
+    },
+    "poseHashes": {
+      "0": {
+        "3.4": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+        "5.6": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+        "8.1": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524"
+      },
+      "0.35": {
+        "3.4": "7a2b48c451e42b0684b0884c4b75ffe0729238a193351f01ce25094ec10ab195",
+        "5.6": "e2c4720857a1ee78d39a557c94a03bbb52de08ea65a5ed991de3f40873c354bd",
+        "8.1": "2410889f6f9dcc617372adffa5d29bd7d0f03b866127dac099c8653e929e1e13"
+      },
+      "0.75": {
+        "3.4": "3ff58752d1c66545f1a9bd80c18a8be36fdffc726136c68267ad905521d7e967",
+        "5.6": "018d7311df89f6a9a7b6368f3859b86613bbe1292622b3911b6e31941cb82661",
+        "8.1": "6c9e5f5a7b6989f575df1260b1e3a1867ab049a56958116686b1e584f2b22f64"
+      }
+    },
+    "solarMaskFixtures": {
+      "clear": {
+        "rgba": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "leaf": {
+        "rgba": [
+          0.2901960784313726,
+          0.6,
+          0.09411764705882353,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "wood": {
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "fineWood": {
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      },
+      "canonicalFineConnector": {
+        "rgba": [
+          0.0392156862745098,
+          0.23137254901960785,
+          0.00392156862745098,
+          0
+        ],
+        "stats": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 200,
+            "height": 146,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 233600,
+            "resolveBytes": 116800
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 100,
+            "height": 73,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 29200,
+            "bytes": 175200,
+            "raySamples": 24
+          },
+          "bytes": 525604,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "glError": 0
+      }
+    },
+    "solarShaderFixtures": {
+      "sourceChanged": 524,
+      "rayChanged": 81783,
+      "spokeChanged": 78400,
+      "offAxisChanged": 3383,
+      "spokeEnergy": 632752,
+      "offAxisEnergy": 15471,
+      "maxRayRadius": 0.7080182795701693,
+      "toggleDiagnostics": {
+        "sun": {
+          "count": 524,
+          "bounds": [
+            789,
+            604,
+            814,
+            629
+          ],
+          "maxDelta": 140,
+          "samples": [
+            {
+              "x": 800,
+              "y": 604,
+              "before": [
+                115,
+                165,
+                195
+              ],
+              "after": [
+                126,
+                171,
+                199
+              ],
+              "delta": 11
+            },
+            {
+              "x": 801,
+              "y": 604,
+              "before": [
+                115,
+                165,
+                195
+              ],
+              "after": [
+                136,
+                177,
+                202
+              ],
+              "delta": 21
+            },
+            {
+              "x": 802,
+              "y": 604,
+              "before": [
+                115,
+                165,
+                195
+              ],
+              "after": [
+                136,
+                177,
+                202
+              ],
+              "delta": 21
+            }
+          ],
+          "center": {
+            "x": 802,
+            "y": 617,
+            "before": [
+              115,
+              166,
+              196,
+              255
+            ],
+            "after": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "coordinateOrigin": "framebuffer bottom-left"
+        },
+        "rays": {
+          "count": 82239,
+          "bounds": [
+            285,
+            102,
+            999,
+            726
+          ],
+          "maxDelta": 44,
+          "samples": [
+            {
+              "x": 798,
+              "y": 102,
+              "before": [
+                96,
+                145,
+                176
+              ],
+              "after": [
+                99,
+                147,
+                177
+              ],
+              "delta": 3
+            },
+            {
+              "x": 799,
+              "y": 102,
+              "before": [
+                96,
+                145,
+                176
+              ],
+              "after": [
+                99,
+                147,
+                177
+              ],
+              "delta": 3
+            },
+            {
+              "x": 800,
+              "y": 102,
+              "before": [
+                96,
+                145,
+                176
+              ],
+              "after": [
+                99,
+                147,
+                177
+              ],
+              "delta": 3
+            }
+          ],
+          "center": {
+            "x": 802,
+            "y": 617,
+            "before": [
+              115,
+              166,
+              196,
+              255
+            ],
+            "after": [
+              159,
+              196,
+              221,
+              255
+            ]
+          },
+          "coordinateOrigin": "framebuffer bottom-left"
+        },
+        "lensFlare": {
+          "count": 1190,
+          "bounds": [
+            257,
+            157,
+            434,
+            309
+          ],
+          "maxDelta": 9,
+          "samples": [
+            {
+              "x": 270,
+              "y": 157,
+              "before": [
+                96,
+                146,
+                177
+              ],
+              "after": [
+                99,
+                147,
+                178
+              ],
+              "delta": 3
+            },
+            {
+              "x": 271,
+              "y": 157,
+              "before": [
+                96,
+                146,
+                177
+              ],
+              "after": [
+                99,
+                147,
+                178
+              ],
+              "delta": 3
+            },
+            {
+              "x": 272,
+              "y": 157,
+              "before": [
+                96,
+                146,
+                177
+              ],
+              "after": [
+                99,
+                147,
+                178
+              ],
+              "delta": 3
+            }
+          ],
+          "center": {
+            "x": 802,
+            "y": 617,
+            "before": [
+              115,
+              166,
+              196,
+              255
+            ],
+            "after": [
+              115,
+              166,
+              196,
+              255
+            ]
+          },
+          "coordinateOrigin": "framebuffer bottom-left"
+        },
+        "halo": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": [],
+          "center": {
+            "x": 802,
+            "y": 617,
+            "before": [
+              115,
+              166,
+              196,
+              255
+            ],
+            "after": [
+              115,
+              166,
+              196,
+              255
+            ]
+          },
+          "coordinateOrigin": "framebuffer bottom-left"
+        },
+        "bloom": {
+          "count": 0,
+          "bounds": null,
+          "maxDelta": 0,
+          "samples": [],
+          "center": {
+            "x": 802,
+            "y": 617,
+            "before": [
+              115,
+              166,
+              196,
+              255
+            ],
+            "after": [
+              115,
+              166,
+              196,
+              255
+            ]
+          },
+          "coordinateOrigin": "framebuffer bottom-left"
+        },
+        "sunAndRays": {
+          "count": 82257,
+          "bounds": [
+            285,
+            102,
+            999,
+            726
+          ],
+          "maxDelta": 140,
+          "samples": [
+            {
+              "x": 798,
+              "y": 102,
+              "before": [
+                96,
+                145,
+                176
+              ],
+              "after": [
+                99,
+                147,
+                177
+              ],
+              "delta": 3
+            },
+            {
+              "x": 799,
+              "y": 102,
+              "before": [
+                96,
+                145,
+                176
+              ],
+              "after": [
+                99,
+                147,
+                177
+              ],
+              "delta": 3
+            },
+            {
+              "x": 800,
+              "y": 102,
+              "before": [
+                96,
+                145,
+                176
+              ],
+              "after": [
+                99,
+                147,
+                177
+              ],
+              "delta": 3
+            }
+          ],
+          "center": {
+            "x": 802,
+            "y": 617,
+            "before": [
+              115,
+              166,
+              196,
+              255
+            ],
+            "after": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "coordinateOrigin": "framebuffer bottom-left"
+        }
+      },
+      "ordinaryWood": {
+        "blockedVisibility": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "adjacentClear": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "sourceCenterBase": [
+          130,
+          127,
+          98,
+          255
+        ],
+        "sourceCenterAll": [
+          130,
+          127,
+          98,
+          255
+        ],
+        "toggleDiffs": {
+          "sun": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "rays": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "lensFlare": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "sunCore": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "sunBloom": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "sunHalo": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "all": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          }
+        },
+        "glError": 0,
+        "stats": {
+          "vertices": 6,
+          "woodVertices": 6,
+          "leafVertexInvocationsPerPass": 0,
+          "meshBytes": 384,
+          "leaves": 0,
+          "leafStride": 14,
+          "motionMapBytes": 0,
+          "poseBytes": 4096,
+          "motionNodes": 0,
+          "sourceLeaves": 0,
+          "stems": 0,
+          "branchHash": null,
+          "sourceStems": 0,
+          "tierCounts": null,
+          "scaffoldNodes": 0,
+          "maxLeaves": null,
+          "reference": [
+            1100,
+            800
+          ],
+          "imageWidth": 1100,
+          "cameraHalfHeight": 0.7272727272727273,
+          "canopyTop": 0.25375,
+          "shadowSize": 2048,
+          "transportSize": 512,
+          "maxTextureSize": 16384,
+          "samples": 4,
+          "halo": true,
+          "bloom": true,
+          "haloBytes": 364000,
+          "bloomBytes": 364000,
+          "postBytes": 910000,
+          "transportBytes": 2097152,
+          "canvasWidth": 1000,
+          "canvasHeight": 727,
+          "framebufferBytes": 45956368,
+          "solar": {
+            "sourceUV": [
+              0.802,
+              0.849
+            ],
+            "radius": 0.012,
+            "mask": {
+              "width": 500,
+              "height": 364,
+              "samples": 2,
+              "format": "RGBA8",
+              "depth": false,
+              "msaaColorBytes": 1456000,
+              "resolveBytes": 728000
+            },
+            "visibilityBytes": 4,
+            "quarter": {
+              "width": 250,
+              "height": 182,
+              "format": "RGBA8",
+              "targets": [
+                "source",
+                "rays",
+                "bloomHorizontal",
+                "bloomVertical",
+                "haloHorizontal",
+                "haloVertical"
+              ],
+              "bytesPerTarget": 182000,
+              "bytes": 1092000,
+              "raySamples": 24
+            },
+            "bytes": 3276004,
+            "withinBudget": true,
+            "active": true,
+            "rays": true,
+            "lensFlare": true
+          },
+          "gpuBytes": 49236852,
+          "glError": 0
+        }
+      },
+      "fineWood": {
+        "blockedVisibility": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "adjacentClear": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "sourceCenterBase": [
+          142,
+          143,
+          110,
+          255
+        ],
+        "sourceCenterAll": [
+          142,
+          143,
+          110,
+          255
+        ],
+        "toggleDiffs": {
+          "sun": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "rays": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "lensFlare": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "sunCore": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "sunBloom": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "sunHalo": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          },
+          "all": {
+            "count": 0,
+            "bounds": null,
+            "maxDelta": 0,
+            "samples": []
+          }
+        },
+        "glError": 0,
+        "stats": {
+          "vertices": 6,
+          "woodVertices": 6,
+          "leafVertexInvocationsPerPass": 0,
+          "meshBytes": 384,
+          "leaves": 0,
+          "leafStride": 14,
+          "motionMapBytes": 0,
+          "poseBytes": 4096,
+          "motionNodes": 0,
+          "sourceLeaves": 0,
+          "stems": 0,
+          "branchHash": null,
+          "sourceStems": 0,
+          "tierCounts": null,
+          "scaffoldNodes": 0,
+          "maxLeaves": null,
+          "reference": [
+            1100,
+            800
+          ],
+          "imageWidth": 1100,
+          "cameraHalfHeight": 0.7272727272727273,
+          "canopyTop": 0.25375,
+          "shadowSize": 2048,
+          "transportSize": 512,
+          "maxTextureSize": 16384,
+          "samples": 4,
+          "halo": true,
+          "bloom": true,
+          "haloBytes": 364000,
+          "bloomBytes": 364000,
+          "postBytes": 910000,
+          "transportBytes": 2097152,
+          "canvasWidth": 1000,
+          "canvasHeight": 727,
+          "framebufferBytes": 45956368,
+          "solar": {
+            "sourceUV": [
+              0.802,
+              0.849
+            ],
+            "radius": 0.012,
+            "mask": {
+              "width": 500,
+              "height": 364,
+              "samples": 2,
+              "format": "RGBA8",
+              "depth": false,
+              "msaaColorBytes": 1456000,
+              "resolveBytes": 728000
+            },
+            "visibilityBytes": 4,
+            "quarter": {
+              "width": 250,
+              "height": 182,
+              "format": "RGBA8",
+              "targets": [
+                "source",
+                "rays",
+                "bloomHorizontal",
+                "bloomVertical",
+                "haloHorizontal",
+                "haloVertical"
+              ],
+              "bytesPerTarget": 182000,
+              "bytes": 1092000,
+              "raySamples": 24
+            },
+            "bytes": 3276004,
+            "withinBudget": true,
+            "active": true,
+            "rays": true,
+            "lensFlare": true
+          },
+          "gpuBytes": 49236852,
+          "glError": 0
+        }
+      },
+      "pixelCount": 727000
+    }
+  },
+  "result": "passed",
+  "passCount": 42,
+  "failureCount": 0
+}

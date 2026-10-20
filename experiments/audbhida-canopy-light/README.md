@@ -1,6 +1,6 @@
 # Audbhida: canopy light study
 
-A standalone open-sky canopy using Memory's actual geometry-driven lighting, following [Himu's latest direction](../../docs/specs/audbhida-canopy-light-study.md). The current pass strengthens foliage grouping, branch hierarchy, depth and upper-right illumination. Independent **Halo** and **Bloom** controls remain off by default. There is no grain or cloud shader.
+A standalone open-sky canopy using Memory's geometry-driven lighting, following [Himu's direction](../../docs/specs/audbhida-canopy-light-study.md). The sunlight pass extends the approved `9ed2067` still with attached wind, a fixed upper-right sun, occluded rays and faint lens flare. New effects remain off by default. There is no grain or cloud shader.
 
 Run from the repository root:
 
@@ -8,7 +8,38 @@ Run from the repository root:
 node experiments/audbhida-canopy-light/serve.mjs
 ```
 
-Open **http://127.0.0.1:4404/**. The view is a still. Use the Shadows, Transmission, Halo and Bloom checkboxes to compare light on the same geometry, or use the form/links to choose one of six review seeds. Open **http://127.0.0.1:4404/?halo=1&bloom=1** to preview both effects. Halo and Bloom selections persist through refresh and seed changes. Everything is silent. There is no animation loop, music, growth animation or public-site import.
+Open [the approved still](http://127.0.0.1:4404/) or [the sunlight preview](http://127.0.0.1:4404/?sun=1&rays=1&lensFlare=1&halo=1&bloom=1&wind=0.35). Compare Shadows, Transmission, Sun, Rays, Lens flare, Halo and Bloom independently. Wind strength, Pause/Resume and Gust control the same renderer. Selections persist in the URL through seed changes and refresh; pausing records the held time and strength. Everything is silent. Music, growth and public-site integration remain later work.
+
+## Sunlight and attached wind
+
+The wood and leaf geometry buffers remain byte-identical to `9ed2067` for all six review seeds. Separate Uint16 attachment maps associate vertices and instances with a parent-first motion graph. Major limbs/backbones stay fixed; small shoots rotate around their roots. A reused RGBA32F pose texture supplies the same transforms to visible geometry, soft shadows, leaf transport and the camera mask. Leaf flutter is zero at the blade base and modifies surface normals consistently. Wind zero explicitly bypasses deformation and restores the approved poster exactly.
+
+The fixed sun is at bottom-left UV **(0.802, 0.849)**, radius **0.012 of canvas width**. The visible core is evaluated at full resolution with a one-pixel antialiasing width. A separate quarter-resolution source feeds solar bloom. A half-resolution RGBA8 camera mask with 2× MSAA accumulates coloured leaf transmission in RGB and clear gaps in alpha; all wood multiplies both to zero. No depth buffer is needed for this order-independent transmission product toward an infinitely distant source.
+
+A 32-tap source aperture reduction gates 24-sample radial gap shafts, eight soft aperture streaks, broad source glare and two faint mint/peach ghosts opposite the sun across the image centre. Complete opaque coverage removes their energy. The mask is rebuilt from the current pose; there is no temporal optical history. Leaf-highlight extraction remains separate, so ordinary blue sky does not originate bloom. Dark wood cores retain their material contrast.
+
+The approach is informed by the observed light behaviour in Fara Yan's [Touch of sun](https://farayan.me/touch) and the primary [GPU Gems screen-space scattering reference](https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-13-volumetric-light-scattering-post-process). This is our own screen-space approximation; it does not reproduce Fara's unpublished implementation or simulate full volumetric scattering/refraction.
+
+The preview uses wind **0.35**. Changes ease over **350 ms** of active time; Gust peaks at **0.75** and returns over one second. Animation draws at most 30 FPS. Pause holds the visible pose; hidden/offscreen/context-lost time does not accumulate. Reduced motion uses static light with wind zero. The ordinary still schedules no continuing animation. All owned GPU resources and listeners are disposed.
+
+| Backing canvas | Sun + pose + attachment additions | Total logical GPU bytes | Limit |
+| --- | ---: | ---: | ---: |
+| Desktop 1000 × 727 | 3,542,010 (3.38 MiB) | 57,440,162 (54.78 MiB) | 64 MiB |
+| Compact 640 × 465 | 1,610,010 (1.54 MiB) | 20,596,786 (19.64 MiB) | 32 MiB |
+
+Both additions are below the requested 4/2 MiB targets. These are allocation estimates, excluding browser/driver overhead. Headless Edge results do not establish physical-phone frame rate.
+
+New evidence lives only in [review/sun-v1](review/sun-v1/): [effect comparisons](review/sun-v1/effects-comparison.png), [six desktop seeds](review/sun-v1/six-seeds-desktop.png), [six mobile seeds](review/sun-v1/six-seeds-mobile.png), [three paused breeze poses](review/sun-v1/breeze-poses.png), [three-second breeze recording](review/sun-v1/breeze.mp4), [capture metadata](review/sun-v1/capture.json), [retained checks](review/sun-v1/checks.json), [wind checks](review/sun-v1/checks-wind.json), [complete sunlight verification](review/sun-v1/checks-all.json), and [independent visual review](review/sun-v1/visual-review.md). The existing 39 checks and unchanged fallback poster are retained. Earlier comparisons below remain preserved.
+
+```powershell
+$env:HYBRID_REQUIRE_POSTER = '1'
+node experiments/audbhida-canopy-light/verify.mjs
+$env:SUN_VERIFY_PHASE = 'all'
+node experiments/audbhida-canopy-light/verify-sun.mjs
+node experiments/audbhida-canopy-light/capture-sun.mjs
+```
+
+The capture script writes only new sunlight evidence and never changes `poster.png`. The historical `capture.mjs` below recreates the earlier hierarchy pass; do not run it for sunlight evidence.
 
 ## Art and geometry
 
@@ -43,7 +74,7 @@ The renderer adapts the native WebGL2 depth/shadow, optical-depth and thin-leaf 
 - A shared upper-right bearing places a broad illumination field over the leaf material and the sky airlight. Near leaves darken and retain stronger facets; far material is cooler/lighter and less contrasted. Distant fine/secondary wood blends toward the exact sky colour at its screen position, preserving opaque depth/shadow contributions. This is local atmospheric perspective, not a full-frame fog pass.
 - With both effects off, the finish reproduces the current botanical print exactly. The previous green look remains preserved in the earlier review folders and `7be7d94`.
 - Optional bright extraction accepts illuminated leaves only. Scene alpha tags sky as 0.5, wood as 0 and leaves as 1; the final output remains opaque. The brighter blue sky can receive nearby leaf glow but cannot originate it. Bloom uses a narrow blur; Halo uses a wider blur with a warm tint. Both protect opaque wood interiors and bypass all diagnostic views.
-- Five quarter-resolution RGBA8 targets supply extraction and two separable blur pairs. Targets start at 1 × 1, resize when enabled and remain accounted for after toggling off. Default strengths are 0.28 Bloom and 0.32 Halo; there is no continuous animation.
+- Five quarter-resolution RGBA8 targets supply leaf extraction and two separable blur pairs. Targets start at 1 × 1, resize when enabled and remain accounted for after toggling off. Default leaf strengths are 0.28 Bloom and 0.32 Halo.
 
 These are bounded artistic approximations, not a full BSSRDF, volumetric diffusion model or refractive distortion. Shadows change visible leaf colour; transmission does not lower the leaf geometry's alpha to make transparent stickers. Local grading changes colour without spreading light into neighbouring pixels.
 
@@ -51,9 +82,9 @@ These are bounded artistic approximations, not a full BSSRDF, volumetric diffusi
 
 Desktop backing width is capped at 1000 pixels, compact at 640, with device scale caps 1.75/1.5 and 4×/2× MSAA. Desktop shadows use 2048² depth, compact 1024²; optical and opaque maps use 512²/256². Every colour, MSAA, depth and transport allocation contributes to the renderer's resource estimate.
 
-Canonical geometry arrays occupy 7,941,784 logical bytes. Canonical desktop geometry plus targets occupy 53,898,152 bytes with both effects enabled at 1000 × 727 backing resolution, including 910,000 bytes for optional optics. Compact estimates are checked at DPR 3 as well as the ordinary mobile capture. Logical totals remain below the review budgets of 64 MiB desktop and 32 MiB compact; these estimates exclude driver overhead, the browser's default framebuffer, CPU construction arrays and decoded fallback PNGs. Static desktop/headless evidence is not a physical-phone frame-rate measurement.
+Canonical geometry arrays occupy 7,941,784 logical bytes. Before the sunlight pass, canonical desktop geometry plus targets occupied 53,898,152 bytes with both leaf effects enabled at 1000 × 727 backing resolution, including 910,000 bytes for optional optics. Current totals, including attached wind and solar targets, are in the table above. Compact limits are checked at DPR 3 as well as the ordinary mobile capture. Estimates exclude driver overhead, the browser's default framebuffer, CPU construction arrays and decoded fallback PNGs.
 
-There is no continuous render scheduling. Hidden/offscreen updates defer until visible, reduced motion uses the same still, seed changes dispose the previous GPU resources, and context loss reveals the canonical print. Restoration rebuilds the same seed and material options. Disposal releases owned WebGL resources. No-JavaScript and unavailable-WebGL states retain the print.
+Render scheduling runs only for active wind, easing or gusts. Hidden/offscreen updates defer until visible, seed changes dispose previous GPU resources, and context loss reveals the canonical print. Restoration rebuilds the same seed, held time and material options. No-JavaScript and unavailable-WebGL states retain the unchanged print.
 
 ## Evidence
 

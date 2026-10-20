@@ -1,0 +1,5509 @@
+{
+  "origin": "http://127.0.0.1:4404",
+  "fps": 30,
+  "recording": "90 deterministic samples, 3 seconds",
+  "records": [
+    {
+      "name": "desktop-73F2",
+      "state": {
+        "seed": "73F2",
+        "renders": 5,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.792156862745098,
+        0.7019607843137254,
+        0.6235294117647059,
+        0.5568627450980392
+      ]
+    },
+    {
+      "name": "desktop-A104",
+      "state": {
+        "seed": "A104",
+        "renders": 9,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 408462,
+        "woodVertices": 121758,
+        "leafVertexInvocationsPerPass": 286704,
+        "meshBytes": 8382462,
+        "leaves": 5973,
+        "leafStride": 14,
+        "motionMapBytes": 255462,
+        "poseBytes": 16384,
+        "motionNodes": 1003,
+        "sourceLeaves": 75,
+        "stems": 2500,
+        "branchHash": "87f8d003",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 583,
+          "mid": 2029,
+          "far": 3286,
+          "source": 75
+        },
+        "scaffoldNodes": 1031,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.881715820993949,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57631218,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 583,
+            "mid": 2029,
+            "far": 3286,
+            "source": 75
+          },
+          "paletteCounts": {
+            "green": 4320,
+            "lime": 836,
+            "sage": 613,
+            "warm": 204
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 481,
+              "lime": 25,
+              "sage": 77,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1433,
+              "lime": 243,
+              "sage": 237,
+              "warm": 116
+            },
+            "far": {
+              "green": 2384,
+              "lime": 542,
+              "sage": 299,
+              "warm": 61
+            },
+            "source": {
+              "green": 22,
+              "lime": 26,
+              "sage": 0,
+              "warm": 27
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1367,
+            "fern": 1587,
+            "fresh": 1366,
+            "lime": 836,
+            "sage": 613,
+            "copper": 31,
+            "blush": 61,
+            "peach": 77,
+            "amber": 35
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 134,
+              "fern": 248,
+              "fresh": 99,
+              "lime": 25,
+              "sage": 77,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 408,
+              "fern": 598,
+              "fresh": 427,
+              "lime": 243,
+              "sage": 237,
+              "copper": 31,
+              "blush": 0,
+              "peach": 50,
+              "amber": 35
+            },
+            "far": {
+              "jade": 825,
+              "fern": 741,
+              "fresh": 818,
+              "lime": 542,
+              "sage": 299,
+              "copper": 0,
+              "blush": 61,
+              "peach": 0,
+              "amber": 0
+            },
+            "source": {
+              "jade": 0,
+              "fern": 0,
+              "fresh": 22,
+              "lime": 26,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 27,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2122,
+            "upperRight": 1348,
+            "lowerRight": 1327,
+            "support": 700,
+            "other": 476
+          },
+          "fineWoodCounts": {
+            "shoots": 528,
+            "fieldConnectors": 470,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 83922
+          },
+          "woodKindVertexCounts": {
+            "primary": 8928,
+            "secondary": 28908,
+            "fine": 83922
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 121758,
+          "leafInstanceFloats": 83622,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.49411764705882355,
+        0.6431372549019608,
+        0.34509803921568627,
+        0.17647058823529413
+      ]
+    },
+    {
+      "name": "desktop-C8E3",
+      "state": {
+        "seed": "C8E3",
+        "renders": 13,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 404238,
+        "woodVertices": 121470,
+        "leafVertexInvocationsPerPass": 282768,
+        "meshBytes": 8358698,
+        "leaves": 5891,
+        "leafStride": 14,
+        "motionMapBytes": 254722,
+        "poseBytes": 16384,
+        "motionNodes": 978,
+        "sourceLeaves": 74,
+        "stems": 2435,
+        "branchHash": "24f1dbb2",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 645,
+          "mid": 1992,
+          "far": 3180,
+          "source": 74
+        },
+        "scaffoldNodes": 1006,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.775100236030403,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57607454,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 645,
+            "mid": 1992,
+            "far": 3180,
+            "source": 74
+          },
+          "paletteCounts": {
+            "green": 4013,
+            "lime": 973,
+            "sage": 730,
+            "warm": 175
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 458,
+              "lime": 148,
+              "sage": 39,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1317,
+              "lime": 418,
+              "sage": 183,
+              "warm": 74
+            },
+            "far": {
+              "green": 2164,
+              "lime": 407,
+              "sage": 508,
+              "warm": 101
+            },
+            "source": {
+              "green": 74,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1445,
+            "fern": 1326,
+            "fresh": 1242,
+            "lime": 973,
+            "sage": 730,
+            "copper": 0,
+            "blush": 56,
+            "peach": 84,
+            "amber": 35
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 177,
+              "fern": 174,
+              "fresh": 107,
+              "lime": 148,
+              "sage": 39,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 467,
+              "fern": 455,
+              "fresh": 395,
+              "lime": 418,
+              "sage": 183,
+              "copper": 0,
+              "blush": 0,
+              "peach": 62,
+              "amber": 12
+            },
+            "far": {
+              "jade": 801,
+              "fern": 649,
+              "fresh": 714,
+              "lime": 407,
+              "sage": 508,
+              "copper": 0,
+              "blush": 56,
+              "peach": 22,
+              "amber": 23
+            },
+            "source": {
+              "jade": 0,
+              "fern": 48,
+              "fresh": 26,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2040,
+            "upperRight": 1355,
+            "lowerRight": 1345,
+            "support": 665,
+            "other": 486
+          },
+          "fineWoodCounts": {
+            "shoots": 518,
+            "fieldConnectors": 455,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 83382
+          },
+          "woodKindVertexCounts": {
+            "primary": 8976,
+            "secondary": 29112,
+            "fine": 83382
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20736,
+          "totalVertices": 121470,
+          "leafInstanceFloats": 82474,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7803921568627451,
+        0.8313725490196079,
+        0.6901960784313725,
+        0.6196078431372549
+      ]
+    },
+    {
+      "name": "desktop-19BD",
+      "state": {
+        "seed": "19BD",
+        "renders": 17,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 411384,
+        "woodVertices": 122712,
+        "leafVertexInvocationsPerPass": 288672,
+        "meshBytes": 8447804,
+        "leaves": 6014,
+        "leafStride": 14,
+        "motionMapBytes": 257452,
+        "poseBytes": 16384,
+        "motionNodes": 1004,
+        "sourceLeaves": 81,
+        "stems": 2502,
+        "branchHash": "2ef9ea32",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 610,
+          "mid": 2051,
+          "far": 3272,
+          "source": 81
+        },
+        "scaffoldNodes": 1032,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.644136748736075,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57696560,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 610,
+            "mid": 2051,
+            "far": 3272,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4391,
+            "lime": 781,
+            "sage": 603,
+            "warm": 239
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 481,
+              "lime": 87,
+              "sage": 32,
+              "warm": 10
+            },
+            "mid": {
+              "green": 1548,
+              "lime": 232,
+              "sage": 102,
+              "warm": 169
+            },
+            "far": {
+              "green": 2309,
+              "lime": 434,
+              "sage": 469,
+              "warm": 60
+            },
+            "source": {
+              "green": 53,
+              "lime": 28,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1343,
+            "fern": 1654,
+            "fresh": 1394,
+            "lime": 781,
+            "sage": 603,
+            "copper": 109,
+            "blush": 0,
+            "peach": 119,
+            "amber": 11
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 112,
+              "fern": 258,
+              "fresh": 111,
+              "lime": 87,
+              "sage": 32,
+              "copper": 0,
+              "blush": 0,
+              "peach": 10,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 571,
+              "fern": 529,
+              "fresh": 448,
+              "lime": 232,
+              "sage": 102,
+              "copper": 49,
+              "blush": 0,
+              "peach": 109,
+              "amber": 11
+            },
+            "far": {
+              "jade": 607,
+              "fern": 867,
+              "fresh": 835,
+              "lime": 434,
+              "sage": 469,
+              "copper": 60,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "source": {
+              "jade": 53,
+              "fern": 0,
+              "fresh": 0,
+              "lime": 28,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2352,
+            "upperRight": 1240,
+            "lowerRight": 1292,
+            "support": 688,
+            "other": 442
+          },
+          "fineWoodCounts": {
+            "shoots": 529,
+            "fieldConnectors": 470,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 84714
+          },
+          "woodKindVertexCounts": {
+            "primary": 9024,
+            "secondary": 28974,
+            "fine": 84714
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 122712,
+          "leafInstanceFloats": 84196,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.8196078431372549,
+        0.8862745098039215,
+        0.7568627450980392,
+        0.6823529411764706
+      ]
+    },
+    {
+      "name": "desktop-E621",
+      "state": {
+        "seed": "E621",
+        "renders": 21,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 409422,
+        "woodVertices": 122190,
+        "leafVertexInvocationsPerPass": 287232,
+        "meshBytes": 8411612,
+        "leaves": 5984,
+        "leafStride": 14,
+        "motionMapBytes": 256348,
+        "poseBytes": 16384,
+        "motionNodes": 998,
+        "sourceLeaves": 79,
+        "stems": 2485,
+        "branchHash": "7fba38a6",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 665,
+          "mid": 2003,
+          "far": 3237,
+          "source": 79
+        },
+        "scaffoldNodes": 1026,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.96512190988279,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57660368,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 665,
+            "mid": 2003,
+            "far": 3237,
+            "source": 79
+          },
+          "paletteCounts": {
+            "green": 4388,
+            "lime": 847,
+            "sage": 512,
+            "warm": 237
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 425,
+              "lime": 156,
+              "sage": 71,
+              "warm": 13
+            },
+            "mid": {
+              "green": 1464,
+              "lime": 288,
+              "sage": 145,
+              "warm": 106
+            },
+            "far": {
+              "green": 2447,
+              "lime": 403,
+              "sage": 296,
+              "warm": 91
+            },
+            "source": {
+              "green": 52,
+              "lime": 0,
+              "sage": 0,
+              "warm": 27
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1480,
+            "fern": 1514,
+            "fresh": 1394,
+            "lime": 847,
+            "sage": 512,
+            "copper": 178,
+            "blush": 0,
+            "peach": 38,
+            "amber": 21
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 125,
+              "fern": 199,
+              "fresh": 101,
+              "lime": 156,
+              "sage": 71,
+              "copper": 0,
+              "blush": 0,
+              "peach": 13,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 437,
+              "fern": 439,
+              "fresh": 588,
+              "lime": 288,
+              "sage": 145,
+              "copper": 106,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 918,
+              "fern": 824,
+              "fresh": 705,
+              "lime": 403,
+              "sage": 296,
+              "copper": 45,
+              "blush": 0,
+              "peach": 25,
+              "amber": 21
+            },
+            "source": {
+              "jade": 0,
+              "fern": 52,
+              "fresh": 0,
+              "lime": 0,
+              "sage": 0,
+              "copper": 27,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2066,
+            "upperRight": 1386,
+            "lowerRight": 1426,
+            "support": 549,
+            "other": 557
+          },
+          "fineWoodCounts": {
+            "shoots": 528,
+            "fieldConnectors": 465,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 84534
+          },
+          "woodKindVertexCounts": {
+            "primary": 8976,
+            "secondary": 28680,
+            "fine": 84534
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 122190,
+          "leafInstanceFloats": 83776,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.16862745098039217,
+        0.38823529411764707,
+        0.0784313725490196,
+        0.03529411764705882
+      ]
+    },
+    {
+      "name": "desktop-4F09",
+      "state": {
+        "seed": "4F09",
+        "renders": 25,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 399786,
+        "woodVertices": 119274,
+        "leafVertexInvocationsPerPass": 280512,
+        "meshBytes": 8211036,
+        "leaves": 5844,
+        "leafStride": 14,
+        "motionMapBytes": 250236,
+        "poseBytes": 16384,
+        "motionNodes": 970,
+        "sourceLeaves": 70,
+        "stems": 2419,
+        "branchHash": "114bf28e",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 581,
+          "mid": 2075,
+          "far": 3118,
+          "source": 70
+        },
+        "scaffoldNodes": 998,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.870915992222068,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57459792,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 581,
+            "mid": 2075,
+            "far": 3118,
+            "source": 70
+          },
+          "paletteCounts": {
+            "green": 4265,
+            "lime": 666,
+            "sage": 536,
+            "warm": 377
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 350,
+              "lime": 146,
+              "sage": 77,
+              "warm": 8
+            },
+            "mid": {
+              "green": 1604,
+              "lime": 153,
+              "sage": 163,
+              "warm": 155
+            },
+            "far": {
+              "green": 2289,
+              "lime": 341,
+              "sage": 274,
+              "warm": 214
+            },
+            "source": {
+              "green": 22,
+              "lime": 26,
+              "sage": 22,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1491,
+            "fern": 1243,
+            "fresh": 1531,
+            "lime": 666,
+            "sage": 536,
+            "copper": 116,
+            "blush": 123,
+            "peach": 70,
+            "amber": 68
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 113,
+              "fern": 106,
+              "fresh": 131,
+              "lime": 146,
+              "sage": 77,
+              "copper": 0,
+              "blush": 8,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 453,
+              "fern": 505,
+              "fresh": 646,
+              "lime": 153,
+              "sage": 163,
+              "copper": 65,
+              "blush": 22,
+              "peach": 0,
+              "amber": 68
+            },
+            "far": {
+              "jade": 903,
+              "fern": 632,
+              "fresh": 754,
+              "lime": 341,
+              "sage": 274,
+              "copper": 51,
+              "blush": 93,
+              "peach": 70,
+              "amber": 0
+            },
+            "source": {
+              "jade": 22,
+              "fern": 0,
+              "fresh": 0,
+              "lime": 26,
+              "sage": 22,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2198,
+            "upperRight": 1247,
+            "lowerRight": 1379,
+            "support": 563,
+            "other": 457
+          },
+          "fineWoodCounts": {
+            "shoots": 510,
+            "fieldConnectors": 455,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81486
+          },
+          "woodKindVertexCounts": {
+            "primary": 9024,
+            "secondary": 28764,
+            "fine": 81486
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 119274,
+          "leafInstanceFloats": 81816,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.8705882352941177,
+        0.9215686274509803,
+        0.8352941176470589,
+        0.796078431372549
+      ]
+    },
+    {
+      "name": "approved-still",
+      "state": {
+        "seed": "73F2",
+        "renders": 29,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
+        "static": true,
+        "halo": false,
+        "bloom": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": false,
+          "rays": false,
+          "lensFlare": false,
+          "halo": false,
+          "bloom": false
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "bloom": false,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": false,
+          "rays": false,
+          "lensFlare": false
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ]
+    },
+    {
+      "name": "sun-only",
+      "state": {
+        "seed": "73F2",
+        "renders": 32,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
+        "static": true,
+        "halo": false,
+        "bloom": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": false,
+          "lensFlare": false,
+          "halo": false,
+          "bloom": false
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "bloom": false,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": false,
+          "lensFlare": false
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ]
+    },
+    {
+      "name": "sun-rays",
+      "state": {
+        "seed": "73F2",
+        "renders": 35,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
+        "static": true,
+        "halo": false,
+        "bloom": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": false,
+          "halo": false,
+          "bloom": false
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "bloom": false,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": false
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ]
+    },
+    {
+      "name": "sun-bloom",
+      "state": {
+        "seed": "73F2",
+        "renders": 38,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
+        "static": true,
+        "halo": false,
+        "bloom": true,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": false,
+          "halo": false,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": false
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ]
+    },
+    {
+      "name": "sun-halo",
+      "state": {
+        "seed": "73F2",
+        "renders": 41,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": false,
+          "halo": true,
+          "bloom": false
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": false,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": false
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ]
+    },
+    {
+      "name": "sun-all",
+      "state": {
+        "seed": "73F2",
+        "renders": 44,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7607843137254902,
+        0.6627450980392157,
+        0.5764705882352941,
+        0.5019607843137255
+      ]
+    },
+    {
+      "name": "breeze-3.4",
+      "state": {
+        "seed": "73F2",
+        "renders": 47,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.792156862745098,
+        0.7019607843137254,
+        0.6235294117647059,
+        0.5568627450980392
+      ]
+    },
+    {
+      "name": "breeze-5.6",
+      "state": {
+        "seed": "73F2",
+        "renders": 50,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 5.6,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7647058823529411,
+        0.6627450980392157,
+        0.5882352941176471,
+        0.5254901960784314
+      ]
+    },
+    {
+      "name": "breeze-8.1",
+      "state": {
+        "seed": "73F2",
+        "renders": 53,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "time": 8.1,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45956368,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 500,
+            "height": 364,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 1456000,
+            "resolveBytes": 728000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 250,
+            "height": 182,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 182000,
+            "bytes": 1092000,
+            "raySamples": 24
+          },
+          "bytes": 3276004,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 57440162,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7490196078431373,
+        0.6431372549019608,
+        0.5607843137254902,
+        0.49411764705882355
+      ]
+    },
+    {
+      "name": "mobile-73F2",
+      "state": {
+        "seed": "73F2",
+        "renders": 5,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 549,
+        "height": 399,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 110400,
+        "bloomBytes": 110400,
+        "postBytes": 276000,
+        "transportBytes": 524288,
+        "canvasWidth": 549,
+        "canvasHeight": 399,
+        "framebufferBytes": 9375612,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 275,
+            "height": 200,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 440000,
+            "resolveBytes": 220000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 138,
+            "height": 100,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 55200,
+            "bytes": 331200,
+            "raySamples": 24
+          },
+          "bytes": 991204,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 18574606,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.792156862745098,
+        0.6901960784313725,
+        0.6078431372549019,
+        0.5294117647058824
+      ]
+    },
+    {
+      "name": "mobile-A104",
+      "state": {
+        "seed": "A104",
+        "renders": 9,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 549,
+        "height": 399,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 408462,
+        "woodVertices": 121758,
+        "leafVertexInvocationsPerPass": 286704,
+        "meshBytes": 8382462,
+        "leaves": 5973,
+        "leafStride": 14,
+        "motionMapBytes": 255462,
+        "poseBytes": 16384,
+        "motionNodes": 1003,
+        "sourceLeaves": 75,
+        "stems": 2500,
+        "branchHash": "87f8d003",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 583,
+          "mid": 2029,
+          "far": 3286,
+          "source": 75
+        },
+        "scaffoldNodes": 1031,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.881715820993949,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 110400,
+        "bloomBytes": 110400,
+        "postBytes": 276000,
+        "transportBytes": 524288,
+        "canvasWidth": 549,
+        "canvasHeight": 399,
+        "framebufferBytes": 9375612,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 275,
+            "height": 200,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 440000,
+            "resolveBytes": 220000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 138,
+            "height": 100,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 55200,
+            "bytes": 331200,
+            "raySamples": 24
+          },
+          "bytes": 991204,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 18765662,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 583,
+            "mid": 2029,
+            "far": 3286,
+            "source": 75
+          },
+          "paletteCounts": {
+            "green": 4320,
+            "lime": 836,
+            "sage": 613,
+            "warm": 204
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 481,
+              "lime": 25,
+              "sage": 77,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1433,
+              "lime": 243,
+              "sage": 237,
+              "warm": 116
+            },
+            "far": {
+              "green": 2384,
+              "lime": 542,
+              "sage": 299,
+              "warm": 61
+            },
+            "source": {
+              "green": 22,
+              "lime": 26,
+              "sage": 0,
+              "warm": 27
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1367,
+            "fern": 1587,
+            "fresh": 1366,
+            "lime": 836,
+            "sage": 613,
+            "copper": 31,
+            "blush": 61,
+            "peach": 77,
+            "amber": 35
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 134,
+              "fern": 248,
+              "fresh": 99,
+              "lime": 25,
+              "sage": 77,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 408,
+              "fern": 598,
+              "fresh": 427,
+              "lime": 243,
+              "sage": 237,
+              "copper": 31,
+              "blush": 0,
+              "peach": 50,
+              "amber": 35
+            },
+            "far": {
+              "jade": 825,
+              "fern": 741,
+              "fresh": 818,
+              "lime": 542,
+              "sage": 299,
+              "copper": 0,
+              "blush": 61,
+              "peach": 0,
+              "amber": 0
+            },
+            "source": {
+              "jade": 0,
+              "fern": 0,
+              "fresh": 22,
+              "lime": 26,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 27,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2122,
+            "upperRight": 1348,
+            "lowerRight": 1327,
+            "support": 700,
+            "other": 476
+          },
+          "fineWoodCounts": {
+            "shoots": 528,
+            "fieldConnectors": 470,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 83922
+          },
+          "woodKindVertexCounts": {
+            "primary": 8928,
+            "secondary": 28908,
+            "fine": 83922
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 121758,
+          "leafInstanceFloats": 83622,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.4627450980392157,
+        0.6196078431372549,
+        0.3215686274509804,
+        0.1568627450980392
+      ]
+    },
+    {
+      "name": "mobile-C8E3",
+      "state": {
+        "seed": "C8E3",
+        "renders": 13,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 549,
+        "height": 399,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 404238,
+        "woodVertices": 121470,
+        "leafVertexInvocationsPerPass": 282768,
+        "meshBytes": 8358698,
+        "leaves": 5891,
+        "leafStride": 14,
+        "motionMapBytes": 254722,
+        "poseBytes": 16384,
+        "motionNodes": 978,
+        "sourceLeaves": 74,
+        "stems": 2435,
+        "branchHash": "24f1dbb2",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 645,
+          "mid": 1992,
+          "far": 3180,
+          "source": 74
+        },
+        "scaffoldNodes": 1006,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.775100236030403,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 110400,
+        "bloomBytes": 110400,
+        "postBytes": 276000,
+        "transportBytes": 524288,
+        "canvasWidth": 549,
+        "canvasHeight": 399,
+        "framebufferBytes": 9375612,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 275,
+            "height": 200,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 440000,
+            "resolveBytes": 220000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 138,
+            "height": 100,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 55200,
+            "bytes": 331200,
+            "raySamples": 24
+          },
+          "bytes": 991204,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 18741898,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 645,
+            "mid": 1992,
+            "far": 3180,
+            "source": 74
+          },
+          "paletteCounts": {
+            "green": 4013,
+            "lime": 973,
+            "sage": 730,
+            "warm": 175
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 458,
+              "lime": 148,
+              "sage": 39,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1317,
+              "lime": 418,
+              "sage": 183,
+              "warm": 74
+            },
+            "far": {
+              "green": 2164,
+              "lime": 407,
+              "sage": 508,
+              "warm": 101
+            },
+            "source": {
+              "green": 74,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1445,
+            "fern": 1326,
+            "fresh": 1242,
+            "lime": 973,
+            "sage": 730,
+            "copper": 0,
+            "blush": 56,
+            "peach": 84,
+            "amber": 35
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 177,
+              "fern": 174,
+              "fresh": 107,
+              "lime": 148,
+              "sage": 39,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 467,
+              "fern": 455,
+              "fresh": 395,
+              "lime": 418,
+              "sage": 183,
+              "copper": 0,
+              "blush": 0,
+              "peach": 62,
+              "amber": 12
+            },
+            "far": {
+              "jade": 801,
+              "fern": 649,
+              "fresh": 714,
+              "lime": 407,
+              "sage": 508,
+              "copper": 0,
+              "blush": 56,
+              "peach": 22,
+              "amber": 23
+            },
+            "source": {
+              "jade": 0,
+              "fern": 48,
+              "fresh": 26,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2040,
+            "upperRight": 1355,
+            "lowerRight": 1345,
+            "support": 665,
+            "other": 486
+          },
+          "fineWoodCounts": {
+            "shoots": 518,
+            "fieldConnectors": 455,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 83382
+          },
+          "woodKindVertexCounts": {
+            "primary": 8976,
+            "secondary": 29112,
+            "fine": 83382
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20736,
+          "totalVertices": 121470,
+          "leafInstanceFloats": 82474,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.803921568627451,
+        0.8470588235294118,
+        0.7176470588235294,
+        0.6313725490196078
+      ]
+    },
+    {
+      "name": "mobile-19BD",
+      "state": {
+        "seed": "19BD",
+        "renders": 17,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 549,
+        "height": 399,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 411384,
+        "woodVertices": 122712,
+        "leafVertexInvocationsPerPass": 288672,
+        "meshBytes": 8447804,
+        "leaves": 6014,
+        "leafStride": 14,
+        "motionMapBytes": 257452,
+        "poseBytes": 16384,
+        "motionNodes": 1004,
+        "sourceLeaves": 81,
+        "stems": 2502,
+        "branchHash": "2ef9ea32",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 610,
+          "mid": 2051,
+          "far": 3272,
+          "source": 81
+        },
+        "scaffoldNodes": 1032,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.644136748736075,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 110400,
+        "bloomBytes": 110400,
+        "postBytes": 276000,
+        "transportBytes": 524288,
+        "canvasWidth": 549,
+        "canvasHeight": 399,
+        "framebufferBytes": 9375612,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 275,
+            "height": 200,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 440000,
+            "resolveBytes": 220000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 138,
+            "height": 100,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 55200,
+            "bytes": 331200,
+            "raySamples": 24
+          },
+          "bytes": 991204,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 18831004,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 610,
+            "mid": 2051,
+            "far": 3272,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4391,
+            "lime": 781,
+            "sage": 603,
+            "warm": 239
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 481,
+              "lime": 87,
+              "sage": 32,
+              "warm": 10
+            },
+            "mid": {
+              "green": 1548,
+              "lime": 232,
+              "sage": 102,
+              "warm": 169
+            },
+            "far": {
+              "green": 2309,
+              "lime": 434,
+              "sage": 469,
+              "warm": 60
+            },
+            "source": {
+              "green": 53,
+              "lime": 28,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1343,
+            "fern": 1654,
+            "fresh": 1394,
+            "lime": 781,
+            "sage": 603,
+            "copper": 109,
+            "blush": 0,
+            "peach": 119,
+            "amber": 11
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 112,
+              "fern": 258,
+              "fresh": 111,
+              "lime": 87,
+              "sage": 32,
+              "copper": 0,
+              "blush": 0,
+              "peach": 10,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 571,
+              "fern": 529,
+              "fresh": 448,
+              "lime": 232,
+              "sage": 102,
+              "copper": 49,
+              "blush": 0,
+              "peach": 109,
+              "amber": 11
+            },
+            "far": {
+              "jade": 607,
+              "fern": 867,
+              "fresh": 835,
+              "lime": 434,
+              "sage": 469,
+              "copper": 60,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "source": {
+              "jade": 53,
+              "fern": 0,
+              "fresh": 0,
+              "lime": 28,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2352,
+            "upperRight": 1240,
+            "lowerRight": 1292,
+            "support": 688,
+            "other": 442
+          },
+          "fineWoodCounts": {
+            "shoots": 529,
+            "fieldConnectors": 470,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 84714
+          },
+          "woodKindVertexCounts": {
+            "primary": 9024,
+            "secondary": 28974,
+            "fine": 84714
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 122712,
+          "leafInstanceFloats": 84196,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.7686274509803922,
+        0.8392156862745098,
+        0.7098039215686275,
+        0.6313725490196078
+      ]
+    },
+    {
+      "name": "mobile-E621",
+      "state": {
+        "seed": "E621",
+        "renders": 21,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 549,
+        "height": 399,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 409422,
+        "woodVertices": 122190,
+        "leafVertexInvocationsPerPass": 287232,
+        "meshBytes": 8411612,
+        "leaves": 5984,
+        "leafStride": 14,
+        "motionMapBytes": 256348,
+        "poseBytes": 16384,
+        "motionNodes": 998,
+        "sourceLeaves": 79,
+        "stems": 2485,
+        "branchHash": "7fba38a6",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 665,
+          "mid": 2003,
+          "far": 3237,
+          "source": 79
+        },
+        "scaffoldNodes": 1026,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.96512190988279,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 110400,
+        "bloomBytes": 110400,
+        "postBytes": 276000,
+        "transportBytes": 524288,
+        "canvasWidth": 549,
+        "canvasHeight": 399,
+        "framebufferBytes": 9375612,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 275,
+            "height": 200,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 440000,
+            "resolveBytes": 220000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 138,
+            "height": 100,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 55200,
+            "bytes": 331200,
+            "raySamples": 24
+          },
+          "bytes": 991204,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 18794812,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 665,
+            "mid": 2003,
+            "far": 3237,
+            "source": 79
+          },
+          "paletteCounts": {
+            "green": 4388,
+            "lime": 847,
+            "sage": 512,
+            "warm": 237
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 425,
+              "lime": 156,
+              "sage": 71,
+              "warm": 13
+            },
+            "mid": {
+              "green": 1464,
+              "lime": 288,
+              "sage": 145,
+              "warm": 106
+            },
+            "far": {
+              "green": 2447,
+              "lime": 403,
+              "sage": 296,
+              "warm": 91
+            },
+            "source": {
+              "green": 52,
+              "lime": 0,
+              "sage": 0,
+              "warm": 27
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1480,
+            "fern": 1514,
+            "fresh": 1394,
+            "lime": 847,
+            "sage": 512,
+            "copper": 178,
+            "blush": 0,
+            "peach": 38,
+            "amber": 21
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 125,
+              "fern": 199,
+              "fresh": 101,
+              "lime": 156,
+              "sage": 71,
+              "copper": 0,
+              "blush": 0,
+              "peach": 13,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 437,
+              "fern": 439,
+              "fresh": 588,
+              "lime": 288,
+              "sage": 145,
+              "copper": 106,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 918,
+              "fern": 824,
+              "fresh": 705,
+              "lime": 403,
+              "sage": 296,
+              "copper": 45,
+              "blush": 0,
+              "peach": 25,
+              "amber": 21
+            },
+            "source": {
+              "jade": 0,
+              "fern": 52,
+              "fresh": 0,
+              "lime": 0,
+              "sage": 0,
+              "copper": 27,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2066,
+            "upperRight": 1386,
+            "lowerRight": 1426,
+            "support": 549,
+            "other": 557
+          },
+          "fineWoodCounts": {
+            "shoots": 528,
+            "fieldConnectors": 465,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 84534
+          },
+          "woodKindVertexCounts": {
+            "primary": 8976,
+            "secondary": 28680,
+            "fine": 84534
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 122190,
+          "leafInstanceFloats": 83776,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.17254901960784313,
+        0.3803921568627451,
+        0.08235294117647059,
+        0.03137254901960784
+      ]
+    },
+    {
+      "name": "mobile-4F09",
+      "state": {
+        "seed": "4F09",
+        "renders": 25,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 549,
+        "height": 399,
+        "time": 3.4,
+        "paused": true,
+        "playing": false,
+        "effectiveWind": 0.35,
+        "reduced": false,
+        "static": true,
+        "halo": true,
+        "bloom": true,
+        "options": {
+          "wind": 0.35,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "sun": true,
+          "rays": true,
+          "lensFlare": true,
+          "halo": true,
+          "bloom": true
+        }
+      },
+      "stats": {
+        "vertices": 399786,
+        "woodVertices": 119274,
+        "leafVertexInvocationsPerPass": 280512,
+        "meshBytes": 8211036,
+        "leaves": 5844,
+        "leafStride": 14,
+        "motionMapBytes": 250236,
+        "poseBytes": 16384,
+        "motionNodes": 970,
+        "sourceLeaves": 70,
+        "stems": 2419,
+        "branchHash": "114bf28e",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 581,
+          "mid": 2075,
+          "far": 3118,
+          "source": 70
+        },
+        "scaffoldNodes": 998,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.870915992222068,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 110400,
+        "bloomBytes": 110400,
+        "postBytes": 276000,
+        "transportBytes": 524288,
+        "canvasWidth": 549,
+        "canvasHeight": 399,
+        "framebufferBytes": 9375612,
+        "solar": {
+          "sourceUV": [
+            0.802,
+            0.849
+          ],
+          "radius": 0.012,
+          "mask": {
+            "width": 275,
+            "height": 200,
+            "samples": 2,
+            "format": "RGBA8",
+            "depth": false,
+            "msaaColorBytes": 440000,
+            "resolveBytes": 220000
+          },
+          "visibilityBytes": 4,
+          "quarter": {
+            "width": 138,
+            "height": 100,
+            "format": "RGBA8",
+            "targets": [
+              "source",
+              "rays",
+              "bloomHorizontal",
+              "bloomVertical",
+              "haloHorizontal",
+              "haloVertical"
+            ],
+            "bytesPerTarget": 55200,
+            "bytes": 331200,
+            "raySamples": 24
+          },
+          "bytes": 991204,
+          "withinBudget": true,
+          "active": true,
+          "rays": true,
+          "lensFlare": true
+        },
+        "gpuBytes": 18594236,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 581,
+            "mid": 2075,
+            "far": 3118,
+            "source": 70
+          },
+          "paletteCounts": {
+            "green": 4265,
+            "lime": 666,
+            "sage": 536,
+            "warm": 377
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 350,
+              "lime": 146,
+              "sage": 77,
+              "warm": 8
+            },
+            "mid": {
+              "green": 1604,
+              "lime": 153,
+              "sage": 163,
+              "warm": 155
+            },
+            "far": {
+              "green": 2289,
+              "lime": 341,
+              "sage": 274,
+              "warm": 214
+            },
+            "source": {
+              "green": 22,
+              "lime": 26,
+              "sage": 22,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1491,
+            "fern": 1243,
+            "fresh": 1531,
+            "lime": 666,
+            "sage": 536,
+            "copper": 116,
+            "blush": 123,
+            "peach": 70,
+            "amber": 68
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 113,
+              "fern": 106,
+              "fresh": 131,
+              "lime": 146,
+              "sage": 77,
+              "copper": 0,
+              "blush": 8,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 453,
+              "fern": 505,
+              "fresh": 646,
+              "lime": 153,
+              "sage": 163,
+              "copper": 65,
+              "blush": 22,
+              "peach": 0,
+              "amber": 68
+            },
+            "far": {
+              "jade": 903,
+              "fern": 632,
+              "fresh": 754,
+              "lime": 341,
+              "sage": 274,
+              "copper": 51,
+              "blush": 93,
+              "peach": 70,
+              "amber": 0
+            },
+            "source": {
+              "jade": 22,
+              "fern": 0,
+              "fresh": 0,
+              "lime": 26,
+              "sage": 22,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2198,
+            "upperRight": 1247,
+            "lowerRight": 1379,
+            "support": 563,
+            "other": 457
+          },
+          "fineWoodCounts": {
+            "shoots": 510,
+            "fieldConnectors": 455,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81486
+          },
+          "woodKindVertexCounts": {
+            "primary": 9024,
+            "secondary": 28764,
+            "fine": 81486
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 119274,
+          "leafInstanceFloats": 81816,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "solar": [
+        0.8823529411764706,
+        0.9294117647058824,
+        0.8431372549019608,
+        0.796078431372549
+      ]
+    }
+  ]
+}

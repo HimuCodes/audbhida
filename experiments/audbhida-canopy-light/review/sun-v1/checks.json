@@ -1,0 +1,2081 @@
+{
+  "runAt": "2026-10-20T13:43:58.751Z",
+  "origin": "http://127.0.0.1:4404",
+  "browser": "Microsoft Edge / Playwright",
+  "checks": {
+    "canonical poster matches the current fixed-time 73F2 render pixel-for-pixel": {
+      "pass": true,
+      "exact": true,
+      "dimensionsMatch": true,
+      "width": 1000,
+      "height": 727,
+      "posterWidth": 1000,
+      "posterHeight": 727,
+      "changedPixels": 0,
+      "pixelCount": 727000,
+      "maxChannelDelta": 0
+    },
+    "six seeds retain primary limbs while pruning child foliage and fine wood": {
+      "pass": true,
+      "approvedRevision": "b2ae225",
+      "seeds": [
+        {
+          "seed": "73F2",
+          "samePrimaryScaffold": true,
+          "changedWoodAttributes": 0,
+          "previousLeaves": 12655,
+          "leaves": 5765,
+          "previousFineVertices": 133788,
+          "fineVertices": 81180,
+          "fineWood": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "regions": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "tiers": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "palette": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          }
+        },
+        {
+          "seed": "A104",
+          "samePrimaryScaffold": true,
+          "changedWoodAttributes": 0,
+          "previousLeaves": 13132,
+          "leaves": 5973,
+          "previousFineVertices": 138438,
+          "fineVertices": 83922,
+          "fineWood": {
+            "shoots": 528,
+            "fieldConnectors": 470,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 83922
+          },
+          "regions": {
+            "upperLeft": 2122,
+            "upperRight": 1348,
+            "lowerRight": 1327,
+            "support": 700,
+            "other": 476
+          },
+          "tiers": {
+            "near": 583,
+            "mid": 2029,
+            "far": 3286,
+            "source": 75
+          },
+          "palette": {
+            "green": 4320,
+            "lime": 836,
+            "sage": 613,
+            "warm": 204
+          }
+        },
+        {
+          "seed": "C8E3",
+          "samePrimaryScaffold": true,
+          "changedWoodAttributes": 0,
+          "previousLeaves": 12921,
+          "leaves": 5891,
+          "previousFineVertices": 137220,
+          "fineVertices": 83382,
+          "fineWood": {
+            "shoots": 518,
+            "fieldConnectors": 455,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 83382
+          },
+          "regions": {
+            "upperLeft": 2040,
+            "upperRight": 1355,
+            "lowerRight": 1345,
+            "support": 665,
+            "other": 486
+          },
+          "tiers": {
+            "near": 645,
+            "mid": 1992,
+            "far": 3180,
+            "source": 74
+          },
+          "palette": {
+            "green": 4013,
+            "lime": 973,
+            "sage": 730,
+            "warm": 175
+          }
+        },
+        {
+          "seed": "19BD",
+          "samePrimaryScaffold": true,
+          "changedWoodAttributes": 0,
+          "previousLeaves": 12831,
+          "leaves": 6014,
+          "previousFineVertices": 132558,
+          "fineVertices": 84714,
+          "fineWood": {
+            "shoots": 529,
+            "fieldConnectors": 470,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 84714
+          },
+          "regions": {
+            "upperLeft": 2352,
+            "upperRight": 1240,
+            "lowerRight": 1292,
+            "support": 688,
+            "other": 442
+          },
+          "tiers": {
+            "near": 610,
+            "mid": 2051,
+            "far": 3272,
+            "source": 81
+          },
+          "palette": {
+            "green": 4391,
+            "lime": 781,
+            "sage": 603,
+            "warm": 239
+          }
+        },
+        {
+          "seed": "E621",
+          "samePrimaryScaffold": true,
+          "changedWoodAttributes": 0,
+          "previousLeaves": 12931,
+          "leaves": 5984,
+          "previousFineVertices": 136914,
+          "fineVertices": 84534,
+          "fineWood": {
+            "shoots": 528,
+            "fieldConnectors": 465,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 84534
+          },
+          "regions": {
+            "upperLeft": 2066,
+            "upperRight": 1386,
+            "lowerRight": 1426,
+            "support": 549,
+            "other": 557
+          },
+          "tiers": {
+            "near": 665,
+            "mid": 2003,
+            "far": 3237,
+            "source": 79
+          },
+          "palette": {
+            "green": 4388,
+            "lime": 847,
+            "sage": 512,
+            "warm": 237
+          }
+        },
+        {
+          "seed": "4F09",
+          "samePrimaryScaffold": true,
+          "changedWoodAttributes": 0,
+          "previousLeaves": 13488,
+          "leaves": 5844,
+          "previousFineVertices": 142818,
+          "fineVertices": 81486,
+          "fineWood": {
+            "shoots": 510,
+            "fieldConnectors": 455,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81486
+          },
+          "regions": {
+            "upperLeft": 2198,
+            "upperRight": 1247,
+            "lowerRight": 1379,
+            "support": 563,
+            "other": 457
+          },
+          "tiers": {
+            "near": 581,
+            "mid": 2075,
+            "far": 3118,
+            "source": 70
+          },
+          "palette": {
+            "green": 4265,
+            "lime": 666,
+            "sage": 536,
+            "warm": 377
+          }
+        }
+      ]
+    },
+    "halo and bloom default off": {
+      "pass": true,
+      "options": {
+        "wind": 0,
+        "shadows": true,
+        "transmission": true,
+        "lighting": true,
+        "view": "finished",
+        "halo": false,
+        "bloom": false
+      },
+      "halo": false,
+      "bloom": false
+    },
+    "default route compiles and draws a nonblank WebGL canvas": {
+      "pass": true,
+      "status": 200,
+      "state": {
+        "seed": "73F2",
+        "renders": 1,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "bloom": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": false
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "bloom": false,
+        "haloBytes": 8,
+        "bloomBytes": 8,
+        "postBytes": 20,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046388,
+        "gpuBytes": 53254178,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "pixelRange": {
+        "min": 19,
+        "max": 223,
+        "spread": 204
+      },
+      "frameHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+    },
+    "default mesh respects leaf and render resource contract": {
+      "pass": true,
+      "leafStride": 14,
+      "leaves": 5765,
+      "tierCounts": {
+        "near": 579,
+        "mid": 1969,
+        "far": 3136,
+        "source": 81
+      },
+      "meshBytes": 8191406,
+      "vertices": 395766,
+      "woodVertices": 119046,
+      "leafVertexInvocationsPerPass": 276720,
+      "expectedPerLeaf": 48
+    },
+    "fixed-time zero-wind render replays pixel-identically": {
+      "pass": true,
+      "canonicalHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "replayHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "glError": 0
+    },
+    "green and lime dominate with sparse warm pockets": {
+      "pass": true,
+      "palette": {
+        "green": 4186,
+        "lime": 843,
+        "sage": 582,
+        "warm": 154
+      },
+      "warmShare": 0.02671292281006071,
+      "tierCounts": {
+        "near": {
+          "green": 423,
+          "lime": 87,
+          "sage": 69,
+          "warm": 0
+        },
+        "mid": {
+          "green": 1407,
+          "lime": 366,
+          "sage": 101,
+          "warm": 95
+        },
+        "far": {
+          "green": 2275,
+          "lime": 390,
+          "sage": 412,
+          "warm": 59
+        },
+        "source": {
+          "green": 81,
+          "lime": 0,
+          "sage": 0,
+          "warm": 0
+        }
+      }
+    },
+    "depth-tested sky reaches the intended range while keeping the center clearer": {
+      "pass": true,
+      "current": {
+        "width": 1000,
+        "height": 727,
+        "skyFraction": 0.6260719853278218,
+        "centerSkyFraction": 0.9855319502271558,
+        "gridSkyFractions": [
+          0.2657382886127932,
+          0.6175164755653658,
+          0.4417981767775916,
+          0.6004724144321897,
+          0.9935613299249652,
+          0.7255416816914053,
+          0.5661118210831522,
+          0.9681165365657326,
+          0.4594204316129373
+        ]
+      },
+      "previous": {
+        "width": 1000,
+        "height": 727,
+        "skyFraction": 0.46282508293549823,
+        "centerSkyFraction": 0.922014807132772,
+        "gridSkyFractions": [
+          0.2394639914071595,
+          0.37672065674969857,
+          0.4411551226850048,
+          0.4313333469182115,
+          0.9023084825223846,
+          0.6409410869303834,
+          0.23754236786513663,
+          0.5801408116916006,
+          0.31863282825848765
+        ]
+      }
+    },
+    "overhead light direction renders a valid finished canopy without normalization errors": {
+      "pass": true,
+      "nonblack": 727000,
+      "pixels": 727000,
+      "spread": 210,
+      "glError": 0
+    },
+    "six seeds produce distinct rendered frames and scaffold fingerprints": {
+      "pass": true,
+      "seedHashes": {
+        "73F2": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+        "A104": "8ddfc992b9c8885006152206edc41c314bc964aa772c73e309f00a3ca6beaf25",
+        "C8E3": "a9c7899dcc6c292e6dcbe5121fd498c9e9891cec97cd6dd6a61a41ef43ad21e7",
+        "19BD": "70ab8c2e4c52b5e6946a58e12f2d0b93cc0446213239c4342ee963e0603fbb09",
+        "E621": "a4e95cc860899bbcc41cd513d15bd176be65c4b219f7fd00a70d3a2b0fcfe090",
+        "4F09": "b8d62e9f8f8baf55194c8e00af1bc06d2cdef40c5e567d7d380de3b086464629"
+      },
+      "branchHashes": {
+        "73F2": "f0899b42",
+        "A104": "87f8d003",
+        "C8E3": "24f1dbb2",
+        "19BD": "2ef9ea32",
+        "E621": "7fba38a6",
+        "4F09": "114bf28e"
+      }
+    },
+    "all six seeded scaffolds resolve parent attachments, leaf roots, and off-camera source silhouettes": {
+      "pass": true,
+      "geometryContracts": [
+        {
+          "seed": "73F2",
+          "leaves": 5765,
+          "sourceLeaves": 81,
+          "scaffoldNodes": 987,
+          "missingParents": [],
+          "parentLinks": 963,
+          "maxParentDistancePx": 1.1368683772161603e-13,
+          "maxRootToFirstPointPx": 0,
+          "unattachedLeafCount": 0,
+          "maxLeafRootDistancePx": 0.00005492005138064456,
+          "sourceFrustumViolations": [],
+          "sourceFrustumViolationCount": 0
+        },
+        {
+          "seed": "A104",
+          "leaves": 5973,
+          "sourceLeaves": 75,
+          "scaffoldNodes": 1031,
+          "missingParents": [],
+          "parentLinks": 1007,
+          "maxParentDistancePx": 1.1368683772161603e-13,
+          "maxRootToFirstPointPx": 0,
+          "unattachedLeafCount": 0,
+          "maxLeafRootDistancePx": 0.000053067105200571424,
+          "sourceFrustumViolations": [],
+          "sourceFrustumViolationCount": 0
+        },
+        {
+          "seed": "C8E3",
+          "leaves": 5891,
+          "sourceLeaves": 74,
+          "scaffoldNodes": 1006,
+          "missingParents": [],
+          "parentLinks": 982,
+          "maxParentDistancePx": 1.1368683772161603e-13,
+          "maxRootToFirstPointPx": 0,
+          "unattachedLeafCount": 0,
+          "maxLeafRootDistancePx": 0.00005159077269324189,
+          "sourceFrustumViolations": [],
+          "sourceFrustumViolationCount": 0
+        },
+        {
+          "seed": "19BD",
+          "leaves": 6014,
+          "sourceLeaves": 81,
+          "scaffoldNodes": 1032,
+          "missingParents": [],
+          "parentLinks": 1008,
+          "maxParentDistancePx": 1.1368683772161603e-13,
+          "maxRootToFirstPointPx": 0,
+          "unattachedLeafCount": 0,
+          "maxLeafRootDistancePx": 0.00006422842951886145,
+          "sourceFrustumViolations": [],
+          "sourceFrustumViolationCount": 0
+        },
+        {
+          "seed": "E621",
+          "leaves": 5984,
+          "sourceLeaves": 79,
+          "scaffoldNodes": 1026,
+          "missingParents": [],
+          "parentLinks": 1002,
+          "maxParentDistancePx": 1.1368683772161603e-13,
+          "maxRootToFirstPointPx": 0,
+          "unattachedLeafCount": 0,
+          "maxLeafRootDistancePx": 0.00006560221083822569,
+          "sourceFrustumViolations": [],
+          "sourceFrustumViolationCount": 0
+        },
+        {
+          "seed": "4F09",
+          "leaves": 5844,
+          "sourceLeaves": 70,
+          "scaffoldNodes": 998,
+          "missingParents": [],
+          "parentLinks": 974,
+          "maxParentDistancePx": 1.1368683772161603e-13,
+          "maxRootToFirstPointPx": 0,
+          "unattachedLeafCount": 0,
+          "maxLeafRootDistancePx": 0.0000675906542237307,
+          "sourceFrustumViolations": [],
+          "sourceFrustumViolationCount": 0
+        }
+      ],
+      "failureCount": 0
+    },
+    "switching away and back restores the same seeded frame": {
+      "pass": true,
+      "seed": "73F2",
+      "canonicalHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "seedReplay": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+    },
+    "shadow and transmission toggles each change rendered material pixels": {
+      "pass": true,
+      "both": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "noShadows": "1b72eb2c37a0af950a4c4bc7d3a01772003cc223c2736f487d36a8dbe19a7f4a",
+      "noTransmission": "e33c4f988c3fd76eb2727f6bc05857c4471a2d268bab904860f231a9a149f60f",
+      "unlit": "e73e8bea812c072fb3b80d54b90aee8b32ec0ad7f5639641051feb6b9ecf5b1c"
+    },
+    "halo and bloom render as independent optional image changes; disabling both restores exact default": {
+      "pass": true,
+      "opticsFrames": {
+        "haloOnly": "dc956b5bf3d9fe9bc826231abdceba69fc88afddbe8d8432bc1753cc3921be66",
+        "bloomOnly": "35a906e94a0f2adb9962452e1040a1b754aaaa117fc8f54f4854eb3ce99c88bc",
+        "both": "e90313dc69878afde7bb9d5b33d96fea646b2a9e48ac5318948a1164af0908e8",
+        "off": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+      },
+      "opticsResources": {
+        "haloOnly": {
+          "halo": true,
+          "bloom": false,
+          "haloBytes": 364000,
+          "bloomBytes": 8,
+          "postBytes": 546008,
+          "gpuBytes": 53800166
+        },
+        "bloomOnly": {
+          "halo": false,
+          "bloom": true,
+          "haloBytes": 364000,
+          "bloomBytes": 364000,
+          "postBytes": 910000,
+          "gpuBytes": 54164158
+        },
+        "both": {
+          "halo": true,
+          "bloom": true,
+          "haloBytes": 364000,
+          "bloomBytes": 364000,
+          "postBytes": 910000,
+          "gpuBytes": 54164158
+        },
+        "off": {
+          "halo": false,
+          "bloom": false,
+          "haloBytes": 364000,
+          "bloomBytes": 364000,
+          "postBytes": 910000,
+          "gpuBytes": 54164158
+        }
+      },
+      "memoryChecks": true,
+      "canonicalHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+    },
+    "both post effects preserve the four current opaque wood-core samples": {
+      "pass": true,
+      "dimensions": [
+        1000,
+        727
+      ],
+      "samples": [
+        {
+          "x": 40,
+          "y": 610,
+          "approved": [
+            33,
+            33,
+            25
+          ],
+          "bothOn": [
+            33,
+            33,
+            25
+          ]
+        },
+        {
+          "x": 60,
+          "y": 560,
+          "approved": [
+            33,
+            33,
+            25
+          ],
+          "bothOn": [
+            33,
+            33,
+            25
+          ]
+        },
+        {
+          "x": 245,
+          "y": 265,
+          "approved": [
+            33,
+            33,
+            25
+          ],
+          "bothOn": [
+            33,
+            33,
+            25
+          ]
+        },
+        {
+          "x": 280,
+          "y": 250,
+          "approved": [
+            29,
+            33,
+            25
+          ],
+          "bothOn": [
+            29,
+            33,
+            25
+          ]
+        }
+      ],
+      "unchanged": true
+    },
+    "lighting and transmission diagnostic views bypass both post effects pixel-for-pixel": {
+      "pass": true,
+      "lighting-off": "24cfffd6bf3754110dab742e6a11d900dd7f9bcdd68f1f6aefc37b3419804dc6",
+      "lighting-on": "24cfffd6bf3754110dab742e6a11d900dd7f9bcdd68f1f6aefc37b3419804dc6",
+      "transmission-off": "13412824f178a22b6733b94c8f483b064b26cec51f9bf7b5e179c8b8820292ac",
+      "transmission-on": "13412824f178a22b6733b94c8f483b064b26cec51f9bf7b5e179c8b8820292ac",
+      "coverage-off": "adbda84861b92f773adb8e878b3faeeb32f9ece2dc6253a112c73aa7d70ca43d",
+      "coverage-on": "adbda84861b92f773adb8e878b3faeeb32f9ece2dc6253a112c73aa7d70ca43d"
+    },
+    "both effects off restore the current material still after toggling, resize, and seed replay": {
+      "pass": true,
+      "canonicalHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "opticsOffRestored": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "opticsOffAfterResize": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "opticsOffAfterSeedReplay": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+    },
+    "desktop 1000×727 GPU estimate stays under 64 MiB": {
+      "pass": true,
+      "width": 1000,
+      "height": 727,
+      "meshBytes": 8191406,
+      "framebufferBytes": 45046388,
+      "gpuBytes": 53254178,
+      "limitBytes": 67108864
+    },
+    "hidden-tab renders are deferred and resume on visibility": {
+      "pass": true,
+      "before": 69,
+      "after": 69,
+      "resumed": 70
+    },
+    "static study schedules no continuing animation loop after resize and controls settle": {
+      "pass": true,
+      "before": 2,
+      "after": 2,
+      "rendersBefore": 70,
+      "rendersAfter": 70
+    },
+    "compact DPR 3 with halo and bloom active caps at 640×465 and stays under 32 MiB": {
+      "pass": true,
+      "width": 640,
+      "scrollWidth": 640,
+      "canvasWidth": 640,
+      "canvasHeight": 465,
+      "gpuBytes": 19252782,
+      "meshBytes": 8191406,
+      "framebufferBytes": 11044992,
+      "halo": true,
+      "bloom": true,
+      "haloBytes": 149760,
+      "bloomBytes": 149760,
+      "postBytes": 374400,
+      "effectsActive": true,
+      "limitBytes": 33554432,
+      "compact": true
+    },
+    "390px mobile view remains visible without horizontal overflow": {
+      "pass": true,
+      "width": 390,
+      "scrollWidth": 390,
+      "canvasWidth": 549,
+      "canvasHeight": 399,
+      "visible": true
+    },
+    "offscreen material changes wait until the study returns onscreen": {
+      "pass": true,
+      "reachedOffscreen": true,
+      "hidden": false,
+      "before": 4,
+      "whileHidden": 4,
+      "returnedOnscreen": true,
+      "after": 5,
+      "visible": true
+    },
+    "reduced motion preserves the same static canonical still": {
+      "pass": true,
+      "canonicalHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "reducedHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+    },
+    "keyboard toggles update shadow and transmission options": {
+      "pass": true,
+      "keyboardBefore": {
+        "shadows": false,
+        "transmission": true
+      },
+      "shadowKeyboard": {
+        "checked": true,
+        "state": 0,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": false,
+          "direction": [
+            0.35,
+            0.45
+          ]
+        }
+      },
+      "transmissionKeyboard": {
+        "checked": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": false,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": false,
+          "direction": [
+            0.35,
+            0.45
+          ]
+        }
+      }
+    },
+    "keyboard seed form and review link select canonical seeds": {
+      "pass": true,
+      "formSeed": {
+        "seed": "A104",
+        "query": "A104"
+      },
+      "linkSeed": {
+        "seed": "C8E3",
+        "current": "true",
+        "query": "C8E3"
+      }
+    },
+    "invalid URL seeds safely fall back to the canonical seed": {
+      "pass": true,
+      "seed": "73F2",
+      "selected": "true"
+    },
+    "query enables both native keyboard-accessible checkboxes and each toggle remains independent": {
+      "pass": true,
+      "queryInitial": {
+        "seed": "73F2",
+        "halo": true,
+        "bloom": true,
+        "haloChecked": true,
+        "bloomChecked": true,
+        "haloLabel": "Halo",
+        "bloomLabel": "Bloom",
+        "haloType": "checkbox",
+        "bloomType": "checkbox"
+      },
+      "haloKeyboard": {
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": true
+        },
+        "haloChecked": false,
+        "bloomChecked": true,
+        "params": {
+          "seed": "73F2",
+          "halo": "0",
+          "bloom": "1"
+        }
+      },
+      "bloomKeyboard": {
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": false
+        },
+        "haloChecked": false,
+        "bloomChecked": false,
+        "params": {
+          "seed": "73F2",
+          "halo": "0",
+          "bloom": "0"
+        }
+      },
+      "independentToggles": true
+    },
+    "halo and bloom selections persist through seed change, refresh, and WebGL context restore": {
+      "pass": true,
+      "queryLostContext": true,
+      "afterSeed": {
+        "seed": "A104",
+        "halo": false,
+        "bloom": true,
+        "params": {
+          "seed": "A104",
+          "halo": "0",
+          "bloom": "1"
+        }
+      },
+      "afterRefresh": {
+        "seed": "A104",
+        "halo": false,
+        "bloom": true,
+        "haloChecked": false,
+        "bloomChecked": true,
+        "params": {
+          "seed": "A104",
+          "halo": "0",
+          "bloom": "1"
+        }
+      },
+      "afterContextRestore": {
+        "seed": "A104",
+        "halo": false,
+        "bloom": true,
+        "haloChecked": false,
+        "bloomChecked": true,
+        "params": {
+          "seed": "A104",
+          "halo": "0",
+          "bloom": "1"
+        }
+      },
+      "persistence": true
+    },
+    "brighter sky alone cannot originate halo or bloom": {
+      "pass": true,
+      "changedPixels": 0,
+      "pixelCount": 74560,
+      "glError": 0
+    },
+    "distant fine wood recedes toward sky while near wood retains contrast": {
+      "pass": true,
+      "sky": [
+        104,
+        156,
+        187
+      ],
+      "near": [
+        73,
+        78,
+        64
+      ],
+      "far": [
+        102,
+        152,
+        182
+      ],
+      "nearContrast": 232,
+      "farContrast": 11
+    },
+    "optical stack attenuates through one to four leaf layers and all wood classes block transmission": {
+      "pass": true,
+      "baseline": {
+        "pixel": [
+          153,
+          153,
+          153
+        ],
+        "mean": 153,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "one": {
+        "pixel": [
+          109,
+          109,
+          109
+        ],
+        "mean": 109,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "two": {
+        "pixel": [
+          66,
+          66,
+          66
+        ],
+        "mean": 66,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "three": {
+        "pixel": [
+          41,
+          41,
+          41
+        ],
+        "mean": 41,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "four": {
+        "pixel": [
+          26,
+          26,
+          26
+        ],
+        "mean": 26,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "blocked": {
+        "pixel": [
+          0,
+          0,
+          0
+        ],
+        "mean": 0,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "fineBlocked": {
+        "pixel": [
+          0,
+          0,
+          0
+        ],
+        "mean": 0,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      }
+    },
+    "WebGL context loss restores cleanly and dispose is terminal": {
+      "pass": true,
+      "contextLost": true,
+      "restored": {
+        "state": {
+          "seed": "73F2",
+          "renders": 2,
+          "mounted": true,
+          "disposed": false,
+          "lost": false,
+          "visible": true,
+          "compact": false,
+          "width": 1000,
+          "height": 727,
+          "static": true,
+          "halo": false,
+          "bloom": false,
+          "options": {
+            "wind": 0,
+            "shadows": true,
+            "transmission": true,
+            "lighting": true,
+            "view": "finished",
+            "halo": false,
+            "bloom": false
+          }
+        },
+        "glError": 0
+      },
+      "disposed": true
+    },
+    "no-JavaScript route shows accessible canonical poster": {
+      "pass": true,
+      "pending": false,
+      "required": true,
+      "status": 200,
+      "width": 1000,
+      "height": 727,
+      "visible": true,
+      "src": "http://127.0.0.1:4404/poster.png",
+      "alt": "",
+      "copy": "Canonical still shown, seed 73F2."
+    },
+    "missing WebGL leaves canonical poster visible without fatal errors": {
+      "pass": true,
+      "pending": false,
+      "required": true,
+      "live": false,
+      "posterVisible": true,
+      "canvasVisible": true,
+      "fallback": "WebGL2 unavailable; use the static canopy image.",
+      "posterWidth": 1000
+    },
+    "accepted green canopy and optics evidence remain unchanged": {
+      "pass": true,
+      "approvedRevision": "b2ae225"
+    },
+    "all 200 earlier baseline source hashes remain unchanged": {
+      "pass": true,
+      "unchanged": 200,
+      "expected": 200,
+      "changed": []
+    },
+    "no external network requests or audible media": {
+      "pass": true,
+      "externalRequests": [],
+      "audioElements": 0
+    },
+    "browser reports no page or console errors": {
+      "pass": true,
+      "errors": []
+    }
+  },
+  "details": {
+    "opticsPersistence": {
+      "queryInitial": {
+        "seed": "73F2",
+        "halo": true,
+        "bloom": true,
+        "haloChecked": true,
+        "bloomChecked": true,
+        "haloLabel": "Halo",
+        "bloomLabel": "Bloom",
+        "haloType": "checkbox",
+        "bloomType": "checkbox"
+      },
+      "haloKeyboard": {
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": true
+        },
+        "haloChecked": false,
+        "bloomChecked": true,
+        "params": {
+          "seed": "73F2",
+          "halo": "0",
+          "bloom": "1"
+        }
+      },
+      "bloomKeyboard": {
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": false
+        },
+        "haloChecked": false,
+        "bloomChecked": false,
+        "params": {
+          "seed": "73F2",
+          "halo": "0",
+          "bloom": "0"
+        }
+      },
+      "afterSeed": {
+        "seed": "A104",
+        "halo": false,
+        "bloom": true,
+        "params": {
+          "seed": "A104",
+          "halo": "0",
+          "bloom": "1"
+        }
+      },
+      "afterRefresh": {
+        "seed": "A104",
+        "halo": false,
+        "bloom": true,
+        "haloChecked": false,
+        "bloomChecked": true,
+        "params": {
+          "seed": "A104",
+          "halo": "0",
+          "bloom": "1"
+        }
+      },
+      "afterContextRestore": {
+        "seed": "A104",
+        "halo": false,
+        "bloom": true,
+        "haloChecked": false,
+        "bloomChecked": true,
+        "params": {
+          "seed": "A104",
+          "halo": "0",
+          "bloom": "1"
+        }
+      }
+    },
+    "rendererSourceSha256": "8d855eaeb6444bdfaf8ee82065de3fa4834f47462e58e95d8259571634ac1de4",
+    "baselineCommit": "e4b60b9a781a54c18b0c8fce12c22a3ace76c1dc",
+    "currentHead": "9ed206761a963998d68d38104bcb61f9ebd0a640",
+    "initial": {
+      "state": {
+        "seed": "73F2",
+        "renders": 1,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "bloom": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished",
+          "halo": false,
+          "bloom": false
+        }
+      },
+      "stats": {
+        "vertices": 395766,
+        "woodVertices": 119046,
+        "leafVertexInvocationsPerPass": 276720,
+        "meshBytes": 8191406,
+        "leaves": 5765,
+        "leafStride": 14,
+        "motionMapBytes": 249622,
+        "poseBytes": 16384,
+        "motionNodes": 959,
+        "sourceLeaves": 81,
+        "stems": 2390,
+        "branchHash": "f0899b42",
+        "sourceStems": 3,
+        "tierCounts": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "scaffoldNodes": 987,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.795778172531497,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "bloom": false,
+        "haloBytes": 8,
+        "bloomBytes": 8,
+        "postBytes": 20,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046388,
+        "gpuBytes": 53254178,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 579,
+            "mid": 1969,
+            "far": 3136,
+            "source": 81
+          },
+          "paletteCounts": {
+            "green": 4186,
+            "lime": 843,
+            "sage": 582,
+            "warm": 154
+          },
+          "paletteTierCounts": {
+            "near": {
+              "green": 423,
+              "lime": 87,
+              "sage": 69,
+              "warm": 0
+            },
+            "mid": {
+              "green": 1407,
+              "lime": 366,
+              "sage": 101,
+              "warm": 95
+            },
+            "far": {
+              "green": 2275,
+              "lime": 390,
+              "sage": 412,
+              "warm": 59
+            },
+            "source": {
+              "green": 81,
+              "lime": 0,
+              "sage": 0,
+              "warm": 0
+            }
+          },
+          "paletteFamilyCounts": {
+            "jade": 1446,
+            "fern": 1183,
+            "fresh": 1557,
+            "lime": 843,
+            "sage": 582,
+            "copper": 86,
+            "blush": 54,
+            "peach": 14,
+            "amber": 0
+          },
+          "paletteFamilyTierCounts": {
+            "near": {
+              "jade": 162,
+              "fern": 87,
+              "fresh": 174,
+              "lime": 87,
+              "sage": 69,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            },
+            "mid": {
+              "jade": 386,
+              "fern": 313,
+              "fresh": 708,
+              "lime": 366,
+              "sage": 101,
+              "copper": 41,
+              "blush": 54,
+              "peach": 0,
+              "amber": 0
+            },
+            "far": {
+              "jade": 872,
+              "fern": 756,
+              "fresh": 647,
+              "lime": 390,
+              "sage": 412,
+              "copper": 45,
+              "blush": 0,
+              "peach": 14,
+              "amber": 0
+            },
+            "source": {
+              "jade": 26,
+              "fern": 27,
+              "fresh": 28,
+              "lime": 0,
+              "sage": 0,
+              "copper": 0,
+              "blush": 0,
+              "peach": 0,
+              "amber": 0
+            }
+          },
+          "regionCounts": {
+            "upperLeft": 2313,
+            "upperRight": 1320,
+            "lowerRight": 1179,
+            "support": 520,
+            "other": 433
+          },
+          "fineWoodCounts": {
+            "shoots": 506,
+            "fieldConnectors": 448,
+            "wisps": 1,
+            "sourceTwigs": 3,
+            "vertices": 81180
+          },
+          "woodKindVertexCounts": {
+            "primary": 8880,
+            "secondary": 28986,
+            "fine": 81180
+          },
+          "sourceStems": 3,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 119046,
+          "leafInstanceFloats": 80710,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      },
+      "posterWidth": 1000,
+      "posterHeight": 727,
+      "posterSrc": "poster.png",
+      "rafCount": 0,
+      "audio": 0,
+      "canvasVisible": "visible",
+      "frameHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+    },
+    "geometryAgreement": [
+      {
+        "seed": "73F2",
+        "samePrimaryScaffold": true,
+        "changedWoodAttributes": 0,
+        "previousLeaves": 12655,
+        "leaves": 5765,
+        "previousFineVertices": 133788,
+        "fineVertices": 81180,
+        "fineWood": {
+          "shoots": 506,
+          "fieldConnectors": 448,
+          "wisps": 1,
+          "sourceTwigs": 3,
+          "vertices": 81180
+        },
+        "regions": {
+          "upperLeft": 2313,
+          "upperRight": 1320,
+          "lowerRight": 1179,
+          "support": 520,
+          "other": 433
+        },
+        "tiers": {
+          "near": 579,
+          "mid": 1969,
+          "far": 3136,
+          "source": 81
+        },
+        "palette": {
+          "green": 4186,
+          "lime": 843,
+          "sage": 582,
+          "warm": 154
+        }
+      },
+      {
+        "seed": "A104",
+        "samePrimaryScaffold": true,
+        "changedWoodAttributes": 0,
+        "previousLeaves": 13132,
+        "leaves": 5973,
+        "previousFineVertices": 138438,
+        "fineVertices": 83922,
+        "fineWood": {
+          "shoots": 528,
+          "fieldConnectors": 470,
+          "wisps": 1,
+          "sourceTwigs": 3,
+          "vertices": 83922
+        },
+        "regions": {
+          "upperLeft": 2122,
+          "upperRight": 1348,
+          "lowerRight": 1327,
+          "support": 700,
+          "other": 476
+        },
+        "tiers": {
+          "near": 583,
+          "mid": 2029,
+          "far": 3286,
+          "source": 75
+        },
+        "palette": {
+          "green": 4320,
+          "lime": 836,
+          "sage": 613,
+          "warm": 204
+        }
+      },
+      {
+        "seed": "C8E3",
+        "samePrimaryScaffold": true,
+        "changedWoodAttributes": 0,
+        "previousLeaves": 12921,
+        "leaves": 5891,
+        "previousFineVertices": 137220,
+        "fineVertices": 83382,
+        "fineWood": {
+          "shoots": 518,
+          "fieldConnectors": 455,
+          "wisps": 1,
+          "sourceTwigs": 3,
+          "vertices": 83382
+        },
+        "regions": {
+          "upperLeft": 2040,
+          "upperRight": 1355,
+          "lowerRight": 1345,
+          "support": 665,
+          "other": 486
+        },
+        "tiers": {
+          "near": 645,
+          "mid": 1992,
+          "far": 3180,
+          "source": 74
+        },
+        "palette": {
+          "green": 4013,
+          "lime": 973,
+          "sage": 730,
+          "warm": 175
+        }
+      },
+      {
+        "seed": "19BD",
+        "samePrimaryScaffold": true,
+        "changedWoodAttributes": 0,
+        "previousLeaves": 12831,
+        "leaves": 6014,
+        "previousFineVertices": 132558,
+        "fineVertices": 84714,
+        "fineWood": {
+          "shoots": 529,
+          "fieldConnectors": 470,
+          "wisps": 1,
+          "sourceTwigs": 3,
+          "vertices": 84714
+        },
+        "regions": {
+          "upperLeft": 2352,
+          "upperRight": 1240,
+          "lowerRight": 1292,
+          "support": 688,
+          "other": 442
+        },
+        "tiers": {
+          "near": 610,
+          "mid": 2051,
+          "far": 3272,
+          "source": 81
+        },
+        "palette": {
+          "green": 4391,
+          "lime": 781,
+          "sage": 603,
+          "warm": 239
+        }
+      },
+      {
+        "seed": "E621",
+        "samePrimaryScaffold": true,
+        "changedWoodAttributes": 0,
+        "previousLeaves": 12931,
+        "leaves": 5984,
+        "previousFineVertices": 136914,
+        "fineVertices": 84534,
+        "fineWood": {
+          "shoots": 528,
+          "fieldConnectors": 465,
+          "wisps": 1,
+          "sourceTwigs": 3,
+          "vertices": 84534
+        },
+        "regions": {
+          "upperLeft": 2066,
+          "upperRight": 1386,
+          "lowerRight": 1426,
+          "support": 549,
+          "other": 557
+        },
+        "tiers": {
+          "near": 665,
+          "mid": 2003,
+          "far": 3237,
+          "source": 79
+        },
+        "palette": {
+          "green": 4388,
+          "lime": 847,
+          "sage": 512,
+          "warm": 237
+        }
+      },
+      {
+        "seed": "4F09",
+        "samePrimaryScaffold": true,
+        "changedWoodAttributes": 0,
+        "previousLeaves": 13488,
+        "leaves": 5844,
+        "previousFineVertices": 142818,
+        "fineVertices": 81486,
+        "fineWood": {
+          "shoots": 510,
+          "fieldConnectors": 455,
+          "wisps": 1,
+          "sourceTwigs": 3,
+          "vertices": 81486
+        },
+        "regions": {
+          "upperLeft": 2198,
+          "upperRight": 1247,
+          "lowerRight": 1379,
+          "support": 563,
+          "other": 457
+        },
+        "tiers": {
+          "near": 581,
+          "mid": 2075,
+          "far": 3118,
+          "source": 70
+        },
+        "palette": {
+          "green": 4265,
+          "lime": 666,
+          "sage": 536,
+          "warm": 377
+        }
+      }
+    ],
+    "coverage": {
+      "current": {
+        "width": 1000,
+        "height": 727,
+        "skyFraction": 0.6260719853278218,
+        "centerSkyFraction": 0.9855319502271558,
+        "gridSkyFractions": [
+          0.2657382886127932,
+          0.6175164755653658,
+          0.4417981767775916,
+          0.6004724144321897,
+          0.9935613299249652,
+          0.7255416816914053,
+          0.5661118210831522,
+          0.9681165365657326,
+          0.4594204316129373
+        ]
+      },
+      "previous": {
+        "width": 1000,
+        "height": 727,
+        "skyFraction": 0.46282508293549823,
+        "centerSkyFraction": 0.922014807132772,
+        "gridSkyFractions": [
+          0.2394639914071595,
+          0.37672065674969857,
+          0.4411551226850048,
+          0.4313333469182115,
+          0.9023084825223846,
+          0.6409410869303834,
+          0.23754236786513663,
+          0.5801408116916006,
+          0.31863282825848765
+        ]
+      }
+    },
+    "bothOnWoodCores": {
+      "dimensions": [
+        1000,
+        727
+      ],
+      "samples": [
+        {
+          "x": 40,
+          "y": 610,
+          "approved": [
+            33,
+            33,
+            25
+          ],
+          "bothOn": [
+            33,
+            33,
+            25
+          ]
+        },
+        {
+          "x": 60,
+          "y": 560,
+          "approved": [
+            33,
+            33,
+            25
+          ],
+          "bothOn": [
+            33,
+            33,
+            25
+          ]
+        },
+        {
+          "x": 245,
+          "y": 265,
+          "approved": [
+            33,
+            33,
+            25
+          ],
+          "bothOn": [
+            33,
+            33,
+            25
+          ]
+        },
+        {
+          "x": 280,
+          "y": 250,
+          "approved": [
+            29,
+            33,
+            25
+          ],
+          "bothOn": [
+            29,
+            33,
+            25
+          ]
+        }
+      ],
+      "unchanged": true
+    },
+    "canonicalFrameHash": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+    "seedHashes": {
+      "73F2": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "A104": "8ddfc992b9c8885006152206edc41c314bc964aa772c73e309f00a3ca6beaf25",
+      "C8E3": "a9c7899dcc6c292e6dcbe5121fd498c9e9891cec97cd6dd6a61a41ef43ad21e7",
+      "19BD": "70ab8c2e4c52b5e6946a58e12f2d0b93cc0446213239c4342ee963e0603fbb09",
+      "E621": "a4e95cc860899bbcc41cd513d15bd176be65c4b219f7fd00a70d3a2b0fcfe090",
+      "4F09": "b8d62e9f8f8baf55194c8e00af1bc06d2cdef40c5e567d7d380de3b086464629"
+    },
+    "branchHashes": {
+      "73F2": "f0899b42",
+      "A104": "87f8d003",
+      "C8E3": "24f1dbb2",
+      "19BD": "2ef9ea32",
+      "E621": "7fba38a6",
+      "4F09": "114bf28e"
+    },
+    "geometryContracts": [
+      {
+        "seed": "73F2",
+        "leaves": 5765,
+        "sourceLeaves": 81,
+        "scaffoldNodes": 987,
+        "missingParents": [],
+        "parentLinks": 963,
+        "maxParentDistancePx": 1.1368683772161603e-13,
+        "maxRootToFirstPointPx": 0,
+        "unattachedLeafCount": 0,
+        "maxLeafRootDistancePx": 0.00005492005138064456,
+        "sourceFrustumViolations": [],
+        "sourceFrustumViolationCount": 0
+      },
+      {
+        "seed": "A104",
+        "leaves": 5973,
+        "sourceLeaves": 75,
+        "scaffoldNodes": 1031,
+        "missingParents": [],
+        "parentLinks": 1007,
+        "maxParentDistancePx": 1.1368683772161603e-13,
+        "maxRootToFirstPointPx": 0,
+        "unattachedLeafCount": 0,
+        "maxLeafRootDistancePx": 0.000053067105200571424,
+        "sourceFrustumViolations": [],
+        "sourceFrustumViolationCount": 0
+      },
+      {
+        "seed": "C8E3",
+        "leaves": 5891,
+        "sourceLeaves": 74,
+        "scaffoldNodes": 1006,
+        "missingParents": [],
+        "parentLinks": 982,
+        "maxParentDistancePx": 1.1368683772161603e-13,
+        "maxRootToFirstPointPx": 0,
+        "unattachedLeafCount": 0,
+        "maxLeafRootDistancePx": 0.00005159077269324189,
+        "sourceFrustumViolations": [],
+        "sourceFrustumViolationCount": 0
+      },
+      {
+        "seed": "19BD",
+        "leaves": 6014,
+        "sourceLeaves": 81,
+        "scaffoldNodes": 1032,
+        "missingParents": [],
+        "parentLinks": 1008,
+        "maxParentDistancePx": 1.1368683772161603e-13,
+        "maxRootToFirstPointPx": 0,
+        "unattachedLeafCount": 0,
+        "maxLeafRootDistancePx": 0.00006422842951886145,
+        "sourceFrustumViolations": [],
+        "sourceFrustumViolationCount": 0
+      },
+      {
+        "seed": "E621",
+        "leaves": 5984,
+        "sourceLeaves": 79,
+        "scaffoldNodes": 1026,
+        "missingParents": [],
+        "parentLinks": 1002,
+        "maxParentDistancePx": 1.1368683772161603e-13,
+        "maxRootToFirstPointPx": 0,
+        "unattachedLeafCount": 0,
+        "maxLeafRootDistancePx": 0.00006560221083822569,
+        "sourceFrustumViolations": [],
+        "sourceFrustumViolationCount": 0
+      },
+      {
+        "seed": "4F09",
+        "leaves": 5844,
+        "sourceLeaves": 70,
+        "scaffoldNodes": 998,
+        "missingParents": [],
+        "parentLinks": 974,
+        "maxParentDistancePx": 1.1368683772161603e-13,
+        "maxRootToFirstPointPx": 0,
+        "unattachedLeafCount": 0,
+        "maxLeafRootDistancePx": 0.0000675906542237307,
+        "sourceFrustumViolations": [],
+        "sourceFrustumViolationCount": 0
+      }
+    ],
+    "materialFrames": {
+      "both": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9",
+      "noShadows": "1b72eb2c37a0af950a4c4bc7d3a01772003cc223c2736f487d36a8dbe19a7f4a",
+      "noTransmission": "e33c4f988c3fd76eb2727f6bc05857c4471a2d268bab904860f231a9a149f60f",
+      "unlit": "e73e8bea812c072fb3b80d54b90aee8b32ec0ad7f5639641051feb6b9ecf5b1c"
+    },
+    "opticsFrames": {
+      "haloOnly": "dc956b5bf3d9fe9bc826231abdceba69fc88afddbe8d8432bc1753cc3921be66",
+      "bloomOnly": "35a906e94a0f2adb9962452e1040a1b754aaaa117fc8f54f4854eb3ce99c88bc",
+      "both": "e90313dc69878afde7bb9d5b33d96fea646b2a9e48ac5318948a1164af0908e8",
+      "off": "22117dbe14f0638bdb3bcbb475c9e75f4296676e235f1d1da825507078adeca9"
+    },
+    "opticsResources": {
+      "haloOnly": {
+        "halo": true,
+        "bloom": false,
+        "haloBytes": 364000,
+        "bloomBytes": 8,
+        "postBytes": 546008,
+        "gpuBytes": 53800166
+      },
+      "bloomOnly": {
+        "halo": false,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "gpuBytes": 54164158
+      },
+      "both": {
+        "halo": true,
+        "bloom": true,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "gpuBytes": 54164158
+      },
+      "off": {
+        "halo": false,
+        "bloom": false,
+        "haloBytes": 364000,
+        "bloomBytes": 364000,
+        "postBytes": 910000,
+        "gpuBytes": 54164158
+      }
+    },
+    "compactOpticsResources": {
+      "halo": true,
+      "bloom": true,
+      "haloBytes": 149760,
+      "bloomBytes": 149760,
+      "postBytes": 374400,
+      "gpuBytes": 19252782,
+      "gpuLimitBytes": 33554432
+    },
+    "diagnosticOptics": {
+      "lighting-off": "24cfffd6bf3754110dab742e6a11d900dd7f9bcdd68f1f6aefc37b3419804dc6",
+      "lighting-on": "24cfffd6bf3754110dab742e6a11d900dd7f9bcdd68f1f6aefc37b3419804dc6",
+      "transmission-off": "13412824f178a22b6733b94c8f483b064b26cec51f9bf7b5e179c8b8820292ac",
+      "transmission-on": "13412824f178a22b6733b94c8f483b064b26cec51f9bf7b5e179c8b8820292ac",
+      "coverage-off": "adbda84861b92f773adb8e878b3faeeb32f9ece2dc6253a112c73aa7d70ca43d",
+      "coverage-on": "adbda84861b92f773adb8e878b3faeeb32f9ece2dc6253a112c73aa7d70ca43d"
+    },
+    "opticalFixture": {
+      "baseline": {
+        "pixel": [
+          153,
+          153,
+          153
+        ],
+        "mean": 153,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "one": {
+        "pixel": [
+          109,
+          109,
+          109
+        ],
+        "mean": 109,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "two": {
+        "pixel": [
+          66,
+          66,
+          66
+        ],
+        "mean": 66,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "three": {
+        "pixel": [
+          41,
+          41,
+          41
+        ],
+        "mean": 41,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "four": {
+        "pixel": [
+          26,
+          26,
+          26
+        ],
+        "mean": 26,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "blocked": {
+        "pixel": [
+          0,
+          0,
+          0
+        ],
+        "mean": 0,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      },
+      "fineBlocked": {
+        "pixel": [
+          0,
+          0,
+          0
+        ],
+        "mean": 0,
+        "glError": 0,
+        "canopyTop": 6.703613539565693
+      }
+    },
+    "woodDepthFixture": {
+      "sky": [
+        104,
+        156,
+        187
+      ],
+      "near": [
+        73,
+        78,
+        64
+      ],
+      "far": [
+        102,
+        152,
+        182
+      ],
+      "nearContrast": 232,
+      "farContrast": 11
+    },
+    "externalRequests": [],
+    "baselineSources": {
+      "count": 200,
+      "unchanged": 200
+    }
+  },
+  "result": "passed",
+  "passCount": 39,
+  "failureCount": 0,
+  "pendingCount": 0
+}

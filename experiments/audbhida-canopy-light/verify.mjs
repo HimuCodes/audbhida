@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const origin = process.env.HYBRID_ORIGIN ?? 'http://127.0.0.1:4404';
-const outDir = new URL('./review/hierarchy-v1/', import.meta.url);
+const outDir = new URL('./review/sun-v1/', import.meta.url);
 const out = new URL('checks.json', outDir);
 const baseline = JSON.parse(await readFile(new URL('../audbhida-hybrid-composition/review/baseline/source-sha256.json', import.meta.url), 'utf8'));
 const baselineRoot = new URL('../../', import.meta.url);

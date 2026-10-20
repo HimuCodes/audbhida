@@ -336,6 +336,9 @@ function createGeometry(seed = '73F2') {
   const rand = (min, max) => min + (max - min) * random();
   const vertices = [];
   const leafInstances = [];
+  const motionNodes = [{ parent: -1, pivot: [0, 0], phase: 0, frequency: 0, amplitude: 0 }];
+  const leafNodeIds = [];
+  const woodNodeRanges = [];
   const scaffold = [];
   const seededLimbs = [];
   const seededById = new Map();
@@ -358,6 +361,25 @@ function createGeometry(seed = '73F2') {
   let shootCount = 0;
   let fieldConnectorCount = 0;
   let wispCount = 0;
+
+  function addMotionNode(parent, pivot, phase, frequency, amplitude) {
+    if (!Number.isInteger(parent) || parent < 0 || parent >= motionNodes.length) {
+      throw new Error(`Invalid motion parent: ${parent}`);
+    }
+    if (motionNodes.length >= 65535) throw new RangeError('Motion node limit exceeded (65,535).');
+    const node = { parent, pivot: world(pivot[0], pivot[1], 0).slice(0, 2), phase, frequency, amplitude };
+    if (![...node.pivot, phase, frequency, amplitude].every(Number.isFinite)) throw new TypeError('Motion nodes require finite values.');
+    motionNodes.push(node);
+    return motionNodes.length - 1;
+  }
+
+  function trackWood(nodeId, create) {
+    const start = vertices.length / STRIDE;
+    const result = create();
+    const end = vertices.length / STRIDE;
+    if (end > start) woodNodeRanges.push({ start, end, nodeId });
+    return result;
+  }
   random(); // Reserve the original palette draw so botanical positions replay unchanged.
 
   // Authored major wood enters from the lower-left and sweeps toward the upper canopy.
@@ -373,12 +395,12 @@ function createGeometry(seed = '73F2') {
     }
     const sampled = smooth(jittered, 12);
     const widths = limb.widths;
-    stems += createTube(vertices, jittered, widths, mainWoodZ, limb.color,
-      { spacing: 12, sides: 8, wind: 0, phase: rand(0, TAU), woodKind: 0, taperWoodClasses: 'primary' });
+    stems += trackWood(0, () => createTube(vertices, jittered, widths, mainWoodZ, limb.color,
+      { spacing: 12, sides: 8, wind: 0, phase: rand(0, TAU), woodKind: 0, taperWoodClasses: 'primary' }));
     const node = { id: limb.id, parent: limb.parent, rootAnchor: [...jittered[0]], depth: mainWoodZ,
       points: sampled.map((p) => [...p]), width: [...widths], kind: 'limb' };
     scaffold.push(node);
-    const seeded = { id: limb.id, limb, points: sampled, z: mainWoodZ };
+    const seeded = { id: limb.id, limb, points: sampled, z: mainWoodZ, motionNodeId: 0 };
     seededLimbs.push(seeded);
     seededById.set(limb.id, seeded);
   }
@@ -417,20 +439,21 @@ function createGeometry(seed = '73F2') {
         : [x + rand(-11, 11), y + rand(-10, 10)]);
       const curve = smooth(control, 15);
       const color = tier === 'mid' ? [0.15, 0.205, 0.12] : [0.135, 0.18, 0.12];
-      stems += createTube(vertices, control, spec.width, spec.z, color,
-        { spacing: 15, sides: 7, wind: tier === 'mid' ? 0.10 : 0.06, phase: rand(0, TAU), stem: true, woodKind: -1, taperWoodClasses: 'secondary' });
-      const branch = { id: spec.id, limb: { id: spec.id }, points: curve, z: spec.z, tier };
+      stems += trackWood(0, () => createTube(vertices, control, spec.width, spec.z, color,
+        { spacing: 15, sides: 7, wind: tier === 'mid' ? 0.10 : 0.06, phase: rand(0, TAU), stem: true, woodKind: -1, taperWoodClasses: 'secondary' }));
+      const branch = { id: spec.id, limb: { id: spec.id }, points: curve, z: spec.z, tier, motionNodeId: 0 };
       backbonesByTier[tier].push(branch);
       scaffold.push({ id: spec.id, parent: null, rootAnchor: [...curve[0]], depth: spec.z,
         points: curve.map((p) => [...p]), width: [...spec.width], kind: `${tier}-backbone` });
     }
   }
 
-  function addLeaf(x, y, z, angle, size, phase, widthRatio, shapeVariant, color, windWeight, tier, family, tilt = 0, fold = 0) {
+  function addLeaf(x, y, z, angle, size, phase, widthRatio, shapeVariant, color, windWeight, tier, family, motionNodeId, tilt = 0, fold = 0) {
     if (leaves >= MAX_LEAVES) return false;
     const [wx, wy, wz] = world(x, y, z);
     leafInstances.push(wx, wy, wz, angle, size, tilt, fold, phase,
       color[0], color[1], color[2], windWeight, widthRatio, shapeVariant);
+    leafNodeIds.push(motionNodeId);
     leaves += 1;
     if (tier === 'near') nearLeaves += 1;
     else if (tier === 'mid') midLeaves += 1;
@@ -465,9 +488,14 @@ function createGeometry(seed = '73F2') {
       [root[0] + Math.cos(angle + bend) * length, root[1] + Math.sin(angle + bend) * length]];
     const phase = rand(0, TAU);
     const twigColor = [0.19, 0.185, 0.12];
-    if (Math.abs(z - parentZ) > 0.035) stems += createDepthConnector(vertices, root[0], root[1], parentZ, z, twigColor, phase);
-    stems += createTube(vertices, points, [tier === 'near' ? 1.25 : 0.78, 0.16], z, twigColor,
-      { spacing: 24, sides: 5, wind: tier === 'near' ? 0.62 : 0.46, phase, stem: true, woodKind: -2 });
+    const motionNodeId = addMotionNode(branch.motionNodeId ?? 0, root, phase,
+      tier === 'near' ? 0.76 : tier === 'mid' ? 0.57 : 0.43,
+      tier === 'near' ? 0.12 : tier === 'mid' ? 0.085 : 0.055);
+    if (Math.abs(z - parentZ) > 0.035) {
+      stems += trackWood(motionNodeId, () => createDepthConnector(vertices, root[0], root[1], parentZ, z, twigColor, phase));
+    }
+    stems += trackWood(motionNodeId, () => createTube(vertices, points, [tier === 'near' ? 1.25 : 0.78, 0.16], z, twigColor,
+      { spacing: 24, sides: 5, wind: tier === 'near' ? 0.62 : 0.46, phase, stem: true, woodKind: -2 }));
     const twigCurve = smooth(points, 24);
     const shootId = `shoot-${tier}-${scaffold.length}`;
     shootCount += 1;
@@ -492,7 +520,7 @@ function createGeometry(seed = '73F2') {
       // Leaf shader consumes tilt/fold/phase; tilt variation yields edge-on profiles.
       addLeaf(stemPoint[0], stemPoint[1], z, angleLeaf, size, phase + t * 0.25,
         widthRatio, shapeVariant, leafColorAt(family, t, seedNumber, root[0], root[1], tier),
-        tier === 'near' ? 0.72 : 0.48, tier, family, pitch, fold);
+        tier === 'near' ? 0.72 : 0.48, tier, family, motionNodeId, pitch, fold);
     }
   }
 
@@ -552,13 +580,16 @@ function createGeometry(seed = '73F2') {
     const connectorPoints = [attachment.point, middle, [x, y]];
     const connectorId = `field-${tier}-${index}`;
     const connectorWidth = tier === 'mid' ? 0.36 : 0.24;
-    const smoothedConnector = createFlatConnector(vertices, connectorPoints, branch.z,
-      [0.19, 0.185, 0.12], connectorWidth, rand(0, TAU), -2);
+    const connectorPhase = rand(0, TAU);
+    const motionNodeId = addMotionNode(branch.motionNodeId ?? 0, attachment.point, connectorPhase,
+      tier === 'mid' ? 0.43 : 0.34, 0.025);
+    const smoothedConnector = trackWood(motionNodeId, () => createFlatConnector(vertices, connectorPoints, branch.z,
+      [0.19, 0.185, 0.12], connectorWidth, connectorPhase, -2));
     fieldConnectorCount += 1;
     stems += smoothedConnector.length - 1;
     scaffold.push({ id: connectorId, parent: branch.id, rootAnchor: [...attachment.point], depth: branch.z,
       points: smoothedConnector.map((p) => [...p]), width: [connectorWidth, 0.08], kind: 'field-connector' });
-    return { x, y, branch: { id: connectorId, z: branch.z }, connectorPoints };
+    return { x, y, branch: { id: connectorId, z: branch.z, motionNodeId }, connectorPoints };
   }
 
   function placeTier(tier, targetCount, sizeRange, clusterCount, leavesMin, leavesMax) {
@@ -602,8 +633,11 @@ function createGeometry(seed = '73F2') {
     const parent = seededById.get(wisp.parent);
     if (!parent) throw new Error(`Missing parent limb: ${wisp.parent}`);
     points[0] = nearestPoint(parent.points, wisp.p[0]);
-    stems += createDepthConnector(vertices, points[0][0], points[0][1], mainWoodZ, 1.0, [0.21, 0.19, 0.12], rand(0, TAU), -2);
-    stems += createTube(vertices, points, [3.0, 0.35], 1.0, [0.21, 0.19, 0.12], { spacing: 13, sides: 6, wind: 0.52, phase: rand(0, TAU), stem: true, woodKind: -2 });
+    const depthPhase = rand(0, TAU);
+    const tubePhase = rand(0, TAU);
+    const motionNodeId = addMotionNode(parent.motionNodeId ?? 0, points[0], tubePhase, 0.52, 0.06);
+    stems += trackWood(motionNodeId, () => createDepthConnector(vertices, points[0][0], points[0][1], mainWoodZ, 1.0, [0.21, 0.19, 0.12], depthPhase, -2));
+    stems += trackWood(motionNodeId, () => createTube(vertices, points, [3.0, 0.35], 1.0, [0.21, 0.19, 0.12], { spacing: 13, sides: 6, wind: 0.52, phase: tubePhase, stem: true, woodKind: -2 }));
     wispCount += 1;
     scaffold.push({ id: `wisp-${scaffold.length}`, parent: wisp.parent, rootAnchor: [...points[0]], depth: 1.0,
       points: smooth(points, 13).map((p) => [...p]), width: [3.0, 0.35], kind: 'wisp' });
@@ -624,8 +658,10 @@ function createGeometry(seed = '73F2') {
     const twigTip = [twigRoot[0] + Math.cos(angle) * twigLength, twigRoot[1] + Math.sin(angle) * twigLength];
     const sourceControl = [twigRoot, [(twigRoot[0] + twigTip[0]) / 2, (twigRoot[1] + twigTip[1]) / 2], twigTip];
     const sourceCurve = smooth(sourceControl, 22);
-    stems += createTube(vertices, sourceControl,
-      [2.1, 1.0, 0.3], z, [0.21, 0.195, 0.13], { spacing: 22, sides: 6, wind: 0.16, phase: rand(0, TAU), stem: true, woodKind: -2 });
+    const sourcePhase = rand(0, TAU);
+    const sourceNodeId = addMotionNode(0, twigRoot, sourcePhase, 0.36, 0.04);
+    stems += trackWood(sourceNodeId, () => createTube(vertices, sourceControl,
+      [2.1, 1.0, 0.3], z, [0.21, 0.195, 0.13], { spacing: 22, sides: 6, wind: 0.16, phase: sourcePhase, stem: true, woodKind: -2 }));
     sourceStems += 1;
     scaffold.push({ id: `source-${group}`, parent: null, rootAnchor: [...twigRoot], depth: z,
       points: sourceCurve.map((p) => [...p]), width: [2.1, 0.3], kind: 'source' });
@@ -646,7 +682,7 @@ function createGeometry(seed = '73F2') {
       const leafT = (i + 0.5) / count;
       addLeaf(p[0], p[1], z, leafAngle, size, rand(0, TAU), rand(0.92, 1.45), rand(0, 1),
         leafColorAt(family, leafT, seedNumber, targetX, targetY, 'source'), 0.18, 'source', family,
-        rand(-0.25, 0.25), rand(-0.14, 0.14));
+        sourceNodeId, rand(-0.25, 0.25), rand(-0.14, 0.14));
     }
   }
 
@@ -662,6 +698,17 @@ function createGeometry(seed = '73F2') {
   }
   const fineWoodCounts = { shoots: shootCount, fieldConnectors: fieldConnectorCount, wisps: wispCount, sourceTwigs: sourceStems,
     vertices: woodKindVertexCounts.fine };
+  const woodNodeIds = new Uint16Array(vertices.length / STRIDE);
+  for (const range of woodNodeRanges) {
+    if (!Number.isInteger(range.nodeId) || range.nodeId < 0 || range.nodeId >= motionNodes.length) {
+      throw new Error(`Invalid wood motion node: ${range.nodeId}`);
+    }
+    woodNodeIds.fill(range.nodeId, range.start, range.end);
+  }
+  const motion = { version: 1, nodes: motionNodes, woodNodeIds, leafNodeIds: new Uint16Array(leafNodeIds) };
+  if (motion.woodNodeIds.length !== vertices.length / STRIDE || motion.leafNodeIds.length !== leafInstances.length / LEAF_STRIDE) {
+    throw new Error('Motion attachment maps do not match geometry counts.');
+  }
   return {
     vertices: new Float32Array(vertices),
     leafInstances: new Float32Array(leafInstances),
@@ -675,6 +722,7 @@ function createGeometry(seed = '73F2') {
     branchHash,
     reference: [WIDTH, HEIGHT],
     scaffold: actualScaffold,
+    motion,
     stats: { tierCounts, paletteCounts, paletteTierCounts, paletteFamilyCounts, paletteFamilyTierCounts,
       regionCounts, fineWoodCounts, woodKindVertexCounts, sourceStems, authoredWoodVertices: woodVertices,
       totalVertices: vertices.length / STRIDE, leafInstanceFloats: leafInstances.length,

@@ -1,0 +1,326 @@
+{
+  "runAt": "2026-10-20T13:50:27.990Z",
+  "phase": "wind",
+  "approvedRevision": "9ed2067",
+  "seeds": [
+    "73F2",
+    "A104",
+    "C8E3",
+    "19BD",
+    "E621",
+    "4F09"
+  ],
+  "checks": {
+    "six approved seeds preserve the original wood and leaf geometry bytes": {
+      "pass": true,
+      "seeds": [
+        {
+          "seed": "73F2",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7618944,
+          "currentVertexBytes": 7618944,
+          "baselineLeafBytes": 322840,
+          "currentLeafBytes": 322840,
+          "baselineVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+          "currentVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+          "baselineLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410",
+          "currentLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410"
+        },
+        {
+          "seed": "A104",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7792512,
+          "currentVertexBytes": 7792512,
+          "baselineLeafBytes": 334488,
+          "currentLeafBytes": 334488,
+          "baselineVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+          "currentVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+          "baselineLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c",
+          "currentLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c"
+        },
+        {
+          "seed": "C8E3",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7774080,
+          "currentVertexBytes": 7774080,
+          "baselineLeafBytes": 329896,
+          "currentLeafBytes": 329896,
+          "baselineVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+          "currentVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+          "baselineLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa",
+          "currentLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa"
+        },
+        {
+          "seed": "19BD",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7853568,
+          "currentVertexBytes": 7853568,
+          "baselineLeafBytes": 336784,
+          "currentLeafBytes": 336784,
+          "baselineVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+          "currentVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+          "baselineLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5",
+          "currentLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5"
+        },
+        {
+          "seed": "E621",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7820160,
+          "currentVertexBytes": 7820160,
+          "baselineLeafBytes": 335104,
+          "currentLeafBytes": 335104,
+          "baselineVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+          "currentVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+          "baselineLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082",
+          "currentLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082"
+        },
+        {
+          "seed": "4F09",
+          "verticesEqual": true,
+          "leafInstancesEqual": true,
+          "baselineVertexBytes": 7633536,
+          "currentVertexBytes": 7633536,
+          "baselineLeafBytes": 327264,
+          "currentLeafBytes": 327264,
+          "baselineVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+          "currentVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+          "baselineLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd",
+          "currentLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd"
+        }
+      ]
+    },
+    "motion metadata and per-vertex/per-leaf node maps are valid": {
+      "pass": true,
+      "nodes": 959,
+      "woodVertices": 119046,
+      "leaves": 5765,
+      "attachedWoodVertices": 65322,
+      "attachedLeaves": 5765
+    },
+    "pose generation replays exactly at fixed times and wind amounts": {
+      "pass": true,
+      "times": [
+        3.4,
+        5.6,
+        8.1
+      ],
+      "winds": [
+        0,
+        0.35,
+        0.75
+      ],
+      "hashes": {
+        "0": {
+          "3.4": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+          "5.6": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+          "8.1": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524"
+        },
+        "0.35": {
+          "3.4": "7a2b48c451e42b0684b0884c4b75ffe0729238a193351f01ce25094ec10ab195",
+          "5.6": "e2c4720857a1ee78d39a557c94a03bbb52de08ea65a5ed991de3f40873c354bd",
+          "8.1": "2410889f6f9dcc617372adffa5d29bd7d0f03b866127dac099c8653e929e1e13"
+        },
+        "0.75": {
+          "3.4": "3ff58752d1c66545f1a9bd80c18a8be36fdffc726136c68267ad905521d7e967",
+          "5.6": "018d7311df89f6a9a7b6368f3859b86613bbe1292622b3911b6e31941cb82661",
+          "8.1": "6c9e5f5a7b6989f575df1260b1e3a1867ab049a56958116686b1e584f2b22f64"
+        }
+      }
+    },
+    "zero wind keeps every transform fixed and nonzero wind moves the pose": {
+      "pass": true,
+      "rootIdentity": true,
+      "zeroIsIdentity": true,
+      "poseChangedAtWind": true,
+      "allFinite": true,
+      "maxUnitError": 1.1388913656595889e-7,
+      "hashes": {
+        "zero": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+        "low": "e2c4720857a1ee78d39a557c94a03bbb52de08ea65a5ed991de3f40873c354bd",
+        "high": "018d7311df89f6a9a7b6368f3859b86613bbe1292622b3911b6e31941cb82661"
+      }
+    },
+    "every child pivot remains attached to its independently transformed parent point": {
+      "pass": true,
+      "maxPivotError": 4.168082856666279e-8,
+      "nodesChecked": 958,
+      "time": 5.6,
+      "wind": 0.75
+    },
+    "sampled leaf roots follow their supporting twig pose around an independent parent pivot": {
+      "pass": true,
+      "maxLeafAnchorError": 4.250835327960851e-8,
+      "sampledLeaves": 2883,
+      "totalLeaves": 5765,
+      "sampleStep": 2,
+      "time": 5.6,
+      "wind": 0.75
+    },
+    "wind input clamps to the supported zero-to-one range": {
+      "pass": true,
+      "belowZeroMatchesZero": true,
+      "aboveOneMatchesOne": true
+    },
+    "actual Edge WebGL zero-wind render matches the approved poster pixels": {
+      "pass": true,
+      "changedPixels": 0,
+      "pixelCount": 727000,
+      "maxChannelDelta": 0,
+      "renderer": "WebGL2"
+    },
+    "actual Edge WebGL zero-wind render replays pixel-identically": {
+      "pass": true,
+      "changedPixels": 0,
+      "pixelCount": 727000,
+      "maxChannelDelta": 0
+    },
+    "actual Edge WebGL wind changes the finished canopy at fixed presentation time": {
+      "pass": true,
+      "windLow": {
+        "changedPixels": 181394,
+        "pixelCount": 727000,
+        "maxChannelDelta": 155
+      },
+      "windHigh": {
+        "changedPixels": 189349,
+        "pixelCount": 727000,
+        "maxChannelDelta": 157
+      },
+      "hashes": {
+        "baseline": "2df2084640603d20b8b35c59ab132df68ded4e584ed2309e31cf18a2105a4aab",
+        "replay": "2df2084640603d20b8b35c59ab132df68ded4e584ed2309e31cf18a2105a4aab",
+        "low": "019de6a9f2bb995fd953655cf36d169e619b25b061408a33aeacea01d09791ff",
+        "high": "6bea8a623ff46f698a74ffbd75514f27760defef56efcc6da4e9bcc8468ca752"
+      },
+      "initialGlError": 0,
+      "glError": 0
+    },
+    "renderer accounts for attached-motion GPU buffers within desktop budget": {
+      "pass": true,
+      "poseBytes": 16384,
+      "motionMapBytes": 249622,
+      "gpuBytes": 53254178,
+      "budgetBytes": 67108864
+    },
+    "Edge WebGL wind fixture stays local and reports no page errors": {
+      "pass": true,
+      "status": 200,
+      "externalRequests": [],
+      "errors": []
+    }
+  },
+  "details": {
+    "arrayComparisons": [
+      {
+        "seed": "73F2",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7618944,
+        "currentVertexBytes": 7618944,
+        "baselineLeafBytes": 322840,
+        "currentLeafBytes": 322840,
+        "baselineVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+        "currentVertexHash": "1f514b259559f9a7726d35675ed12f6be057b66cc9fa9e659546e489724e9bc1",
+        "baselineLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410",
+        "currentLeafHash": "4d3c89e70882b74c4b2c65931fb44fb12e3701c337ad68c31170d227b91d2410"
+      },
+      {
+        "seed": "A104",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7792512,
+        "currentVertexBytes": 7792512,
+        "baselineLeafBytes": 334488,
+        "currentLeafBytes": 334488,
+        "baselineVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+        "currentVertexHash": "5517379ee82e4a6c61b20466d48f16a24d1e858cda52299387b05dccd17bd05f",
+        "baselineLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c",
+        "currentLeafHash": "10b7c35711bc66c234075121e983002f121051815f6a5c90c5795451c27e529c"
+      },
+      {
+        "seed": "C8E3",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7774080,
+        "currentVertexBytes": 7774080,
+        "baselineLeafBytes": 329896,
+        "currentLeafBytes": 329896,
+        "baselineVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+        "currentVertexHash": "3c45f73f0ca88cc4c40eecd61d72d4b184104b25117c2f68440f799bf945f1b7",
+        "baselineLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa",
+        "currentLeafHash": "582ce385751fd9c0943358f5d1976f1cff2d8959ac4a37c273dfcd3658a3f7aa"
+      },
+      {
+        "seed": "19BD",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7853568,
+        "currentVertexBytes": 7853568,
+        "baselineLeafBytes": 336784,
+        "currentLeafBytes": 336784,
+        "baselineVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+        "currentVertexHash": "651add22c0872f9004fefad0cdff6b1c5a3a068cf6c17142bfa97a5374c9a5ae",
+        "baselineLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5",
+        "currentLeafHash": "733adc70fbe71e298f90c878fef9cb69b921a05b8897c8a9d3c74188f68d7ff5"
+      },
+      {
+        "seed": "E621",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7820160,
+        "currentVertexBytes": 7820160,
+        "baselineLeafBytes": 335104,
+        "currentLeafBytes": 335104,
+        "baselineVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+        "currentVertexHash": "5a570350eacaf09cf8afcd1e515b16c95df6c1893598b22ae632292fd9f49900",
+        "baselineLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082",
+        "currentLeafHash": "93ab4214edebee26b6c4f0670c1959fe0291848349539474fa4bd30ffbe40082"
+      },
+      {
+        "seed": "4F09",
+        "verticesEqual": true,
+        "leafInstancesEqual": true,
+        "baselineVertexBytes": 7633536,
+        "currentVertexBytes": 7633536,
+        "baselineLeafBytes": 327264,
+        "currentLeafBytes": 327264,
+        "baselineVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+        "currentVertexHash": "ffc1d1c8ee7208795412b9a8cbafb48ef776fea31b2b1c3d78fc6710323b24f1",
+        "baselineLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd",
+        "currentLeafHash": "05fac945a86f0038f2ce1eff829095880f4e64ce9855f95dc9f800e78033dcfd"
+      }
+    ],
+    "motionSummary": {
+      "nodes": 959,
+      "woodVertices": 119046,
+      "leaves": 5765,
+      "attachedWoodVertices": 65322,
+      "attachedLeaves": 5765
+    },
+    "poseHashes": {
+      "0": {
+        "3.4": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+        "5.6": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524",
+        "8.1": "ab938e03dfc652dc82ec0979a9748d6543978be602d66bb73c9830df264e1524"
+      },
+      "0.35": {
+        "3.4": "7a2b48c451e42b0684b0884c4b75ffe0729238a193351f01ce25094ec10ab195",
+        "5.6": "e2c4720857a1ee78d39a557c94a03bbb52de08ea65a5ed991de3f40873c354bd",
+        "8.1": "2410889f6f9dcc617372adffa5d29bd7d0f03b866127dac099c8653e929e1e13"
+      },
+      "0.75": {
+        "3.4": "3ff58752d1c66545f1a9bd80c18a8be36fdffc726136c68267ad905521d7e967",
+        "5.6": "018d7311df89f6a9a7b6368f3859b86613bbe1292622b3911b6e31941cb82661",
+        "8.1": "6c9e5f5a7b6989f575df1260b1e3a1867ab049a56958116686b1e584f2b22f64"
+      }
+    }
+  },
+  "result": "passed",
+  "passCount": 12,
+  "failureCount": 0
+}

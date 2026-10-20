@@ -1,4 +1,5 @@
-/* Optional, isolated halo and bloom study on the authored Audbhida canopy renderer. */
+/* Shared attached motion and isolated optics on the authored canopy renderer. */
+import { createPoseState, updatePose } from './motion.js';
 const P = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -12,18 +13,22 @@ vec3 canopySkyColor(vec2 uv,vec2 sunDirection){
 }`;
 const DEFORM = `
 uniform float uTime,uWind;
-vec3 bendPosition(vec3 p,vec4 bend){
- float gust=sin(uTime*.65+p.z*.9+bend.y)+.3*sin(uTime*1.17+p.x*1.5+bend.y);
- p.x+=gust*.035*bend.x*uWind;
- p.y+=cos(uTime*.57+p.x+bend.y)*.026*bend.x*uWind;
- p.z+=sin(uTime*.82+bend.w)*bend.z*.009*uWind;
- return p;
+uniform sampler2D motionPoses;uniform float motionOn;
+layout(location=6)in float motionNode;
+vec4 nodePose(){int id=int(motionNode+.5);return texelFetch(motionPoses,ivec2(id%256,id/256),0);}
+vec3 posePosition(vec3 p){
+ if(uWind<=0.||motionOn<.5)return p;
+ vec4 q=nodePose();return vec3(q.x*p.x-q.y*p.y+q.z,q.y*p.x+q.x*p.y+q.w,p.z);
+}
+vec3 poseNormal(vec3 n){
+ if(uWind<=0.||motionOn<.5)return n;
+ vec4 q=nodePose();return vec3(q.x*n.x-q.y*n.y,q.y*n.x+q.x*n.y,n.z);
 }`;
 const SHADOW_VS=P+`
 layout(location=0)in vec3 pos;layout(location=3)in vec4 bend;
 uniform vec2 sunDirection,shadowExtent;uniform float canopyTop;
 ${DEFORM}
-void main(){vec3 p=bendPosition(pos,bend);gl_Position=vec4((p.xy-sunDirection*p.z)/shadowExtent,1.-2.*p.z/canopyTop,1.);}`;
+void main(){vec3 p=posePosition(pos);gl_Position=vec4((p.xy-sunDirection*p.z)/shadowExtent,1.-2.*p.z/canopyTop,1.);}`;
 const DEPTH_FS=P+`void main(){}`;
 const LEAF_THICKNESS=`
 float leafThickness(vec2 uv,vec3 normal,vec3 lightDir){
@@ -51,7 +56,7 @@ layout(location=3)in vec4 bend;layout(location=4)in vec3 color;layout(location=5
 uniform float cameraHalfHeight,canopyTop;
 ${DEFORM}
 out vec3 world,normalV,colorV;out vec2 uvV;flat out float kindV;
-void main(){vec3 p=bendPosition(pos,bend);world=p;normalV=normalize(normal);uvV=uv;colorV=color;kindV=kind;gl_Position=vec4(p.x,p.y/cameraHalfHeight,p.z/canopyTop*2.-1.,1.);}`;
+void main(){vec3 p=posePosition(pos);world=p;normalV=normalize(poseNormal(normal));uvV=uv;colorV=color;kindV=kind;gl_Position=vec4(p.x,p.y/cameraHalfHeight,p.z/canopyTop*2.-1.,1.);}`;
 const LEAF_VS=P+`
 layout(location=0)in vec4 rootAngle;
 layout(location=1)in vec4 sizeTiltFoldPhase;
@@ -75,17 +80,18 @@ void main(){
  vec2 leaf=corner==0?vec2(.48,0.):bladePoint((triangle+corner-1)%16,widthShape.y);
  float u=leaf.x,v=leaf.y;
  float angle=rootAngle.w,size=sizeTiltFoldPhase.x*2./imageWidth,tilt=sizeTiltFoldPhase.y,fold=sizeTiltFoldPhase.z,phase=sizeTiltFoldPhase.w;
+ if(uWind>0.&&motionOn>.5)tilt+=sin(uTime*1.2+phase)*.16*uWind;
  float widthScale=max(.28,widthShape.x),cs=cos(angle),sn=sin(angle),ct=cos(tilt),st=sin(tilt);
  vec3 along=vec3(cs,-sn,0.),across=vec3(-sn,-cs,0.);
  float arch=.025*sin(3.14159265*u)*(1.-v*v)+fold*sin(3.14159265*u)*(1.-.24*v*v);
  float archU=3.14159265*cos(3.14159265*u)*( .025*(1.-v*v)+fold*(1.-.24*v*v));
  float archV=sin(3.14159265*u)*(-.05*v-.48*fold*v);
+ if(uWind>0.&&motionOn>.5){float flutter=sin(uTime*1.7+phase)*uWind*.045*colorWeight.w;arch+=flutter*u*u;archU+=2.*flutter*u;}
  vec3 p=rootAngle.xyz+along*(u*size)+across*(v*size*widthScale*ct)+vec3(0.,0.,v*size*widthScale*st+size*arch);
  vec3 tangentU=along*size+vec3(0.,0.,size*archU);
  vec3 tangentV=across*(size*widthScale*ct)+vec3(0.,0.,size*widthScale*st+size*archV);
  vec3 n=normalize(cross(tangentU,tangentV));
- vec4 bend=vec4(u*colorWeight.w,phase,u,phase+1.7);
- p=bendPosition(p,bend);world=p;normalV=normalize(n);
+ p=posePosition(p);world=p;normalV=normalize(poseNormal(n));
  uvV=vec2(u,v+.5);colorV=colorWeight.rgb;kindV=1.;
  if(shadowPass>.5)gl_Position=vec4((p.xy-sunDirection*p.z)/shadowExtent,1.-2.*p.z/canopyTop,1.);
  else gl_Position=vec4(p.x,p.y/cameraHalfHeight,p.z/canopyTop*2.-1.,1.);
@@ -323,6 +329,22 @@ export async function createRenderer(canvas, mesh, compact = false) {
     [[0, 4, 0], [1, 4, 16], [2, 4, 32], [3, 2, 48]].forEach(([index, size, offset]) => {
       gl.enableVertexAttribArray(index); gl.vertexAttribPointer(index, size, gl.FLOAT, false, 56, offset); gl.vertexAttribDivisor(index, 1);
     });
+    const motion = mesh.motion;
+    if (motion && (motion.woodNodeIds.length !== vertexCount || motion.leafNodeIds.length !== leafCount)) throw new TypeError('Motion maps must match wood vertices and leaf instances.');
+    const poseState = motion ? createPoseState(motion) : { width: 256, height: 1, data: new Float32Array(1024) };
+    if (!motion) poseState.data[0] = 1;
+    let motionMapBytes = 0;
+    if (motion) {
+      for (const [vertexArray, ids, divisor] of [[woodVao, motion.woodNodeIds, 0], [leafVao, motion.leafNodeIds, 1]]) {
+        gl.bindVertexArray(vertexArray); const buffer = gl.createBuffer(); buffers.push(buffer);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, ids, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 1, gl.UNSIGNED_SHORT, false, 2, 0); gl.vertexAttribDivisor(6, divisor);
+        motionMapBytes += ids.byteLength;
+      }
+    }
+    const poseTexture = texture(gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, poseState.width, poseState.height, 0, gl.RGBA, gl.FLOAT, poseState.data);
+    let poseTime = NaN, poseWind = NaN;
     const fullVao = vao();
     const maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const shadowSize = Math.min(compact ? 1024 : 2048, maxTextureSize);
@@ -362,7 +384,8 @@ export async function createRenderer(canvas, mesh, compact = false) {
     const targetBytes = target => target.width * target.height * 4;
     const stats = {
       vertices: vertexCount + leafCount * 48, woodVertices: vertexCount, leafVertexInvocationsPerPass: leafCount * 48,
-      meshBytes: mesh.vertices.byteLength + mesh.leafInstances.byteLength, leaves: leafCount, leafStride: 14,
+      meshBytes: mesh.vertices.byteLength + mesh.leafInstances.byteLength + motionMapBytes, leaves: leafCount, leafStride: 14,
+      motionMapBytes, poseBytes: poseState.data.byteLength, motionNodes: motion?.nodes.length ?? 0,
       sourceLeaves: mesh.sourceLeaves ?? 0, stems: mesh.stems ?? 0, branchHash: mesh.branchHash ?? null,
       sourceStems: mesh.stats?.sourceStems ?? 0, tierCounts: mesh.stats?.tierCounts ?? null,
       scaffoldNodes: mesh.scaffold?.length ?? 0, maxLeaves: mesh.stats?.cap ?? null,
@@ -375,11 +398,17 @@ export async function createRenderer(canvas, mesh, compact = false) {
       transportBytes: transportSize * transportSize * 8,
       get canvasWidth() { return canvas.width; }, get canvasHeight() { return canvas.height; },
       get framebufferBytes() { return scene.width * scene.height * 4 + msaa.width * msaa.height * samples * 8 + shadowSize * shadowSize * 4 + transportSize * transportSize * 8 + this.postBytes; },
-      get gpuBytes() { return mesh.vertices.byteLength + mesh.leafInstances.byteLength + this.framebufferBytes; },
+      get gpuBytes() { return this.meshBytes + this.poseBytes + this.framebufferBytes; },
       get glError() { return gl.getError(); },
     };
     function render(time = 0, options = {}) {
-      const wind = options.wind == null ? 0 : Math.max(0, options.wind);
+      const wind = options.wind == null ? 0 : Math.max(0, Math.min(1, options.wind));
+      if (motion && wind > 0 && (poseTime !== time || poseWind !== wind)) {
+        updatePose(poseState, motion, time, wind); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, poseTexture);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, poseState.width, poseState.height, gl.RGBA, gl.FLOAT, poseState.data);
+        poseTime = time; poseWind = wind;
+      }
+      bind(3, poseTexture);
       const shadows = options.shadows !== false, transmission = options.transmission !== false;
       const inspect = options.view === 'lighting', inspectTransmission = options.view === 'transmission';
       const inspectCoverage = options.view === 'coverage';
@@ -394,8 +423,11 @@ export async function createRenderer(canvas, mesh, compact = false) {
       const extent = [1.05 + Math.abs(sun[0]) * canopyTop, cameraHalfHeight + .08 + Math.abs(sun[1]) * canopyTop];
       const width = Math.max(1, canvas.width), height = Math.max(1, canvas.height);
       resizeColor(scene, width, height); resizeMsaa(msaa, width, height);
+      const setMotion = program => {
+        program.f('uTime', time); program.f('uWind', wind); program.f('motionOn', motion ? 1 : 0); program.i('motionPoses', 3);
+      };
       const setWoodFrame = (program) => {
-        program.f('uTime', time); program.f('uWind', wind); program.f('canopyTop', canopyTop);
+        setMotion(program); program.f('canopyTop', canopyTop);
         program.f('cameraHalfHeight', cameraHalfHeight); program.v('sunDirection', ...sun); program.v('shadowExtent', ...extent);
       };
       if (shadows) {
@@ -403,7 +435,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
         shadowProgram.use(); setWoodFrame(shadowProgram); gl.bindVertexArray(woodVao); gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
         if (leafCount) {
-          leafShadowProgram.use(); leafShadowProgram.f('uTime', time); leafShadowProgram.f('uWind', wind); leafShadowProgram.f('shadowPass', 1);
+          leafShadowProgram.use(); setMotion(leafShadowProgram); leafShadowProgram.f('shadowPass', 1);
           leafShadowProgram.f('canopyTop', canopyTop); leafShadowProgram.f('imageWidth', imageWidth); leafShadowProgram.f('cameraHalfHeight', cameraHalfHeight);
           leafShadowProgram.v('sunDirection', ...sun); leafShadowProgram.v('shadowExtent', ...extent);
           gl.bindVertexArray(leafVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 48, leafCount);
@@ -416,7 +448,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
       gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (leafCount) {
-        opticalProgram.use(); opticalProgram.f('uTime', time); opticalProgram.f('uWind', wind); opticalProgram.f('shadowPass', 1);
+        opticalProgram.use(); setMotion(opticalProgram); opticalProgram.f('shadowPass', 1);
         opticalProgram.f('canopyTop', canopyTop); opticalProgram.f('imageWidth', imageWidth); opticalProgram.f('cameraHalfHeight', cameraHalfHeight);
         opticalProgram.f('thicknessScale', thicknessScale); opticalProgram.v('sunDirection', ...sun); opticalProgram.v('shadowExtent', ...extent);
         gl.bindVertexArray(leafVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 48, leafCount);
@@ -437,7 +469,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
       canopyProgram.f('lightingOn', lighting ? 1 : 0); bind(0, shadow); bind(1, opaqueDepth); bind(2, opticalDepth);
       gl.bindVertexArray(woodVao); gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
       if (leafCount) {
-        leafCanopyProgram.use(); leafCanopyProgram.f('uTime', time); leafCanopyProgram.f('uWind', wind); leafCanopyProgram.f('shadowPass', 0);
+        leafCanopyProgram.use(); setMotion(leafCanopyProgram); leafCanopyProgram.f('shadowPass', 0);
         leafCanopyProgram.f('canopyTop', canopyTop); leafCanopyProgram.f('imageWidth', imageWidth); leafCanopyProgram.f('cameraHalfHeight', cameraHalfHeight);
         leafCanopyProgram.f('sunRadius', sunRadius); leafCanopyProgram.f('shadowSize', shadowSize); leafCanopyProgram.f('shadows', shadows ? 1 : 0);
         leafCanopyProgram.f('inspectLight', inspect ? 1 : 0); leafCanopyProgram.v('sunDirection', ...sun); leafCanopyProgram.v('shadowExtent', ...extent);

@@ -1,0 +1,1171 @@
+{
+  "origin": "http://127.0.0.1:4404",
+  "halo": false,
+  "static": true,
+  "records": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "state": {
+        "seed": "73F2",
+        "renders": 3,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 794952,
+        "woodVertices": 187512,
+        "leafVertexInvocationsPerPass": 607440,
+        "meshBytes": 12709448,
+        "leaves": 12655,
+        "leafStride": 14,
+        "sourceLeaves": 151,
+        "stems": 4969,
+        "branchHash": "e8d8e231",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 842,
+          "mid": 3845,
+          "far": 7817,
+          "source": 151
+        },
+        "scaffoldNodes": 2024,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.882923871324978,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046368,
+        "gpuBytes": 57755816,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 842,
+            "mid": 3845,
+            "far": 7817,
+            "source": 151
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 187512,
+          "leafInstanceFloats": 177170,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "state": {
+        "seed": "A104",
+        "renders": 5,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 822468,
+        "woodVertices": 192132,
+        "leafVertexInvocationsPerPass": 630336,
+        "meshBytes": 13031840,
+        "leaves": 13132,
+        "leafStride": 14,
+        "sourceLeaves": 151,
+        "stems": 5133,
+        "branchHash": "a805db94",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 847,
+          "mid": 3825,
+          "far": 8309,
+          "source": 151
+        },
+        "scaffoldNodes": 2089,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.939433992365359,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046368,
+        "gpuBytes": 58078208,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 847,
+            "mid": 3825,
+            "far": 8309,
+            "source": 151
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 192132,
+          "leafInstanceFloats": 183848,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "state": {
+        "seed": "C8E3",
+        "renders": 7,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 811554,
+        "woodVertices": 191346,
+        "leafVertexInvocationsPerPass": 620208,
+        "meshBytes": 12969720,
+        "leaves": 12921,
+        "leafStride": 14,
+        "sourceLeaves": 156,
+        "stems": 5027,
+        "branchHash": "f49ef041",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 939,
+          "mid": 4091,
+          "far": 7735,
+          "source": 156
+        },
+        "scaffoldNodes": 2049,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.959216158393024,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046368,
+        "gpuBytes": 58016088,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 939,
+            "mid": 4091,
+            "far": 7735,
+            "source": 156
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20736,
+          "totalVertices": 191346,
+          "leafInstanceFloats": 180894,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "state": {
+        "seed": "19BD",
+        "renders": 9,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 802476,
+        "woodVertices": 186588,
+        "leafVertexInvocationsPerPass": 615888,
+        "meshBytes": 12660168,
+        "leaves": 12831,
+        "leafStride": 14,
+        "sourceLeaves": 161,
+        "stems": 4976,
+        "branchHash": "63f2a632",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 887,
+          "mid": 4050,
+          "far": 7733,
+          "source": 161
+        },
+        "scaffoldNodes": 2027,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.945067055663954,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046368,
+        "gpuBytes": 57706536,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 887,
+            "mid": 4050,
+            "far": 7733,
+            "source": 161
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 186588,
+          "leafInstanceFloats": 179634,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "state": {
+        "seed": "E621",
+        "renders": 11,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 811158,
+        "woodVertices": 190470,
+        "leafVertexInvocationsPerPass": 620688,
+        "meshBytes": 12914216,
+        "leaves": 12931,
+        "leafStride": 14,
+        "sourceLeaves": 149,
+        "stems": 5012,
+        "branchHash": "64243828",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 969,
+          "mid": 3997,
+          "far": 7816,
+          "source": 149
+        },
+        "scaffoldNodes": 2044,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.903656134119516,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046368,
+        "gpuBytes": 57960584,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 969,
+            "mid": 3997,
+            "far": 7816,
+            "source": 149
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 190470,
+          "leafInstanceFloats": 181034,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "state": {
+        "seed": "4F09",
+        "renders": 13,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": false,
+        "width": 1000,
+        "height": 727,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 844062,
+        "woodVertices": 196638,
+        "leafVertexInvocationsPerPass": 647424,
+        "meshBytes": 13340160,
+        "leaves": 13488,
+        "leafStride": 14,
+        "sourceLeaves": 155,
+        "stems": 5297,
+        "branchHash": "e66657a2",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 844,
+          "mid": 4096,
+          "far": 8393,
+          "source": 155
+        },
+        "scaffoldNodes": 2155,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.7876208500284,
+        "shadowSize": 2048,
+        "transportSize": 512,
+        "maxTextureSize": 16384,
+        "samples": 4,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 2097152,
+        "canvasWidth": 1000,
+        "canvasHeight": 727,
+        "framebufferBytes": 45046368,
+        "gpuBytes": 58386528,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 844,
+            "mid": 4096,
+            "far": 8393,
+            "source": 155
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 196638,
+          "leafInstanceFloats": 188832,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "seed": "73F2",
+        "renders": 4,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 366,
+        "height": 266,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 794952,
+        "woodVertices": 187512,
+        "leafVertexInvocationsPerPass": 607440,
+        "meshBytes": 12709448,
+        "leaves": 12655,
+        "leafStride": 14,
+        "sourceLeaves": 151,
+        "stems": 4969,
+        "branchHash": "e8d8e231",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 842,
+          "mid": 3845,
+          "far": 7817,
+          "source": 151
+        },
+        "scaffoldNodes": 2024,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.882923871324978,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 524288,
+        "canvasWidth": 366,
+        "canvasHeight": 266,
+        "framebufferBytes": 6665712,
+        "gpuBytes": 19375160,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 842,
+            "mid": 3845,
+            "far": 7817,
+            "source": 151
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 187512,
+          "leafInstanceFloats": 177170,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "seed": "A104",
+        "renders": 6,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 366,
+        "height": 266,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 822468,
+        "woodVertices": 192132,
+        "leafVertexInvocationsPerPass": 630336,
+        "meshBytes": 13031840,
+        "leaves": 13132,
+        "leafStride": 14,
+        "sourceLeaves": 151,
+        "stems": 5133,
+        "branchHash": "a805db94",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 847,
+          "mid": 3825,
+          "far": 8309,
+          "source": 151
+        },
+        "scaffoldNodes": 2089,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.939433992365359,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 524288,
+        "canvasWidth": 366,
+        "canvasHeight": 266,
+        "framebufferBytes": 6665712,
+        "gpuBytes": 19697552,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 847,
+            "mid": 3825,
+            "far": 8309,
+            "source": 151
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 192132,
+          "leafInstanceFloats": 183848,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "seed": "C8E3",
+        "renders": 8,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 366,
+        "height": 266,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 811554,
+        "woodVertices": 191346,
+        "leafVertexInvocationsPerPass": 620208,
+        "meshBytes": 12969720,
+        "leaves": 12921,
+        "leafStride": 14,
+        "sourceLeaves": 156,
+        "stems": 5027,
+        "branchHash": "f49ef041",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 939,
+          "mid": 4091,
+          "far": 7735,
+          "source": 156
+        },
+        "scaffoldNodes": 2049,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.959216158393024,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 524288,
+        "canvasWidth": 366,
+        "canvasHeight": 266,
+        "framebufferBytes": 6665712,
+        "gpuBytes": 19635432,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 939,
+            "mid": 4091,
+            "far": 7735,
+            "source": 156
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20736,
+          "totalVertices": 191346,
+          "leafInstanceFloats": 180894,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "seed": "19BD",
+        "renders": 10,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 366,
+        "height": 266,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 802476,
+        "woodVertices": 186588,
+        "leafVertexInvocationsPerPass": 615888,
+        "meshBytes": 12660168,
+        "leaves": 12831,
+        "leafStride": 14,
+        "sourceLeaves": 161,
+        "stems": 4976,
+        "branchHash": "63f2a632",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 887,
+          "mid": 4050,
+          "far": 7733,
+          "source": 161
+        },
+        "scaffoldNodes": 2027,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.945067055663954,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 524288,
+        "canvasWidth": 366,
+        "canvasHeight": 266,
+        "framebufferBytes": 6665712,
+        "gpuBytes": 19325880,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 887,
+            "mid": 4050,
+            "far": 7733,
+            "source": 161
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 186588,
+          "leafInstanceFloats": 179634,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "seed": "E621",
+        "renders": 12,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 366,
+        "height": 266,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 811158,
+        "woodVertices": 190470,
+        "leafVertexInvocationsPerPass": 620688,
+        "meshBytes": 12914216,
+        "leaves": 12931,
+        "leafStride": 14,
+        "sourceLeaves": 149,
+        "stems": 5012,
+        "branchHash": "64243828",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 969,
+          "mid": 3997,
+          "far": 7816,
+          "source": 149
+        },
+        "scaffoldNodes": 2044,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.903656134119516,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 524288,
+        "canvasWidth": 366,
+        "canvasHeight": 266,
+        "framebufferBytes": 6665712,
+        "gpuBytes": 19579928,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 969,
+            "mid": 3997,
+            "far": 7816,
+            "source": 149
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20544,
+          "totalVertices": 190470,
+          "leafInstanceFloats": 181034,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": {
+        "seed": "4F09",
+        "renders": 14,
+        "mounted": true,
+        "disposed": false,
+        "lost": false,
+        "visible": true,
+        "compact": true,
+        "width": 366,
+        "height": 266,
+        "static": true,
+        "halo": false,
+        "options": {
+          "wind": 0,
+          "shadows": true,
+          "transmission": true,
+          "lighting": true,
+          "view": "finished"
+        }
+      },
+      "stats": {
+        "vertices": 844062,
+        "woodVertices": 196638,
+        "leafVertexInvocationsPerPass": 647424,
+        "meshBytes": 13340160,
+        "leaves": 13488,
+        "leafStride": 14,
+        "sourceLeaves": 155,
+        "stems": 5297,
+        "branchHash": "e66657a2",
+        "sourceStems": 6,
+        "tierCounts": {
+          "near": 844,
+          "mid": 4096,
+          "far": 8393,
+          "source": 155
+        },
+        "scaffoldNodes": 2155,
+        "maxLeaves": 22000,
+        "reference": [
+          1100,
+          800
+        ],
+        "imageWidth": 1100,
+        "cameraHalfHeight": 0.7272727272727273,
+        "canopyTop": 6.7876208500284,
+        "shadowSize": 1024,
+        "transportSize": 256,
+        "maxTextureSize": 16384,
+        "samples": 2,
+        "halo": false,
+        "haloBytes": 0,
+        "transportBytes": 524288,
+        "canvasWidth": 366,
+        "canvasHeight": 266,
+        "framebufferBytes": 6665712,
+        "gpuBytes": 20005872,
+        "glError": 0,
+        "geometry": {
+          "tierCounts": {
+            "near": 844,
+            "mid": 4096,
+            "far": 8393,
+            "source": 155
+          },
+          "sourceStems": 6,
+          "authoredWoodVertices": 20640,
+          "totalVertices": 196638,
+          "leafInstanceFloats": 188832,
+          "cap": 22000,
+          "zBands": {
+            "near": [
+              1.5,
+              2.25
+            ],
+            "mid": [
+              2.5,
+              3.4
+            ],
+            "far": [
+              3.5,
+              5.9
+            ],
+            "source": [
+              6.3,
+              6.8
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

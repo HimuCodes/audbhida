@@ -1,0 +1,572 @@
+/* Seeded, authored-scaffold geometry for the Audbhida canopy lighting study.
+ * Screen-space units are pixels. World X/Y use a 2 / WIDTH scale; +Z faces the light.
+ */
+export const WIDTH = 1100;
+export const HEIGHT = 800;
+export const STRIDE = 16;
+export const LEAF_STRIDE = 14;
+
+const TAU = Math.PI * 2;
+const MAX_LEAVES = 22000;
+const DEPTHS = Object.freeze({ near: [1.5, 2.25], mid: [2.5, 3.4], far: [3.5, 5.9], source: [6.3, 6.8] });
+
+// Curves establish the poster gesture. Seeded variation is applied only to child shoots.
+const LIMBS = Object.freeze([
+  { id: 'left-rise', parent: null, rootAnchor: [-122, 842], points: [[-122, 842], [-7, 762], [58, 638], [74, 521], [169, 424], [232, 291], [337, 171]], widths: [46, 33, 23, 14, 8, 3], z: 0.76, color: [0.095, 0.17, 0.08], weight: 1.25 },
+  { id: 'upper-left-sweep', parent: 'left-rise', rootAnchor: [73, 522], points: [[73, 522], [25, 427], [-15, 315], [27, 204], [133, 124], [269, 67], [434, 33]], widths: [24, 17, 11, 6, 3, 1], z: 0.84, color: [0.12, 0.20, 0.085], weight: 1.0 },
+  { id: 'top-crossing', parent: 'left-rise', rootAnchor: [232, 291], points: [[232, 291], [367, 256], [499, 192], [639, 112], [786, 45], [943, 3], [1122, -34]], widths: [22, 16, 11, 7, 3, 1], z: 0.91, color: [0.13, 0.21, 0.09], weight: 1.0 },
+  { id: 'upper-middle-fork', parent: 'top-crossing', rootAnchor: [639, 112], points: [[639, 112], [604, 41], [625, -23], [702, -93]], widths: [10, 6, 3, 1], z: 0.98, color: [0.12, 0.20, 0.08], weight: 0.82 },
+  { id: 'left-edge-wisp', parent: 'upper-left-sweep', rootAnchor: [22, 205], points: [[22, 205], [-33, 133], [-62, 47], [-91, -35]], widths: [8, 5, 2, 0.8], z: 1.02, color: [0.14, 0.23, 0.095], weight: 0.72 },
+  { id: 'upper-right-spray', parent: 'top-crossing', rootAnchor: [786, 45], points: [[786, 45], [819, -12], [904, -46], [1005, -55], [1125, -29]], widths: [15, 10, 6, 3, 1], z: 0.72, color: [0.10, 0.18, 0.075], weight: 1.15 },
+  { id: 'lower-right-counter', parent: null, rootAnchor: [1138, 852], points: [[1138, 852], [1070, 756], [1001, 678], [915, 631], [841, 572]], widths: [21, 15, 10, 5, 1.7], z: 0.88, color: [0.11, 0.19, 0.08], weight: 0.94 },
+  { id: 'right-counter-fork', parent: 'lower-right-counter', rootAnchor: [1001, 678], points: [[1001, 678], [1052, 607], [1101, 537], [1154, 449]], widths: [9, 6, 3, 0.8], z: 0.97, color: [0.13, 0.21, 0.085], weight: 0.74 },
+  { id: 'left-lower-fork', parent: 'left-rise', rootAnchor: [-7, 762], points: [[-7, 762], [79, 708], [182, 701], [273, 733], [344, 789]], widths: [21, 15, 10, 5, 1], z: 0.94, color: [0.13, 0.21, 0.085], weight: 0.85 },
+  { id: 'mid-left-fine', parent: 'upper-left-sweep', rootAnchor: [27, 204], points: [[27, 204], [137, 246], [242, 253], [345, 216]], widths: [11, 7, 4, 1], z: 1.04, color: [0.14, 0.22, 0.09], weight: 0.72 },
+]);
+
+function seedHash(value) {
+  const text = String(value);
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return hash >>> 0;
+}
+
+function randomSource(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashText(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function world(x, y, z) {
+  return [x * 2 / WIDTH - 1, (HEIGHT / 2 - y) * 2 / WIDTH, z];
+}
+
+function smooth(points, spacing = 10) {
+  const output = [];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[Math.max(0, i - 1)];
+    const b = points[i];
+    const c = points[i + 1];
+    const d = points[Math.min(points.length - 1, i + 2)];
+    const steps = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / spacing));
+    for (let j = 0; j < steps; j += 1) {
+      const t = j / steps;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      output.push([0, 1].map((axis) => 0.5 * (2 * b[axis] + (-a[axis] + c[axis]) * t
+        + (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t2
+        + (-a[axis] + 3 * b[axis] - 3 * c[axis] + d[axis]) * t3)));
+    }
+  }
+  output.push(points[points.length - 1]);
+  return output;
+}
+
+function at(points, t) {
+  const scaled = Math.max(0, Math.min(points.length - 1, t * (points.length - 1)));
+  const index = Math.min(points.length - 2, Math.floor(scaled));
+  const fraction = scaled - index;
+  return [points[index][0] + (points[index + 1][0] - points[index][0]) * fraction,
+    points[index][1] + (points[index + 1][1] - points[index][1]) * fraction];
+}
+
+function interpolateWidths(widths, t) {
+  const scaled = t * (widths.length - 1);
+  const index = Math.min(widths.length - 2, Math.floor(scaled));
+  const fraction = scaled - index;
+  return widths[index] + (widths[index + 1] - widths[index]) * fraction;
+}
+
+function pointDistanceToFrame(x, y, radius) {
+  return x < -radius || x > WIDTH + radius || y < -radius || y > HEIGHT + radius;
+}
+
+function softMass(x, y, cx, cy, rx, ry) {
+  const dx = (x - cx) / rx;
+  const dy = (y - cy) / ry;
+  const r = dx * dx + dy * dy;
+  return Math.exp(-r * 1.8);
+}
+
+function canopyDensity(x, y) {
+  const edgeMass = Math.max(
+    softMass(x, y, 80, 142, 380, 235),
+    softMass(x, y, 450, 70, 470, 210),
+    softMass(x, y, 1010, 207, 340, 345),
+    softMass(x, y, 18, 427, 300, 380),
+    softMass(x, y, 155, 738, 390, 225),
+    softMass(x, y, 620, 771, 430, 175),
+    softMass(x, y, 1040, 707, 315, 275),
+    softMass(x, y, 615, 200, 340, 175) * 0.78,
+  );
+  const irregularOpening = softMass(x, y, 602, 430, 190, 175)
+    * (0.70 + 0.18 * Math.sin(x * 0.009 + y * 0.005) + 0.12 * Math.cos(y * 0.012 - x * 0.004));
+  return Math.max(0.06, Math.min(1, edgeMass - irregularOpening * 0.90));
+}
+
+function greenAt(x, y, seedBias) {
+  // Large spatial fields keep color families broad and quiet rather than speckled.
+  const a = Math.sin(x * 0.0034 + y * 0.0015 + seedBias) * 0.5 + 0.5;
+  const b = Math.sin(y * 0.0041 - x * 0.0017 + seedBias * 0.63) * 0.5 + 0.5;
+  const band = Math.max(0, Math.min(1, 0.13 + a * 0.54 + b * 0.18));
+  const shadow = [0.035, 0.18, 0.055];
+  const sunlit = [0.55, 0.77, 0.11];
+  return shadow.map((value, index) => value + (sunlit[index] - value) * band);
+}
+
+function addVertex(data, position, normal, uv, bend, color, kind) {
+  data.push(position[0], position[1], position[2], normal[0], normal[1], normal[2],
+    uv[0], uv[1], bend[0], bend[1], bend[2], bend[3], color[0], color[1], color[2], kind);
+}
+
+function createTube(data, points, widthProfile, z, color, options = {}) {
+  const path = smooth(points, options.spacing || 12);
+  const sides = options.sides || 8;
+  const phase = options.phase || 0;
+  const wind = options.wind ?? 0.18;
+  const stem = options.stem === true;
+  const widths = Array.isArray(widthProfile) ? widthProfile : [widthProfile, widthProfile];
+  const rings = [];
+  for (let i = 0; i < path.length; i += 1) {
+    const before = path[Math.max(0, i - 1)];
+    const after = path[Math.min(path.length - 1, i + 1)];
+    const tx = (after[0] - before[0]) * 2 / WIDTH;
+    const ty = -(after[1] - before[1]) * 2 / WIDTH;
+    const magnitude = Math.hypot(tx, ty) || 1;
+    const px = -ty / magnitude;
+    const py = tx / magnitude;
+    const t = i / Math.max(1, path.length - 1);
+    const radius = interpolateWidths(widths, t) / WIDTH;
+    const center = world(path[i][0], path[i][1], z);
+    const ring = [];
+    for (let side = 0; side < sides; side += 1) {
+      const angle = side / sides * TAU;
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      const normal = [px * c, py * c, s];
+      ring.push({
+        position: [center[0] + normal[0] * radius, center[1] + normal[1] * radius, center[2] + normal[2] * radius],
+        normal,
+        uv: [t, side / sides],
+      });
+    }
+    rings.push(ring);
+  }
+  for (let i = 0; i < rings.length - 1; i += 1) {
+    for (let side = 0; side < sides; side += 1) {
+      const a = rings[i][side];
+      const b = rings[i][(side + 1) % sides];
+      const c = rings[i + 1][side];
+      const d = rings[i + 1][(side + 1) % sides];
+      for (const v of [a, b, c, b, d, c]) {
+        addVertex(data, v.position, v.normal, v.uv, [wind, phase, stem ? 1 : 0, phase + 1.7], color, 0);
+      }
+    }
+  }
+  return 1;
+}
+
+function createDepthConnector(data, x, y, parentZ, childZ, color, phase = 0) {
+  const leftBottom = world(x - 0.38, y, parentZ);
+  const rightBottom = world(x + 0.38, y, parentZ);
+  const leftTop = world(x - 0.38, y, childZ);
+  const rightTop = world(x + 0.38, y, childZ);
+  const normal = [0, -1, 0];
+  const v = [
+    { p: leftBottom, uv: [0, 0] }, { p: rightBottom, uv: [1, 0] },
+    { p: leftTop, uv: [0, 1] }, { p: rightTop, uv: [1, 1] },
+  ];
+  for (const index of [0, 1, 2, 1, 3, 2]) {
+    const item = v[index];
+    addVertex(data, item.p, normal, item.uv, [0, phase, 1, phase + 1.7], color, 0);
+  }
+  return 1;
+}
+
+function createFlatConnector(data, points, z, color, startWidth, phase = 0) {
+  // The middle point defines a soft bend. Sample the quadratic at four steps
+  // so long field tethers read as quiet, continuous twigs instead of elbows.
+  const [start, middle, end] = points;
+  const control = [2 * middle[0] - (start[0] + end[0]) * 0.5,
+    2 * middle[1] - (start[1] + end[1]) * 0.5];
+  const curve = [];
+  for (let step = 0; step <= 4; step += 1) {
+    const t = step / 4;
+    const inverse = 1 - t;
+    curve.push([
+      inverse * inverse * start[0] + 2 * inverse * t * control[0] + t * t * end[0],
+      inverse * inverse * start[1] + 2 * inverse * t * control[1] + t * t * end[1],
+    ]);
+  }
+  for (let i = 0; i < curve.length - 1; i += 1) {
+    const a = curve[i];
+    const b = curve[i + 1];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const t0 = i / (curve.length - 1);
+    const t1 = (i + 1) / (curve.length - 1);
+    const halfWidth0 = (startWidth + (0.08 - startWidth) * t0) * 0.5;
+    const halfWidth1 = (startWidth + (0.08 - startWidth) * t1) * 0.5;
+    const nx0 = -dy / length * halfWidth0;
+    const ny0 = dx / length * halfWidth0;
+    const nx1 = -dy / length * halfWidth1;
+    const ny1 = dx / length * halfWidth1;
+    const corners = [
+      world(a[0] + nx0, a[1] + ny0, z), world(a[0] - nx0, a[1] - ny0, z),
+      world(b[0] + nx1, b[1] + ny1, z), world(b[0] - nx1, b[1] - ny1, z),
+    ];
+    for (const index of [0, 1, 2, 1, 3, 2]) {
+      addVertex(data, corners[index], [0, 0, 1], [index < 2 ? 0 : 1, index % 2],
+        [0, phase, 1, phase + 1.7], color, 0);
+    }
+  }
+  return curve;
+}
+
+function nearestPoint(points, target) {
+  let best = points[0];
+  let bestDistance = Infinity;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const lengthSquared = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((target[0] - a[0]) * dx + (target[1] - a[1]) * dy) / lengthSquared));
+    const point = [a[0] + dx * t, a[1] + dy * t];
+    const distance = (target[0] - point[0]) ** 2 + (target[1] - point[1]) ** 2;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = point;
+    }
+  }
+  return [...best];
+}
+
+function createGeometry(seed = '73F2') {
+  const seedText = String(seed);
+  const seedNumber = seedHash(seedText);
+  const random = randomSource(seedNumber);
+  const rand = (min, max) => min + (max - min) * random();
+  const vertices = [];
+  const leafInstances = [];
+  const scaffold = [];
+  const seededLimbs = [];
+  const seededById = new Map();
+  let stems = 0;
+  let leaves = 0;
+  let sourceLeaves = 0;
+  let nearLeaves = 0;
+  let midLeaves = 0;
+  let farLeaves = 0;
+  let sourceStems = 0;
+  const greenBias = random() * TAU;
+
+  // Authored major wood enters from the lower-left and sweeps toward the upper canopy.
+  const mainWoodZ = 0.76;
+  for (const limb of LIMBS) {
+    const jittered = limb.points.map(([x, y], index) => index === 0 || index === limb.points.length - 1
+      ? [x, y]
+      : [x + rand(-9, 9), y + rand(-8, 8)]);
+    if (limb.parent) {
+      const parent = seededById.get(limb.parent);
+      if (!parent) throw new Error(`Missing parent limb: ${limb.parent}`);
+      jittered[0] = nearestPoint(parent.points, limb.rootAnchor);
+    }
+    const sampled = smooth(jittered, 12);
+    const widths = limb.widths;
+    stems += createTube(vertices, jittered, widths, mainWoodZ, limb.color,
+      { spacing: 12, sides: 8, wind: 0, phase: rand(0, TAU) });
+    const node = { id: limb.id, parent: limb.parent, rootAnchor: [...jittered[0]], depth: mainWoodZ,
+      points: sampled.map((p) => [...p]), width: [...widths], kind: 'limb' };
+    scaffold.push(node);
+    const seeded = { id: limb.id, limb, points: sampled, z: mainWoodZ };
+    seededLimbs.push(seeded);
+    seededById.set(limb.id, seeded);
+  }
+  const woodVertices = vertices.length / STRIDE;
+
+  const backgroundSpecs = {
+    mid: [
+      { id: 'mid-top-left', z: 2.66, points: [[-120, 30], [18, 94], [155, 170], [310, 213], [454, 193]], width: [5.0, 3.2, 1.0] },
+      { id: 'mid-upper-cross', z: 2.82, points: [[208, -82], [345, 20], [507, 104], [674, 117], [835, 58]], width: [5.5, 3.4, 1.0] },
+      { id: 'mid-left-fan', z: 3.02, points: [[-105, 250], [31, 313], [160, 389], [298, 401], [425, 350]], width: [4.8, 3.0, 0.9] },
+      { id: 'mid-left-low', z: 3.18, points: [[-110, 492], [40, 553], [198, 606], [349, 585], [485, 515]], width: [5.2, 3.1, 0.8] },
+      { id: 'mid-right-upper', z: 2.74, points: [[1195, 28], [1080, 143], [968, 264], [986, 369], [1129, 437]], width: [5.4, 3.4, 0.9] },
+      { id: 'mid-right-low', z: 3.12, points: [[1195, 845], [1062, 739], [942, 642], [835, 558], [754, 489]], width: [5.4, 3.3, 0.9] },
+      { id: 'mid-bottom-left', z: 2.91, points: [[-90, 825], [66, 741], [230, 713], [397, 757], [532, 824]], width: [4.5, 2.8, 0.8] },
+      { id: 'mid-top-right', z: 3.25, points: [[694, -88], [806, 7], [919, 81], [1045, 97], [1188, 52]], width: [4.2, 2.7, 0.8] },
+    ],
+    far: [
+      { id: 'far-top-left', z: 3.72, points: [[-112, -36], [42, 32], [192, 98], [324, 150], [455, 143]], width: [3.1, 1.8, 0.5] },
+      { id: 'far-top-middle', z: 4.06, points: [[157, -94], [311, -6], [475, 50], [630, 61], [774, 9]], width: [3.0, 1.7, 0.45] },
+      { id: 'far-top-right', z: 4.43, points: [[578, -106], [728, -34], [880, 2], [1034, 12], [1180, -49]], width: [3.0, 1.7, 0.45] },
+      { id: 'far-left-upper', z: 4.82, points: [[-96, 101], [45, 176], [182, 242], [313, 251], [432, 211]], width: [3.2, 1.9, 0.5] },
+      { id: 'far-left-middle', z: 5.12, points: [[-115, 333], [20, 401], [156, 464], [295, 478], [423, 435]], width: [3.0, 1.8, 0.45] },
+      { id: 'far-left-lower', z: 4.57, points: [[-110, 596], [27, 652], [165, 703], [309, 702], [433, 656]], width: [3.1, 1.8, 0.45] },
+      { id: 'far-bottom-left', z: 3.88, points: [[-75, 866], [70, 792], [224, 766], [376, 801], [512, 872]], width: [3.2, 1.8, 0.5] },
+      { id: 'far-right-upper', z: 5.46, points: [[1192, -26], [1085, 82], [982, 194], [984, 312], [1122, 375]], width: [3.0, 1.7, 0.45] },
+      { id: 'far-right-middle', z: 5.02, points: [[1203, 330], [1084, 396], [1001, 484], [1026, 584], [1160, 644]], width: [3.1, 1.8, 0.45] },
+      { id: 'far-bottom-right', z: 4.18, points: [[1195, 879], [1062, 808], [930, 764], [805, 786], [690, 845]], width: [3.0, 1.7, 0.45] },
+      { id: 'far-lower-inner', z: 5.62, points: [[1210, 668], [1080, 610], [961, 591], [852, 632], [770, 708]], width: [2.6, 1.5, 0.4] },
+    ],
+  };
+  const backbonesByTier = { mid: [], far: [] };
+  for (const tier of ['mid', 'far']) {
+    for (const spec of backgroundSpecs[tier]) {
+      const control = spec.points.map(([x, y], index) => index === 0 || index === spec.points.length - 1
+        ? [x, y]
+        : [x + rand(-11, 11), y + rand(-10, 10)]);
+      const curve = smooth(control, 15);
+      const color = tier === 'mid' ? [0.08, 0.16, 0.06] : [0.07, 0.15, 0.055];
+      stems += createTube(vertices, control, spec.width, spec.z, color,
+        { spacing: 15, sides: 7, wind: tier === 'mid' ? 0.10 : 0.06, phase: rand(0, TAU), stem: true });
+      const branch = { id: spec.id, limb: { id: spec.id }, points: curve, z: spec.z, tier };
+      backbonesByTier[tier].push(branch);
+      scaffold.push({ id: spec.id, parent: null, rootAnchor: [...curve[0]], depth: spec.z,
+        points: curve.map((p) => [...p]), width: [...spec.width], kind: `${tier}-backbone` });
+    }
+  }
+
+  function addLeaf(x, y, z, angle, size, phase, widthRatio, shapeVariant, color, windWeight, tier, tilt = 0, fold = 0) {
+    if (leaves >= MAX_LEAVES) return false;
+    const [wx, wy, wz] = world(x, y, z);
+    leafInstances.push(wx, wy, wz, angle, size, tilt, fold, phase,
+      color[0], color[1], color[2], windWeight, widthRatio, shapeVariant);
+    leaves += 1;
+    if (tier === 'near') nearLeaves += 1;
+    else if (tier === 'mid') midLeaves += 1;
+    else if (tier === 'far') farLeaves += 1;
+    else sourceLeaves += 1;
+    return true;
+  }
+
+  // A compound shoot is attached as a thin twig; its leaf roots sit along the twig.
+  function makeSpray(tier, branch, root, leavesPerSpray, sizeRange) {
+    const [lowZ, highZ] = DEPTHS[tier];
+    const parentZ = branch.z ?? mainWoodZ;
+    const z = parentZ > mainWoodZ + 0.25 ? parentZ : rand(lowZ + 0.035, highZ - 0.035);
+    const outwardX = root[0] < WIDTH * 0.5 ? -1 : 1;
+    const upwardBias = root[1] > HEIGHT * 0.55 ? -0.75 : -0.45;
+    // Near sprays visibly grow from the authored boughs. The mid and far
+    // fields need less shared direction so they read as layered foliage masses.
+    const angle = tier === 'near'
+      ? Math.atan2(upwardBias + rand(-0.48, 0.56), outwardX * rand(0.45, 1.0))
+      : rand(-Math.PI, Math.PI);
+    const length = tier === 'near' ? rand(48, 102) : tier === 'mid' ? rand(35, 78) : rand(30, 92);
+    const bend = rand(-0.34, 0.34);
+    const points = [root,
+      [root[0] + Math.cos(angle + bend * 0.48) * length * 0.50, root[1] + Math.sin(angle + bend * 0.48) * length * 0.50],
+      [root[0] + Math.cos(angle + bend) * length, root[1] + Math.sin(angle + bend) * length]];
+    const phase = rand(0, TAU);
+    const twigColor = [0.095, 0.17, 0.065];
+    if (Math.abs(z - parentZ) > 0.035) stems += createDepthConnector(vertices, root[0], root[1], parentZ, z, twigColor, phase);
+    stems += createTube(vertices, points, [tier === 'near' ? 1.25 : 0.78, 0.16], z, twigColor,
+      { spacing: 24, sides: 5, wind: tier === 'near' ? 0.62 : 0.46, phase, stem: true });
+    const twigCurve = smooth(points, 24);
+    const shootId = `shoot-${tier}-${scaffold.length}`;
+    scaffold.push({ id: shootId, parent: branch.id, rootAnchor: [...root], depth: z,
+      points: twigCurve.map((p) => [...p]), width: [tier === 'near' ? 1.25 : 0.78, 0.16], kind: 'shoot' });
+
+    const leafColor = greenAt(root[0], root[1], greenBias);
+    const mainAngle = Math.atan2(points[2][1] - points[0][1], points[2][0] - points[0][0]);
+    for (let i = 0; i < leavesPerSpray; i += 1) {
+      if (leaves >= MAX_LEAVES) break;
+      const t = 0.10 + (i + rand(0.08, 0.86)) / Math.max(1, leavesPerSpray) * 0.82;
+      const stemPoint = at(twigCurve, t);
+      const side = i % 2 === 0 ? -1 : 1;
+      const stationAngle = mainAngle + bend * t;
+      const spread = tier === 'near' ? rand(0.66, 1.42) : rand(0.72, 1.55);
+      const angleLeaf = stationAngle + side * spread + rand(-0.28, 0.28);
+      const size = rand(sizeRange[0], sizeRange[1]);
+      const widthRatio = rand(0.85, 1.55);
+      const shapeVariant = Math.max(0, Math.min(1, rand(0, 1) + (side * 0.07)));
+      const pitch = rand(-0.72, 0.72);
+      const fold = rand(-0.22, 0.22);
+      // Leaf shader consumes tilt/fold/phase; tilt variation yields edge-on profiles.
+      addLeaf(stemPoint[0], stemPoint[1], z, angleLeaf, size, phase + t * 0.25,
+        widthRatio, shapeVariant, leafColor, tier === 'near' ? 0.72 : 0.48, tier, pitch, fold);
+    }
+  }
+
+  const limbPaths = seededLimbs;
+  function selectBranch(x, y) {
+    const all = limbPaths;
+    let choices = all;
+    if (x > 760 && y > 500) choices = all.filter((branch) => branch.id.includes('right') || branch.id.includes('bottom'));
+    if (x < 360 && y > 500) choices = all.filter((branch) => branch.id.includes('left') || branch.id.includes('bottom'));
+    if (x < 360 && y < 300) choices = all.filter((branch) => branch.id.includes('left') || branch.id.includes('top'));
+    if (choices.length === 0) choices = all;
+    return choices[Math.floor(random() * choices.length)];
+  }
+
+  function closestBackbone(x, y, tier) {
+    let closest = null;
+    for (const branch of backbonesByTier[tier]) {
+      const point = nearestPoint(branch.points, [x, y]);
+      const distance = Math.hypot(point[0] - x, point[1] - y);
+      if (!closest || distance < closest.distance) closest = { branch, point, distance };
+    }
+    return closest;
+  }
+
+  function sampleCanopyRoot(tier, index) {
+    const maxDistance = tier === 'mid' ? 215 : 245;
+    let selected = null;
+    for (let attempt = 0; attempt < 160; attempt += 1) {
+      const x = rand(-50, WIDTH + 50);
+      const y = rand(-40, HEIGHT + 40);
+      const density = canopyDensity(x, y);
+      if (random() > density * 0.94) continue;
+      const attachment = closestBackbone(x, y, tier);
+      if (attachment.distance > maxDistance) continue;
+      selected = { x, y, attachment };
+      break;
+    }
+    if (!selected) {
+      const branch = backbonesByTier[tier][Math.floor(random() * backbonesByTier[tier].length)];
+      const anchor = at(branch.points, rand(0.12, 0.9));
+      const angle = rand(0, TAU);
+      const radius = rand(32, Math.min(96, maxDistance));
+      selected = { x: anchor[0] + Math.cos(angle) * radius, y: anchor[1] + Math.sin(angle) * radius,
+        attachment: { branch, point: anchor } };
+    }
+    const { x, y, attachment } = selected;
+    const branch = attachment.branch;
+    const dx = x - attachment.point[0];
+    const dy = y - attachment.point[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const bend = rand(-0.12, 0.12) * Math.min(1, length / 50);
+    const middle = [(attachment.point[0] + x) * 0.5 - dy / length * bend * 45,
+      (attachment.point[1] + y) * 0.5 + dx / length * bend * 45];
+    const connectorPoints = [attachment.point, middle, [x, y]];
+    const connectorId = `field-${tier}-${index}`;
+    const connectorWidth = tier === 'mid' ? 0.36 : 0.24;
+    const smoothedConnector = createFlatConnector(vertices, connectorPoints, branch.z,
+      [0.085, 0.16, 0.06], connectorWidth, rand(0, TAU));
+    stems += smoothedConnector.length - 1;
+    scaffold.push({ id: connectorId, parent: branch.id, rootAnchor: [...attachment.point], depth: branch.z,
+      points: smoothedConnector.map((p) => [...p]), width: [connectorWidth, 0.08], kind: 'field-connector' });
+    return { x, y, branch: { id: connectorId, z: branch.z }, connectorPoints };
+  }
+
+  function placeTier(tier, targetCount, sizeRange, clusterCount, leavesMin, leavesMax) {
+    let made = 0;
+    for (let cluster = 0; cluster < clusterCount && leaves < MAX_LEAVES && made < targetCount; cluster += 1) {
+      let branch;
+      let root;
+      let attempts = 0;
+      do {
+        if (tier === 'near') {
+          branch = selectBranch(rand(0, WIDTH), rand(0, HEIGHT));
+          root = at(branch.points, rand(0.06, 0.96));
+        } else {
+          const field = sampleCanopyRoot(tier, cluster);
+          branch = field.branch;
+          root = [field.x, field.y];
+        }
+        attempts += 1;
+      } while (tier === 'near' && attempts < 16 && random() > canopyDensity(root[0], root[1]) * 0.92);
+      const remaining = targetCount - made;
+      const count = Math.min(remaining, Math.floor(rand(leavesMin, leavesMax + 1)));
+      if (count <= 0) continue;
+      makeSpray(tier, branch, root, count, sizeRange);
+      made += count;
+    }
+    return made;
+  }
+
+  // Repeated seed-bounded shoots create nested scale bands and naturally uneven masses.
+  placeTier('near', 900 + Math.floor(rand(-65, 70)), [24, 55], 100, 8, 15);
+  placeTier('mid', 4000 + Math.floor(rand(-260, 260)), [12, 27], 320, 9, 17);
+  placeTier('far', 8000 + Math.floor(rand(-900, 1100)), [6, 13], 720, 8, 16);
+
+  // A few very fine branches leave open wisps rather than closing the center.
+  const wisps = [
+    { parent: 'upper-left-sweep', p: [[70, 410], [146, 353], [213, 326], [270, 280]] },
+    { parent: 'top-crossing', p: [[474, 204], [532, 145], [595, 113], [650, 82]] },
+    { parent: 'lower-right-counter', p: [[941, 643], [885, 601], [842, 541], [794, 498]] },
+  ];
+  for (const wisp of wisps) {
+    const points = wisp.p.map(([x, y], i) => i === 0 || i === wisp.p.length - 1 ? [x, y] : [x + rand(-7, 7), y + rand(-6, 6)]);
+    const parent = seededById.get(wisp.parent);
+    if (!parent) throw new Error(`Missing parent limb: ${wisp.parent}`);
+    points[0] = nearestPoint(parent.points, wisp.p[0]);
+    stems += createDepthConnector(vertices, points[0][0], points[0][1], mainWoodZ, 1.0, [0.12, 0.20, 0.075], rand(0, TAU));
+    stems += createTube(vertices, points, [3.0, 0.35], 1.0, [0.12, 0.20, 0.075], { spacing: 13, sides: 6, wind: 0.52, phase: rand(0, TAU), stem: true });
+    scaffold.push({ id: `wisp-${scaffold.length}`, parent: wisp.parent, rootAnchor: [...points[0]], depth: 1.0,
+      points: smooth(points, 13).map((p) => [...p]), width: [3.0, 0.35], kind: 'wisp' });
+  }
+
+  // Offscreen source leaves are placed by the inverse sun projection so their
+  // actual silhouettes remain outside view while their shadows reach the poster.
+  const sourceTargets = [[180, 98, 2.0], [405, 155, 2.8], [685, 75, 2.2], [917, 215, 3.0], [1020, 474, 2.6], [217, 566, 2.1]];
+  for (let group = 0; group < sourceTargets.length; group += 1) {
+    const [targetX, targetY, targetZ] = sourceTargets[group];
+    const z = rand(DEPTHS.source[0], DEPTHS.source[1]);
+    const deltaZ = z - targetZ;
+    const shadowOffsetX = 0.35 * deltaZ * WIDTH / 2;
+    const shadowOffsetY = -0.45 * deltaZ * WIDTH / 2;
+    const twigRoot = [targetX + shadowOffsetX + rand(-42, 42), targetY + shadowOffsetY + rand(-35, 35)];
+    const angle = rand(0.15, 1.25);
+    const twigLength = rand(52, 118);
+    const twigTip = [twigRoot[0] + Math.cos(angle) * twigLength, twigRoot[1] + Math.sin(angle) * twigLength];
+    const sourceControl = [twigRoot, [(twigRoot[0] + twigTip[0]) / 2, (twigRoot[1] + twigTip[1]) / 2], twigTip];
+    const sourceCurve = smooth(sourceControl, 22);
+    stems += createTube(vertices, sourceControl,
+      [2.1, 1.0, 0.3], z, [0.10, 0.18, 0.055], { spacing: 22, sides: 6, wind: 0.16, phase: rand(0, TAU), stem: true });
+    sourceStems += 1;
+    scaffold.push({ id: `source-${group}`, parent: null, rootAnchor: [...twigRoot], depth: z,
+      points: sourceCurve.map((p) => [...p]), width: [2.1, 0.3], kind: 'source' });
+    const count = 22 + Math.floor(random() * 8);
+    for (let i = 0; i < count; i += 1) {
+      const t = 0.08 + (i + rand(0, 0.8)) / count * 0.85;
+      const p = at(sourceCurve, t);
+      const size = rand(46, 92);
+      if (!pointDistanceToFrame(p[0], p[1], size * 1.08)) continue;
+      const worldX = p[0] * 2 / WIDTH - 1;
+      const worldY = (HEIGHT / 2 - p[1]) * 2 / WIDTH;
+      // Restrict to source positions outside the full camera frustum.
+      if (worldX > -1.08 && worldX < 1.08 && worldY > -0.80 && worldY < 0.80) continue;
+      const direction = Math.atan2(twigTip[1] - twigRoot[1], twigTip[0] - twigRoot[0]);
+      const side = i % 2 === 0 ? -1 : 1;
+      const leafAngle = direction + side * rand(0.48, 1.22);
+      const leafColor = greenAt(targetX, targetY, greenBias);
+      addLeaf(p[0], p[1], z, leafAngle, size, rand(0, TAU), rand(0.92, 1.45), rand(0, 1), leafColor, 0.18, 'source', rand(-0.25, 0.25), rand(-0.14, 0.14));
+    }
+  }
+
+  const actualScaffold = scaffold.map((node) => ({ ...node, points: node.points.map((p) => [...p]), rootAnchor: [...node.rootAnchor] }));
+  const branchHash = hashText(JSON.stringify(actualScaffold.map(({ id, parent, rootAnchor, points, width, kind }) => ({ id, parent, rootAnchor, points, width, kind }))));
+  const tierCounts = { near: nearLeaves, mid: midLeaves, far: farLeaves, source: sourceLeaves };
+  return {
+    vertices: new Float32Array(vertices),
+    leafInstances: new Float32Array(leafInstances),
+    stride: STRIDE,
+    leafStride: LEAF_STRIDE,
+    leaves,
+    stems,
+    woodVertices,
+    sourceLeaves,
+    seed: seedText,
+    branchHash,
+    reference: [WIDTH, HEIGHT],
+    scaffold: actualScaffold,
+    stats: { tierCounts, sourceStems, authoredWoodVertices: woodVertices, totalVertices: vertices.length / STRIDE, leafInstanceFloats: leafInstances.length,
+      cap: MAX_LEAVES, zBands: DEPTHS },
+  };
+}
+
+export { createGeometry };

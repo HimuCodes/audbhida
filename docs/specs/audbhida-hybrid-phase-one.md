@@ -1,5 +1,7 @@
 # Audbhida hybrid: current implementation scope
 
+The latest follow-up is the [denser Memory-light canopy study](audbhida-canopy-light-study.md), approved after Himu's review of the flat hybrid. It explicitly excludes halo. The phase-one record below is retained as history rather than approval of the flat style as the final direction.
+
 Himu approved proceeding with the [supplied hybrid specification](audbhida-hybrid-implementation.md) on 2026-10-20. That file preserves the supplied document verbatim. This note records the implementation scope agreed in the review conversation.
 
 The branch is `codex/audbhida-canopy-light-hybrid`, created from `codex/memory-canopy-reference` at `e4b60b9`. The earlier art-direction branch is already an ancestor; there is no second merge.

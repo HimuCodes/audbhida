@@ -5,10 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const origin = process.env.HYBRID_ORIGIN ?? 'http://127.0.0.1:4404';
-const outDir = new URL('./review/light-v1/', import.meta.url);
+const outDir = new URL('./review/optics-v1/', import.meta.url);
 const out = new URL('checks.json', outDir);
 const baseline = JSON.parse(await readFile(new URL('../audbhida-hybrid-composition/review/baseline/source-sha256.json', import.meta.url), 'utf8'));
 const baselineRoot = new URL('../../', import.meta.url);
+const approvedRevision = 'd5b2b48';
+const approvedPoster = execFileSync('git', ['show', `${approvedRevision}:experiments/audbhida-canopy-light/poster.png`], {
+  cwd: fileURLToPath(baselineRoot), maxBuffer: 8 * 1024 * 1024,
+});
+const approvedGeometryHash = execFileSync('git', ['rev-parse', `${approvedRevision}:experiments/audbhida-canopy-light/geometry.js`], {
+  cwd: fileURLToPath(baselineRoot), encoding: 'utf8',
+}).trim();
 const hash = value => createHash('sha256').update(value).digest('hex');
 const report = { runAt: new Date().toISOString(), origin, browser: 'Microsoft Edge / Playwright', checks: {}, details: {} };
 const externalRequests = [], browserErrors = [];
@@ -62,6 +69,32 @@ try {
     audio: document.querySelectorAll('audio,video').length, canvasVisible: getComputedStyle(document.querySelector('#canopy')).visibility,
   }));
   const initialFrame = await frame(page), initialHash = dataHash(initialFrame);
+  const approvedPosterData = `data:image/png;base64,${approvedPoster.toString('base64')}`;
+  const approvedPosterComparison = await page.evaluate(async ({ expectedUrl, liveUrl }) => {
+    const decode = async src => { const image = new Image(); image.src = src; await image.decode(); return image; };
+    const [expected, live] = await Promise.all([decode(expectedUrl), decode(liveUrl)]);
+    if (expected.naturalWidth !== live.naturalWidth || expected.naturalHeight !== live.naturalHeight) {
+      return { exact: false, dimensionsMatch: false, expected: [expected.naturalWidth, expected.naturalHeight], live: [live.naturalWidth, live.naturalHeight] };
+    }
+    const canvas = document.createElement('canvas'); canvas.width = live.naturalWidth; canvas.height = live.naturalHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(expected, 0, 0); const reference = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(live, 0, 0);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let changed = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] !== reference[i] || pixels[i + 1] !== reference[i + 1] || pixels[i + 2] !== reference[i + 2] || pixels[i + 3] !== reference[i + 3]) changed++;
+    }
+    const woodPoints = [[40, 610], [60, 560], [245, 265], [280, 250]];
+    const wood = woodPoints.map(([x, y]) => {
+      const i = (y * canvas.width + x) * 4;
+      return { x, y, reference: Array.from(reference.slice(i, i + 3)), live: Array.from(pixels.slice(i, i + 3)),
+        luminance: (reference[i] + reference[i + 1] + reference[i + 2]) / 3 };
+    });
+    return { exact: changed === 0, dimensionsMatch: true, width: canvas.width, height: canvas.height,
+      changedPixels: changed, pixelCount: canvas.width * canvas.height, wood,
+      woodCoreSamplesValid: wood.length === 4 && wood.every(sample => sample.luminance < 48 && sample.reference.every((value, i) => value === sample.live[i])) };
+  }, { expectedUrl: approvedPosterData, liveUrl: initialFrame });
   const pixelRange = await page.evaluate(async dataUrl => {
     const image = new Image(); image.src = dataUrl; await image.decode();
     const sample = document.createElement('canvas'); sample.width = image.naturalWidth; sample.height = image.naturalHeight;
@@ -88,6 +121,10 @@ try {
     return { exact: changed === 0, dimensionsMatch: true, width, height, posterWidth: poster.naturalWidth, posterHeight: poster.naturalHeight, changedPixels: changed, pixelCount: width * height, maxChannelDelta };
   }, initialFrame);
   check('canonical poster matches the current fixed-time 73F2 render pixel-for-pixel', posterComparison.exact && posterComparison.width === 1000 && posterComparison.height === 727, posterComparison);
+  check('default optics reproduce approved d5b2b48 poster pixel-for-pixel and preserve four dark wood cores', approvedPosterComparison.exact && approvedPosterComparison.width === 1000 && approvedPosterComparison.height === 727 && approvedPosterComparison.woodCoreSamplesValid, approvedPosterComparison);
+  check('halo and bloom default off', initial.state.options?.halo === false && initial.state.options?.bloom === false && initial.stats.halo === false && initial.stats.bloom === false, {
+    options: initial.state.options, halo: initial.stats.halo, bloom: initial.stats.bloom,
+  });
   check('default route compiles and draws a nonblank WebGL canvas', response?.status() === 200 && initial.state.mounted && initial.state.width === 1000 && initial.state.height === 727 && initial.stats.glError === 0 && pixelRange.spread > 24 && initial.canvasVisible === 'visible', {
     status: response?.status(), state: initial.state, stats: initial.stats, pixelRange, frameHash: initialHash,
   });
@@ -186,14 +223,66 @@ try {
     materialFrames[key] = dataHash(await frame(page));
   }
   check('shadow and transmission toggles each change rendered material pixels', materialFrames.both !== materialFrames.noShadows && materialFrames.both !== materialFrames.noTransmission && materialFrames.unlit !== materialFrames.both, materialFrames);
-  const rendererSource = await readFile(new URL('./renderer.js', import.meta.url), 'utf8');
-  const compiledHaloTerms = ['haloOn', 'haloStrength', 'BLUR_FS', 'brightExtract', 'extractHighlights', 'blurred', 'bloom'].filter(term => rendererSource.includes(term));
-  await page.evaluate(() => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view: 'finished' }));
-  const noHaloBase = dataHash(await frame(page));
-  await page.evaluate(() => window.canopyLight.setOptions({ halo: true, haloStrength: 99 }));
-  const noHaloAttempt = dataHash(await frame(page));
-  const noHaloStats = await page.evaluate(() => ({ halo: window.canopyLight.stats.halo, haloBytes: window.canopyLight.stats.haloBytes }));
-  check('renderer has no compiled glow path and ignores halo options', compiledHaloTerms.length === 0 && noHaloBase === noHaloAttempt && noHaloStats.halo === false && noHaloStats.haloBytes === 0, { compiledHaloTerms, noHaloBase, noHaloAttempt, ...noHaloStats });
+  const opticsFrames = {}, opticsResources = {};
+  let bothOnFrame;
+  for (const [key, state] of Object.entries({ haloOnly: { halo: true, bloom: false }, bloomOnly: { halo: false, bloom: true }, both: { halo: true, bloom: true }, off: { halo: false, bloom: false } })) {
+    await page.evaluate(options => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view: 'finished', ...options }), state);
+    const opticsFrame = await frame(page);
+    opticsFrames[key] = dataHash(opticsFrame);
+    if (key === 'both') bothOnFrame = opticsFrame;
+    opticsResources[key] = await page.evaluate(() => ({
+      halo: window.canopyLight.stats.halo, bloom: window.canopyLight.stats.bloom,
+      haloBytes: window.canopyLight.stats.haloBytes, bloomBytes: window.canopyLight.stats.bloomBytes,
+      postBytes: window.canopyLight.stats.postBytes, gpuBytes: window.canopyLight.stats.gpuBytes,
+    }));
+  }
+  const memoryChecks = opticsResources.haloOnly.halo && !opticsResources.haloOnly.bloom && opticsResources.haloOnly.haloBytes > initial.stats.haloBytes && opticsResources.haloOnly.bloomBytes === initial.stats.bloomBytes
+    && !opticsResources.bloomOnly.halo && opticsResources.bloomOnly.bloom && opticsResources.bloomOnly.haloBytes === opticsResources.haloOnly.haloBytes && opticsResources.bloomOnly.bloomBytes > initial.stats.bloomBytes
+    && opticsResources.both.halo && opticsResources.both.bloom && opticsResources.both.haloBytes > 0 && opticsResources.both.bloomBytes > 0
+    && !opticsResources.off.halo && !opticsResources.off.bloom && opticsResources.off.haloBytes >= opticsResources.both.haloBytes && opticsResources.off.bloomBytes >= opticsResources.both.bloomBytes
+    && Object.values(opticsResources).every(value => value.gpuBytes < 64 * 1024 * 1024);
+  check('halo and bloom render as independent optional image changes; disabling both restores exact default',
+    new Set([opticsFrames.off, opticsFrames.haloOnly, opticsFrames.bloomOnly, opticsFrames.both]).size === 4 && opticsFrames.off === canonicalHash && memoryChecks,
+    { opticsFrames, opticsResources, memoryChecks, canonicalHash });
+  const bothOnWood = await page.evaluate(async ({ expectedUrl, liveUrl }) => {
+    const decode = async src => { const image = new Image(); image.src = src; await image.decode(); return image; };
+    const [expected, live] = await Promise.all([decode(expectedUrl), decode(liveUrl)]);
+    const canvas = document.createElement('canvas'); canvas.width = live.naturalWidth; canvas.height = live.naturalHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(expected, 0, 0); const reference = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(live, 0, 0);
+    const fx = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const woodPoints = [[40, 610], [60, 560], [245, 265], [280, 250]];
+    const samples = woodPoints.map(([x, y]) => {
+      const i = (y * canvas.width + x) * 4;
+      return { x, y, approved: Array.from(reference.slice(i, i + 3)), bothOn: Array.from(fx.slice(i, i + 3)) };
+    });
+    return { dimensions: [canvas.width, canvas.height], samples,
+      unchanged: samples.length === 4 && samples.every(sample => sample.approved.every((value, i) => value === sample.bothOn[i])) };
+  }, { expectedUrl: approvedPosterData, liveUrl: bothOnFrame });
+  check('both post effects preserve the four approved unshadowed wood-core samples', bothOnWood.unchanged && bothOnWood.dimensions[0] === 1000 && bothOnWood.dimensions[1] === 727, bothOnWood);
+  const diagnosticOptics = {};
+  for (const view of ['lighting', 'transmission']) {
+    for (const [key, fx] of Object.entries({ off: { halo: false, bloom: false }, on: { halo: true, bloom: true } })) {
+      await page.evaluate(({ view, fx }) => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view, ...fx }), { view, fx });
+      diagnosticOptics[`${view}-${key}`] = dataHash(await frame(page));
+    }
+  }
+  check('lighting and transmission diagnostic views bypass both post effects pixel-for-pixel',
+    diagnosticOptics['lighting-off'] === diagnosticOptics['lighting-on'] && diagnosticOptics['transmission-off'] === diagnosticOptics['transmission-on'], diagnosticOptics);
+  await page.evaluate(() => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view: 'finished', halo: false, bloom: false }));
+  const opticsOffRestored = dataHash(await frame(page));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => document.querySelector('#canopy').width > 0 && document.querySelector('#canopy').width < 1000);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.waitForFunction(() => document.querySelector('#canopy').width === 1000 && window.canopyLight.state.mounted);
+  await page.evaluate(() => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view: 'finished', halo: false, bloom: false }));
+  const opticsOffAfterResize = dataHash(await frame(page));
+  await page.evaluate(async () => { await window.canopyLight.select('A104'); await window.canopyLight.select('73F2'); });
+  const opticsOffAfterSeedReplay = dataHash(await frame(page));
+  check('both effects off restore the approved still after toggling, resize, and seed replay',
+    opticsOffRestored === canonicalHash && opticsOffAfterResize === canonicalHash && opticsOffAfterSeedReplay === canonicalHash,
+    { canonicalHash, opticsOffRestored, opticsOffAfterResize, opticsOffAfterSeedReplay });
 
   const desktopStats = await page.evaluate(() => window.canopyLight.stats);
   check('desktop 1000×727 GPU estimate stays under 64 MiB', desktopStats.canvasWidth === 1000 && desktopStats.canvasHeight === 727 && desktopStats.gpuBytes < 64 * 1024 * 1024, {
@@ -212,15 +301,25 @@ try {
     return [before, { after, resumed: study.state.renders, pending: study.state.pending }];
   });
   check('hidden-tab renders are deferred and resume on visibility', hiddenAfter.after === hiddenBefore && hiddenAfter.resumed === hiddenBefore + 1, { before: hiddenBefore, ...hiddenAfter });
-  const raf = await page.evaluate(async () => { const before = window.__rafCount; await new Promise(resolve => setTimeout(resolve, 450)); return { before, after: window.__rafCount, renders: window.canopyLight.state.renders }; });
-  check('static study schedules no animation loop', raf.before === raf.after && raf.after === 0, raf);
+  await page.waitForTimeout(120);
+  const raf = await page.evaluate(async () => {
+    const before = window.__rafCount, rendersBefore = window.canopyLight.state.renders;
+    await new Promise(resolve => setTimeout(resolve, 450));
+    return { before, after: window.__rafCount, rendersBefore, rendersAfter: window.canopyLight.state.renders };
+  });
+  check('static study schedules no continuing animation loop after resize and controls settle', raf.before === raf.after && raf.rendersBefore === raf.rendersAfter, raf);
 
   const mobile = await openStudy({ viewport: { width: 640, height: 420 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await mobile.page.waitForFunction(() => window.canopyLight.state.mounted);
+  await mobile.page.evaluate(() => window.canopyLight.setOptions({ wind: 0, shadows: true, transmission: true, lighting: true, view: 'finished', halo: true, bloom: true }));
   const compactStats = await mobile.page.evaluate(() => window.canopyLight.stats);
   const compactLayout = await mobile.page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, canvasWidth: document.querySelector('#canopy').width, canvasHeight: document.querySelector('#canopy').height }));
-  check('compact DPR 3 render caps at 640×465 and stays under 32 MiB', compactStats.gpuBytes < 32 * 1024 * 1024 && compactLayout.canvasWidth === 640 && compactLayout.canvasHeight === 465 && compactLayout.scrollWidth <= compactLayout.width, {
+  const compactEffectsActive = compactStats.halo === true && compactStats.bloom === true
+    && compactStats.haloBytes > 8 && compactStats.bloomBytes > 8 && compactStats.postBytes > 8;
+  check('compact DPR 3 with halo and bloom active caps at 640×465 and stays under 32 MiB', compactStats.gpuBytes < 32 * 1024 * 1024 && compactEffectsActive && compactLayout.canvasWidth === 640 && compactLayout.canvasHeight === 465 && compactLayout.scrollWidth <= compactLayout.width, {
     ...compactLayout, gpuBytes: compactStats.gpuBytes, meshBytes: compactStats.meshBytes, framebufferBytes: compactStats.framebufferBytes,
+    halo: compactStats.halo, bloom: compactStats.bloom, haloBytes: compactStats.haloBytes, bloomBytes: compactStats.bloomBytes,
+    postBytes: compactStats.postBytes, effectsActive: compactEffectsActive,
     limitBytes: 32 * 1024 * 1024, compact: (await mobile.page.evaluate(() => window.canopyLight.state.compact)),
   });
   await mobile.page.setViewportSize({ width: 390, height: 844 });
@@ -273,6 +372,57 @@ try {
   const invalidSeedPage = await openStudy({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }, `${origin}/?seed=not-a-seed`);
   const invalidSeed = await invalidSeedPage.page.evaluate(() => ({ seed: window.canopyLight.state.seed, selected: document.querySelector('[data-seed="73F2"]').getAttribute('aria-current') }));
   check('invalid URL seeds safely fall back to the canonical seed', invalidSeed.seed === '73F2' && invalidSeed.selected === 'true', invalidSeed);
+
+  const opticsQuery = await openStudy({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 }, `${origin}/?seed=73F2&halo=1&bloom=1`);
+  await opticsQuery.page.waitForFunction(() => window.canopyLight.state.mounted);
+  const queryInitial = await opticsQuery.page.evaluate(() => ({ seed: window.canopyLight.state.seed,
+    halo: window.canopyLight.state.options.halo, bloom: window.canopyLight.state.options.bloom,
+    haloChecked: document.querySelector('#halo').checked, bloomChecked: document.querySelector('#bloom').checked,
+    haloLabel: document.querySelector('#halo').labels?.[0]?.textContent.trim(), bloomLabel: document.querySelector('#bloom').labels?.[0]?.textContent.trim(),
+    haloType: document.querySelector('#halo').type, bloomType: document.querySelector('#bloom').type }));
+  await opticsQuery.page.locator('#halo').focus(); await opticsQuery.page.keyboard.press('Space');
+  const haloKeyboard = await opticsQuery.page.evaluate(() => ({ options: window.canopyLight.state.options,
+    haloChecked: document.querySelector('#halo').checked, bloomChecked: document.querySelector('#bloom').checked,
+    params: Object.fromEntries(new URL(location.href).searchParams) }));
+  await opticsQuery.page.locator('#bloom').focus(); await opticsQuery.page.keyboard.press('Space');
+  const bloomKeyboard = await opticsQuery.page.evaluate(() => ({ options: window.canopyLight.state.options,
+    haloChecked: document.querySelector('#halo').checked, bloomChecked: document.querySelector('#bloom').checked,
+    params: Object.fromEntries(new URL(location.href).searchParams) }));
+  await opticsQuery.page.locator('#bloom').focus(); await opticsQuery.page.keyboard.press('Space');
+  await opticsQuery.page.locator('#seed').fill('A104'); await opticsQuery.page.locator('#seed').press('Enter');
+  await opticsQuery.page.waitForFunction(() => window.canopyLight.state.seed === 'A104' && window.canopyLight.state.mounted);
+  const afterSeed = await opticsQuery.page.evaluate(() => ({ seed: window.canopyLight.state.seed,
+    halo: window.canopyLight.state.options.halo, bloom: window.canopyLight.state.options.bloom,
+    params: Object.fromEntries(new URL(location.href).searchParams) }));
+  await opticsQuery.page.reload({ waitUntil: 'domcontentloaded' });
+  await opticsQuery.page.waitForFunction(() => window.canopyLight.state.seed === 'A104' && window.canopyLight.state.mounted);
+  const afterRefresh = await opticsQuery.page.evaluate(() => ({ seed: window.canopyLight.state.seed,
+    halo: window.canopyLight.state.options.halo, bloom: window.canopyLight.state.options.bloom,
+    haloChecked: document.querySelector('#halo').checked, bloomChecked: document.querySelector('#bloom').checked,
+    params: Object.fromEntries(new URL(location.href).searchParams) }));
+  const queryLostContext = await opticsQuery.page.evaluate(() => window.canopyLight.loseContext());
+  await opticsQuery.page.waitForFunction(() => window.canopyLight.state.lost, { timeout: 10000 });
+  await opticsQuery.page.evaluate(() => window.canopyLight.restoreContext());
+  await opticsQuery.page.waitForFunction(() => window.canopyLight.state.mounted && !window.canopyLight.state.lost, { timeout: 15000 });
+  const afterContextRestore = await opticsQuery.page.evaluate(() => ({ seed: window.canopyLight.state.seed,
+    halo: window.canopyLight.state.options.halo, bloom: window.canopyLight.state.options.bloom,
+    haloChecked: document.querySelector('#halo').checked, bloomChecked: document.querySelector('#bloom').checked,
+    params: Object.fromEntries(new URL(location.href).searchParams) }));
+  const independentToggles = queryInitial.halo && queryInitial.bloom && haloKeyboard.options.halo === false && haloKeyboard.options.bloom === true
+    && haloKeyboard.params.halo === '0' && haloKeyboard.params.bloom === '1' && bloomKeyboard.options.halo === false
+    && bloomKeyboard.options.bloom === false && bloomKeyboard.params.halo === '0' && bloomKeyboard.params.bloom === '0';
+  const persistence = afterSeed.halo === false && afterSeed.bloom === true && afterSeed.params.halo === '0' && afterSeed.params.bloom === '1'
+    && afterRefresh.halo === false && afterRefresh.bloom === true && !afterRefresh.haloChecked && afterRefresh.bloomChecked
+    && afterContextRestore.halo === false && afterContextRestore.bloom === true && !afterContextRestore.haloChecked && afterContextRestore.bloomChecked
+    && afterContextRestore.params.halo === '0' && afterContextRestore.params.bloom === '1';
+  check('query enables both native keyboard-accessible checkboxes and each toggle remains independent',
+    queryInitial.seed === '73F2' && queryInitial.halo && queryInitial.bloom && queryInitial.haloChecked && queryInitial.bloomChecked
+      && queryInitial.haloType === 'checkbox' && queryInitial.bloomType === 'checkbox' && Boolean(queryInitial.haloLabel) && Boolean(queryInitial.bloomLabel) && independentToggles,
+    { queryInitial, haloKeyboard, bloomKeyboard, independentToggles });
+  check('halo and bloom selections persist through seed change, refresh, and WebGL context restore',
+    queryLostContext && persistence, { queryLostContext, afterSeed, afterRefresh, afterContextRestore, persistence });
+  report.details.opticsPersistence = { queryInitial, haloKeyboard, bloomKeyboard, afterSeed, afterRefresh, afterContextRestore };
+  await opticsQuery.ctx.close();
 
   const fixture = await page.evaluate(async () => {
     const { createRenderer } = await import('./renderer.js');
@@ -338,6 +488,11 @@ try {
   report.details.rendererSourceSha256 = hash(await readFile(sourceBase));
   report.details.baselineCommit = baseline.gitHead;
   report.details.currentHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: fileURLToPath(baselineRoot), encoding: 'utf8' }).trim();
+  const currentGeometryHash = execFileSync('git', ['hash-object', '--path=experiments/audbhida-canopy-light/geometry.js', 'experiments/audbhida-canopy-light/geometry.js'], {
+    cwd: fileURLToPath(baselineRoot), encoding: 'utf8',
+  }).trim();
+  check('geometry.js remains byte-identical to approved d5b2b48 scaffold', currentGeometryHash === approvedGeometryHash,
+    { approvedRevision, approvedGeometryHash, currentGeometryHash });
   let unchanged = 0; const changed = [];
   for (const [file, expected] of Object.entries(baseline.files)) {
     const bytes = await readFile(new URL(`../../${file}`, import.meta.url));
@@ -348,11 +503,21 @@ try {
   check('browser reports no page or console errors', browserErrors.length === 0, { errors: browserErrors });
   report.details.initial = initial;
   report.details.initial.frameHash = initialHash;
+  report.details.approvedPosterComparison = approvedPosterComparison;
+  report.details.bothOnWoodCores = bothOnWood;
   report.details.canonicalFrameHash = canonicalHash;
   report.details.seedHashes = seedHashes;
   report.details.branchHashes = branchHashes;
   report.details.geometryContracts = geometryContracts;
   report.details.materialFrames = materialFrames;
+  report.details.opticsFrames = opticsFrames;
+  report.details.opticsResources = opticsResources;
+  report.details.compactOpticsResources = {
+    halo: compactStats.halo, bloom: compactStats.bloom, haloBytes: compactStats.haloBytes,
+    bloomBytes: compactStats.bloomBytes, postBytes: compactStats.postBytes,
+    gpuBytes: compactStats.gpuBytes, gpuLimitBytes: 32 * 1024 * 1024,
+  };
+  report.details.diagnosticOptics = diagnosticOptics;
   report.details.opticalFixture = fixture;
   report.details.externalRequests = externalRequests;
   report.details.baselineSources = { count: Object.keys(baseline.files).length, unchanged };

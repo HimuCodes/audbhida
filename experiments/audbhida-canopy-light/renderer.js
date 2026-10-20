@@ -1,4 +1,4 @@
-/* No-halo WebGL2 renderer for the authored Audbhida canopy lighting study. */
+/* Optional, isolated halo and bloom study on the authored Audbhida canopy renderer. */
 const P = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -153,13 +153,23 @@ void main(){
  outColor=vec4(clamp(reflected,0.,1.),kindV>.5?1.:0.);
 }`;
 const FULL_VS=P+`out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const EXTRACT_FS=P+`
+uniform sampler2D scene;uniform vec2 sourceTexel;in vec2 uv;out vec4 color;
+const vec3 L=vec3(.2126,.7152,.0722);
+vec3 extractAt(vec2 p){vec4 s=texture(scene,p);float y=dot(s.rgb,L);return s.rgb*s.a*smoothstep(.30,.50,y);}
+void main(){vec2 d=sourceTexel*2.;vec3 c=(extractAt(uv+vec2(-d.x,-d.y))+extractAt(uv+vec2(d.x,-d.y))+extractAt(uv+vec2(-d.x,d.y))+extractAt(uv+d))*.25;color=vec4(c,1.);}`;
+const BLUR_FS=P+`
+uniform sampler2D source;uniform vec2 stepUV;in vec2 uv;out vec4 color;
+void main(){vec4 c=texture(source,uv)*.227027;
+ c+=(texture(source,uv+stepUV*1.384615)+texture(source,uv-stepUV*1.384615))*.316216;
+ c+=(texture(source,uv+stepUV*3.230769)+texture(source,uv-stepUV*3.230769))*.070270;color=c;}`;
 const SKY_FS=P+`in vec2 uv;uniform float inspectLight,inspectTransmission;out vec4 color;void main(){vec3 c=mix(vec3(.045,.20,.32),vec3(.08,.30,.42),smoothstep(0.,1.,uv.y));if(inspectLight>.5)c=vec3(dot(c,vec3(.2126,.7152,.0722)));if(inspectTransmission>.5)c=vec3(0.);color=vec4(c,1.);}`;
 const FINISH_FS=P+`
-uniform sampler2D scene;uniform float inspectView;in vec2 uv;out vec4 color;
+uniform sampler2D scene,bloomTexture,haloTexture;uniform float inspectView,bloomOn,haloOn,bloomStrength,haloStrength;in vec2 uv;out vec4 color;
 const vec3 L=vec3(.2126,.7152,.0722);
 vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
 void main(){
- vec3 source=texture(scene,uv).rgb;
+ vec4 sourcePixel=texture(scene,uv);vec3 source=sourcePixel.rgb;
  if(inspectView>.5){float y=dot(source,L);color=vec4(vec3(y),1.);return;}
  float y=max(dot(source,L),0.);
  vec3 cool=vec3(.50,.60,.69),warm=vec3(1.08,1.04,.82);
@@ -169,6 +179,10 @@ void main(){
  float inputY=max(dot(linear,L),0.);
  float outputY=inputY/(1.+inputY*.22);
  linear*=outputY/max(inputY,.001);
+ if(sourcePixel.a>0.){
+  if(bloomOn>.5)linear+=texture(bloomTexture,uv).rgb*bloomStrength;
+  if(haloOn>.5)linear+=texture(haloTexture,uv).rgb*vec3(1.08,1.04,.80)*haloStrength;
+ }
  float gray=dot(linear,L);
  linear=mix(vec3(gray),linear,.82);
  color=vec4(clamp(srgb(linear),0.,1.),1.);
@@ -246,7 +260,7 @@ export async function createRenderer(canvas, mesh, compact = false) {
     const shadowProgram = makeProgram(SHADOW_VS, DEPTH_FS), canopyProgram = makeProgram(CANOPY_VS, CANOPY_FS);
     const leafShadowProgram = makeProgram(LEAF_VS, DEPTH_FS), leafCanopyProgram = makeProgram(LEAF_VS, CANOPY_FS);
     const opticalProgram = makeProgram(LEAF_VS, OPTICAL_FS), skyProgram = makeProgram(FULL_VS, SKY_FS);
-    const finishProgram = makeProgram(FULL_VS, FINISH_FS);
+    const finishProgram = makeProgram(FULL_VS, FINISH_FS), extractProgram = makeProgram(FULL_VS, EXTRACT_FS), blurProgram = makeProgram(FULL_VS, BLUR_FS);
     const woodVao = vao(), woodBuffer = gl.createBuffer(); buffers.push(woodBuffer);
     gl.bindBuffer(gl.ARRAY_BUFFER, woodBuffer); gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
     [[0, 3, 0], [1, 3, 12], [2, 2, 24], [3, 4, 32], [4, 3, 48], [5, 1, 60]].forEach(([index, size, offset]) => {
@@ -274,6 +288,8 @@ export async function createRenderer(canvas, mesh, compact = false) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, opticalDepth, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Canopy optical depth framebuffer unavailable');
     const scene = colorTarget(1, 1), msaa = multisampleTarget(1, 1);
+    const extractTarget = colorTarget(1, 1), bloomHorizontal = colorTarget(1, 1), bloomVertical = colorTarget(1, 1);
+    const haloHorizontal = colorTarget(1, 1), haloVertical = colorTarget(1, 1);
     const resizeColor = (target, width, height) => {
       if (target.width === width && target.height === height) return;
       target.width = width; target.height = height; gl.bindTexture(gl.TEXTURE_2D, target.image);
@@ -290,6 +306,8 @@ export async function createRenderer(canvas, mesh, compact = false) {
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Resized multisample framebuffer unavailable');
     };
     const bind = (unit, value) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, value); };
+    let activeHalo = false, activeBloom = false;
+    const targetBytes = target => target.width * target.height * 4;
     const stats = {
       vertices: vertexCount + leafCount * 48, woodVertices: vertexCount, leafVertexInvocationsPerPass: leafCount * 48,
       meshBytes: mesh.vertices.byteLength + mesh.leafInstances.byteLength, leaves: leafCount, leafStride: 14,
@@ -298,9 +316,13 @@ export async function createRenderer(canvas, mesh, compact = false) {
       scaffoldNodes: mesh.scaffold?.length ?? 0, maxLeaves: mesh.stats?.cap ?? null,
       reference: [...mesh.reference], imageWidth, cameraHalfHeight, canopyTop,
       shadowSize, transportSize, maxTextureSize, samples,
-      halo: false, haloBytes: 0, transportBytes: transportSize * transportSize * 8,
+      get halo() { return activeHalo; }, get bloom() { return activeBloom; },
+      get haloBytes() { return targetBytes(haloHorizontal) + targetBytes(haloVertical); },
+      get bloomBytes() { return targetBytes(bloomHorizontal) + targetBytes(bloomVertical); },
+      get postBytes() { return targetBytes(extractTarget) + this.haloBytes + this.bloomBytes; },
+      transportBytes: transportSize * transportSize * 8,
       get canvasWidth() { return canvas.width; }, get canvasHeight() { return canvas.height; },
-      get framebufferBytes() { return scene.width * scene.height * 4 + msaa.width * msaa.height * samples * 8 + shadowSize * shadowSize * 4 + transportSize * transportSize * 8; },
+      get framebufferBytes() { return scene.width * scene.height * 4 + msaa.width * msaa.height * samples * 8 + shadowSize * shadowSize * 4 + transportSize * transportSize * 8 + this.postBytes; },
       get gpuBytes() { return mesh.vertices.byteLength + mesh.leafInstances.byteLength + this.framebufferBytes; },
       get glError() { return gl.getError(); },
     };
@@ -308,6 +330,11 @@ export async function createRenderer(canvas, mesh, compact = false) {
       const wind = options.wind == null ? 0 : Math.max(0, options.wind);
       const shadows = options.shadows !== false, transmission = options.transmission !== false;
       const inspect = options.view === 'lighting', inspectTransmission = options.view === 'transmission';
+      const fxAllowed = !inspect && !inspectTransmission;
+      const bloom = fxAllowed && options.bloom === true, halo = fxAllowed && options.halo === true;
+      const bloomStrength = options.bloomStrength == null ? .28 : Math.max(0, Math.min(1, options.bloomStrength));
+      const haloStrength = options.haloStrength == null ? .32 : Math.max(0, Math.min(1, options.haloStrength));
+      activeBloom = bloom; activeHalo = halo;
       const thicknessScale = options.thicknessScale == null ? 1 : Math.max(0, options.thicknessScale);
       const lighting = options.lighting !== false;
       const sun = options.direction || [.35, .45], sunRadius = options.sunRadius == null ? .018 : Math.max(0, options.sunRadius);
@@ -367,9 +394,36 @@ export async function createRenderer(canvas, mesh, compact = false) {
       }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaa.frame); gl.readBuffer(gl.COLOR_ATTACHMENT0);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, scene.frame); gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      if (bloom || halo) {
+        const postWidth = Math.max(1, Math.ceil(width / 4)), postHeight = Math.max(1, Math.ceil(height / 4));
+        resizeColor(extractTarget, postWidth, postHeight);
+        if (bloom) { resizeColor(bloomHorizontal, postWidth, postHeight); resizeColor(bloomVertical, postWidth, postHeight); }
+        if (halo) { resizeColor(haloHorizontal, postWidth, postHeight); resizeColor(haloVertical, postWidth, postHeight); }
+        gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND); gl.viewport(0, 0, postWidth, postHeight);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, extractTarget.frame); extractProgram.use(); extractProgram.i('scene', 0);
+        extractProgram.v('sourceTexel', 1 / width, 1 / height); bind(0, scene.image);
+        gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const blur = (target, source, xRadius, yRadius) => {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame); gl.viewport(0, 0, postWidth, postHeight);
+          blurProgram.use(); blurProgram.i('source', 0); blurProgram.v('stepUV', xRadius / postWidth, yRadius / postHeight);
+          bind(0, source); gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        };
+        if (bloom) {
+          blur(bloomHorizontal, extractTarget.image, 1.0, 0);
+          blur(bloomVertical, bloomHorizontal.image, 0, 1.0);
+        }
+        if (halo) {
+          blur(haloHorizontal, extractTarget.image, 4.0, 0);
+          blur(haloVertical, haloHorizontal.image, 0, 4.0);
+        }
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
       finishProgram.use(); finishProgram.i('scene', 0); finishProgram.f('inspectView', inspect || inspectTransmission ? 1 : 0);
-      bind(0, scene.image); gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      finishProgram.i('bloomTexture', 1); finishProgram.i('haloTexture', 2);
+      finishProgram.f('bloomOn', bloom ? 1 : 0); finishProgram.f('haloOn', halo ? 1 : 0);
+      finishProgram.f('bloomStrength', bloomStrength); finishProgram.f('haloStrength', haloStrength);
+      bind(0, scene.image); bind(1, bloomVertical.image); bind(2, haloVertical.image);
+      gl.bindVertexArray(fullVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null); gl.depthMask(true);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);

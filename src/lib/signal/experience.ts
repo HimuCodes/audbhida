@@ -60,7 +60,7 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     if(portal){instrument=portal.controller;root=portal.root;marker=document.createComment('Audbhida portal');root.before(marker);instrument.freezeDrawing(true);}
     else{
       if(standalone&&standalone.controller.state.seed!==url.searchParams.get('seed')){standalone.controller.dispose();standalone.root.remove();standalone=undefined;}
-      if(!standalone){const[{mountInstrument},{createAudbhidaArtwork}]=await Promise.all([import('./runtime.ts'),import('./audbhida-visual.ts')]);token.signal.throwIfAborted();root=template!.cloneNode(true) as HTMLElement;standalone={root,controller:mountInstrument(root,{managed:true,search:url.search,artwork:createAudbhidaArtwork(url.searchParams.get('seed')!,root)})};}
+      if(!standalone){const[{mountInstrument},{createSeasonalArtwork}]=await Promise.all([import('./runtime.ts'),import('../seasonal/artwork.ts')]);token.signal.throwIfAborted();root=template!.cloneNode(true) as HTMLElement;standalone={root,controller:mountInstrument(root,{managed:true,search:url.search,artwork:createSeasonalArtwork(url.searchParams.get('seed')!,root)})};}
       root=standalone.root;instrument=standalone.controller;
     }
     tune(root);

@@ -26,6 +26,8 @@ export class SignalClock {
   resume(){if(this.running)return;this.nextStep=Math.ceil(this.frozenSteps);this.startAt=this.now()-this.frozenSteps*this.stepDuration;this.running=true;this.tick();this.timer=setInterval(()=>this.tick(),25);}
   reset(){this.variation=0;this.phrase=0;this.plants=[];this.compose();this.start();}
   get absoluteStep(){return this.running?Math.max(0,(this.now()-this.startAt)/this.stepDuration):this.frozenSteps;}
+  /** Scheduled score time, independent of the render cadence or timer lateness. */
+  timeAt(at:number){return at-this.startAt;}
   get phraseIndex(){return this.phrase;}
   refresh(){this.compose();}
   /** Enter a running score with whole recordings, also after a delayed decode. */

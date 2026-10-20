@@ -11,10 +11,18 @@ import type { GardenState } from './garden.ts';
 import type { SignalState } from './store.ts';
 
 export interface InstrumentArtwork {
+  /** This adapter owns the botanical graph; skip the workbench's growth graph. */
+  ownsTopology?: boolean;
+  fps?: number;
+  statistics?(): {segments:number};
+  inspect?(): {segments:number;[key:string]:unknown};
+  dispose?(): void;
+  input?(x:number,y:number,width:number,height:number):{x:number;y:number};
   feed(event: SignalEvent, garden: GardenState, at: number, state: SignalState): void;
   draw(canvas: HTMLCanvasElement, garden: GardenState, at: number, reduced: boolean, aim?: {step:number;midi:number}): void;
   reset(seed: string): void;
   exportSVG?(garden: GardenState, at: number): string;
+  exportPrint?(): {dataURL:string;extension:'png'};
 }
 export interface InstrumentController {
   readonly state: SignalState;
@@ -28,6 +36,7 @@ export interface InstrumentController {
   audition(event: SignalEvent): void;
   setPreview(value:boolean):void;
   freezeDrawing(value:boolean):void;
+  projectPoint?(x:number,y:number,width:number,height:number):{x:number;y:number};
 }
 const mounted = new WeakMap<HTMLElement, InstrumentController>();
 
@@ -67,22 +76,24 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   });
   const age = () => clock.absoluteStep * clock.stepDuration;
   const feed = (event: SignalEvent, at: number) => {
+    if(options.artwork?.ownsTopology){options.artwork.feed(event,garden,at,state);return;}
     if(event.plant && event.anchor && !garden.attractors.some(point=>Math.hypot(point.x-event.anchor!.x,point.y-event.anchor!.y)<1)){
       garden.attractors.unshift({...event.anchor,reached:false});garden.attractors.length=Math.min(72,garden.attractors.length);
     }
     feedGarden(garden,event,at,state);options.artwork?.feed(event,garden,at,state);
   };
-  if (options.managed) {
+  if (options.managed && !options.artwork?.ownsTopology) {
     garden.nodes[0].born = -64 * clock.stepDuration;
     for (const event of clock.events) feedGarden(garden, event, (event.step - 64) * clock.stepDuration, state);
   }
   const clearPending = () => { pending = []; if (timer) clearTimeout(timer); timer = undefined; };
   const render = () => {
-    if (!active || disposed || drawingFrozen) return;
+    if (!active || !visible || document.hidden || disposed || drawingFrozen) return;
     if (options.artwork) options.artwork.draw(canvas, garden, age(), reduced.matches, aiming?aim:undefined);
     else drawGarden(canvas, garden, reduced.matches ? Infinity : age(), reduced.matches, clock.events[selected]?.id, aiming ? aim : undefined);
-    root.dataset.segments = String(garden.nodes.length - 1);
-    if (!compact) get('[data-growth]').textContent = `${garden.nodes.length - 1} segments / ${garden.nodes.length >= garden.cap ? 'mature' : `growth ${state.growth + 1}`}`;
+    const count=options.artwork?.statistics?.().segments??garden.nodes.length-1;
+    root.dataset.segments = String(count);
+    if (!compact) get('[data-growth]').textContent = `${count} segments / growth ${state.growth + 1}`;
   };
   function armEvents() {
     if (timer || !pending.length || document.hidden) return;
@@ -90,9 +101,9 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
       timer = undefined;
       while (pending.length && pending[0].at <= now() + .003) {
         const {event, at} = pending.shift()!;
-        feed(event, age() - Math.max(0, now() - at));
+        feed(event, clock.timeAt(at));
       }
-      eventList(); if (visible) render(); armEvents();
+      eventList(); if (visible && (!frame || reduced.matches)) render(); armEvents();
     }, Math.max(1, (pending[0].at - now()) * 1000));
   }
   function eventList() {
@@ -122,7 +133,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   }
   const loop = () => {
     frame = 0; if (!active || !visible || document.hidden || reduced.matches || !state.playing) return;
-    if(!preview||performance.now()-lastPaint>50){render();lastPaint=performance.now();} const bar = Math.floor(clock.step / 16);
+    const now=performance.now(),interval=1000/(options.artwork?.fps??(preview?20:60));
+    if(now-lastPaint>=interval){lastPaint=now-(now-lastPaint)%interval;render();} const bar = Math.floor(clock.step / 16);
     if (bar !== lastBar) {
       lastBar = bar;
       if (!compact) get('[data-bar]').textContent = `bar ${String((clock.phraseIndex * 4 + bar) % compose(state.seed).bars + 1).padStart(2, '0')}`;
@@ -146,7 +158,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   const reset = () => {
     clearPending(); if (state.audioEnabled) audio.cancel(); garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
     options.artwork?.reset(state.seed);
-    clock.reset(); if (!state.playing || reduced.matches && !state.audioEnabled) clock.stop();
+    clock.reset(); if (!state.playing || !active || !visible || document.hidden || !options.managed && reduced.matches && !state.audioEnabled) {clock.stop();clearPending();}
     selectSamples();
     selected = -1; signature = ''; eventList(); seedLabel(); startVisual();
   };
@@ -201,6 +213,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     });
     get('[data-reset]').addEventListener('click', () => { state.growth = 0; reset(); saveURL(); updateButtons(); });
     get('[data-export]').addEventListener('click', () => {
+      const print=options.artwork?.exportPrint?.();
+      if(print){const a=document.createElement('a');a.href=print.dataURL;a.download=`audbhida-${state.seed}.${print.extension}`;a.click();return;}
       const drawing = options.artwork?.exportSVG?.(garden, age()) ?? gardenSVG(garden, reduced.matches ? Infinity : age());
       const url = URL.createObjectURL(new Blob([drawing], { type: 'image/svg+xml' })), a = document.createElement('a');
       a.href = url; a.download = `signal-${state.seed}.svg`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -283,7 +297,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   window.addEventListener('pagehide', () => controller.dispose(), { signal: lifetime.signal });
   if (active) clock.start();
   if (reduced.matches) {
-    clearPending(); clock.stop(); for (const event of clock.events) feedGarden(garden, event, 0, state);
+    clearPending(); clock.stop(); if(!options.artwork?.ownsTopology)for (const event of clock.events) feedGarden(garden, event, 0, state);
   }
   eventList(); updateButtons(); startVisual();
   const unsubscribeSound = subscribeSound(followSound);
@@ -291,7 +305,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     get state() { return state; }, get garden() { return garden; }, get time() { return age(); },
     activate() { if (disposed) return; active = visible = true; root.dataset.active = 'true'; followSound(); resume(); updateButtons(); },
     suspend() { root.dispatchEvent(new Event('signal:suspend')); active = visible = false; root.dataset.active = 'false'; suspend(); if (options.managed && state.audioEnabled) audio.selectSamples([]); state.audioEnabled = false;unsubscribeSamples?.();unsubscribeSamples=undefined; releaseSound(stopAudio); updateButtons(); },
-    dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSound(); mounted.delete(root); },
+    dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSound(); options.artwork?.dispose?.(); mounted.delete(root); },
     dispatch(event, remember = false) {
       if (!active || disposed) return;
       if (remember) clock.addPlant(event);
@@ -304,7 +318,9 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     audition(event){if(active&&!disposed&&!preview&&!document.hidden&&state.audioEnabled)audio.schedule(event,audio.context!.currentTime+.02);},
     setPreview(value){preview=value;root.dataset.preview=String(value);garden.cap=value?Math.max(220,garden.nodes.length):innerWidth<600?420:1000;canvas.tabIndex=value?-1:0;canvas.toggleAttribute('aria-hidden',value);followSound();resume();},
     freezeDrawing(value){drawingFrozen=value;if(value){cancelAnimationFrame(frame);frame=0;}else startVisual();},
+    projectPoint:options.artwork?.input,
   };
   root.dataset.mounts = String(Number(root.dataset.mounts ?? 0) + 1); mounted.set(root, controller);
+  if(params.has('inspect'))Object.defineProperty(root,'signalInspection',{configurable:true,value:{controller,artwork:options.artwork}});
   return controller;
 }

@@ -7,63 +7,72 @@
       "group": "supplied-canopy-source",
       "bytes": 26666,
       "sha256": "57cfea99e1fc2699ac35c1efa045573d60d986dc5072626f0ec02dcb64f6000c",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "57cfea99e1fc2699ac35c1efa045573d60d986dc5072626f0ec02dcb64f6000c"
     },
     {
       "path": "docs/specs/audbhida-botanical-environment.md",
       "group": "memory-contract",
       "bytes": 3189,
       "sha256": "6c6b10e8b40c6d477ebb83a11001679d8eb7057bc48040a08a62b19c05170604",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "6c6b10e8b40c6d477ebb83a11001679d8eb7057bc48040a08a62b19c05170604"
     },
     {
       "path": "docs/verification/memory-study-reference.md",
       "group": "memory-contract",
       "bytes": 8864,
       "sha256": "8a3f760f0f83add38fdba7ffa2294b04d82a7e7eae1fe34da860e0953e22ae47",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "8a3f760f0f83add38fdba7ffa2294b04d82a7e7eae1fe34da860e0953e22ae47"
     },
     {
       "path": "experiments/audbhida-canopy-light/capture-sun.mjs",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 5113,
-      "sha256": "244002c07facf18190c25d4fc01152b593e67a2042082e4350c907aee7133a4f"
+      "sha256": "244002c07facf18190c25d4fc01152b593e67a2042082e4350c907aee7133a4f",
+      "normalizedSha256": "244002c07facf18190c25d4fc01152b593e67a2042082e4350c907aee7133a4f"
     },
     {
       "path": "experiments/audbhida-canopy-light/capture.mjs",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 5779,
-      "sha256": "fd12140285a0739b1d1f02d01e6a856f0927208d552675aae0a753a4c655b0c1"
+      "sha256": "fd12140285a0739b1d1f02d01e6a856f0927208d552675aae0a753a4c655b0c1",
+      "normalizedSha256": "fd12140285a0739b1d1f02d01e6a856f0927208d552675aae0a753a4c655b0c1"
     },
     {
       "path": "experiments/audbhida-canopy-light/geometry.js",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 36694,
-      "sha256": "195131fb39df9a98c138feec5e59250c8da94d8e8bba0c1f94e7d5fa10a988c8"
+      "sha256": "195131fb39df9a98c138feec5e59250c8da94d8e8bba0c1f94e7d5fa10a988c8",
+      "normalizedSha256": "46ca2121b55379d3f40a1091f7b48ff274ec1a834d0c1c114bc90d1328a4eee6"
     },
     {
       "path": "experiments/audbhida-canopy-light/index.html",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 5125,
-      "sha256": "c94f55cf51e9e8a8ddded042de14cccec9aea5e8b653e8b13e50c6e77bd0bda4"
+      "sha256": "c94f55cf51e9e8a8ddded042de14cccec9aea5e8b653e8b13e50c6e77bd0bda4",
+      "normalizedSha256": "c94f55cf51e9e8a8ddded042de14cccec9aea5e8b653e8b13e50c6e77bd0bda4"
     },
     {
       "path": "experiments/audbhida-canopy-light/main.js",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 15725,
-      "sha256": "4a27c1e1bdde4ade4baf07aca15d4b6c2362e93b6fc2fa1cb6ba9c963e265d0c"
+      "sha256": "4a27c1e1bdde4ade4baf07aca15d4b6c2362e93b6fc2fa1cb6ba9c963e265d0c",
+      "normalizedSha256": "4a27c1e1bdde4ade4baf07aca15d4b6c2362e93b6fc2fa1cb6ba9c963e265d0c"
     },
     {
       "path": "experiments/audbhida-canopy-light/motion.js",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 3888,
-      "sha256": "cfe2c58e8a6e85c51bb1e3352f13e0931f6592991aeb5af5012cd65640b151b2"
+      "sha256": "cfe2c58e8a6e85c51bb1e3352f13e0931f6592991aeb5af5012cd65640b151b2",
+      "normalizedSha256": "cfe2c58e8a6e85c51bb1e3352f13e0931f6592991aeb5af5012cd65640b151b2"
     },
     {
       "path": "experiments/audbhida-canopy-light/poster.png",
@@ -77,77 +86,88 @@
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 16191,
-      "sha256": "88d4857ee0d66d4b6cc7435422275274efe4cca8335bfc9e74ecd3ab7c06be2f"
+      "sha256": "88d4857ee0d66d4b6cc7435422275274efe4cca8335bfc9e74ecd3ab7c06be2f",
+      "normalizedSha256": "88d4857ee0d66d4b6cc7435422275274efe4cca8335bfc9e74ecd3ab7c06be2f"
     },
     {
       "path": "experiments/audbhida-canopy-light/renderer.js",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 53613,
-      "sha256": "f6ce08e493d0774c74dcbf8e05d45fffac6c83bc6ccc84608ff00cfb47a6189b"
+      "sha256": "f6ce08e493d0774c74dcbf8e05d45fffac6c83bc6ccc84608ff00cfb47a6189b",
+      "normalizedSha256": "f6ce08e493d0774c74dcbf8e05d45fffac6c83bc6ccc84608ff00cfb47a6189b"
     },
     {
       "path": "experiments/audbhida-canopy-light/serve.mjs",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 1261,
-      "sha256": "8d527e1d77a47f7e717fc4ea4f41bef883ca608bc3a2ce82e4111160782586ae"
+      "sha256": "8d527e1d77a47f7e717fc4ea4f41bef883ca608bc3a2ce82e4111160782586ae",
+      "normalizedSha256": "8d527e1d77a47f7e717fc4ea4f41bef883ca608bc3a2ce82e4111160782586ae"
     },
     {
       "path": "experiments/audbhida-canopy-light/solar.js",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 9015,
-      "sha256": "637ff4275ef3bb2c493f10efeb766e4b82426dcfeac79190660f53a9671f4953"
+      "sha256": "637ff4275ef3bb2c493f10efeb766e4b82426dcfeac79190660f53a9671f4953",
+      "normalizedSha256": "637ff4275ef3bb2c493f10efeb766e4b82426dcfeac79190660f53a9671f4953"
     },
     {
       "path": "experiments/audbhida-canopy-light/verify-sun.mjs",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 67619,
-      "sha256": "53afc74ce41ebe59dd943c010aa50db62a264afb471d9ed39aa9bc1935613593"
+      "sha256": "53afc74ce41ebe59dd943c010aa50db62a264afb471d9ed39aa9bc1935613593",
+      "normalizedSha256": "53afc74ce41ebe59dd943c010aa50db62a264afb471d9ed39aa9bc1935613593"
     },
     {
       "path": "experiments/audbhida-canopy-light/verify.mjs",
       "group": "canopy-light-study",
       "localOnly": false,
       "bytes": 53234,
-      "sha256": "5cd87dcacac2e85aafb0c34083d0e2ce41940cf9b1592695b6734163b4db708f"
+      "sha256": "5cd87dcacac2e85aafb0c34083d0e2ce41940cf9b1592695b6734163b4db708f",
+      "normalizedSha256": "5cd87dcacac2e85aafb0c34083d0e2ce41940cf9b1592695b6734163b4db708f"
     },
     {
       "path": "experiments/audbhida-canopy/bridge.ts",
       "group": "audbhida-canopy-study",
       "bytes": 11375,
       "sha256": "1e76647807ced72709c6f8cc5233f9d92020b560ee270047401c10430240d877",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "1e76647807ced72709c6f8cc5233f9d92020b560ee270047401c10430240d877"
     },
     {
       "path": "experiments/audbhida-canopy/experiment.css",
       "group": "audbhida-canopy-study",
       "bytes": 3762,
       "sha256": "b91e8f273f7210c76c3095b27343ccdcf173dc0fa9c39d501ebda1dca74d7f8c",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "b91e8f273f7210c76c3095b27343ccdcf173dc0fa9c39d501ebda1dca74d7f8c"
     },
     {
       "path": "experiments/audbhida-canopy/geometry.js",
       "group": "audbhida-canopy-study",
       "bytes": 28297,
       "sha256": "14c29a09613e76115b2d45c3383fbd8bd9047d2c7a20dbe39fcdb15a68f4005b",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "14c29a09613e76115b2d45c3383fbd8bd9047d2c7a20dbe39fcdb15a68f4005b"
     },
     {
       "path": "experiments/audbhida-canopy/index.html",
       "group": "audbhida-canopy-study",
       "bytes": 2131,
       "sha256": "a8c2a01632e29fb33a04c6ec3547624fb68758892f6bdd5eeb0aeac738d9dd5d",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "a8c2a01632e29fb33a04c6ec3547624fb68758892f6bdd5eeb0aeac738d9dd5d"
     },
     {
       "path": "experiments/audbhida-canopy/main.js",
       "group": "audbhida-canopy-study",
       "bytes": 12045,
       "sha256": "9f9fb2cf6ea75305419936444474de2ae5c1e82fe5b574adb1c9fa8b69af27df",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "9f9fb2cf6ea75305419936444474de2ae5c1e82fe5b574adb1c9fa8b69af27df"
     },
     {
       "path": "experiments/audbhida-canopy/poster-mobile.png",
@@ -168,63 +188,72 @@
       "group": "audbhida-canopy-study",
       "bytes": 3634,
       "sha256": "8dc1104c98822fb1ef67d0b495c3f4700a0b3f20fac81d0d7d87617068f7ff22",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "8dc1104c98822fb1ef67d0b495c3f4700a0b3f20fac81d0d7d87617068f7ff22"
     },
     {
       "path": "experiments/audbhida-canopy/renderer.js",
       "group": "audbhida-canopy-study",
       "bytes": 13194,
       "sha256": "f8e8ea62459b0d40f01a54d09486865fbd744c37a38e5a60cf722b7b0cdc24dd",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "f8e8ea62459b0d40f01a54d09486865fbd744c37a38e5a60cf722b7b0cdc24dd"
     },
     {
       "path": "experiments/audbhida-canopy/shaders.js",
       "group": "audbhida-canopy-study",
       "bytes": 6680,
       "sha256": "e70615304d2043064753f033f7b840e06fb229de62e5ddba8c4fd8ee6aabed61",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "e70615304d2043064753f033f7b840e06fb229de62e5ddba8c4fd8ee6aabed61"
     },
     {
       "path": "experiments/audbhida-canopy/tools/capture.mjs",
       "group": "audbhida-canopy-study",
       "bytes": 20399,
       "sha256": "8ceb4f933e05cef83707061b38d7b2f1715764d7d9e3fe582dc66c50431312a9",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "8ceb4f933e05cef83707061b38d7b2f1715764d7d9e3fe582dc66c50431312a9"
     },
     {
       "path": "experiments/audbhida-canopy/tools/score.test.mjs",
       "group": "audbhida-canopy-study",
       "bytes": 5817,
       "sha256": "67751cd073c98fef6043604f583ea75f48995f980de227651b608c248fe68124",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "67751cd073c98fef6043604f583ea75f48995f980de227651b608c248fe68124"
     },
     {
       "path": "experiments/audbhida-pond-light/botanicals.js",
       "group": "pond-light-study",
       "bytes": 18913,
       "sha256": "210bd7651d807f25fe7f36b4f7307b77fb5da493357c4df498720bfdd5747eed",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "210bd7651d807f25fe7f36b4f7307b77fb5da493357c4df498720bfdd5747eed"
     },
     {
       "path": "experiments/audbhida-pond-light/experiment.css",
       "group": "pond-light-study",
       "bytes": 1891,
       "sha256": "7c0692d1488e3a72718cd74a8dfabae4e7f4a9420bf91a6a8cc251f502cd7a37",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "7c0692d1488e3a72718cd74a8dfabae4e7f4a9420bf91a6a8cc251f502cd7a37"
     },
     {
       "path": "experiments/audbhida-pond-light/index.html",
       "group": "pond-light-study",
       "bytes": 1152,
       "sha256": "df27de844d2e2b31cf3aa20db221ae6b92f06583af5a763d0cf7f3f357cd6f87",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "df27de844d2e2b31cf3aa20db221ae6b92f06583af5a763d0cf7f3f357cd6f87"
     },
     {
       "path": "experiments/audbhida-pond-light/main.js",
       "group": "pond-light-study",
       "bytes": 8817,
       "sha256": "5dd2daac88c1848cdeabc1fb0fa3ee4759dab361bb0fc4a0754a80aeaa610831",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "5dd2daac88c1848cdeabc1fb0fa3ee4759dab361bb0fc4a0754a80aeaa610831"
     },
     {
       "path": "experiments/audbhida-pond-light/poster.png",
@@ -238,70 +267,80 @@
       "group": "pond-light-study",
       "bytes": 6482,
       "sha256": "bfff6e5bb5a642e8fd99527119d6d5fade75e7f7593c9d12af1aa30cbcb6259e",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "bfff6e5bb5a642e8fd99527119d6d5fade75e7f7593c9d12af1aa30cbcb6259e"
     },
     {
       "path": "experiments/audbhida-pond-light/shaders.js",
       "group": "pond-light-study",
       "bytes": 9510,
       "sha256": "2e738ec27816f77668565846eb56c3a4cae5d0235cfef2e58973a2c37636a653",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "2e738ec27816f77668565846eb56c3a4cae5d0235cfef2e58973a2c37636a653"
     },
     {
       "path": "experiments/audbhida-pond-light/state.js",
       "group": "pond-light-study",
       "bytes": 2808,
       "sha256": "4dba7627f8cd9aab3f748f6d9d6f1f9563d71e145a8bde4ce78635be8f9333bc",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "4dba7627f8cd9aab3f748f6d9d6f1f9563d71e145a8bde4ce78635be8f9333bc"
     },
     {
       "path": "experiments/audbhida-pond-light/tools/capture.mjs",
       "group": "pond-light-study",
       "bytes": 20185,
       "sha256": "84ae17379d9d29e4261587f9db459e45a48278ebf1ddedc8886f3ba852373fc4",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "84ae17379d9d29e4261587f9db459e45a48278ebf1ddedc8886f3ba852373fc4"
     },
     {
       "path": "experiments/audbhida-pond-light/tools/state.test.mjs",
       "group": "pond-light-study",
       "bytes": 1908,
       "sha256": "935896cb6a936ca8428de3463e609a11a74c3cac97bb59c4e4c4cebede616cb4",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "935896cb6a936ca8428de3463e609a11a74c3cac97bb59c4e4c4cebede616cb4"
     },
     {
       "path": "experiments/canopy-art-direction/botanicals.js",
       "group": "canopy-art-direction-study",
       "bytes": 9382,
       "sha256": "c5ecaf6b4d66fa1dd31a318d952e1bec335328c9d102f06b290181e5600053ec",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "c5ecaf6b4d66fa1dd31a318d952e1bec335328c9d102f06b290181e5600053ec"
     },
     {
       "path": "experiments/canopy-art-direction/capture-wind.mjs",
       "group": "canopy-art-direction-study",
       "bytes": 2504,
       "sha256": "be8157719f3ef4d507407112fa6beadfab29632852ecdb02e9e67edc09cb2e3a",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "be8157719f3ef4d507407112fa6beadfab29632852ecdb02e9e67edc09cb2e3a"
     },
     {
       "path": "experiments/canopy-art-direction/index.html",
       "group": "canopy-art-direction-study",
       "bytes": 31468,
       "sha256": "f70d1a2970492e20fb04a1edf1fc2cf81694f3d986f68e6ebedbbd9c8ed03f36",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "f70d1a2970492e20fb04a1edf1fc2cf81694f3d986f68e6ebedbbd9c8ed03f36"
     },
     {
       "path": "experiments/canopy-art-direction/lighting.js",
       "group": "canopy-art-direction-study",
       "bytes": 5426,
       "sha256": "f6c25e5fe4ff1e9e319e0f6203ed39e5cfef54fb4895c926deaa40d189b1ba3d",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "f6c25e5fe4ff1e9e319e0f6203ed39e5cfef54fb4895c926deaa40d189b1ba3d"
     },
     {
       "path": "experiments/canopy-art-direction/paper.js",
       "group": "canopy-art-direction-study",
       "bytes": 4045,
       "sha256": "808322ca280c5ba5cebebac1284f86c8108e690f79c522e171c4ad0f9927dc4c",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "808322ca280c5ba5cebebac1284f86c8108e690f79c522e171c4ad0f9927dc4c"
     },
     {
       "path": "experiments/canopy-art-direction/poster.png",
@@ -315,84 +354,96 @@
       "group": "canopy-art-direction-study",
       "bytes": 8899,
       "sha256": "f508be025083127e3f121a9646ef5fffb584d48a699a8cb35c659d282cee47d2",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "f508be025083127e3f121a9646ef5fffb584d48a699a8cb35c659d282cee47d2"
     },
     {
       "path": "experiments/canopy-art-direction/serve.mjs",
       "group": "canopy-art-direction-study",
       "bytes": 1230,
       "sha256": "5ba5da4467c07b7a9333cc42f0aa60b04611934bfc12e8833c7f55122520f498",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "5ba5da4467c07b7a9333cc42f0aa60b04611934bfc12e8833c7f55122520f498"
     },
     {
       "path": "experiments/canopy-art-direction/specimens.html",
       "group": "canopy-art-direction-study",
       "bytes": 2050,
       "sha256": "812edad8aecb8330025c4719831b2c199fcdd68e4d013862d6eb9e7de887ebb9",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "812edad8aecb8330025c4719831b2c199fcdd68e4d013862d6eb9e7de887ebb9"
     },
     {
       "path": "experiments/canopy-art-direction/verify-light.mjs",
       "group": "canopy-art-direction-study",
       "bytes": 28643,
       "sha256": "bcd36d13fc4ab10e8caeb0600034d9edc9df01f9fefa144b1cb2954f2d918f0d",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "bcd36d13fc4ab10e8caeb0600034d9edc9df01f9fefa144b1cb2954f2d918f0d"
     },
     {
       "path": "experiments/canopy-art-direction/verify-wind.mjs",
       "group": "canopy-art-direction-study",
       "bytes": 16935,
       "sha256": "8714ffe8932c19e60f1556e6c4b415c9cd63ca16af679ef12caeafd015ac5236",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "8714ffe8932c19e60f1556e6c4b415c9cd63ca16af679ef12caeafd015ac5236"
     },
     {
       "path": "experiments/canopy-art-direction/verify.mjs",
       "group": "canopy-art-direction-study",
       "bytes": 10892,
       "sha256": "909ba09f274701b9cef42f2ae988f813e52c1aa1755e3c613b9e0c1458862686",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "909ba09f274701b9cef42f2ae988f813e52c1aa1755e3c613b9e0c1458862686"
     },
     {
       "path": "experiments/canopy-art-direction/wind.js",
       "group": "canopy-art-direction-study",
       "bytes": 1439,
       "sha256": "318c2f4448221f13e944a045fcecfc62fa7a82851d0b3515f9ae1bff81ff22f5",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "318c2f4448221f13e944a045fcecfc62fa7a82851d0b3515f9ae1bff81ff22f5"
     },
     {
       "path": "experiments/canopy-season-study/capture-references.mjs",
       "group": "seasonal-study",
       "bytes": 1577,
       "sha256": "076ff34a9f5fe268667029cf513fd8ea23bb3a29c3caf65f1ace53b218096d69",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "076ff34a9f5fe268667029cf513fd8ea23bb3a29c3caf65f1ace53b218096d69"
     },
     {
       "path": "experiments/canopy-season-study/controller.js",
       "group": "seasonal-study",
       "bytes": 5231,
       "sha256": "7be35d0bba88c9225b2592df69373e26918c3fd4c19be7d51fe1f49ae810b1ef",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "7be35d0bba88c9225b2592df69373e26918c3fd4c19be7d51fe1f49ae810b1ef"
     },
     {
       "path": "experiments/canopy-season-study/index.html",
       "group": "seasonal-study",
       "bytes": 2888,
       "sha256": "2ae6ced154680699afdd39c8f121b919a4794ec345969982b5e2056b6814085f",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "2ae6ced154680699afdd39c8f121b919a4794ec345969982b5e2056b6814085f"
     },
     {
       "path": "experiments/canopy-season-study/materials.js",
       "group": "seasonal-study",
       "bytes": 13383,
       "sha256": "4d70154b22c0de784067048be58eb78629944ab30af2f2edec92af905351a45d",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "4d70154b22c0de784067048be58eb78629944ab30af2f2edec92af905351a45d"
     },
     {
       "path": "experiments/canopy-season-study/paper.js",
       "group": "seasonal-study",
       "bytes": 4094,
       "sha256": "1d6f4ef68ac8616c757990ab080f99da4d6e36dea784fba2b57415c0d5698544",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "1d6f4ef68ac8616c757990ab080f99da4d6e36dea784fba2b57415c0d5698544"
     },
     {
       "path": "experiments/canopy-season-study/poster.png",
@@ -406,91 +457,104 @@
       "group": "seasonal-study",
       "bytes": 1870,
       "sha256": "f4f63087e6e99de0af93a8b0b3062486f16852099da4e976f6743ef273dcb9cb",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "f4f63087e6e99de0af93a8b0b3062486f16852099da4e976f6743ef273dcb9cb"
     },
     {
       "path": "experiments/canopy-season-study/README.md",
       "group": "seasonal-study",
       "bytes": 7232,
       "sha256": "20fa1777209d3bf6192ccbc5b8f40929a9e7db4bd0cd4c90c2933619a2d8ca30",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "20fa1777209d3bf6192ccbc5b8f40929a9e7db4bd0cd4c90c2933619a2d8ca30"
     },
     {
       "path": "experiments/canopy-season-study/renderer.js",
       "group": "seasonal-study",
       "bytes": 10380,
       "sha256": "c644e92433fb49b0e731531712891d0065b43781efa02eaaa778ea61434d0343",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "c644e92433fb49b0e731531712891d0065b43781efa02eaaa778ea61434d0343"
     },
     {
       "path": "experiments/canopy-season-study/scaffold.js",
       "group": "seasonal-study",
       "bytes": 11730,
       "sha256": "dbefbb05edc840ee6d1987a18e5f28f28a9bc34a0c382c62def70542a362d63f",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "dbefbb05edc840ee6d1987a18e5f28f28a9bc34a0c382c62def70542a362d63f"
     },
     {
       "path": "experiments/canopy-season-study/seasons.js",
       "group": "seasonal-study",
       "bytes": 4764,
       "sha256": "2e00d9f7cf5a3f75ad0c46b3d80bb82b539b5b1d15726ee5b9670788d91f379d",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "2e00d9f7cf5a3f75ad0c46b3d80bb82b539b5b1d15726ee5b9670788d91f379d"
     },
     {
       "path": "experiments/canopy-season-study/serve.mjs",
       "group": "seasonal-study",
       "bytes": 1653,
       "sha256": "9f9088f2649f3fd2eccef2c4820a0687b933396af820929a040fad8abfec8f24",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "9f9088f2649f3fd2eccef2c4820a0687b933396af820929a040fad8abfec8f24"
     },
     {
       "path": "experiments/canopy-season-study/style.css",
       "group": "seasonal-study",
       "bytes": 3652,
       "sha256": "998119877e48dc1d9891111254fff4b2a498f4493c7ae03205fbdf200c66c1f4",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "998119877e48dc1d9891111254fff4b2a498f4493c7ae03205fbdf200c66c1f4"
     },
     {
       "path": "experiments/canopy-season-study/verify-paper.mjs",
       "group": "seasonal-study",
       "bytes": 6430,
       "sha256": "02f8c9d51e3bc9244c08545ba48f0b00acc3907cc90ecd62c250a08a3676109e",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "02f8c9d51e3bc9244c08545ba48f0b00acc3907cc90ecd62c250a08a3676109e"
     },
     {
       "path": "experiments/canopy-season-study/verify.mjs",
       "group": "seasonal-study",
       "bytes": 9545,
       "sha256": "868819d2c88e61db2308aa1ce27d1f7d2ade641ce69f5e284abb7e870ea5d644",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "868819d2c88e61db2308aa1ce27d1f7d2ade641ce69f5e284abb7e870ea5d644"
     },
     {
       "path": "experiments/memory-canopy-reference/capture-motion.mjs",
       "group": "memory-reference-study",
       "bytes": 3023,
       "sha256": "d78c3aa45d19aad50675d29074c22308776f69c21551d279d17e286471246593",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "d78c3aa45d19aad50675d29074c22308776f69c21551d279d17e286471246593"
     },
     {
       "path": "experiments/memory-canopy-reference/geometry.js",
       "group": "memory-reference-study",
       "bytes": 11254,
       "sha256": "58f3ffb92eb76430b99e6b1e0bd3d255e18a8b386e7518c9846af4bcc6824edb",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "58f3ffb92eb76430b99e6b1e0bd3d255e18a8b386e7518c9846af4bcc6824edb"
     },
     {
       "path": "experiments/memory-canopy-reference/index.html",
       "group": "memory-reference-study",
       "bytes": 2820,
       "sha256": "b8fb96b0f7f535ad6905af8183929abbfad376e4959a67d78ba02d631f98000e",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "b8fb96b0f7f535ad6905af8183929abbfad376e4959a67d78ba02d631f98000e"
     },
     {
       "path": "experiments/memory-canopy-reference/main.js",
       "group": "memory-reference-study",
       "bytes": 5298,
       "sha256": "40eac63d7278b4aa4f02ebf9a0d4286160a1eb652db0f8f1c89189688705a866",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "40eac63d7278b4aa4f02ebf9a0d4286160a1eb652db0f8f1c89189688705a866"
     },
     {
       "path": "experiments/memory-canopy-reference/poster.png",
@@ -504,7 +568,8 @@
       "group": "memory-reference-study",
       "bytes": 10756,
       "sha256": "2cd3e2182e8502cff1e18fc5d66ba95a9b7b107ec8384031fb006b3682fc15b3",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "2cd3e2182e8502cff1e18fc5d66ba95a9b7b107ec8384031fb006b3682fc15b3"
     },
     {
       "path": "experiments/memory-canopy-reference/reference.png",
@@ -518,28 +583,32 @@
       "group": "memory-reference-study",
       "bytes": 26094,
       "sha256": "3fdbab0d827a0671da7d05fbe1921c01c3c5704d1927403a1c8c3174ab38c368",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "3fdbab0d827a0671da7d05fbe1921c01c3c5704d1927403a1c8c3174ab38c368"
     },
     {
       "path": "experiments/memory-canopy-reference/serve.mjs",
       "group": "memory-reference-study",
       "bytes": 952,
       "sha256": "5a1eb45a7327ed92e7018379b4a044f71fbe3e63cdaeb9d0b7c4673ed1f6af77",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "5a1eb45a7327ed92e7018379b4a044f71fbe3e63cdaeb9d0b7c4673ed1f6af77"
     },
     {
       "path": "experiments/memory-canopy-reference/verify-transmission.mjs",
       "group": "memory-reference-study",
       "bytes": 19259,
       "sha256": "728f9762be032bcb16c875fc9b0b79f0b2d923024082842216ca7781e3bb7f2a",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "728f9762be032bcb16c875fc9b0b79f0b2d923024082842216ca7781e3bb7f2a"
     },
     {
       "path": "experiments/memory-canopy-reference/verify.mjs",
       "group": "memory-reference-study",
       "bytes": 23123,
       "sha256": "7351ab9bfc89643c8d054ced1a802c7f3a7a799abdd11bf39e164c1462319150",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "7351ab9bfc89643c8d054ced1a802c7f3a7a799abdd11bf39e164c1462319150"
     },
     {
       "path": "public/images/memory-grass.webp",
@@ -574,91 +643,105 @@
       "group": "memory-contract-test",
       "bytes": 8442,
       "sha256": "7883270ac17acf52392740ea473893f569ca670763f7e8f6513658463338b3b1",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "7883270ac17acf52392740ea473893f569ca670763f7e8f6513658463338b3b1"
     },
     {
       "path": "src/components/lab/MemoryStudy.astro",
       "group": "memory-component",
       "bytes": 1410,
       "sha256": "1a00fb543bee6280d98c0db9c65dbc126e0a370bba16971fcca29a12445c971b",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "1a00fb543bee6280d98c0db9c65dbc126e0a370bba16971fcca29a12445c971b"
     },
     {
       "path": "src/lib/memory-study.ts",
       "group": "memory-mount",
       "bytes": 3981,
       "sha256": "722c03a66f4ac8666372f6fa8f7bfb0b72c307f374fc77e3d8e75ed1c2893224",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "722c03a66f4ac8666372f6fa8f7bfb0b72c307f374fc77e3d8e75ed1c2893224"
     },
     {
       "path": "src/lib/memory/birds.ts",
       "group": "memory-renderer",
       "bytes": 2135,
       "sha256": "231707f6fe3d864044a2a1ad333eaaf0f860143d8080591e6bb0365eeb056160",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "231707f6fe3d864044a2a1ad333eaaf0f860143d8080591e6bb0365eeb056160"
     },
     {
       "path": "src/lib/memory/foliage.ts",
       "group": "memory-renderer",
       "bytes": 7531,
       "sha256": "d9bca71ee0f0570fc41fd8b112452296ddb6cbfd714230f4d494c0ff8b9ee633",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "d9bca71ee0f0570fc41fd8b112452296ddb6cbfd714230f4d494c0ff8b9ee633"
     },
     {
       "path": "src/lib/memory/renderer.ts",
       "group": "memory-renderer",
       "bytes": 11606,
       "sha256": "d77286b9cf18cfcd0e4a01bb8967164cde178814b6996e441b270869444818c5",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "d77286b9cf18cfcd0e4a01bb8967164cde178814b6996e441b270869444818c5"
     },
     {
       "path": "src/lib/memory/scene.ts",
       "group": "memory-renderer",
       "bytes": 2718,
       "sha256": "3971780766b78d2e20738d749ff5ed8f5981c830fe087e274f1dccae860f0637",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "3971780766b78d2e20738d749ff5ed8f5981c830fe087e274f1dccae860f0637"
     },
     {
       "path": "src/lib/memory/shaders.ts",
       "group": "memory-renderer",
       "bytes": 7723,
       "sha256": "985017bed17903bfe97d3a0bc681f3bfdda068e18379c72a363007b4b595d76d",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "985017bed17903bfe97d3a0bc681f3bfdda068e18379c72a363007b4b595d76d"
     },
     {
       "path": "src/pages/experiments/canopy-assets/[...asset].ts",
       "group": "experiment-routes",
       "bytes": 900,
       "sha256": "dcdcc3f746e580e88539d67b1153f2a503a34df5eb9af6e92dc8d61fdc086d08",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "dcdcc3f746e580e88539d67b1153f2a503a34df5eb9af6e92dc8d61fdc086d08"
     },
     {
       "path": "src/pages/experiments/canopy/[...entry].astro",
       "group": "experiment-routes",
       "bytes": 2354,
       "sha256": "8d7d15cda05a2287cb64cd4bc6503f46ff3d4c546b0a75bc5cdc5f9ba7bfbafa",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "8d7d15cda05a2287cb64cd4bc6503f46ff3d4c546b0a75bc5cdc5f9ba7bfbafa"
     },
     {
       "path": "src/pages/experiments/pond-light/[...asset].ts",
       "group": "experiment-routes",
       "bytes": 1159,
       "sha256": "e287ce90f8e7725a6a7bf169be6715bb03b3eb0e7a1b0204fa7ff7132756f11c",
-      "localOnly": true
+      "localOnly": true,
+      "normalizedSha256": "e287ce90f8e7725a6a7bf169be6715bb03b3eb0e7a1b0204fa7ff7132756f11c"
     },
     {
       "path": "src/pages/lab/memory-study.astro",
       "group": "memory-route",
       "bytes": 818,
       "sha256": "ff3c82731296560c065adfd443ebef64521e7dba04ba928a169f9040eb865808",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "a3b1790b370aefb56e8d107fb86b48c0fd129254441585548013807994c02b05"
     },
     {
       "path": "tests/memory.test.ts",
       "group": "memory-contract-test",
       "bytes": 3715,
       "sha256": "e431b9264642b682a1aba1b806b8c5d108aae4feed12077d0cd50fb0787768d8",
-      "localOnly": false
+      "localOnly": false,
+      "normalizedSha256": "e431b9264642b682a1aba1b806b8c5d108aae4feed12077d0cd50fb0787768d8"
     }
-  ]
+  ],
+  "lineEndingNormalization": "Text files include normalizedSha256 over UTF-8 bytes with CRLF and CR converted to LF; original raw sha256 values remain authoritative when identical."
 }

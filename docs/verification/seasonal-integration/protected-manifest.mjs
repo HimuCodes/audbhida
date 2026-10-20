@@ -67,12 +67,24 @@ async function protectedPaths(){
 function trackedPaths(){
   return new Set(execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean));
 }
+function hashes(bytes){
+  const sha256=createHash('sha256').update(bytes).digest('hex');
+  if(bytes.includes(0))return{sha256};
+  try{
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    const normalized=Buffer.from(text.replace(/\r\n?/g,'\n'),'utf8');
+    return{sha256,normalizedSha256:createHash('sha256').update(normalized).digest('hex')};
+  }catch{return{sha256};}
+}
+function matches(actual,expected){
+  return actual.sha256===expected.sha256||Boolean(expected.normalizedSha256&&actual.normalizedSha256===expected.normalizedSha256);
+}
 async function snapshot(){
   const tracked=trackedPaths();
   const files=[];
   for(const [relative,group] of [...await protectedPaths()].sort(([a],[b])=>a.localeCompare(b))){
     const bytes=await readFile(path.join(root,relative));
-    files.push({path:relative,group,localOnly:!tracked.has(relative),bytes:bytes.byteLength,sha256:createHash('sha256').update(bytes).digest('hex')});
+    files.push({path:relative,group,localOnly:!tracked.has(relative),bytes:bytes.byteLength,...hashes(bytes)});
   }
   return {version:1,description:'Pre-integration hashes for independent studies, Memory implementation/assets/route, and existing study routes. Review captures are intentionally excluded.',files};
 }
@@ -92,6 +104,46 @@ if(args.has('--init')){
   expected.files.sort((a,b)=>a.path.localeCompare(b.path));
   await writeFile(baseline,JSON.stringify(expected,null,2)+'\n');
   console.log(`Preserved ${known.size} existing hashes and added ${expected.files.length-known.size} tracked source hashes.`);
+}else if(args.has('--portable-text')){
+  const expected=JSON.parse(await readFile(baseline,'utf8'));
+  const actual=await snapshot(),now=new Map(actual.files.map(file=>[file.path,file]));
+  const missing=[],changed=[];let normalizedCount=0;
+  for(const file of expected.files){
+    const current=now.get(file.path);
+    if(!current){if(!file.localOnly)missing.push(file.path);continue;}
+    if(current.sha256!==file.sha256){changed.push(file.path);continue;}
+    if(current.normalizedSha256){file.normalizedSha256=current.normalizedSha256;normalizedCount++;}
+  }
+  if(changed.length||missing.length){
+    console.error('Refusing to update portable hashes because the raw baseline does not match current files.');
+    for(const name of changed)console.error(`RAW CHANGED ${name}`);
+    for(const name of missing)console.error(`MISSING ${name}`);
+    process.exitCode=1;
+  }else{
+    expected.lineEndingNormalization='Text files include normalizedSha256 over UTF-8 bytes with CRLF and CR converted to LF; original raw sha256 values remain authoritative when identical.';
+    await writeFile(baseline,JSON.stringify(expected,null,2)+'\n');
+    console.log(`Added ${normalizedCount} normalized text hashes without changing raw hashes.`);
+  }
+}else if(args.has('--verify-git-blobs')){
+  const expected=JSON.parse(await readFile(baseline,'utf8')),tracked=trackedPaths();
+  const changed=[],missing=[];let rawMatches=0,normalizedMatches=0,checked=0;
+  for(const file of expected.files){
+    if(file.localOnly||!tracked.has(file.path))continue;
+    let blob;
+    try{blob=execFileSync('git',['show',`HEAD:${file.path}`],{cwd:root,maxBuffer:32*1024*1024});}
+    catch{missing.push(file.path);continue;}
+    checked++;
+    const actual=hashes(blob);
+    if(actual.sha256===file.sha256)rawMatches++;
+    else if(file.normalizedSha256&&actual.normalizedSha256===file.normalizedSha256)normalizedMatches++;
+    else changed.push(file.path);
+  }
+  if(changed.length||missing.length){
+    console.error('Protected Git blobs differ from the raw or normalized baseline.');
+    for(const name of changed)console.error(`CHANGED ${name}`);
+    for(const name of missing)console.error(`MISSING ${name}`);
+    process.exitCode=1;
+  }else console.log(`Protected Git blobs verified: ${checked} files; ${rawMatches} raw matches, ${normalizedMatches} normalized-text matches.`);
 }else{
   const expected=JSON.parse(await readFile(baseline,'utf8'));
   const actual=await snapshot(),tracked=trackedPaths();
@@ -100,7 +152,7 @@ if(args.has('--init')){
   const changed=[],missing=[],added=[];
   for(const [name,file] of before){
     if(!now.has(name)){if(!file.localOnly)missing.push(name);}
-    else if(now.get(name).sha256!==file.sha256)changed.push(name);
+    else if(!matches(now.get(name),file))changed.push(name);
   }
   for(const name of now.keys())if(!before.has(name)&&tracked.has(name))added.push(name);
   if(changed.length||missing.length||added.length){

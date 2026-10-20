@@ -58,14 +58,15 @@ try{
     assert.ok(Number(await root.getAttribute('data-glyphs'))<=(name==='mobile'?24:40));
     await canvas.focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');await page.keyboard.press('Shift+Enter');
     if(name!=='reduced'){
+      const eventsBefore=Number(await root.getAttribute('data-semantic-events'));
       const touch=name==='mobile'?await page.context().newCDPSession(page):undefined;
       if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});else{await page.mouse.move(point.x,point.y);await page.mouse.down();}
-      await page.waitForTimeout(450);assert.ok(Number(await root.getAttribute('data-holding'))>0);
+      await page.waitForTimeout(450);assert.ok(Number(await root.getAttribute('data-semantic-events'))>eventsBefore,'holding feeds the shared event stream');
       if(touch){await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+55,y:point.y-60}]});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();}else{await page.mouse.move(point.x+80,point.y-50,{steps:8});await page.mouse.up();}
       assert.equal(await root.getAttribute('data-holding'),'0');
     }
     await page.locator('[data-audbhida-tune]>summary').click();
-    if(name==='desktop'){const download=page.waitForEvent('download');await root.locator('[data-export]').click();await(await download).saveAs('.verification/v096/artwork.svg');assert.ok((await readFile('.verification/v096/artwork.svg','utf8')).includes(`Audbhida, seed ${seed}`));}
+    if(name==='desktop'){const download=page.waitForEvent('download');await root.locator('[data-export]').click();const print=await download;assert.ok(print.suggestedFilename().endsWith('.png'));await print.saveAs('.verification/v096/artwork.png');assert.equal((await readFile('.verification/v096/artwork.png')).subarray(1,4).toString(),'PNG');}
     const dock=await page.locator('[data-audbhida-tune]>summary').boundingBox();
     await page.locator('.audbhida-about>summary').click();await page.waitForTimeout(30);
     assert.equal(await page.locator('[data-audbhida-tune]').getAttribute('open'),null,'one popup at a time');

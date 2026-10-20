@@ -176,7 +176,7 @@ try{
   check('paused reset stays empty after 350 ms',delayedReset.events===0&&delayedReset.shoots===0&&delayedReset.at===reset.at,{before:reset,after:delayedReset});
   await page.evaluate(()=>document.querySelector('[data-instrument]').signalInspection.controller.dispose());
   const disposed=await inspection();await page.waitForTimeout(300);const disposedLater=await inspection();
-  check('dispose stops rendering and releases renderer resources',disposed.frames===disposedLater.frames&&disposed.resources.bytes===undefined,{frames:disposed.frames,after:disposedLater.frames,resources:disposed.resources});
+  check('dispose stops rendering and releases renderer resources',disposed.frames===disposedLater.frames&&disposed.resources.totalRasterBytes===0,{frames:disposed.frames,after:disposedLater.frames,resources:disposed.resources});
 
   // The static route remains useful with scripts disabled and never creates audio.
   const noJS=await context.browser().newContext({viewport:{width:1280,height:900},javaScriptEnabled:false});

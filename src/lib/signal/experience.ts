@@ -59,8 +59,8 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     let root:HTMLElement;
     if(portal){instrument=portal.controller;root=portal.root;marker=document.createComment('Audbhida portal');root.before(marker);instrument.freezeDrawing(true);}
     else{
-      if(standalone&&standalone.controller.state.seed!==url.searchParams.get('seed')){standalone.controller.dispose();standalone.root.remove();standalone=undefined;}
-      if(!standalone){const[{mountInstrument},{createSeasonalArtwork}]=await Promise.all([import('./runtime.ts'),import('../seasonal/artwork.ts')]);token.signal.throwIfAborted();root=template!.cloneNode(true) as HTMLElement;standalone={root,controller:mountInstrument(root,{managed:true,search:url.search,artwork:createSeasonalArtwork(url.searchParams.get('seed')!,root)})};}
+      if(standalone&&(standalone.controller.state.seed!==url.searchParams.get('seed')||(standalone.root.dataset.workbench==='true')!==(url.searchParams.get('view')==='workbench'))){standalone.controller.dispose();standalone.root.remove();standalone=undefined;}
+      if(!standalone){const{mountInstrument}=await import('./runtime.ts'),workbench=url.searchParams.get('view')==='workbench',factory=workbench?(await import('./audbhida-visual.ts')).createAudbhidaArtwork:(await import('../seasonal/artwork.ts')).createSeasonalArtwork;token.signal.throwIfAborted();root=template!.cloneNode(true) as HTMLElement;if(workbench)root.dataset.workbench='true';standalone={root,controller:mountInstrument(root,{managed:true,search:url.search,artwork:factory(url.searchParams.get('seed')!,root)})};}
       root=standalone.root;instrument=standalone.controller;
     }
     tune(root);
@@ -85,7 +85,7 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     // Deadlines include the handoff, so its duration cannot leave a ghost title.
     timers.push(setTimeout(()=>shell!.dataset.identity='hidden',Math.max(150,1450-(performance.now()-began))),setTimeout(()=>shell!.dataset.hint='hidden',Math.max(200,1700-(performance.now()-began))));
     root.querySelector<HTMLCanvasElement>('canvas')!.focus({preventScroll:true});opening=undefined;
-  }catch(error){const aborted=token.signal.aborted;restoreContext();if(!aborted){console.error(error);if(source)location.assign(url);else if(shell){shell.hidden=false;shell.querySelector<HTMLElement>('.static-print')!.hidden=false;}}}
+  }catch(error){const aborted=token.signal.aborted;restoreContext();if(!aborted){if(!(error instanceof DOMException&&error.name==='NotSupportedError'))console.error(error);if(source)location.assign(url);else if(shell){shell.hidden=false;shell.querySelector<HTMLElement>('.static-print')!.hidden=false;}}}
 }
 export function enterAudbhida(source?:HTMLElement,url=new URL(location.href),portal?:Portal,pulse?:SignalEvent){
   if(!installed){installed=true;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&(entered||opening)&&!document.querySelector('dialog[open]')){event.preventDefault();requestExit();}},{capture:true});window.addEventListener('popstate',()=>{if(history.state?.audbhida){if(!entered&&context)void open(context.source,new URL(location.href),true,context.portal);}else if(entered||opening)restoreContext();});}

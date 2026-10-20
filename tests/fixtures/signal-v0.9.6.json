@@ -5,15 +5,15 @@
   "note": "Only these deliberate v0.9.6 changes override historical source hashes. v0.9.5 and v0.8.3 fixtures remain unchanged. Composition fingerprints and core music source hashes remain strict.",
   "sources": {
     "src/lib/signal/runtime.ts": {
-      "sha256": "72379f2fdad3c46bcfec6ac80fa0af3d9949d8f667049430117f89667ccfa287",
-      "reason": "Route scheduled events to one artwork-owned botanical graph, cap visual updates at 30 FPS, dispose its resources, use its PNG print and clear reset lookahead while paused. The Sound workbench retains its original graph and SVG export; composer, voices, effects and samples remain unchanged."
+      "sha256": "c228413d10d22cf139e8a424d7d0fa70cc6fd86c84dabf7d3c1c57d2e02b80f1",
+      "reason": "Route scheduled events to one artwork-owned botanical graph, cap visual updates at 30 FPS, dispose its resources, use its PNG print and clear reset lookahead while paused. The Sound workbench retains its original graph and SVG export; composer, voices, effects and samples remain unchanged. Sound-only workbench URLs preserve their legacy artwork and SVG export."
     },
     "src/lib/signal/session.ts": {
       "sha256": "79e341d313c24ac72d114a6e677b1de9916990326aea0f6efc81ce0b242f1015",
       "reason": "Component-specific trusted gesture unlock and lazy restoration replace the removed global sound control; shared tab consent and single audible ownership remain."
     },
     "src/components/signal/Instrument.astro": {
-      "sha256": "d1316e248bbf7c427b868693b72134a4c3226663e8494e3dc2c2112fb67c0cac",
+      "sha256": "99c74521e1e8b32b4c467632714d7d7e40665f04560ac733290aee16038de002",
       "reason": "Immersive Audbhida and its portals use the approved seasonal Canvas2D fallback WebP; ordinary Sound workbench keeps the original SVG score, controls and musical engine. The bitmap is lazy and sound remains opt-in."
     },
     "src/lib/signal/clock.ts": {

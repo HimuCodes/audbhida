@@ -1,4 +1,4 @@
-import {mountInstrument,type InstrumentController} from './runtime.ts';
+import {mountInstrument,type InstrumentController,type InstrumentArtwork} from './runtime.ts';
 import {createSeasonalArtwork} from '../seasonal/artwork.ts';
 import {publicSeed} from './public-seed.ts';
 import {unprojectPoint} from './glyph-motion.ts';
@@ -7,12 +7,12 @@ import {stream} from './prng.ts';
 import type {SignalEvent} from './generator.ts';
 export interface Portal {container:HTMLElement;readonly root:HTMLElement;readonly controller:InstrumentController;tap(x?:number,y?:number):SignalEvent;restorePreview():void;}
 const portals=new WeakMap<HTMLElement,Portal>();
-export function mountPortal(container:HTMLElement):Portal{
+export function mountPortal(container:HTMLElement,factory:(seed:string,root:HTMLElement)=>InstrumentArtwork=createSeasonalArtwork):Portal{
   const old=portals.get(container);if(old)return old;
   const seed=publicSeed(container.dataset.seed??container.dataset.fixedSeed??null);
   let root=container.querySelector<HTMLElement>('[data-instrument]')!;
   const template=root.cloneNode(true) as HTMLElement;
-  const mount=(seed:string)=>{root.dataset.preview='true';root.dataset.seed=seed;return mountInstrument(root,{managed:true,preview:true,search:`?seed=${seed}`,artwork:createSeasonalArtwork(seed,root)});};
+  const mount=(seed:string)=>{root.dataset.preview='true';root.dataset.seed=seed;if(container.dataset.workbench==='true')root.dataset.workbench='true';return mountInstrument(root,{managed:true,preview:true,search:`?seed=${seed}`,artwork:factory(seed,root)});};
   let controller=mount(seed);
   const settings=()=>{const{audioEnabled,...state}=controller.state;return JSON.stringify(state);},canonical=settings();
   controller.setPreview(true);container.dataset.seed=seed;container.dataset.portalReady='true';container.setAttribute('role','button');container.tabIndex=0;container.querySelector<HTMLElement>('[data-portal-fallback]')!.hidden=true;

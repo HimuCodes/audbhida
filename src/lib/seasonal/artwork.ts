@@ -17,7 +17,7 @@ export function createSeasonalArtwork(seed:string,root:HTMLElement):InstrumentAr
       renderer?.dispose();seed=next;disposed=false;
       sheet=choose(`${seed}:canopy-season`);
       renderer=createRenderer(painting,`${seed}:canopy-scaffold`,sheet)??undefined;
-      if(!renderer)throw Error('Canvas2D unavailable');
+      if(!renderer)throw new DOMException('Canvas2D unavailable','NotSupportedError');
       growth=createGrowth(seed,renderer.attachments(),matchMedia('(max-width: 600px)').matches);
       root.dataset.scene='seasonal-canopy';root.dataset.palette=sheet.name;root.dataset.sheet=sheet.id;
       frames=0;cpu.length=0;
@@ -61,7 +61,7 @@ export function createSeasonalArtwork(seed:string,root:HTMLElement):InstrumentAr
       const fit=Math.min(width/900,height/1200),left=(width-900*fit)/2,top=(height-1200*fit)/2;
       return{x:Math.max(0,Math.min(1000,(x-left)/(900*fit)*1000)),y:Math.max(0,Math.min(500,(y-top)/(1200*fit)*500))};
     },
-    dispose(){disposed=true;renderer?.dispose();renderer=undefined;painting.width=painting.height=0;cpu.length=0;},
+    dispose(){disposed=true;renderer?.dispose();renderer=undefined;painting.width=painting.height=0;if(lastCanvas){lastCanvas.width=lastCanvas.height=0;lastCanvas=undefined;}growth=createGrowth(seed,[],true);cpu.length=0;},
   };
   return adapter;
 }

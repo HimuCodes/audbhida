@@ -50,7 +50,7 @@ try {
   await page.locator('[data-audbhida-tune]>summary').click();
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
   assert.ok(!requests.some(url => /\/audio\/.*\.(?:wav|mp3)/.test(url)), 'no audio assets before consent');
-  await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 12);
+  await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.shoots) > 0);
   await page.locator('[data-pause]').click();
   const paused = await page.locator('[data-instrument]').getAttribute('data-segments');
   await page.waitForTimeout(450);
@@ -78,8 +78,8 @@ try {
   await page.waitForSelector('[data-instrument].js-ready');
   await page.screenshot({ path: '.verification/signal-desktop.png', fullPage: true });
   const growing = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await growing.goto(`${origin}/signal/?entropy=0.8`);
-  await growing.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 160, null, { timeout: 35000 });
+  await growing.goto(`${origin}/signal/?seed=A19C&entropy=0.8`);
+  await growing.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.shoots) > 3, null, { timeout: 35000 });
   await growing.screenshot({ path: '.verification/signal-grown.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${origin}/signal/?seed=A19C&entropy=0.85&mutation=4&memory=2`);
@@ -117,7 +117,7 @@ try {
   await plain.goto(origin); await plain.screenshot({ path: '.verification/home-no-js.png', fullPage: true });
   assert.deepEqual(errors, []);
   if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')), 'production requests use built assets');
-  const report = { mode, checks: ['unpublished source URLs inaccessible', 'five custom players / one audible owner / hidden-tab pause', 'exact undated poem rendering', 'no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'local sound mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
+  const report = { mode, checks: ['unpublished source URLs inaccessible', 'five custom players / one audible owner / hidden-tab pause', 'exact undated poem rendering', 'no autoplay/fetch before consent', 'seasonal growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'local sound mute', 'PNG print export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
   await writeFile(`.verification/browser-${mode}.json`, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser?.close(); server?.kill(); }

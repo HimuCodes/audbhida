@@ -158,12 +158,13 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   const reset = () => {
     clearPending(); if (state.audioEnabled) audio.cancel(); garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
     options.artwork?.reset(state.seed);
-    clock.reset(); if (!state.playing || !active || !visible || document.hidden || !options.managed && reduced.matches && !state.audioEnabled) {clock.stop();clearPending();}
+    clock.reset(); if (!state.playing || !active || !visible || document.hidden || !options.managed && reduced.matches && !state.audioEnabled) {clock.stop();clearPending();if(state.audioEnabled)audio.cancel();}
     selectSamples();
     selected = -1; signature = ''; eventList(); seedLabel(); startVisual();
   };
   const shareURL = () => {
     const url = new URL('/signal/', location.origin); url.searchParams.set('seed', state.seed);
+    if(root.dataset.workbench==='true')url.searchParams.set('view','workbench');
     for (const name of ['growth', 'density', 'mutation', 'memory', 'entropy'] as const) url.searchParams.set(name, String(state[name]));
     url.searchParams.set('layers', layers.filter(layer => state.activeLayers[layer]).join(',')); return url;
   };

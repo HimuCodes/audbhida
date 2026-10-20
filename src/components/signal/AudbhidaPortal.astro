@@ -1,16 +1,16 @@
 ---
 import Instrument from './Instrument.astro';
-interface Props {seed?:string;}
-const{seed}=Astro.props;
+interface Props {seed?:string;workbench?:boolean;}
+const{seed,workbench=false}=Astro.props;
 ---
-<div class="audbhida-portal" data-audbhida-portal data-fixed-seed={seed} aria-label="Enter Audbhida — a signal garden">
-  <Instrument immersive seed={seed??'4C2A'} idPrefix="portal"/>
-  <a class="portal-fallback" href={seed?`/signal/?seed=${seed}`:'/signal/'} aria-label="Enter Audbhida — a signal garden" data-portal-fallback></a>
+<div class="audbhida-portal" data-audbhida-portal data-fixed-seed={seed} data-workbench={workbench||undefined} aria-label="Enter Audbhida — a signal garden">
+  <Instrument immersive seasonal={!workbench} seed={seed??'4C2A'} idPrefix="portal"/>
+  <a class="portal-fallback" href={workbench?`/signal/?seed=${seed}&view=workbench`:seed?`/signal/?seed=${seed}`:'/signal/'} aria-label="Enter Audbhida — a signal garden" data-portal-fallback></a>
 </div>
 <script>
   import {publicSeed} from '../../lib/signal/public-seed';
-  const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);import('../../lib/signal/preview').then(({mountPortal})=>mountPortal(entry.target as HTMLElement));}},{rootMargin:'120px'});
-  document.querySelectorAll<HTMLElement>('[data-audbhida-portal]').forEach(root=>{root.dataset.seed=publicSeed(root.dataset.fixedSeed??null);root.querySelector<HTMLAnchorElement>('[data-portal-fallback]')!.href=`/signal/?seed=${root.dataset.seed}`;observer.observe(root);});
+  const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);void(async()=>{const root=entry.target as HTMLElement,{mountPortal}=await import('../../lib/signal/preview');const factory=root.dataset.workbench==='true'?(await import('../../lib/signal/audbhida-visual')).createAudbhidaArtwork:undefined;mountPortal(root,factory);})().catch(()=>{/* Keep the real fallback link when Canvas is unavailable. */});}},{rootMargin:'120px'});
+  document.querySelectorAll<HTMLElement>('[data-audbhida-portal]').forEach(root=>{root.dataset.seed=publicSeed(root.dataset.fixedSeed??null);root.querySelector<HTMLAnchorElement>('[data-portal-fallback]')!.href=`/signal/?seed=${root.dataset.seed}${root.dataset.workbench==='true'?'&view=workbench':''}`;observer.observe(root);});
 </script>
 <style is:global>
   .audbhida-portal{height:clamp(260px,28vw,340px);position:relative;background:var(--paper-2);cursor:pointer;isolation:isolate;overflow:hidden}.audbhida-portal [data-instrument]{height:100%;padding:0;border:0}.audbhida-portal [data-instrument]>.field{height:100%;min-height:0}.audbhida-portal [data-instrument]>:not(.field){display:none!important}.audbhida-portal canvas{pointer-events:none}.audbhida-portal .field-caption{display:none}.portal-fallback{position:absolute;inset:0}.audbhida-portal:focus-visible{outline:2px solid var(--signal);outline-offset:5px}.audbhida-portal .static-print svg{width:100%;height:100%}@media(max-width:650px){.audbhida-portal{height:310px}}

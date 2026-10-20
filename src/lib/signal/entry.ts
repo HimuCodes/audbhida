@@ -6,11 +6,14 @@ export function installAudbhida(){
     void enableSound();
     void(async()=>{
       const portalElement=source.closest<HTMLElement>('[data-audbhida-portal]');
-      const portal=portalElement?(await import('./preview.ts')).mountPortal(portalElement):undefined;
+      const workbench=portalElement?.dataset.workbench==='true';
+      if(workbench)url.searchParams.set('view','workbench');
+      const factory=workbench?(await import('./audbhida-visual.ts')).createAudbhidaArtwork:undefined;
+      const portal=portalElement?(await import('./preview.ts')).mountPortal(portalElement,factory):undefined;
       if(token.signal.aborted)return;
       const pulse=portal?.tap(event?.clientX,event?.clientY);if(portal)url.searchParams.set('seed',portal.controller.state.seed);
       const{enterAudbhida}=await import('./experience.ts');if(!token.signal.aborted)await enterAudbhida(portalElement??source,url,portal,pulse);
-    })().finally(()=>pending=undefined);
+    })().catch(()=>{if(!token.signal.aborted)location.assign(url);}).finally(()=>pending=undefined);
   };
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||!(event.target instanceof Element)||event.target.closest('[data-audbhida]'))return;

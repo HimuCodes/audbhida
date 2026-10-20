@@ -1,6 +1,6 @@
 {
   "origin": "http://127.0.0.1:4350",
-  "startedAt": "2026-10-20T20:52:35.102Z",
+  "startedAt": "2026-10-20T21:03:16.359Z",
   "checks": [
     {
       "name": "Sound-page Audbhida preview stays on the legacy SVG-backed renderer",
@@ -55,7 +55,7 @@
       "details": {
         "filename": "signal-73F2.svg",
         "prefix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 500\" role=\"img\" aria-label=\"Audbhida, seed 73F2\"><rect width=\"1000\" height=\"500\" fill=\"#75c6e3\"/><elli",
-        "bytes": 14113
+        "bytes": 14459
       }
     },
     {
@@ -83,10 +83,27 @@
       }
     },
     {
+      "name": "paused reset cancels lookahead audio as well as visual events",
+      "passed": true,
+      "details": {
+        "voices": 0,
+        "events": 0,
+        "playing": false
+      }
+    },
+    {
+      "name": "disposal releases the display backing as well as all painting buffers",
+      "passed": true,
+      "details": {
+        "displayBytes": 0,
+        "totalRasterBytes": 0
+      }
+    },
+    {
       "name": "/ portal mounts the seasonal artwork",
       "passed": true,
       "details": {
-        "seed": "BA9C",
+        "seed": "B745",
         "workbench": "",
         "scene": "seasonal-canopy",
         "image": true,
@@ -98,7 +115,7 @@
       "name": "/lab/ portal mounts the seasonal artwork",
       "passed": true,
       "details": {
-        "seed": "CDCA",
+        "seed": "EB0A",
         "workbench": "",
         "scene": "seasonal-canopy",
         "image": true,
@@ -125,17 +142,17 @@
       "name": "home no-Canvas2D portal keeps its static route fallback link",
       "passed": true,
       "details": {
-        "href": "/signal/?seed=590C"
+        "href": "/signal/?seed=7BDF"
       }
     },
     {
       "name": "home fallback entry reaches the static signal route when Canvas2D is unavailable",
       "passed": true,
       "details": {
-        "url": "http://127.0.0.1:4350/signal/?seed=0633",
+        "url": "http://127.0.0.1:4350/signal/?seed=7603",
         "visible": true,
         "title": "Audbhida",
-        "seed": "0633"
+        "seed": "7603"
       }
     },
     {
@@ -155,24 +172,27 @@
       "page": "sound-workbench",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
       "url": "http://127.0.0.1:4350/favicon.ico"
-    },
-    {
-      "page": "no-canvas-direct",
-      "text": "Error: Canvas2D unavailable\n    at Object.reset (http://127.0.0.1:4350/src/lib/seasonal/artwork.ts?t=1792528419257:20:28)\n    at mountInstrument (http://127.0.0.1:4350/src/lib/signal/runtime.ts?t=1792529291692:38:20)\n    at open (http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632:166:42)",
-      "url": "http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632"
-    },
-    {
-      "page": "no-canvas-home",
-      "text": "Error: Canvas2D unavailable\n    at Object.reset (http://127.0.0.1:4350/src/lib/seasonal/artwork.ts?t=1792528419257:20:28)\n    at mountInstrument (http://127.0.0.1:4350/src/lib/signal/runtime.ts?t=1792529291692:38:20)\n    at open (http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632:166:42)",
-      "url": "http://127.0.0.1:4350/src/lib/signal/experience.ts?t=1792529338632"
     }
   ],
   "exports": {
     "sound": {
       "filename": "signal-73F2.svg",
       "prefix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 500\" role=\"img\" aria-label=\"Audbhida, seed 73F2\"><rect width=\"1000\" height=\"500\" fill=\"#75c6e3\"/><elli",
-      "bytes": 14113
+      "bytes": 14459
     }
   },
-  "finishedAt": "2026-10-20T20:52:45.792Z"
+  "audioBank": {
+    "ids": [],
+    "decodedBytes": 0,
+    "voices": 0,
+    "selected": [
+      "booku",
+      "freeze",
+      "glitch-08"
+    ],
+    "pending": 3,
+    "failed": [],
+    "listeners": 1
+  },
+  "finishedAt": "2026-10-20T21:03:30.155Z"
 }

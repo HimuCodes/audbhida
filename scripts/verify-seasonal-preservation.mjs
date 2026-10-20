@@ -81,6 +81,17 @@ try{
     workbench:root.dataset.workbench,scene:root.dataset.scene,image:!!root.querySelector('.static-print img'),svg:!!root.querySelector('.static-print svg'),
     exportSVG:typeof art.exportSVG,exportPrint:typeof art.exportPrint};});
   check('ordinary direct entry continues to select the seasonal artwork',seasonal.workbench!=='true'&&seasonal.scene==='seasonal-canopy'&&seasonal.image&&!seasonal.svg&&seasonal.exportPrint==='function'&&seasonal.exportSVG==='undefined',seasonal);
+  await direct.keyboard.press('m');
+  await direct.waitForFunction(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true'&&(audio.diagnostics().voices??0)>0;});
+  const audioBank=await direct.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
+  report.audioBank=audioBank;
+  await direct.keyboard.press('Space');
+  await direct.locator('[data-audbhida-tune]>summary').click();
+  await direct.locator('[data-audbhida] [data-reset]').click();await direct.waitForTimeout(350);
+  const resetAudio=await direct.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts'),i=document.querySelector('[data-instrument]').signalInspection;return{voices:audio.diagnostics().voices,events:i.artwork.inspect().growth.events,playing:i.controller.state.playing};});
+  check('paused reset cancels lookahead audio as well as visual events',resetAudio.voices===0&&resetAudio.events===0&&!resetAudio.playing,resetAudio);
+  const released=await direct.evaluate(()=>{const i=document.querySelector('[data-instrument]').signalInspection;i.controller.dispose();return i.artwork.inspect().resources;});
+  check('disposal releases the display backing as well as all painting buffers',released.totalRasterBytes===0,released);
   await direct.close();
 
   // Home and Lab portals deliberately use the new seasonal canopy renderer.

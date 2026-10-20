@@ -77,3 +77,12 @@ Before integration, compare all seven still sheets at portrait and thumbnail siz
 | `SPEC.md`, `TOKENS.css` | Current site and musical behavior contracts. |
 
 Treat the seasonal sheet set as a consistent family. Changes to the scaffold, recipe roles or musical contract should remain separately reviewable from changes to the renderer.
+
+## Production integration
+
+The standalone sheet remains silent and unchanged. The production adapter now
+follows the [integration contract](../../specs/audbhida-seasonal-integration.md).
+Its event-owned growth, seed domains, lifecycle, native PNG print and resource
+bounds supersede the future-integration proposals above. The Sound workbench
+and Memory remain separate. Measurements and reproducible checks live in
+`docs/verification/seasonal-integration/`.

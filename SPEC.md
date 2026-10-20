@@ -1,19 +1,25 @@
 # himu.me — current specification (staging: hey.himu.me)
 
-The next Audbhida art direction follows the researched
+Immersive Audbhida and its shared portals now follow the approved
+[seasonal integration contract](docs/specs/audbhida-seasonal-integration.md):
+the mature Canvas2D botanical sheet evolves through the existing Signal events.
+The standalone study, Memory, hero, ordinary layout and Sound workbench retain
+their separate contracts. The three prototype scene descriptions below are
+historical for immersive Audbhida. The integration remains an unmerged review.
+
+The art research preceding this integration followed the
 [flowering-canopy plan](docs/specs/audbhida-canopy-art-and-light-plan.md):
 plants, wind, light and transmission are reviewed as standalone studies before
 Memory adaptation or musical/site integration. Himu's latest direction makes
 the eventual canopy an evolving procedural-music visualizer. This replaces the
-earlier silent orthographic garden as the future target; current public
-behavior stays unchanged until the integration milestone updates its contract.
+earlier silent orthographic garden as the future target. Public behavior was
+held until the seasonal integration contract above.
 
 The earlier botanical environment milestone is recorded in the
 [Audbhida botanical contract](docs/specs/audbhida-botanical-environment.md).
-Its silent orthographic direction is historical for the next art study;
-the canopy plan above governs that study. Existing immersive behavior,
-Memory and the separate musical workbench retain their current contracts
-until their respective integration reviews.
+Its silent orthographic direction is historical. The seasonal contract now
+governs immersive Audbhida; Memory and the separate musical workbench retain
+their existing behavior.
 
 Version 0.9.6. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
@@ -43,7 +49,7 @@ raw copies in public/build output; Vite denies development-server access to
 Keep the balance of 60% quiet personal internet, 25% project-specific
 interfaces, and 15% concentrated generative interaction. Use near-white paper (#f8f7f5),
 secondary paper (#f2f1ed), graphite and softer hairlines. Audbhida alone has
-three seed-derived prototype scene grammars under human review; local
+seven seed-derived botanical sky sheets; local
 sky/botanical colours stay inside the artwork. Main
 type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
@@ -108,7 +114,7 @@ has no audio, and never loads the Signal engine. Layout is seed-deterministic;
 motion is a capped wall clock. Reduced motion renders a single WebGL frame,
 and visitors without JavaScript see a real WebP print
 of that same frame. Home and Lab keep it in the former Afterimage slot;
-Audbhida's renderer remains identical to the latest v0.9.6 branch. See the
+Audbhida retains its independent renderer. See the
 [reference and verification note](docs/verification/memory-study-reference.md).
 `/drawer` contains kept material: the bench photograph, two
 complete Oddity sounds, the real startup source and benchmark/UI screenshots,
@@ -180,8 +186,9 @@ Actual melodic intervals travel in the shared events and guide branch direction.
 
 Share links encode seed, density, mutation, memory, entropy, growth rate, and
 layer choices. They reconstruct the starting rules; they do not serialize the
-elapsed garden or visitors' local recordings/notes. Reset clears the garden
-and planted notes. SVG export captures the current growth.
+elapsed garden or visitors' local recordings/notes. Reset clears event growth
+and planted notes; immersive Audbhida restores its authored specimen. Its print
+is PNG; the separate Sound workbench retains the current-growth SVG export.
 
 ## Voices
 
@@ -223,7 +230,7 @@ the animation loop.
 
 ## Persistent growth
 
-`garden.ts` owns a rooted node graph, attractors, leaves, growth memory, and a
+The preserved Sound workbench uses `garden.ts`, which owns a rooted node graph, attractors, leaves, growth memory, and a
 bounded event count. It only changes topology when a scheduled event arrives.
 Animation reveals committed segments by musical time; frame rate cannot
 change topology.
@@ -301,14 +308,16 @@ If its seed/settings change in fullscreen, returning remounts the authored
 Forward reconstructs a changed authored visit from its seeded URL while leaving
 the restored Sound specimen canonical.
 
-A silent preview shares the actual controller, rooted garden, seed, event stream,
-and Canvas with fullscreen. It mounts near the viewport, caps growth at 220,
-glyphs at 12 and DPR at 1, and paints at roughly 20 fps while visible. Entry
+A silent seasonal preview shares the actual controller, authored scaffold,
+persistent growth, seed, event stream and Canvas with fullscreen. It mounts
+near the viewport with DPR 1 and a 30 FPS cap. Future shoots cap at 96 desktop /
+48 compact, with three / two musical flowers. Entry
 acknowledges for 110 ms, freezes the backing bitmap, moves the real root into
 the shell and expands it over 650 ms. Audio promotes before FLIP and the original
 quiet portal Pulse is auditioned without feeding growth twice. Drawing stays
-frozen through FLIP. The existing garden then resumes at full
-quality; material depth fades in over 250 ms. No cloned SVG/blank surface exists.
+frozen through FLIP. The same seasonal painting then resumes at full quality.
+No cloned SVG/blank surface exists. Sound's explicitly marked workbench retains
+its legacy preview and uses `view=workbench` in entry/share/history links.
 Direct/plain entries use a restrained 240 ms reveal. Reduced motion skips scaling.
 Esc, × and Back restore the original parent, scroll and focus. Forward and repeated
 entry reuse the shared AudioContext; ordinary portals retain their controller.
@@ -323,17 +332,18 @@ mutually exclusive, with default triangles suppressed. Glyph controls retain
 accessible text and focus states, without global black pressed styling.
 Tune retains all existing seed/settings, transport, layers, entropy, growth,
 density, mutation, memory, local Grain replacement, share, reset, clear, export,
-score inspection and help controls. No-JavaScript direct entry shows a static
-SVG, identity and fallback text.
+score inspection and help controls. No-JavaScript direct entry shows the real
+seasonal print, identity and fallback text. Sound retains its SVG fallback.
 
-The exact twelve source glyph primitives remain authoritative. Existing
-semantic glyph behavior, recurrence limits and bloom eligibility/timing are
-unchanged. The same scheduled SignalEvent feeds audio, rooted growth, glyphs
-and material depth. No composition, synthesis, effect, sample or level changes.
+The exact twelve source glyph primitives remain authoritative in the preserved
+workbench. Seasonal Audbhida uses the same scheduled SignalEvent for audio and
+its own attached growth. The mature scaffold replaces the old empty-garden
+node-count gate; recurrence, Memory, maturity, a seeded eligibility age and
+cooldown keep musical flowers rare. No legacy tree is drawn behind it. No
+composition, synthesis, effect, sample or level changes.
 
-The latest authorized milestone is a focused visual prototype, awaiting Himu's
-approval. Its [three-world review gallery](docs/verification/v0.9.6-prototype/README.md)
-supersedes the earlier pale membrane treatment for this branch. Every seed
+The preserved workbench's earlier [three-world review gallery](docs/verification/v0.9.6-prototype/README.md)
+records the superseded immersive prototype. Within that workbench, every seed
 deterministically selects Sky Bloom, Botanical Blueprint or Meadow Signal.
 The existing topology drives botanical attachments, a simplified vascular stem,
 selected branches, transient patch cables, event gestures and crop panes.

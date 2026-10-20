@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audbhida — botanical sky sheets</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="seasons.js"></script><script defer src="scaffold.js"></script><script defer src="materials.js"></script><script defer src="renderer.js"></script><script defer src="controller.js"></script></head>
+<body>
+  <main>
+    <header><a href="/">Audbhida <span lang="hi">औद्भिद</span></a><span>Botanical sky sheets / 01</span></header>
+    <div class="study">
+      <figure><div id="stage" class="stage"><img id="print" src="poster.png" width="900" height="1200" alt="Blue Spring: cream blossoms and green leaves on illustrated branches against a clear blue sky."><canvas id="canopy" role="img" aria-label="Seasonal illustrated botanical canopy" hidden></canvas></div><figcaption><span id="sheet-name">Blue Spring</span><span id="seed-label">Canonical print</span></figcaption></figure>
+      <aside>
+        <p class="eyebrow">Audbhida / a family of prints</p><h1 id="sheet-heading">Blue Spring</h1><p id="mood">Clear spring air.</p>
+        <p class="description">One branching identity. Seven seasonal sheets. Each visit finds a different sky.</p>
+        <div id="controls" hidden>
+          <button type="button" id="new-sheet">New sheet <span aria-hidden="true">↗</span></button>
+          <div class="select-row"><label for="sheet">Sheet</label><select id="sheet"></select></div>
+          <div class="breeze-row"><label><input id="breeze" type="checkbox"> Gentle breeze</label><button type="button" id="pause" hidden>Pause</button></div>
+          <a id="permalink" href="?seed=73F2&amp;sheet=blue-spring">Link to this print ↗</a>
+        </div>
+        <p class="note">A silent art study. Procedural music and musical growth come after the drawing language is settled.</p>
+        <details><summary>About the series</summary><p>Blue Spring · Blush Bloom · Summer Jade · Ember · Frost · Night Bloom · Signal Rare.</p><p>Reload for a new seed and seasonal recipe. A print link reproduces the same sheet. Signal Rare has a 1% selection weight.</p><p>The supplied Autumn Canopy scaffold is retained. Small twigs, leaf poses and blossom clusters vary by seed.</p></details>
+        <noscript><p class="note">The canonical Blue Spring print is shown. Changing sheets needs JavaScript.</p></noscript>
+        <p id="status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      </aside>
+    </div>
+    <footer><span>Flat colour · cached botanical shapes · Canvas2D</span><a href="/system/">Design system ↗</a></footer>
+  </main>
+</body></html>

@@ -3,6 +3,13 @@ const P = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 `;
+const SKY_COLOR = `
+vec3 canopySkyColor(vec2 uv,vec2 sunDirection){
+ vec3 c=mix(vec3(.07,.30,.51),vec3(.095,.41,.68),smoothstep(0.,1.,uv.y));
+ float sunLength=length(sunDirection);vec2 sunUnit=sunLength<.0001?normalize(vec2(.35,.45)):sunDirection/sunLength;
+ vec2 lightUV=vec2(.5+.47*sunUnit.x,.56+.37*sunUnit.y);vec2 delta=(uv-lightUV)*vec2(1.,.82);
+ float airlight=exp(-dot(delta,delta)*6.8);return mix(c,vec3(.31,.55,.70),airlight*.13);
+}`;
 const DEFORM = `
 uniform float uTime,uWind;
 vec3 bendPosition(vec3 p,vec4 bend){
@@ -85,8 +92,9 @@ void main(){
 }`;
 const CANOPY_FS=P+`
 uniform sampler2D shadowDepth,opaqueDepth,opticalDepth;uniform vec2 sunDirection,shadowExtent;
-uniform float canopyTop,sunRadius,shadowSize,shadows,inspectLight,transmissionOn,thicknessScale,inspectTransmission,inspectCoverage,transportSize,lightingOn;
+uniform float canopyTop,cameraHalfHeight,sunRadius,shadowSize,shadows,inspectLight,transmissionOn,thicknessScale,inspectTransmission,inspectCoverage,transportSize,lightingOn;
 in vec3 world,normalV,colorV;in vec2 uvV;flat in float kindV;out vec4 outColor;
+${SKY_COLOR}
 ${LEAF_THICKNESS}
 vec2 disk(int i,int n,float a){float t=float(i)*2.39996323+a;return vec2(cos(t),sin(t))*sqrt((float(i)+.5)/float(n));}
 float depthAt(vec2 uv){if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 1.;return texture(shadowDepth,uv).r;}
@@ -138,15 +146,20 @@ void main(){
  vec3 n=normalize(normalV),lightDir=normalize(vec3(sunDirection,1.));
  float rawFace=dot(n,lightDir),face=kindV>.5?abs(rawFace):max(0.,rawFace);
  float woodRim=pow(1.-abs(rawFace),2.);
- float diffuse=kindV>.5?.055+face*.055:.14+face*.10+woodRim*.08;
+ float diffuse=kindV>.5?.055+face*.055:(kindV< -1.5?.23+face*.10+woodRim*.06:(kindV<-.5?.18+face*.10+woodRim*.07:.14+face*.10+woodRim*.08));
+ float sunLength=length(sunDirection);vec2 sunUnit=sunLength<.0001?normalize(vec2(.35,.45)):sunDirection/sunLength;
+ vec2 lightCenter=vec2(sunUnit.x*.94,cameraHalfHeight*(.12+.75*sunUnit.y));
+ vec2 lightDelta=(world.xy-lightCenter)*vec2(1.12,1.25);
+ float sunField=exp(-dot(lightDelta,lightDelta)*2.4);
  vec3 shade=vec3(.43,.53,.61),warm=vec3(1.12,1.13,.88);
- vec3 tint=mix(shade,warm,smoothstep(.25,.9,vis*(.35+.65*face)));
+ vec3 tint=mix(shade,warm,smoothstep(.25,.9,vis*(.35+.65*face+.14*sunField)));
  vec3 albedo=max(colorV,vec3(0.));
  vec3 transmitted=vec3(0.);if(kindV>.5&&transmissionOn>.5)transmitted=transmission();
- float direct=kindV>.5?(transmissionOn>.5?vis*(max(rawFace,0.)*.82+.12):vis*(.42+.52*face)):vis*(face*.72+.28);
+ float direct=kindV>.5?(transmissionOn>.5?vis*(max(rawFace,0.)*.82+.12+sunField*.10):vis*(.42+.52*face+sunField*.10)):vis*(face*.72+.28);
  if(kindV>.5){
   float u=uvV.x, lateral=(uvV.y-.5)/.27;
   float depth=clamp((world.z-1.5)/4.4,0.,1.);
+  float nearLayer=1.-smoothstep(.12,.30,depth),farLayer=smoothstep(.35,.82,depth);
   float facetBoundary=-.08+.12*sin(3.14159265*u);
   float shadowPlane=1.-smoothstep(facetBoundary-.045,facetBoundary+.045,lateral);
   float lightPlane=smoothstep(.34,.54,lateral);
@@ -154,24 +167,38 @@ void main(){
   float warmth=pigmentWarmth(albedo);
   vec3 celShadow=albedo*mix(vec3(.76,.86,.69),vec3(.82,.78,.72),warmth);
   vec3 celLight=albedo*mix(vec3(1.055,1.075,.91),vec3(1.12,.99,.78),warmth);
-  albedo=mix(albedo,celShadow,shadowPlane*(.22*(1.-depth*.22))*bladeEnd);
-  albedo=mix(albedo,celLight,lightPlane*(.16*(1.-depth*.28))*bladeEnd);
+  float underside=smoothstep(.02,.55,-rawFace);
+  albedo=mix(albedo,celShadow,shadowPlane*(.16+nearLayer*.10-farLayer*.045+underside*.035)*bladeEnd);
+  albedo=mix(albedo,celLight,lightPlane*(.12+nearLayer*.10-farLayer*.04)*bladeEnd);
   float mid=1.-smoothstep(.008,.028,abs(lateral-facetBoundary));
-  albedo*=1.-mid*.035*bladeEnd*(1.-depth*.5);
-  albedo=mix(albedo,vec3(dot(albedo,vec3(.24,.62,.14)))*vec3(.89,1.01,1.04),depth*.075);
+  albedo*=1.-mid*(.025+nearLayer*.025)*bladeEnd*(1.-farLayer*.72);
+  albedo*=1.-nearLayer*.075;
+  float luminance=dot(albedo,vec3(.2126,.7152,.0722));
+  vec3 farMaterial=vec3(luminance*.90,luminance*1.00,luminance*1.14)+vec3(.014,.022,.036);
+  albedo=mix(albedo,farMaterial,farLayer*.25);
  }else{
   float sweep=sin(uvV.y*54.+sin(uvV.x*12.)*1.7+sin(uvV.x*49.+uvV.y*7.)*.24);
   float ridge=smoothstep(.53,.92,sweep*.5+.5);
   float longGrain=sin(uvV.x*22.+sin(uvV.y*8.)*1.2);
-  float barkTone=.96+.045*ridge+.012*longGrain;
+  float grainScale=kindV< -1.5?.012:(kindV<-.5?.026:.045);
+  float barkTone=.98+grainScale*ridge+.008*longGrain;
   albedo*=barkTone;
   albedo*=mix(vec3(.96,.91,.78),vec3(1.01,1.00,.88),.5+.5*sin(uvV.x*5.+uvV.y*3.));
-  if(kindV< -1.5) albedo=mix(albedo,albedo*vec3(1.12,1.12,.91),.28);
-  else if(kindV<-.5) albedo=mix(albedo,albedo*vec3(1.06,1.09,.93),.16);
+  if(kindV< -1.5) albedo=mix(albedo,vec3(.23,.25,.145),.40);
+  else if(kindV<-.5) albedo=mix(albedo,vec3(.205,.225,.13),.23);
  }
  vec3 reflected=albedo*(lightingOn>.5?tint*(diffuse+direct):vec3(1.));
  if(kindV>.5)reflected+=albedo*vec3(1.12,1.08,.76)*transmitted*.90*smoothstep(.05,.45,-rawFace);
- if(kindV< -1.5)reflected+=albedo*vec3(.035,.045,.028);
+ if(kindV< -1.5)reflected+=albedo*vec3(.075,.09,.055);
+ else if(kindV<-.5)reflected+=albedo*vec3(.018,.022,.012);
+ if(kindV<-.5){
+  float distant=smoothstep(2.35,3.45,world.z);
+  float fineBlend=mix(.85,.95,smoothstep(3.2,5.9,world.z));
+  float secondaryBlend=mix(.60,.80,smoothstep(3.2,5.9,world.z));
+  float skyBlend=distant*(kindV< -1.5?fineBlend:secondaryBlend);
+  vec2 screenUV=vec2(world.x*.5+.5,world.y/(2.*cameraHalfHeight)+.5);
+  reflected=mix(reflected,canopySkyColor(screenUV,sunDirection),skyBlend);
+ }
  outColor=vec4(clamp(reflected,0.,1.),kindV>.5?1.:0.);
 }`;
 const FULL_VS=P+`out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
@@ -187,7 +214,8 @@ void main(){vec4 c=texture(source,uv)*.227027;
  c+=(texture(source,uv+stepUV*3.230769)+texture(source,uv-stepUV*3.230769))*.070270;color=c;}`;
 // Scene alpha is material metadata: wood=0, sky=.5, leaves=1. The finish pass
 // uses >0 to let canopy glow spread onto sky; extraction accepts leaves only.
-const SKY_FS=P+`in vec2 uv;uniform float inspectLight,inspectTransmission,inspectCoverage;uniform vec2 sunDirection;out vec4 color;void main(){if(inspectCoverage>.5){color=vec4(1.);return;}vec3 c=mix(vec3(.07,.30,.51),vec3(.095,.40,.64),smoothstep(0.,1.,uv.y));vec2 lightUV=vec2(.53+.12*sunDirection.x,.53+.12*sunDirection.y);float airlight=exp(-dot((uv-lightUV)*vec2(1.,.82),(uv-lightUV)*vec2(1.,.82))*7.5);c=mix(c,vec3(.29,.53,.66),airlight*.10);if(inspectLight>.5)c=vec3(dot(c,vec3(.2126,.7152,.0722)));if(inspectTransmission>.5)c=vec3(0.);color=vec4(c,.5);}`;
+const SKY_FS=P+`${SKY_COLOR}
+in vec2 uv;uniform float inspectLight,inspectTransmission,inspectCoverage;uniform vec2 sunDirection;out vec4 color;void main(){if(inspectCoverage>.5){color=vec4(1.);return;}vec3 c=canopySkyColor(uv,sunDirection);if(inspectLight>.5)c=vec3(dot(c,vec3(.2126,.7152,.0722)));if(inspectTransmission>.5)c=vec3(0.);color=vec4(c,.5);}`;
 const FINISH_FS=P+`
 uniform sampler2D scene,bloomTexture,haloTexture;uniform float inspectView,bloomOn,haloOn,bloomStrength,haloStrength;in vec2 uv;out vec4 color;
 const vec3 L=vec3(.2126,.7152,.0722);

@@ -3,9 +3,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const origin = process.env.CANOPY_ORIGIN || 'http://127.0.0.1:4404';
-const out = new URL('./review/botanical-v1/', import.meta.url);
+const out = new URL('./review/hierarchy-v1/', import.meta.url);
 const effects = [
-  ['baseline', 'Botanical colour — effects off', { halo: false, bloom: false }],
+  ['baseline', 'Grouped canopy — effects off', { halo: false, bloom: false }],
   ['halo', 'Halo only', { halo: true, bloom: false }],
   ['bloom', 'Bloom only', { halo: false, bloom: true }],
   ['both', 'Halo + Bloom', { halo: true, bloom: true }],
@@ -58,9 +58,9 @@ try {
     return canvas.toDataURL('image/png').split(',')[1];
   }, images);
   await writeFile(new URL('optics-comparison.png', out), Buffer.from(png, 'base64'));
-  const previous = await readFile(new URL('./review/optics-v1/desktop-baseline.png', import.meta.url));
+  const previous = await readFile(new URL('./review/botanical-v1/desktop-baseline.png', import.meta.url));
   for (const [filename, entries, columns, cellWidth, cellHeight] of [
-    ['comparison.png', [{ label: 'Previous green canopy', data: `data:image/png;base64,${previous.toString('base64')}` }, images[0]], 2, 720, 560],
+    ['comparison.png', [{ label: 'Previous colour pass', data: `data:image/png;base64,${previous.toString('base64')}` }, images[0]], 2, 720, 560],
     ['six-seeds.png', seeds, 3, 340, 280],
   ]) {
     const result = await sheet.evaluate(async ({ entries, columns, cellWidth, cellHeight }) => {

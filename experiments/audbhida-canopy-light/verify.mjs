@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const origin = process.env.HYBRID_ORIGIN ?? 'http://127.0.0.1:4404';
-const outDir = new URL('./review/botanical-v1/', import.meta.url);
+const outDir = new URL('./review/hierarchy-v1/', import.meta.url);
 const out = new URL('checks.json', outDir);
 const baseline = JSON.parse(await readFile(new URL('../audbhida-hybrid-composition/review/baseline/source-sha256.json', import.meta.url), 'utf8'));
 const baselineRoot = new URL('../../', import.meta.url);
-const approvedRevision = '7be7d94';
+const approvedRevision = 'b2ae225';
 const approvedGeometrySource = execFileSync('git', ['show', `${approvedRevision}:experiments/audbhida-canopy-light/geometry.js`], {
   cwd: fileURLToPath(baselineRoot), encoding: 'utf8',
 });
@@ -17,17 +17,16 @@ const previousGeometry = await import(`data:text/javascript;base64,${Buffer.from
 const currentGeometry = await import('./geometry.js');
 const geometryAgreement = ['73F2', 'A104', 'C8E3', '19BD', 'E621', '4F09'].map(seed => {
   const before = previousGeometry.createGeometry(seed), after = currentGeometry.createGeometry(seed);
-  let changedWoodAttributes = 0, changedLeafAttributes = 0;
-  if (before.vertices.length !== after.vertices.length) changedWoodAttributes++;
-  if (before.leafInstances.length !== after.leafInstances.length) changedLeafAttributes++;
-  for (let i = 0; i < before.vertices.length; i++) {
+  let changedWoodAttributes = 0, previousFineVertices = 0;
+  if (before.woodVertices !== after.woodVertices) changedWoodAttributes++;
+  for (let i = 0; i < before.woodVertices * 16; i++) {
     if (i % 16 < 12 && before.vertices[i] !== after.vertices[i]) changedWoodAttributes++;
   }
-  for (let i = 0; i < before.leafInstances.length; i++) {
-    if ((i % 14 < 8 || i % 14 > 10) && before.leafInstances[i] !== after.leafInstances[i]) changedLeafAttributes++;
-  }
-  return { seed, sameScaffold: before.branchHash === after.branchHash, changedWoodAttributes, changedLeafAttributes,
-    leaves: after.leaves, tiers: after.stats.tierCounts, palette: after.stats.paletteCounts };
+  for (let i = 15; i < before.vertices.length; i += 16) if (before.vertices[i] === -2) previousFineVertices++;
+  const primary = mesh => JSON.stringify(mesh.scaffold.filter(node => node.kind === 'limb'));
+  return { seed, samePrimaryScaffold: primary(before) === primary(after), changedWoodAttributes,
+    previousLeaves: before.leaves, leaves: after.leaves, previousFineVertices, fineVertices: after.stats.fineWoodCounts.vertices,
+    fineWood: after.stats.fineWoodCounts, regions: after.stats.regionCounts, tiers: after.stats.tierCounts, palette: after.stats.paletteCounts };
 });
 const hash = value => createHash('sha256').update(value).digest('hex');
 const report = { runAt: new Date().toISOString(), origin, browser: 'Microsoft Edge / Playwright', checks: {}, details: {} };
@@ -109,7 +108,8 @@ try {
     return { exact: changed === 0, dimensionsMatch: true, width, height, posterWidth: poster.naturalWidth, posterHeight: poster.naturalHeight, changedPixels: changed, pixelCount: width * height, maxChannelDelta };
   }, initialFrame);
   check('canonical poster matches the current fixed-time 73F2 render pixel-for-pixel', posterComparison.exact && posterComparison.width === 1000 && posterComparison.height === 727, posterComparison);
-  check('six seeds retain the accepted scaffold, wood positions and leaf geometry exactly', geometryAgreement.every(value => value.sameScaffold && value.changedWoodAttributes === 0 && value.changedLeafAttributes === 0), { approvedRevision, seeds: geometryAgreement });
+  check('six seeds retain primary limbs while pruning child foliage and fine wood', geometryAgreement.every(value => value.samePrimaryScaffold && value.changedWoodAttributes === 0
+    && value.leaves < value.previousLeaves && value.fineVertices < value.previousFineVertices * .7), { approvedRevision, seeds: geometryAgreement });
   check('halo and bloom default off', initial.state.options?.halo === false && initial.state.options?.bloom === false && initial.stats.halo === false && initial.stats.bloom === false, {
     options: initial.state.options, halo: initial.stats.halo, bloom: initial.stats.bloom,
   });
@@ -128,25 +128,50 @@ try {
   check('fixed-time zero-wind render replays pixel-identically', canonicalHash === replayHash && initial.stats.glError === 0, { canonicalHash, replayHash, glError: initial.stats.glError });
 
   const palette = initial.stats.geometry.paletteCounts;
-  const warmCount = palette.copper + palette.coral + palette.blush + palette.peach;
-  check('one scene contains clustered green, lime, sage and visible warm families', Object.values(palette).every(value => value > 0)
-    && warmCount / initial.stats.leaves > .15 && warmCount / initial.stats.leaves < .35,
+  const warmCount = palette.warm;
+  check('green and lime dominate with sparse warm pockets', Object.values(palette).every(value => value > 0)
+    && warmCount / initial.stats.leaves > .01 && warmCount / initial.stats.leaves < .09
+    && (palette.green + palette.lime) / initial.stats.leaves > .80,
     { palette, warmShare: warmCount / initial.stats.leaves, tierCounts: initial.stats.geometry.paletteTierCounts });
   await page.evaluate(() => window.canopyLight.setOptions({ view: 'coverage', halo: false, bloom: false }));
-  const coverage = await page.evaluate(async () => {
-    const image = new Image(); image.src = window.canopyLight.snapshot(); await image.decode();
-    const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.drawImage(image, 0, 0);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let sky = 0, centerSky = 0, centerPixels = 0;
-    for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
-      const fraction = pixels[(y * canvas.width + x) * 4] / 255; sky += fraction;
-      if (x > canvas.width * .35 && x < canvas.width * .75 && y > canvas.height * .38 && y < canvas.height * .62) { centerSky += fraction; centerPixels++; }
-    }
-    return { width: canvas.width, height: canvas.height, skyFraction: sky / (canvas.width * canvas.height), centerSkyFraction: centerSky / centerPixels };
-  });
-  check('depth-tested mask retains the existing open sky and clear central aperture', coverage.skyFraction > .45 && coverage.skyFraction < .65 && coverage.centerSkyFraction > .85, coverage);
+  const previousMask = `data:image/png;base64,${(await readFile(new URL('./review/botanical-v1/coverage.png', import.meta.url))).toString('base64')}`;
+  const coverage = await page.evaluate(async previousMask => {
+    const measure = async src => {
+      const image = new Image(); image.src = src; await image.decode();
+      const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let sky = 0, centerSky = 0, centerPixels = 0;
+      const gridSky = Array(9).fill(0), gridPixels = Array(9).fill(0);
+      for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+        const fraction = pixels[(y * canvas.width + x) * 4] / 255; sky += fraction;
+        const cell = Math.floor(y * 3 / canvas.height) * 3 + Math.floor(x * 3 / canvas.width);
+        gridSky[cell] += fraction; gridPixels[cell]++;
+        if (x > canvas.width * .35 && x < canvas.width * .75 && y > canvas.height * .38 && y < canvas.height * .62) { centerSky += fraction; centerPixels++; }
+      }
+      return { width: canvas.width, height: canvas.height, skyFraction: sky / (canvas.width * canvas.height), centerSkyFraction: centerSky / centerPixels,
+        gridSkyFractions: gridSky.map((sum, index) => sum / gridPixels[index]) };
+    };
+    return { current: await measure(window.canopyLight.snapshot()), previous: await measure(previousMask) };
+  }, previousMask);
+  check('depth-tested sky reaches the intended range while keeping the center clearer', coverage.current.skyFraction > .55 && coverage.current.skyFraction < .65
+    && coverage.current.skyFraction > coverage.previous.skyFraction && coverage.current.centerSkyFraction > .97
+    && coverage.current.gridSkyFractions[4] > coverage.previous.gridSkyFractions[4], coverage);
   await page.evaluate(() => window.canopyLight.setOptions({ view: 'finished' }));
+  const overheadLight = await page.evaluate(() => {
+    window.canopyLight.setOptions({ direction: [0, 0] }); window.canopyLight.snapshot();
+    const canvas = document.querySelector('#canopy'), gl = canvas.getContext('webgl2');
+    const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+    gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    let nonblack = 0, min = 255, max = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 12) nonblack++;
+      min = Math.min(min, pixels[i], pixels[i + 1], pixels[i + 2]); max = Math.max(max, pixels[i], pixels[i + 1], pixels[i + 2]);
+    }
+    const result = { nonblack, pixels: canvas.width * canvas.height, spread: max - min, glError: gl.getError() };
+    window.canopyLight.setOptions({ direction: [.35, .45] }); return result;
+  });
+  check('overhead light direction renders a valid finished canopy without normalization errors', overheadLight.nonblack > overheadLight.pixels * .95 && overheadLight.spread > 30 && overheadLight.glError === 0, overheadLight);
 
   const seeds = ['73F2', 'A104', 'C8E3', '19BD', 'E621', '4F09'];
   const seedHashes = {}, branchHashes = {}, geometryContracts = [];
@@ -453,19 +478,41 @@ try {
   });
   check('brighter sky alone cannot originate halo or bloom', skyOnly.changedPixels === 0 && skyOnly.glError === 0, skyOnly);
 
+  const woodDepth = await page.evaluate(async () => {
+    const { createRenderer } = await import('./renderer.js');
+    const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 233;
+    const render = async z => {
+      const data = [];
+      if (z != null) {
+        for (const [x, y] of [[-.2,-.2],[.2,-.2],[.2,.2],[-.2,-.2],[.2,.2],[-.2,.2]]) {
+          data.push(x,y,z,0,0,-1,.5,.5,0,0,0,0,.19,.185,.12,-2);
+        }
+      }
+      const mesh = { vertices: new Float32Array(data), leafInstances: new Float32Array(), stride: 16, leafStride: 14, reference: [1100,800] };
+      const renderer = await createRenderer(canvas, mesh, true); renderer.render(3.4, { wind: 0 });
+      const gl = canvas.getContext('webgl2'), pixel = new Uint8Array(4);
+      gl.readPixels(160,116,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+      renderer.dispose(); return Array.from(pixel.slice(0,3));
+    };
+    const sky = await render(null), near = await render(.9), far = await render(5.2);
+    const contrast = pixel => pixel.reduce((sum, channel, index) => sum + Math.abs(channel - sky[index]), 0);
+    return { sky, near, far, nearContrast: contrast(near), farContrast: contrast(far) };
+  });
+  check('distant fine wood recedes toward sky while near wood retains contrast', woodDepth.nearContrast > 80 && woodDepth.farContrast < woodDepth.nearContrast * .25, woodDepth);
+
   const fixture = await page.evaluate(async () => {
     const { createRenderer } = await import('./renderer.js');
     const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 233; document.body.append(canvas);
     const stride = 16;
     const vertices = [];
-    const quad = (x0, y0, x1, y1, z, color = [.12, .16, .07]) => {
+    const quad = (x0, y0, x1, y1, z, kind = 0, color = [.12, .16, .07]) => {
       const positions = [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
-      for (const index of [0, 1, 2, 0, 2, 3]) vertices.push(...positions[index], 0, 0, 1, ...uv[index], 0, 0, 0, 0, ...color, 0);
+      for (const index of [0, 1, 2, 0, 2, 3]) vertices.push(...positions[index], 0, 0, 1, ...uv[index], 0, 0, 0, 0, ...color, kind);
     };
     const leaf = (x, y, z, phase = 0, size = 150) => [x, y, z, 0, size, 0, 0, phase, .18, .43, .075, 0, 1.1, 0];
-    const render = async (layerHeights = [], block = false) => {
+    const render = async (layerHeights = [], block = false, woodKind = 0) => {
       vertices.length = 0;
-      if (block) quad(-.42, -.15, .16, .15, 2.12);
+      if (block) quad(-.42, -.15, .16, .15, 2.12, woodKind);
       const instances = [...leaf(-.25, 0, 1.7), ...leaf(4, 4, 6.6, 0, 10), ...layerHeights.flatMap((z, i) => leaf(-.25, 0, z, .2 * (i + 1)))];
       const mesh = { vertices: new Float32Array(vertices), leafInstances: new Float32Array(instances), stride, leafStride: 14, reference: [1100, 800], leaves: instances.length / 14 };
       const renderer = await createRenderer(canvas, mesh, true);
@@ -479,9 +526,10 @@ try {
       renderer.dispose(); return { pixel, mean, ...stats };
     };
     const baseline = await render(), one = await render([2.04]), two = await render([2.04, 2.78]), three = await render([2.04, 2.78, 3.8]), four = await render([2.04, 2.78, 3.8, 5.25]), blocked = await render([2.04, 2.78, 3.8, 5.25], true);
-    canvas.remove(); return { baseline, one, two, three, four, blocked };
+    const fineBlocked = await render([2.04, 2.78, 3.8, 5.25], true, -2);
+    canvas.remove(); return { baseline, one, two, three, four, blocked, fineBlocked };
   });
-  check('optical stack attenuates through one to four leaf layers and opaque wood blocks transmission', fixture.one.mean < fixture.baseline.mean && fixture.two.mean < fixture.one.mean && fixture.three.mean < fixture.two.mean && fixture.four.mean < fixture.three.mean && fixture.blocked.mean < fixture.four.mean && [fixture.baseline, fixture.one, fixture.two, fixture.three, fixture.four, fixture.blocked].every(value => value.glError === 0), fixture);
+  check('optical stack attenuates through one to four leaf layers and all wood classes block transmission', fixture.one.mean < fixture.baseline.mean && fixture.two.mean < fixture.one.mean && fixture.three.mean < fixture.two.mean && fixture.four.mean < fixture.three.mean && fixture.blocked.mean < fixture.four.mean && fixture.fineBlocked.mean === fixture.blocked.mean && [fixture.baseline, fixture.one, fixture.two, fixture.three, fixture.four, fixture.blocked, fixture.fineBlocked].every(value => value.glError === 0), fixture);
 
   const lossPage = await openStudy({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
   const contextLost = await lossPage.page.evaluate(() => window.canopyLight.loseContext());
@@ -518,7 +566,8 @@ try {
   report.details.baselineCommit = baseline.gitHead;
   report.details.currentHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: fileURLToPath(baselineRoot), encoding: 'utf8' }).trim();
   const oldEvidence = execFileSync('git', ['diff', approvedRevision, '--',
-    'experiments/audbhida-canopy-light/review/light-v1', 'experiments/audbhida-canopy-light/review/optics-v1'],
+    'experiments/audbhida-canopy-light/review/light-v1', 'experiments/audbhida-canopy-light/review/optics-v1',
+    'experiments/audbhida-canopy-light/review/botanical-v1'],
     { cwd: fileURLToPath(baselineRoot), encoding: 'utf8' });
   check('accepted green canopy and optics evidence remain unchanged', oldEvidence.length === 0, { approvedRevision });
   let unchanged = 0; const changed = [];
@@ -548,6 +597,7 @@ try {
   };
   report.details.diagnosticOptics = diagnosticOptics;
   report.details.opticalFixture = fixture;
+  report.details.woodDepthFixture = woodDepth;
   report.details.externalRequests = externalRequests;
   report.details.baselineSources = { count: Object.keys(baseline.files).length, unchanged };
   const values = Object.values(report.checks), failures = values.filter(value => value.pass === false).length, pending = values.filter(value => value.pass === null).length;

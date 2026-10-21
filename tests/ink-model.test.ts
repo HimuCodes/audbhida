@@ -103,6 +103,11 @@ test('attachment diagnostics catch corrupt graph and organ links while accepting
   const anchor={...leaf.anchor!};leaf.anchor={x:anchor.x+3,y:anchor.y};
   assert.ok(model.statistics().attachmentError>0);leaf.anchor=anchor;
   leaf.node=100;assert.ok(model.statistics().attachmentError>0);leaf.node=2;
+  const bud=model.organs.find(mark=>mark.kind==='bud')!,budNode=model.garden.nodes[bud.node];
+  bud.anchor={x:budNode.x+3,y:budNode.y};assert.ok(model.statistics().attachmentError>0);
+  bud.anchor={x:budNode.x,y:budNode.y};
+  const flower={...bud,id:'test-flower-anchor',kind:'flower' as const,anchor:{x:budNode.x,y:budNode.y+3}};
+  model.organs.push(flower);assert.ok(model.statistics().attachmentError>0);model.organs.splice(model.organs.indexOf(flower),1);
   const ghost=model.afterimages;
   ghost.push({...leaf,id:'offset-ghost',exposure:'ghost',anchor:{x:leaf.anchor!.x+2,y:leaf.anchor!.y-3}});
   model.accents.push({...leaf,id:'offset-wet',kind:'wash',anchor:{x:leaf.anchor!.x+5,y:leaf.anchor!.y-4}});
@@ -113,6 +118,9 @@ test('motif return memory stays bounded, deterministic, and protects attached si
   const state=initialState(),first=createInkGarden('73F2'),second=createInkGarden('73F2');
   const feed=(model:InkGarden)=>{
     for(let index=0;index<2000;index++)model.feed(note(`motif:${index}`,{motif:`M${index}`}),index*.1,state);
+    model.feed(note('post-eviction',{motif:'post-eviction'}),200,state);
+    model.feed(note('post-eviction-support',{layer:'body',motif:undefined}),201,state);
+    model.feed(note('post-eviction-return',{motif:'post-eviction'}),203,state);
   };
   feed(first);feed(second);
   assert.ok(first.statistics().motifReturnCount<=128);
@@ -120,6 +128,7 @@ test('motif return memory stays bounded, deterministic, and protects attached si
   assert.equal(first.statistics().protectedMotifReturnCount,first.statistics().siteMotifCount);
   assert.equal(first.statistics().motifReturnCount,second.statistics().motifReturnCount);
   assert.deepEqual(first.organs,second.organs);
+  assert.ok(first.statistics().flowerBirths>0,'a live bud can still transition after return-map eviction');
 });
 
 test('hold release changes glyph state without adding branches and noise has immediate feedback',()=>{

@@ -307,7 +307,9 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
         if(!Number.isInteger(node.parent)||node.parent===null||node.parent<0||node.parent>=index){attachmentError++;continue;}
         const curve=branchCurve(garden.nodes[node.parent],node);
         // Endpoint comparison allows sub-millipixel floating point drift.
+        const parent=garden.nodes[node.parent];
         if(![curve.start.x,curve.start.y,curve.c1.x,curve.c1.y,curve.c2.x,curve.c2.y,curve.end.x,curve.end.y].every(Number.isFinite)||
+          Math.hypot(curve.start.x-parent.x,curve.start.y-parent.y)>.001||
           Math.hypot(curve.end.x-node.x,curve.end.y-node.y)>.001)attachmentError++;
       }
       for(const mark of [...organs,...afterimages,...accents]){
@@ -319,6 +321,9 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
           if(!Number.isInteger(node.parent)||node.parent<0||node.parent>=garden.nodes.length){attachmentError++;continue;}
           const expected=branchCurve(garden.nodes[node.parent],node,.76).end;
           if(Math.hypot(expected.x-mark.anchor.x,expected.y-mark.anchor.y)>.001)attachmentError++;
+        }else if((mark.kind==='bud'||mark.kind==='flower')&&mark.exposure!=='ghost'&&mark.anchor){
+          const node=garden.nodes[mark.node];
+          if(Math.hypot(node.x-mark.anchor.x,node.y-mark.anchor.y)>.001)attachmentError++;
         }
       }
       return{seed,nodes:garden.nodes.length,nodeCount:garden.nodes.length,segments:garden.nodes.length-1,eventCount:events,runCount:runs.length,

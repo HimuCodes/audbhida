@@ -95,7 +95,7 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     let slot=shell!.querySelector<HTMLElement>('[data-instrument-slot]');if(!slot){slot=document.createElement('div');slot.dataset.instrumentSlot='';shell!.querySelector('[data-instrument]')!.replaceWith(slot);}slot.replaceChildren(root);
     if(source&&!fromHistory)history.pushState({audbhida:true},'',url);
     entered=true;shell!.hidden=false;shell!.dataset.stage='entering';shell!.dataset.identity='visible';shell!.dataset.hint='visible';delete shell!.dataset.touched;
-    document.title='Audbhida / औद्भिद — a signal garden / himu';
+    document.title='Audbhida / औद्भिद / a signal garden / himu';
     for(const element of [...document.body.children])if(element instanceof HTMLElement&&element!==shell&&!['SCRIPT','STYLE'].includes(element.tagName)){inert.push({element,previous:element.inert});element.inert=true;}
     document.body.dataset.audbhidaOpen='entering';document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:true}));
     // Audio follows the existing composition during FLIP; the backing bitmap stays frozen.

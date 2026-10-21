@@ -20,6 +20,10 @@
       "sha256": "2a7d29e5a47e7b955692ed7854e20b308cea1840d12fe9b8f94f36eb1e9d6599",
       "reason": "Expose the scheduled score timestamp from the existing clock so visual event delivery is independent of timer lateness. Composition, tick grid, audio timestamps and phrase generation remain unchanged. Approved living-ink garden: optional performed-occurrence metadata distinguishes absolute scheduled steps, including held repeats, without changing musical events, audio timing, or workbench behavior."
     },
+    "src/pages/signal/index.astro": {
+      "sha256": "46dcf6aff9182f2831cbe58ec1ba577f0b46791f383971687cc580d693482ae9",
+      "reason": "At Himu's request, replace the browser-title em dash with the slash separator used elsewhere on the site. Only metadata punctuation changes; the progressive shell, renderer, controls and musical sources retain their existing behavior."
+    },
     "src/lib/signal/visual.ts": {
       "sha256": "eb06286f05cee08483dacb3a291b65f7facc11c745c12e30577e5928fdae60d8",
       "reason": "Consolidate the static garden score so branch strokes group by tone and width into single subpath elements; rendering is pixel-identical while the built Sound page drops from 115 to 73 path nodes. Topology, feeds, canvas rendering and saved prints are unchanged."

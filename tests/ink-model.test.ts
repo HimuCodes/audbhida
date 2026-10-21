@@ -25,9 +25,12 @@ test('the authored specimen is a connected seed graph with real offshoot attachm
   assert.deepEqual(model.runs.map(run=>run.nodes),[[0,1,2,3,4],[2,5,6,7],[3,8,9]]);
   for(const [index,node]of model.garden.nodes.entries()){
     assert.equal(node.children,model.garden.nodes.filter(other=>other.parent===index).length);
-    assert.ok(Number.isFinite(node.angle));assert.ok(node.born<=-60);
+    assert.ok(Number.isFinite(node.angle));assert.ok(node.born>=0&&node.born<=20);
   }
   assert.equal(model.organs.filter(mark=>mark.kind==='bud').length,3);
+  assert.equal(model.organs.filter(mark=>mark.kind==='leaf').length,14);
+  assert.equal(model.garden.nodes[0].born,0);
+  assert.ok(model.garden.nodes.slice(1).some(node=>node.born>0));
   assert.ok(model.organs.every(mark=>mark.node>=0&&mark.node<10));
 });
 
@@ -42,12 +45,19 @@ test('event replay is deterministic while inspection and elapsed presentation do
 test('entropy affects future geometry, growth rate works, and existing branch coordinates persist',()=>{
   const low=createInkGarden('73F2'),high=createInkGarden('73F2'),state=initialState();
   const prefix=geometry(low);
-  low.feed(note('future'),0,{...state,entropy:0});high.feed(note('future'),0,{...state,entropy:1});
+  for(const [model,entropy]of [[low,0],[high,1]] as const){
+    model.feed(note('motif-1',{motif:'M',step:0}),20,{...state,entropy});
+    model.feed(note('support',{layer:'body',motif:undefined}),21,state);
+    model.feed(note('motif-2',{motif:'M',step:16}),29,{...state,entropy});
+    model.feed(note('support-2',{layer:'body',motif:undefined}),30,state);
+    model.feed(note('motif-3',{motif:'M',step:32}),37,{...state,entropy});
+  }
   assert.deepEqual(geometry(low).slice(0,prefix.length),prefix);
   assert.deepEqual(geometry(high).slice(0,prefix.length),prefix);
   assert.notDeepEqual(geometry(low).slice(prefix.length),geometry(high).slice(prefix.length));
-  const slow=createInkGarden('73F2'),fast=createInkGarden('73F2'),body=note('body',{layer:'body'});
-  slow.feed(body,0,{...state,growth:0});fast.feed(body,0,{...state,growth:4});
+  const slow=createInkGarden('73F2'),fast=createInkGarden('73F2');
+  const plant=note('growth-control',{plant:true,gesture:'start',intent:'anchor',anchor:{x:700,y:250}});
+  slow.feed(plant,25,{...state,growth:0});fast.feed(plant,25,{...state,growth:4});
   assert.ok(fast.garden.nodes.length>slow.garden.nodes.length);
 });
 
@@ -95,35 +105,42 @@ test('occurrence bookkeeping retires old IDs and rejects stale retries without u
   assert.equal(snapshot(model),before);
 });
 
-test('historical warm-up and future music grow from the same scaffold across representative seeds',()=>{
+test('negative historical prefeed does not pre-grow the timed scaffold; later recurrence adds sparse shoots',()=>{
   for(const seed of ['73F2','4C2A','C0DE','BEEF','00A0','FFFF']){
     const model=createInkGarden(seed),state=initialState(seed),step=60/state.bpm/4;
     for(const event of generatePhrase(state))model.feed(event,(event.step-64)*step,state,`warmup:${event.step}:${event.id}`);
-    const warmed=model.garden.nodes.length,prefix=geometry(model),runs=model.runs.length;
-    assert.ok(warmed>10,`${seed} warm-up grows`);
-    score(model,state,30);
-    assert.ok(model.garden.nodes.length-warmed>=16,`${seed} grows visibly in thirty seconds`);
-    assert.ok(model.runs.length>runs);assert.deepEqual(geometry(model).slice(0,warmed),prefix);
+    assert.equal(model.garden.nodes.length,10,`${seed} negative prefeed leaves the scaffold intact`);
+    const prefix=geometry(model),runs=model.runs.length;
+    score(model,state,19);
+    assert.equal(model.garden.nodes.length,10,`${seed} scaffold is still revealing`);
+    score(model,state,120);
+    assert.ok(model.garden.nodes.length>10,`${seed} eventually responds to repeated motifs`);
+    assert.ok(model.garden.nodes.length<60,`${seed} remains a quiet garden`);
+    assert.ok(model.runs.length>runs);assert.deepEqual(geometry(model).slice(0,10),prefix);
   }
 });
 
-test('mature gardens renew more than three flowers over time and keep every material attached',()=>{
-  const model=createInkGarden('73F2',{cap:120}),state=initialState();
-  for(let i=0;i<250;i++)model.feed(note(`body:${i}`,{layer:i%3===0?'grain':'body'}),i*2,state);
-  assert.ok(model.statistics().flowerBirths>3);assert.ok(model.statistics().flowerCount<=4);
+test('recurrence and body support gradually flower established sites while leaves remain distinct',()=>{
+  const model=createInkGarden('73F2'),state=initialState();
+  const leaves=model.organs.filter(mark=>mark.kind==='leaf');
+  score(model,state,130);
+  assert.ok(model.statistics().flowerBirths>=3);assert.ok(model.statistics().flowerCount>0);assert.ok(model.statistics().flowerCount<=7);
   assert.ok(model.afterimages.length>0);
+  assert.ok(model.organs.filter(mark=>mark.kind==='flower').every(mark=>mark.role&&mark.flowerKind&&!mark.life));
+  for(const leaf of leaves)assert.deepEqual(model.organs.find(mark=>mark.id===leaf.id),leaf,'foliage keeps its original pigment and birth through flowering');
+  assert.ok(model.organs.filter(mark=>mark.kind==='leaf').length>0);
   for(const mark of [...model.organs,...model.afterimages,...model.accents]){
     assert.ok(Number.isInteger(mark.node)&&mark.node>=0&&mark.node<model.garden.nodes.length);
     assert.ok([mark.angle,mark.length,mark.width,mark.opacity].every(Number.isFinite));
     if(mark.anchor)assert.ok(Number.isFinite(mark.anchor.x)&&Number.isFinite(mark.anchor.y));
   }
-  assert.ok(model.organs.length<=96);assert.ok(model.afterimages.length<=10);
+  assert.ok(model.organs.length<=96);assert.ok(model.afterimages.length<=10);assert.ok(model.echoes.length<=3);
 });
 
 test('long sessions and lower budgets retain existing branches with bounded living resources',()=>{
   const model=createInkGarden('73F2',{cap:1000}),state=initialState();score(model,state,240);
   const prefix=geometry(model),before=model.garden.nodes.length;
-  model.setBudget(220,24);assert.deepEqual(geometry(model),prefix);assert.ok(model.garden.cap>=before);
+  model.setBudget(before,24);assert.deepEqual(geometry(model),prefix);assert.ok(model.garden.cap>=before);
   for(let i=0;i<600;i++)model.feed(note(`late:${i}`,{layer:i%3===0?'grain':i%4===0?'air':'body'}),300+i,state);
   assert.equal(model.garden.nodes.length,before);assert.deepEqual(geometry(model),prefix);
   assert.ok(model.ecology.glyphs.length<=24);assert.ok(model.garden.leaves.length<=96);
@@ -139,7 +156,7 @@ test('long sessions and lower budgets retain existing branches with bounded livi
 });
 
 test('budget changes preserve all existing organ sites and afterimages for orientation reprojection',()=>{
-  const model=createInkGarden('73F2'),state=initialState();score(model,state,90);
+  const model=createInkGarden('73F2'),state=initialState();score(model,state,130);
   const nodes=geometry(model),organs=JSON.stringify(model.organs),memories=JSON.stringify(model.afterimages);
   assert.ok(model.organs.length>0);assert.ok(model.afterimages.length>0);
   model.setBudget(220,24);
@@ -152,18 +169,20 @@ test('budget changes preserve all existing organ sites and afterimages for orien
 
 
 test('remembered flowers retain the exact seeded morphology of their live donor',()=>{
-  const model=createInkGarden('73F2',{cap:10}),state=initialState();
+  const model=createInkGarden('73F2',{cap:120}),state=initialState();
   const donors=new Map<string,ReturnType<typeof flowerForm>>();let remembered=0;
-  for(let at=0;at<80;at++){
-    for(const organ of model.organs)if(organ.kind==='flower'){
-      const sourceId=organ.sourceId??`${model.seed}:${organ.id}`;
-      donors.set(sourceId,flowerForm({...organ,sourceId}));
-    }
-    model.feed(note(`life:${at}`,{layer:'body'}),at,state);
+  const step=60/state.bpm/4;
+  for(let cycle=0;cycle*64*step<=240;cycle++)for(const event of generatePhrase(state,Math.floor(cycle/3),cycle)){
+    const at=(cycle*64+event.step)*step;if(at>240)continue;
     for(const memory of model.afterimages){
       assert.ok(memory.sourceId);assert.ok(donors.has(memory.sourceId));
       assert.deepEqual(flowerForm(memory),donors.get(memory.sourceId));remembered++;
     }
+    for(const organ of model.organs)if(organ.kind==='flower'){
+      const sourceId=organ.sourceId??`${model.seed}:${organ.id}`;
+      donors.set(sourceId,flowerForm({...organ,sourceId}));
+    }
+    model.feed(event,at,state,`score:${cycle*64+event.step}:${event.id}`);
   }
   assert.ok(remembered>0);
 });
@@ -187,4 +206,28 @@ test('a paused score accepts fresh inputs beyond the recent window and still rel
   const unordered=createInkGarden('73F2',{cap:10});
   for(let i=0;i<700;i++)assert.equal(unordered.feed(note(`arbitrary:${i}`),pausedAt,state),true);
   assert.equal(unordered.feed(note('arbitrary:699'),pausedAt,state),false);
+});
+
+test('elapsed support alone cannot bloom; related returns make a modest multicolour flowering garden',()=>{
+  const quiet=createInkGarden('73F2'),state=initialState();
+  for(let at=0;at<180;at+=3)quiet.feed(note('support:'+at,{layer:'body',motif:undefined}),at,state);
+  assert.equal(quiet.statistics().flowerBirths,0);
+  for(const seed of ['73F2','19BD','4F09']){
+    const model=createInkGarden(seed),music=initialState(seed),step=60/music.bpm/4;
+    const colours=new Set<string>();let firstBloom=Infinity,peak=0,memories=0;
+    for(let cycle=0;cycle*64*step<180;cycle++)for(const event of generatePhrase(music,Math.floor(cycle/3),cycle)){
+      const at=(cycle*64+event.step)*step;if(at>180)continue;
+      model.feed(event,at,music,`score:${cycle*64+event.step}:${event.id}`);
+      const flowers=model.organs.filter(mark=>mark.kind==='flower');
+      if(flowers.length)firstBloom=Math.min(firstBloom,at);
+      flowers.forEach(mark=>colours.add(mark.color));peak=Math.max(peak,flowers.length);
+      memories=Math.max(memories,model.afterimages.length);
+      if(at<20)assert.equal(flowers.length,0);
+      assert.ok(flowers.filter(mark=>mark.role==='anchor').length<=1);
+    }
+    assert.ok(firstBloom>=25&&firstBloom<60,seed+' rewards watching the first minute');
+    assert.ok(peak>3&&peak<=7,seed+' supports small flowers beyond the original three');
+    for(const colour of ['#c67e8e','#7896b2','#c9b66c'])assert.ok(colours.has(colour),seed+' includes pink, blue and yellow flowers');
+    assert.ok(memories>0&&memories<=4);
+  }
 });

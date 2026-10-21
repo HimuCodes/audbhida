@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inkProjection } from '../src/lib/signal/ink/projection.ts';
-import { inkRunPaths, inkGlyphPoint, createInkGardenRenderer } from '../src/lib/signal/ink/garden-renderer.ts';
+import { inkRunPaths, inkGlyphPoint, inkMemoryOpacity, createInkGardenRenderer } from '../src/lib/signal/ink/garden-renderer.ts';
 import { createInkArtwork } from '../src/lib/signal/ink/artwork.ts';
 import { paintMark } from '../src/lib/signal/ink/pigment.js';
 import { createInkGarden } from '../src/lib/signal/ink/model.ts';
@@ -63,12 +63,16 @@ test('ink run cubics keep every real parent attachment and world endpoint', () =
 
 test('moving glyphs sample curved ink branches rather than straight node chords', () => {
   const model = createInkGarden('73F2'), garden = model.garden;
+  garden.nodes[1].born = -10; garden.nodes[1].duration = 0;
   const glyph: LivingGlyph = { id: 'test', eventId: 'test', kind: 'pulse', born: 0, lifetime: 2, path: [0, 1], energy: .5, angle: 0, colour: 'signal' };
   const expected = branchCurve(garden.nodes[0], garden.nodes[1], .5).end;
   assert.deepEqual(inkGlyphPoint(glyph, garden, .8), expected);
   assert.deepEqual(inkGlyphPoint(glyph, garden, .8, true), { x: garden.nodes[1].x, y: garden.nodes[1].y });
   assert.deepEqual(inkGlyphPoint({ ...glyph, kind: 'anchor', anchor: { x: 500, y: 220 } }, garden, 1), { x: 500, y: 220 });
   assert.deepEqual(inkGlyphPoint({ ...glyph, kind: 'relay' }, garden, .2), { x: garden.nodes[0].x, y: garden.nodes[0].y });
+  garden.nodes[2].born = 0; garden.nodes[2].duration = 2;
+  const partial = .4 * .4 * (3 - 2 * .4);
+  assert.deepEqual(inkGlyphPoint({ ...glyph, path: [2] }, garden, .8), branchCurve(garden.nodes[1], garden.nodes[2], partial).end);
 });
 
 test('settled renderer reuses dry pixels, invalidates reinforcement, and never mutates its model', () => {
@@ -76,25 +80,25 @@ test('settled renderer reuses dry pixels, invalidates reinforcement, and never m
     const model = createInkGarden('73F2'), state = initialState('73F2');
     const renderer = createInkGardenRenderer(canvas, model);
     const before = JSON.stringify(model);
-    renderer.draw(10, false, false);
+    renderer.draw(30, false, false);
     const first = renderer.statistics().dryRebuilds;
     const cached = renderer.statistics();
     assert.ok(cached.cachedPigmentBytes > 0);
     assert.ok(cached.cachedPigmentBytes <= cached.cacheBudgetBytes);
-    renderer.draw(11, false, false);
+    renderer.draw(31, false, false);
     assert.equal(renderer.statistics().dryRebuilds, first);
     assert.equal(JSON.stringify(model), before);
     const body = generatePhrase(state).find(event => event.layer === 'body')!;
-    model.feed(body, 20, state, 'renderer:body');
+    model.feed(body, 40, state, 'renderer:body');
     const afterFeed = JSON.stringify(model);
-    renderer.draw(25, false, false);
+    renderer.draw(45, false, false);
     assert.ok(renderer.statistics().dryRebuilds > first);
     assert.ok(renderer.statistics().cacheHits > cached.cacheHits);
     assert.ok(renderer.statistics().cachedMarks <= renderer.statistics().marks);
     assert.ok(renderer.statistics().cachedPigmentBytes <= renderer.statistics().cacheBudgetBytes);
     assert.equal(JSON.stringify(model), afterFeed);
     canvas.width = 720; canvas.height = 960;
-    renderer.draw(25, true, true);
+    renderer.draw(45, true, true);
     assert.equal(JSON.stringify(model), afterFeed);
     assert.ok(renderer.statistics().rasterBytes > 0);
     renderer.dispose(); assert.equal(renderer.statistics().rasterBytes, 0);
@@ -135,7 +139,7 @@ test('a paused reduced-motion plant settles its whole accepted run and terminal 
     renderer.draw(0, true, false);
     const stats = renderer.statistics();
     assert.equal(stats.activeMarks, 0);
-    assert.equal(stats.settledMarks, stats.marks);
+    assert.equal(stats.settledMarks, stats.visibleMarks);
     assert.equal(JSON.stringify(model), before);
     renderer.dispose();
   });
@@ -151,12 +155,13 @@ test('a reduced ink adapter presents accepted score events even when the schedul
   try {
     const art = createInkArtwork('73F2', root), state = initialState('73F2'), garden = createInkGarden('73F2').garden;
     art.reset('73F2');
-    const event = generatePhrase(state).find(event => event.layer === 'pulse')!;
+    const pulse = generatePhrase(state).find(event => event.layer === 'pulse')!;
+    const event = { ...pulse, plant: true, intent: 'anchor' as const, gesture: 'start' as const, anchor: { x: 500, y: 200 } };
     art.feed(event, garden, 10.002, state, 'score:56:early');
     art.draw(canvas, garden, 10, true);
-    const info = art.inspect!() as { segments: number; at: number; renderer: { marks: number; settledMarks: number; activeMarks: number; glyphs: number } };
+    const info = art.inspect!() as { segments: number; at: number; renderer: { marks: number; settledMarks: number; activeMarks: number; visibleMarks: number; glyphs: number } };
     assert.equal(info.at, 10.002);
-    assert.equal(info.renderer.settledMarks, info.renderer.marks);
+    assert.equal(info.renderer.settledMarks, info.renderer.visibleMarks);
     assert.equal(info.renderer.activeMarks, 0);
     assert.ok(info.renderer.glyphs > 0);
     art.dispose!();
@@ -171,3 +176,23 @@ test('unavailable Canvas2D uses the existing quiet unsupported-feature fallback'
   assert.throws(() => createInkGardenRenderer(canvas, createInkGarden('73F2')),
     error => error instanceof DOMException && error.name === 'NotSupportedError');
 }));
+
+test('memory pigment decays in presentation while the permanent dry sheet stays cached', () => {
+  const mark = { born: 10, life: 30 };
+  assert.equal(inkMemoryOpacity(mark, 9), 0);
+  assert.ok(inkMemoryOpacity(mark, 11) > inkMemoryOpacity(mark, 25));
+  assert.equal(inkMemoryOpacity(mark, 40), 0);
+  browserFixture(canvas => {
+    const model = createInkGarden('73F2');
+    model.afterimages.push({ id: 'remembered-flower', sourceId: 'donor', kind: 'flower', node: 4, born: 30,
+      duration: .8, life: 35, angle: .2, length: 60, width: 56, color: '#7896b2', opacity: .25, exposure: 'ghost' });
+    const renderer = createInkGardenRenderer(canvas, model), before = JSON.stringify(model);
+    renderer.draw(40, false, false);
+    const dry = renderer.statistics().dryRebuilds;
+    renderer.draw(50, false, false);
+    assert.equal(renderer.statistics().dryRebuilds, dry);
+    assert.equal(JSON.stringify(model), before);
+    assert.ok(renderer.statistics().cacheHits > 0);
+    renderer.dispose();
+  });
+});

@@ -311,3 +311,47 @@ and up-to-3ms early event delivery, and quiet unsupported-Canvas fallback.
 The pigment cache avoids repainting unchanged brush geometry while preserving
 exact settled pixels across drawing cadences. The verification README records
 measured streaming and cold-paint costs separately.
+
+## 9. Quiet flowering after Himu's visual review
+
+The faster persistent garden met its functional brief, but Himu found it too
+busy. He preferred the first ink approach because it was slow and modest, and
+asked for that feeling together with more flowers, leaves, colours and subtle
+afterimages. He clarified that blue, pink and yellow should coexist within
+each seed, then requested a broader soft colour set and combined the discussion
+with a supplied ChatGPT audit. The audit was design input, not a replacement
+for inspecting the actual code and real-score captures.
+
+This supersedes section 8's substantial-growth-by-30-seconds art target.
+The graph, occurrence seam, gestures and musical engine remain. Seed geometry
+reveals progressively. Negative prefeed now keeps bookkeeping without
+pre-growing the current composition. Musical returns drive sparse extensions;
+all notes still reach the same audio/visual occurrence handling.
+
+Leaves now have independent, stable pigment identities and coexist with buds
+and flowers. Local site support and recurring motifs select staggered
+transitions. The earlier global short leaf/bud/flower timer is removed.
+One anchor, a few companions and small satellites share a six-colour ink set.
+Optional cup and spray plans preserve the original open painter's command hash.
+
+Memory retains donor shape and pigment, with small offsets and bounded life.
+Its cached overlay fades continuously without invalidating the dry sheet.
+Growth echoes recall earlier connected runs. Glyph position and vector cues
+respect the currently revealed portion of a stem, including initial seed growth.
+
+Actual captures caught two compositional issues during this refinement:
+foliage crowded the heads, and the first quiet ecology left too few sites
+eligible for flowers. Leaf attachments now sit slightly back on their true
+parent curves; motif visits rotate through unfinished sites. Significant
+flower sites return after a quiet interval instead of leaving the mobile
+drawing with only tiny blossoms for a long stretch.
+
+Sound's public portal now opens ink at fixed 73F2. Home, Lab and unseeded direct
+entries remain fresh; explicit seed links reproduce their garden. Legacy
+view=workbench URLs remain available separately. Gesture guidance stays until
+input, while the sound state stays readable. Memory, moonwater, writing and
+ordinary page layouts are preserved.
+
+Final evidence and measured limits are in docs/verification/ink-integration/.
+The known unrelated essay-source assertion remains visible. No merge,
+deployment or historical-study deletion is part of this refinement.

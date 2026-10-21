@@ -70,7 +70,7 @@ try{
       }
       rows.sort((a,b)=>a.at-b.at);
       const historical=generatePhrase(state,0,0),garden=i.controller.garden;
-      const snapshot=()=>{const info=art.inspect();return{graph:info.graph,ecology:info.ecology,runs:info.runs,organs:info.organs,stats:info.inkStats,renderer:info.renderer,segments:info.segments};};
+      const snapshot=()=>{const info=art.inspect();return{graph:info.graph,ecology:info.ecology,runs:info.runs,organs:info.organs,afterimages:info.afterimages,echoes:info.echoes,stats:info.inkStats,renderer:info.renderer,segments:info.segments};};
       const geometry=()=>{const s=snapshot();return JSON.stringify({graph:s.graph,runs:s.runs,organs:s.organs,ecology:s.ecology});};
       function reset(reduced=false){art.reset(state.seed);art.prefeed?.(historical,event=>(event.step-64)*step,state);art.draw(canvas,garden,0,reduced);return snapshot();}
       const normal=reset(false),normalGeometry=geometry(),reduced=reset(true),sameAuthored=normalGeometry===geometry();
@@ -91,9 +91,10 @@ try{
         const sorted=costs.slice().sort((a,b)=>a-b);return{fps,checkpoints,settled:settled.dataURL,cpu:{samples:costs.length,p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.floor(sorted.length*.95)],max:sorted.at(-1)}};
       }
       const start=performance.now(),slow=cadence(15),fast=cadence(30),baseline=reset(),snapshots=[],images={};let cursor=0;
-      for(const at of [10,20,30,60,300]){
+      for(const at of [10,20,30,60,180,300]){
         while(cursor<rows.length&&rows[cursor].at<=at+1e-9){const row=rows[cursor++];art.feed(row.event,garden,row.at,state,row.id);}
-        art.draw(canvas,garden,at,false);const s=snapshot();snapshots.push({at,segments:s.segments,stats:s.stats,renderer:s.renderer});images[at]=art.exportPrint().dataURL;
+        art.draw(canvas,garden,at,false);const s=snapshot();snapshots.push({at,segments:s.segments,stats:s.stats,renderer:s.renderer,afterimages:s.afterimages,echoes:s.echoes,
+          flowers:s.organs.filter(organ=>organ.kind==='flower').map(({role,color,flowerKind,opening,born,life})=>({role,color,flowerKind,opening,born,life}))});images[at]=art.exportPrint().dataURL;
       }
       const beforeResize=JSON.stringify({nodes:art.inspect().graph.nodes,runs:art.inspect().runs,organs:art.inspect().organs});
       return{mode,bpm:state.bpm,baseline:{segments:baseline.segments,stats:baseline.stats},sameAuthored,normal:{segments:normal.segments,stats:normal.stats},reduced:{segments:reduced.segments,stats:reduced.stats},duplicateUnchanged,
@@ -105,9 +106,14 @@ try{
     check(`${mode}: 15/30 FPS produces identical graph and ecology at 10/30s`,trace.cadence.same10&&trace.cadence.same30,trace.cadence);
     check(`${mode}: settled print pixels match across drawing cadence`,trace.cadence.settledPixels,trace.cadence);
     const thirty=trace.snapshots.find(s=>s.at===30),end=trace.snapshots.at(-1);
-    check(`${mode}: real score produces substantial connected growth within 30 seconds`,thirty.stats.nodes>=trace.baseline.stats.nodes+16&&thirty.stats.runCount>trace.baseline.stats.runCount&&thirty.stats.attachmentError<.001,{baseline:trace.baseline.stats,at30:thirty.stats});
-    check(`${mode}: 300s trace keeps graph, travelling glyph and memory bounds`,end.stats.nodes<=(mode==='mobile'?420:1000)&&end.stats.glyphCount<=(mode==='mobile'?24:40)&&end.stats.afterimageCount<=10&&end.stats.attachmentError<.001,end.stats);
-    for(const at of [30,300]){const material=trace.snapshots.find(s=>s.at===at).renderer;check(`${mode}: ${at}s pigment cache stays inside its explicit byte budget`,material.cachedPigmentBytes>0&&material.cachedPigmentBytes<=material.cacheBudgetBytes,{...material});}
+    const at60=trace.snapshots.find(s=>s.at===60),at180=trace.snapshots.find(s=>s.at===180);
+    check(`${mode}: initial specimen starts without flowers`,trace.baseline.stats.flowerCount===0,{baseline:trace.baseline.stats});
+    check(`${mode}: first 30 seconds add modest connected growth and an early anchor bloom`,thirty.stats.nodes>=trace.baseline.stats.nodes+2&&thirty.stats.nodes<=trace.baseline.stats.nodes+8&&thirty.stats.runCount>trace.baseline.stats.runCount&&thirty.stats.flowerCount>=1&&thirty.stats.flowerCount<=2&&thirty.stats.attachmentError<.001,{baseline:trace.baseline.stats,at30:thirty.stats,flowers:thirty.flowers});
+    const allFlowers=trace.snapshots.flatMap(s=>s.flowers),roles=new Set(allFlowers.map(flower=>flower.role)),colours=new Set(allFlowers.map(flower=>flower.color));
+    check(`${mode}: later phrases renew anchor and companion blooms, then add smaller satellites`,at60.flowers.some(flower=>flower.role==='anchor')&&at60.flowers.some(flower=>flower.role==='companion')&&roles.has('satellite'),{at60:at60.flowers,at180:at180.flowers,roles:[...roles]});
+    check(`${mode}: flower stages use varied palette colours while foliage remains the larger layer`,colours.size>=3&&end.stats.leafCount>end.stats.flowerCount,{colours:[...colours],at300:end.stats});
+    check(`${mode}: 300s trace keeps graph, glyph, echo and memory counts within bounds`,end.stats.nodes<=(mode==='mobile'?420:1000)&&end.stats.glyphCount<=(mode==='mobile'?10:16)&&end.afterimages.length<=4&&end.echoes.length<=3&&end.stats.attachmentError<.001,{stats:end.stats,afterimages:end.afterimages.length,echoes:end.echoes.length});
+    for(const at of [30,180,300]){const material=trace.snapshots.find(s=>s.at===at).renderer;check(`${mode}: ${at}s pigment cache stays inside its explicit byte budget`,material.cachedPigmentBytes>0&&material.cachedPigmentBytes<=material.cacheBudgetBytes,{...material});}
     check(`${mode}: later phrases continue to enter the living system`,end.stats.eventCount>thirty.stats.eventCount&&end.stats.runCount>=thirty.stats.runCount,{at30:thirty.stats,at300:end.stats});
     for(const [at,data]of Object.entries(trace.images))await writeFile(path.join(output,`${mode}-73F2-${at}s.png`),Buffer.from(data.split(',')[1],'base64'));
     await page.setViewportSize(mode==='desktop'?{width:390,height:844}:{width:1280,height:900});
@@ -128,7 +134,7 @@ try{
   await page.waitForTimeout(250);const afterDiscrete=await inspection();
   check('a reduced-motion plant enters one event and paints one discrete frame',discrete.after.frames===discrete.before.frames+1&&afterDiscrete.frames===discrete.after.frames&&discrete.after.stats.eventCount===discrete.before.stats.eventCount+1,discrete);
 
-  check('a paused reduced-motion plant settles every new tip organ in its single frame',discrete.paused&&discrete.tipOrgans.length>0&&discrete.tipOrgans.some(organ=>organ.nodeBorn>discrete.at)&&discrete.after.renderer.activeMarks===0&&discrete.after.renderer.settledMarks===discrete.after.renderer.marks,discrete);
+  check('a paused reduced-motion plant settles visible new tip organs in its single frame',discrete.paused&&discrete.tipOrgans.length>0&&discrete.tipOrgans.some(organ=>organ.nodeBorn>discrete.at)&&discrete.after.renderer.activeMarks===0&&discrete.after.renderer.settledMarks===discrete.after.renderer.visibleMarks,discrete);
 
   await page.emulateMedia({reducedMotion:'no-preference'});await open('A631');await page.waitForTimeout(200);
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});

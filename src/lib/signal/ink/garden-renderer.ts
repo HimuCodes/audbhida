@@ -16,9 +16,18 @@ type PaintRecord = {
   born: number; duration: number; visibleAt?: number; node?: number; x: number; y: number; angle: number;
   length: number; width: number; color: string; opacity: number;
   exposure?: 'current' | 'recent' | 'ghost'; paths?: number[][];
-  reveal?: number; detail?: number; run?: InkRun; lengths?: number[]; rasterKey?: string;
+  reveal?: number; detail?: number; run?: InkRun; lengths?: number[];
+  flowerKind?: InkOrgan['flowerKind']; opening?: number; life?: number;
 };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+/** Presentation-only decay: the remembered donor and its cached pigment stay immutable. */
+export function inkMemoryOpacity(mark: { born: number; life?: number }, at: number): number {
+  const age = at - mark.born;
+  if (age < 0) return 0;
+  if (!mark.life) return 1;
+  return Math.min(1, age / .8) * Math.pow(1 - clamp(age / mark.life), 1.8);
+}
 
 /** This is the actual curve shown by the painter, including its stored tangent. */
 export function inkRunPaths(run: InkRun, garden: GardenState, project: (point: InkPoint) => InkPoint): number[][] {
@@ -51,26 +60,40 @@ function curveLength(garden: GardenState, from: number, to: number) {
   return length;
 }
 
+function visibleInkNode(garden: GardenState, index: number, at: number, reduced: boolean): InkPoint {
+  const node = garden.nodes[index] ?? garden.nodes[0];
+  if (node.parent === null || !garden.nodes[node.parent]) return node;
+  const progress = reduced && !node.eventId.startsWith('seed:') ? 1 : growthProgress(node, at, reduced);
+  return branchCurve(garden.nodes[node.parent], node, progress).end;
+}
+
 /** Glyphs sample the same cubic routes as pigment. Relay and gate retain their
  * deliberate discontinuity; anchors and sustained holds remain pinned. */
 export function inkGlyphPoint(glyph: LivingGlyph, garden: GardenState, at: number, reduced = false, offset = 0): InkPoint {
   if (glyph.anchor) return glyph.anchor;
-  const nodes = glyph.path.filter(index => garden.nodes[index]);
+  const nodes = glyph.path.filter(index => {
+    const node = garden.nodes[index];
+    return node && (node.born <= at || reduced && !node.eventId.startsWith('seed:'));
+  });
   if (!nodes.length) return garden.nodes[0] ?? { x: 65, y: 280 };
-  if (nodes.length === 1) return garden.nodes[nodes[0]];
+  if (nodes.length === 1) return visibleInkNode(garden, nodes[0], at, reduced);
   const age = Math.max(0, at - glyph.born - offset);
   let progress = reduced ? 1 : clamp(age / Math.max(.1, glyph.lifetime * .8));
   if (glyph.held) progress = .45;
   if (glyph.kind === 'gate') progress = .65;
   if (glyph.kind === 'relay') progress = progress < .5 ? 0 : 1;
   const lengths = nodes.slice(1).map((index, i) => curveLength(garden, nodes[i], index));
-  const total = lengths.reduce((sum, length) => sum + length, 0);
+  const shown = lengths.map((length, i) => {
+    const node = garden.nodes[nodes[i + 1]];
+    return length * (reduced && !node.eventId.startsWith('seed:') ? 1 : growthProgress(node, at, reduced));
+  });
+  const total = shown.reduce((sum, length) => sum + length, 0);
   let remaining = progress * total;
   for (let i = 0; i < lengths.length; i++) {
-    if (remaining <= lengths[i] || i === lengths.length - 1) {
+    if (remaining <= shown[i] || i === lengths.length - 1) {
       return branchCurve(garden.nodes[nodes[i]], garden.nodes[nodes[i + 1]], clamp(remaining / Math.max(.001, lengths[i]))).end;
     }
-    remaining -= lengths[i];
+    remaining -= shown[i];
   }
   return garden.nodes[nodes.at(-1)!];
 }
@@ -125,7 +148,7 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
   const dry = document.createElement('canvas'), dryCtx = dry.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!ctx || !dryCtx) throw new DOMException('Canvas2D is unavailable.', 'NotSupportedError');
   let disposed = false, geometryKey = '', dryKey = '', records: PaintRecord[] = [];
-  let frames = 0, dryRebuilds = 0, activeMarks = 0, visibleGlyphs = 0, settledMarks = 0;
+  let frames = 0, dryRebuilds = 0, activeMarks = 0, visibleGlyphs = 0, settledMarks = 0, visibleMarks = 0;
   const cpu: number[] = [];
   type Raster = { canvas: HTMLCanvasElement; x: number; y: number; bytes: number };
   const rasters = new Map<string, Raster>();
@@ -137,8 +160,9 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
   }
   function clearRasters() { for (const key of rasters.keys()) removeRaster(key); }
   function rasterKey(mark: PaintRecord) {
-    return mark.rasterKey ??= JSON.stringify([mark.sourceId, mark.kind, mark.x, mark.y, mark.angle,
-      mark.length, mark.width, mark.color, mark.opacity, mark.exposure, mark.detail, mark.paths]);
+    return JSON.stringify([mark.sourceId, mark.kind, mark.x, mark.y, mark.angle,
+      mark.length, mark.width, mark.color, mark.opacity, mark.exposure, mark.detail, mark.paths,
+      mark.flowerKind, mark.opening, mark.reveal ?? 1]);
   }
   function raster(mark: PaintRecord, sx: number, sy: number): Raster {
     // Frame time and semantic revision never enter this key. A reinforcement
@@ -190,9 +214,21 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     // remain attached to graph nodes rather than accumulating at old marks.
     const under = [...model.afterimages, ...model.accents].map(organ => organRecord(organ, model, projection)).filter((mark): mark is PaintRecord => !!mark);
     const organs = model.organs.map(organ => organRecord(organ, model, projection)).filter((mark): mark is PaintRecord => !!mark);
-    records = [...under, ...stems, ...organs];
+    const echoes: PaintRecord[] = model.echoes.flatMap(echo => {
+      const donor = stems.find(mark => mark.id === echo.runId);
+      if (!donor?.paths) return [];
+      const zero = projection.point({ x: 0, y: 0 });
+      const offset = projection.point({ x: echo.dx, y: echo.dy });
+      const dx = offset.x - zero.x, dy = offset.y - zero.y;
+      return [{ ...donor, id: echo.id, born: echo.born, duration: .8, life: echo.life,
+        opacity: echo.opacity, exposure: 'ghost' as const, detail: 0, run: undefined, lengths: undefined,
+        x: donor.x + dx, y: donor.y + dy,
+        paths: donor.paths.map(path => path.map((value, index) => value + (index % 2 ? dy : dx))) }];
+    });
+    records = [...under, ...echoes, ...stems, ...organs];
     const runBirths = new Map<number, number>();
-    for (const run of model.runs) for (const index of run.nodes.slice(1)) runBirths.set(index, run.born);
+    for (const run of model.runs) if (!run.id.startsWith('seed:'))
+      for (const index of run.nodes.slice(1)) runBirths.set(index, run.born);
     for (const mark of records) {
       if (mark.node === undefined) continue;
       const node = model.garden.nodes[mark.node], born = runBirths.get(mark.node);
@@ -208,7 +244,7 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     dryKey = '';
   }
   function reveal(mark: PaintRecord, at: number, reduced: boolean) {
-    if (reduced || !mark.run || !mark.lengths) return 1;
+    if (!mark.run || !mark.lengths || reduced && !mark.run.id.startsWith('seed:')) return 1;
     const total = mark.lengths.reduce((sum, length) => sum + length, 0);
     const shown = mark.run.nodes.slice(1).reduce((sum, index, i) => {
       const node = model.garden.nodes[index];
@@ -226,11 +262,14 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     rasterBudget = (compact ? 8 : 16) * 1024 * 1024;
     const visible = records.filter(mark => (reduced ? mark.visibleAt ?? mark.born : mark.born) <= at);
     for (const mark of visible) if (mark.run) mark.reveal = reveal(mark, at, reduced);
-    const settled = visible.filter(mark => (reduced || at >= mark.born + mark.duration) && (!mark.run || mark.reveal === 1));
-    settledMarks = settled.length;
+    visibleMarks = visible.length;
+    const memories = visible.filter(mark => mark.life);
+    const permanent = visible.filter(mark => !mark.life);
+    const settled = permanent.filter(mark => (reduced || at >= mark.born + mark.duration) && (!mark.run || reduced || mark.reveal === 1));
+    settledMarks = settled.length + memories.length;
     const settledIds = new Set(settled.map(mark => mark.id));
-    const wet = visible.filter(mark => !settledIds.has(mark.id));
-    const key = `${geometryKey}:${painting.width}:${painting.height}:${settled.map(mark => mark.id).join('|')}`;
+    const wet = permanent.filter(mark => !settledIds.has(mark.id));
+    const key = `${geometryKey}:${painting.width}:${painting.height}:${settled.map(mark => mark.id + ':' + (mark.reveal ?? 1)).join('|')}`;
     if (key !== dryKey) {
       dry.width = painting.width; dry.height = painting.height;
       dryCtx.setTransform(1, 0, 0, 1, 0, 0); dryCtx.globalAlpha = 1;
@@ -246,6 +285,16 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
       dryCtx.globalAlpha = 1; dryKey = key; dryRebuilds++;
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(dry, 0, 0);
+    // Memories are inexpensive cached pigment overlays. Their opacity never
+    // invalidates the permanent dry sheet or changes a biological lifecycle.
+    for (const mark of memories) {
+      const fade = inkMemoryOpacity(mark, at);
+      if (fade <= 0) continue;
+      const image = raster(mark, sx, sy);
+      ctx.globalAlpha = fade; ctx.drawImage(image.canvas, image.x, image.y);
+      if (image.bytes > rasterBudget) image.canvas.width = image.canvas.height = 0;
+    }
+    ctx.globalAlpha = 1;
     ctx.setTransform(sx, 0, 0, sy, 0, 0);
     for (const mark of wet) {
       const progress = reduced ? 1 : clamp((at - mark.born) / Math.max(.001, mark.duration));
@@ -262,7 +311,7 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
       const fade = Math.min(1, (1 - age / glyph.lifetime) * 4);
       const colour = glyph.colour === 'rose' ? blueSpring.blush : glyph.colour === 'mint' ? blueSpring.moss : glyph.colour === 'signal' ? blueSpring.blue : blueSpring.graphite;
       const opacity = fade * (glyph.kind === 'body' ? .40 : .88);
-      const size = glyph.kind === 'body' ? 29 : glyph.kind === 'anchor' ? 32 : 25;
+      const size = glyph.kind === 'body' ? 29 : glyph.kind === 'anchor' ? 34 : compact ? 36 : 29;
       if (glyph.kind === 'packet' || glyph.kind === 'echo') {
         for (const [index, primitive] of canonicalGlyphs[glyph.kind].entries()) {
           const point = projection.point(inkGlyphPoint(glyph, model.garden, at, reduced, index * (glyph.kind === 'packet' ? .09 : .25)));
@@ -274,8 +323,9 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
         const point = projection.point(inkGlyphPoint(glyph, model.garden, at, reduced));
         let angle = glyph.kind === 'error' ? Math.PI : 0;
         if (glyph.kind === 'vector') {
-          const from = projection.point(model.garden.nodes[glyph.path[0]] ?? model.garden.nodes[0]);
-          const to = projection.point(model.garden.nodes[glyph.path.at(-1)!] ?? model.garden.nodes[0]);
+          const route = glyph.path.filter(index => model.garden.nodes[index]?.born <= at || reduced && !model.garden.nodes[index]?.eventId.startsWith('seed:'));
+          const from = projection.point(model.garden.nodes[route[0]] ?? model.garden.nodes[0]);
+          const to = projection.point(visibleInkNode(model.garden, route.at(-1) ?? 0, at, reduced));
           angle = Math.atan2(to.y - from.y, to.x - from.x);
         }
         ctx.save(); ctx.translate(point.x, point.y); ctx.rotate(angle); ctx.globalAlpha = 1;
@@ -291,7 +341,7 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
       const sorted = cpu.slice().sort((a, b) => a - b);
       return { rasterBytes: disposed ? 0 : (painting.width * painting.height + dry.width * dry.height) * 4 + rasterBytes,
         cachedPigmentBytes: rasterBytes, cacheBudgetBytes: rasterBudget, cachedMarks: rasters.size, cacheHits, cacheMisses, cacheEvictions,
-        marks: records.length, settledMarks, activeMarks, glyphs: visibleGlyphs, frames, dryRebuilds,
+        marks: records.length, visibleMarks, settledMarks, activeMarks, glyphs: visibleGlyphs, frames, dryRebuilds,
         drawCpuP50: sorted[Math.floor(sorted.length * .5)] ?? 0,
         drawCpuP95: sorted[Math.floor(sorted.length * .95)] ?? 0 };
     },

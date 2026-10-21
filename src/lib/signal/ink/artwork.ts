@@ -17,7 +17,7 @@ export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArt
   let acceptedAt = 0;
   const cpu: number[] = [];
   const compact = () => matchMedia('(max-width: 600px)').matches;
-  const budget = () => ({ cap: root.dataset.preview === 'true' ? 220 : compact() ? 420 : 1000, glyphCap: compact() ? 24 : 40 });
+  const budget = () => ({ cap: root.dataset.preview === 'true' ? 220 : compact() ? 420 : 1000, glyphCap: compact() ? 10 : 16 });
   const updateBudget = () => { const limits = budget(); model?.setBudget(limits.cap, limits.glyphCap); };
   const feed = (event: SignalEvent, at: number, state: SignalState, occurrenceId?: string) => {
     if (disposed || !model) return;
@@ -52,7 +52,7 @@ export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArt
         graph: model ? structuredClone(model.garden) : undefined,
         ecology: model ? structuredClone(model.ecology) : undefined,
         runs: model ? structuredClone(model.runs) : [], organs: model ? structuredClone(model.organs) : [],
-        afterimages: model ? structuredClone(model.afterimages) : [], accents: model ? structuredClone(model.accents) : [],
+        afterimages: model ? structuredClone(model.afterimages) : [], echoes: model ? structuredClone(model.echoes) : [], accents: model ? structuredClone(model.accents) : [],
         renderer: material, cpuP50: sorted[Math.floor(sorted.length * .5)] ?? 0,
         cpuP95: sorted[Math.floor(sorted.length * .95)] ?? 0,
         displayBytes: (lastCanvas?.width ?? 0) * (lastCanvas?.height ?? 0) * 4,

@@ -1,116 +1,124 @@
 # Audbhida living-ink garden
 
-21 October 2026. Himu approved a persistent musical garden with the reviewed
-ink materials: retain the paper, brushes, pigment and flower forms, restore
-main's musical branching and travelling glyphs, and make spatial interaction
-immediately meaningful. The existing ink specimen begins one connected
-organism. Substantial new branching should appear within 20–30 seconds at
-ordinary tempo. This supersedes the finite A/B/C integration in ca1f42a and
-the earlier [seasonal integration](audbhida-seasonal-integration.md).
-Seasonal studies and the original ink study remain preserved research.
+21 October 2026. Himu approved a quieter flowering composition after reviewing
+the persistent musical garden. Preserve the first ink study's modest pace,
+paper, brushes, connected starting gesture and faint memories, while allowing
+more lasting foliage and flowers in many soft colours within every seed.
 
-## Module ownership
+This direction supersedes the earlier requirement for substantial new
+branching within 20–30 seconds. The beginning should feel like a beginning:
+small developments in the first half minute, first flowering rewarded by the
+score, and a richer but still airy sheet over the following minutes.
+The finite A/B/C renderer, seasonal studies and earlier branches remain research.
 
-- src/lib/signal/ink/model.ts owns the persistent graph, glyph ecology,
-  attached organ sites, afterimages, wet responses and occurrence dedupe.
-- garden-renderer.ts paints that state; projection.ts supplies the same
-  reversible camera for branches, glyphs, touch and keyboard aim.
-- pigment.js, palettes.js and glyphs.js retain the reviewed materials and
-  the site's canonical glyph source. Piecewise cubic paths extend the
-  painter; existing single-cubic, leaf and flower output stays unchanged.
-- artwork.ts implements InstrumentArtwork and owns the model and Canvas
-  resources. The runtime's workbench graph remains bypassed for living ink.
-- renderer.js is the preserved finite study renderer, no longer the live
-  organism. Its fixed regions and five-statement lifecycle are historical.
+## Ownership and materials
 
-The model reuses the existing feedGarden, branchCurve and glyph semantics.
-No separate random plant skeleton or per-frame topology is allowed. The three
-reviewed stem paths become ten real seed nodes with valid parent attachments;
-A/B/C are initial paths, not lifetime branch or flower limits. The site's one
-seeded PRNG supplies addressed growth, pigment, organ and input streams.
+- src/lib/signal/ink/model.ts owns the persistent graph, local flowering
+  readiness, foliage, occurrences, wet responses and bounded memories.
+- garden-renderer.ts presents that state. projection.ts gives pigment, glyphs,
+  touch and keyboard aim one reversible camera.
+- pigment.js preserves the original single-cubic, leaf and open-flower output.
+  Optional cup and small spray forms use those same brushes and seeded organs.
+- palettes.js retains Blue Spring paper and pigments, and supplies soft pink,
+  blue, yellow, lilac, apricot and coral flower pigments. Every seed can use
+  the full set; seeds vary distribution, posture and development.
+- artwork.ts implements InstrumentArtwork and owns Canvas resources.
+  renderer.js is the preserved finite study and is not mounted.
 
-## Events and interaction
+Keep the ten connected seed nodes and their real A/B/C parent attachments.
+Reveal their existing curves gradually instead of presenting a settled,
+pre-flowered specimen. A/B/C describe the starting gesture, not a lifetime
+limit. Use the site's single seeded PRNG with addressed streams, not a new
+audio or visual random system.
 
-Scheduled score occurrences carry score:absoluteStep:eventId identity.
-The absolute step continues through held phrases even when musical event IDs
-repeat. Input occurrences have their own namespace. Optional occurrence
-metadata never enters musical event objects or changes audio scheduling.
-Dedupe runs before growth, ecology and material changes. Recent IDs are bounded
-at 512 with a retired frontier. Sample-join events are audio-only. Portal
-audition does not feed growth twice; a remembered plant performed in a later
-score cycle is a new occurrence.
+## Musical development and interaction
 
-Normal and reduced-motion mounts prepare the same preceding historical phrase
-at negative score times through prefeed; positive step zero is a distinct
-performance. Reset restores the same seeded preparation. The former claim
-that mutable statement counters deduped prefeed/live pulses was incorrect.
+Each scheduled occurrence has score:absoluteStep:eventId identity. Held
+repetitions and remembered performances are distinct from delivery retries.
+Input uses its own occurrence namespace. Dedupe precedes growth, pigment and
+ecology; the recent window and retired frontier remain bounded. Sample joins
+are audio-only. Occurrence metadata does not alter musical event objects.
 
-- Pulse intervals guide new connected branching. Repetition retains its paths.
-- Growth changes future segment count; Entropy changes future geometry without
-  moving existing nodes or changing Density, Mutation, Memory, tempo or audio.
-- Tap plays and plants a local note. Drag emits visible vector feedback and
-  steers the following eligible shoots rather than adding a branch per move.
-- Hold has a sustained glyph/sound response; release changes glyph state without
-  adding geometry. Shift Enter adds texture; arrows aim and Enter plants.
-- Body support reinforces stored stems. Leaves, buds and flowers attach to real
-  nodes and renew on accepted musical events. Frames never advance biology.
+Historical prefeed keeps occurrence bookkeeping without pre-growing the
+current specimen. Normal and reduced motion begin with the same seed graph
+and organ timing. Reduced motion presents discrete settled updates as the
+score arrives, including progressive seed stages; it has no travelling loop.
 
-## Materials, maturity and budgets
+Music keeps its existing tempo. Selected phrase returns and support guide
+sparse connected extensions. Small notes can pass without adding structure.
+Growth changes future amount; Entropy changes future geometry. Existing
+branches persist. Density, Mutation, Memory, composition and audio retain their
+musical roles.
 
-Paint connected event runs along their stored piecewise cubics. Glyph travel
-samples those same curves, including packet-dot and echo sequencing. Fine
-stems preserve paper space; richer washes and flower heads stay selective.
-The original main/companion/offshoot flower forms remain available, while new
-sites can flower and renew beyond the former three lifetime blooms.
+Leaves persist beside buds and flowers. A branch's maturity, local musical
+relationship and meaningful support determine readiness. Time can make a
+site eligible or retire a bloom; elapsed time alone cannot open every bud.
+Transitions are staggered, with quiet intervals. An ordinary leaf is not
+repeatedly exchanged for a flower on a universal short timer.
 
-Persistent node budgets begin at 1000 desktop, 420 mobile and 220 for a portal.
-Promotion allows further growth. Lower budgets retain existing nodes, organs
-and memories; they constrain future additions. Glyphs are capped at 40/24,
-organ marks at 96, afterimages at 10, wet responses at 24. Concurrent flowers
-normally cap at six/four; existing desktop flowers survive a portrait change
-and return naturally to the lower budget. After structural maturity, branches
-remain while travelling signals, wet input and bounded organ renewal continue.
-No endlessly growing committed-mark list or repeated baking of pigment is used.
+Flowers use one prominent anchor, a few companions and smaller satellites.
+Keep the familiar open head; add related sideways cups and small irregular
+sprays. Flowers open over several seconds and remain long enough to matter.
+Seven desktop / five compact flowers are ceilings, not quotas. Spacing,
+asymmetry and paper clearings matter more than filling the available budget.
 
-Dry pigment is reconstructible from bounded state. Cache invalidation includes
-Body reinforcement and replaced organ sites. Cached pigment rasters are bounded
-at 16/8 MiB desktop/mobile and retain only live shapes. Resizing and rotation repaint the
-same organism. Raster resources are released on dispose. Rendering is capped
-at 30 FPS, display DPR at 1.5, and backing width at 1200 desktop / 720 mobile.
-Portrait turns the same world upward with matching inverse input mapping.
-Paper margins preserve the sheet's proportions.
+Tap leaves immediate local wet/glyph feedback. Drag steers future connected
+growth without adding a branch per pointer move. Hold sustains its sound and
+glyph; release adds no geometry. Arrows aim, Enter plants, Shift Enter adds
+texture. Preserve the gesture hint until first interaction and make the sound
+state visible.
+
+## Memory, presentation and limits
+
+A selected significant flower can leave a small offset impression preserving
+its exact donor shape and pigment. Sparse growth echoes recall real connected
+runs on musical returns. Memories sit still and gradually fade; they are not
+motion blur or an indefinitely accumulating double drawing.
+
+Memory opacity is presentation-only. Fade cached pigment on a separate overlay
+without rebuilding the permanent dry painting every frame. Biology and
+expiration change only through accepted events. Cold replay and paced drawing
+must reconstruct the same score-time image.
+
+Persistent node ceilings remain 1000 desktop / 420 compact / 220 preview.
+These are safety budgets, not compositional targets. Lower budgets keep
+existing branches, organs and memories. Ordinary artwork glyph budgets are
+16 desktop / 10 mobile; organ marks stay bounded at 96, bloom memories at four,
+growth echoes at three and wet responses at 24. Existing desktop heads survive
+orientation changes while future additions respect the compact ceiling.
+
+Connected event runs use stored piecewise cubics; travelling glyphs follow
+their visible portions. Cache live pigment shapes within 16/8 MiB, release
+obsolete rasters and dispose resources. Rendering remains capped at 30 FPS,
+display DPR 1.5, backing width 1200 desktop / 720 mobile. Resize and rotation
+repaint the same organism with matching inverse input. Preserve paper margins.
 
 ## Public behavior and preservation
 
-Direct /signal and Home/Lab/Sound portals use the living-ink garden. Sound's
-portal keeps its fixed 73F2 seed and opens the ink route without view=workbench.
-Home, Lab and unseeded direct entries choose fresh seeds; explicit shared seeds
-remain reproducible.
-Explicit legacy view=workbench URLs retain their graph, SVG fallback/export
-and musical behavior. Memory, moonwater, ordinary layouts, recordings,
-composition, synthesis, effects and samples remain unchanged.
+Direct /signal and Home/Lab/Sound portals use living ink. Sound's portal keeps
+73F2 and opens the ink route without view=workbench. Home, Lab and unseeded
+direct entry choose fresh seeds; explicit shared seeds remain reproducible.
+Explicit legacy view=workbench URLs retain their graph and SVG export.
+Memory, moonwater, ordinary layouts, recordings and the musical engine stay separate.
 
-Sound is opt-in; fresh direct entry is silent. Consent stays shared for the tab,
-with one audible owner. Portal activation unlocks audio inside the trusted
-input gesture. Hidden tabs stop scheduling and pixels. The actual portal
-Canvas/controller/organism survives entry and return. Reduced motion uses
-settled discrete event updates without a travelling animation loop. PNG export
-uses the real painting; no-JS and no-Canvas entry retain its generated poster,
-identity and readable fallback. Ordinary links have no click sounds.
+Sound remains opt-in with one audible owner and shared tab consent. Portal
+activation unlocks audio in the trusted gesture. Hidden tabs stop scheduling
+and pixels. The actual portal Canvas/controller/organism survives entry and
+return. PNG export uses the real painting. No-JS/no-Canvas entry keeps its
+generated poster, identity and readable fallback.
 
-## Verification
+## Verification and review
 
-pnpm test:ink starts a local dev server and runs integration and preservation
-checks. Set INK_INTEGRATION_ORIGIN to reuse a running dev server. Integration
-imports real source through Vite, so a production preview is insufficient.
-Node model/renderer tests cover occurrence identity, controls, connected curves,
-shared input projection, resize, renewable organs and long-session bounds.
-Browser replay checks representative seeds, normal/reduced parity, exact settled
-pixel equality across cadences, real input/audio behavior and native PNG export.
+Run pnpm test:ink, or reuse Astro dev with INK_INTEGRATION_ORIGIN.
+Model and painter tests cover local recurrence, persistent foliage, flower
+hierarchy/colour, exact donor morphology, occurrence identity, controls, input,
+long-session bounds and deterministic replay. Browser checks cover cadence
+equality, normal/reduced entry, discrete plants, orientation, sound and export.
 
-Review captures include entry, 10, 20, 30, 60 and 300 seconds on desktop/portrait.
+Review desktop/mobile score captures at 10, 20, 30, 60, 180 and 300 seconds
+across representative seeds. Assess the pace as well as the final print:
+room to notice early marks, a meaningful development by 30 seconds, flowers
+that reward waiting, and retained paper space at maturity.
 Binary evidence stays in ignored .verification/ink-garden/; text ledgers live
-under docs/verification/ink-integration/. Physical-device/Safari subjective
-listening and motion review remain distinct from headless measurements.
-The [port log](../design/audbhida/living-ink-port.md) records history and corrections.
-Stop at an unmerged review; do not deploy or delete historical branches/studies.
+under docs/verification/ink-integration/. The port log records prior decisions.
+Stop at an unmerged review. Preserve historical branches and studies.

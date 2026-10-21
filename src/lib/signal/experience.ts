@@ -83,7 +83,7 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     shell!.dataset.stage='open';document.body.dataset.audbhidaOpen='true';animations.forEach(animation=>animation.cancel());animations=[];
     shell!.querySelector<HTMLElement>('[data-info-seed]')?.replaceChildren(document.createTextNode(instrument.state.seed));
     // Deadlines include the handoff, so its duration cannot leave a ghost title.
-    timers.push(setTimeout(()=>shell!.dataset.identity='hidden',Math.max(150,1450-(performance.now()-began))),setTimeout(()=>shell!.dataset.hint='hidden',Math.max(200,1700-(performance.now()-began))));
+    timers.push(setTimeout(()=>shell!.dataset.identity='hidden',Math.max(150,1450-(performance.now()-began))));
     root.querySelector<HTMLCanvasElement>('canvas')!.focus({preventScroll:true});opening=undefined;
   }catch(error){const aborted=token.signal.aborted;restoreContext();if(!aborted){if(!(error instanceof DOMException&&error.name==='NotSupportedError'))console.error(error);if(source)location.assign(url);else if(shell){shell.hidden=false;shell.querySelector<HTMLElement>('.static-print')!.hidden=false;}}}
 }

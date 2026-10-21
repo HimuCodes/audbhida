@@ -350,16 +350,17 @@ accessible text and focus states, without global black pressed styling.
 Tune retains all existing seed/settings, transport, layers, entropy, growth,
 density, mutation, memory, local Grain replacement, share, reset, clear, export,
 score inspection and help controls. No-JavaScript direct entry shows the real
-living-ink print, identity and fallback text. Sound retains its SVG fallback.
+living-ink print, identity and fallback text. Explicit legacy workbench URLs retain their SVG fallback.
 
 The exact twelve source glyph primitives remain authoritative in the preserved
 workbench; living-ink Audbhida moves them along the same stored curves that
 its ink brushes paint. Its owned persistent graph starts from the reviewed
 ink specimen and grows through the proven musical branching rules: one
 connected organism with spatial touch steering, meaningful Entropy/Growth,
-and substantial new branching within 20–30 seconds. Attached leaves, buds
+and gradual, selective development over musical returns. Persistent leaves, buds
 and flowers renew beyond three lifetime blooms; bounded afterimages retain
-memory. Normal and reduced motion prepare the same historical seed phrase.
+memory. Normal and reduced motion share the same progressively revealed seed
+graph; historical prefeed retains occurrence identity without populating it.
 Mature branches remain while signals, wet responses and organ renewal continue.
 Resize reprojects the same organism. No composition, synthesis, effect, sample
 or level changes. The living-ink contract defines occurrence identity and bounds.

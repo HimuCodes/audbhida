@@ -87,7 +87,10 @@ try{
     }
     const forwardAt=Date.now();await page.goForward();await opened(page);await page.waitForTimeout(Math.max(0,1800-(Date.now()-forwardAt)));
     assert.equal(await page.locator('[data-audbhida]').getAttribute('data-identity'),'hidden');
-    assert.ok(!await page.locator('.audbhida-title').isVisible(),'title is fully gone by about 1.8s, including the handoff');await page.waitForTimeout(250);assert.ok(!await page.locator('.audbhida-hint').isVisible());
+    assert.ok(!await page.locator('.audbhida-title').isVisible(),'title is fully gone by about 1.8s, including the handoff');
+    assert.ok(await page.locator('.audbhida-hint').isVisible(),'gesture guidance stays until the first input');
+    await page.keyboard.press('ArrowRight');await page.waitForTimeout(250);
+    assert.ok(!await page.locator('.audbhida-hint').isVisible(),'keyboard input dismisses gesture guidance');
     if(name==='reduced'){const frames=Number(await root.getAttribute('data-render-count'));await page.waitForTimeout(500);assert.ok(Number(await root.getAttribute('data-render-count'))-frames<15);}
     await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
     const listeners=await page.evaluate(()=>window.globalListeners());

@@ -1,71 +1,80 @@
-# Living ink garden — review
+# Living ink garden — quiet flowering review
 
-21 October 2026. Approved continuation of ca1f42a on feat/moonwater.
-
-The existing ink specimen now starts a connected musical garden. Its reviewed
-paper, pigment, leaves and flower forms remain; actual musical branching,
-travelling glyphs and spatial gestures drive its development.
+21 October 2026. The current refinement follows Himu's review of the faster
+persistent garden: recover the first ink study's slow, modest development,
+with more lasting foliage, flowers in several colours and subtle afterimages.
+The [living-ink contract](../../specs/audbhida-living-ink.md) records this newer
+direction; earlier fast-growth results are historical.
 
 ![Real garden print, seed 73F2](../../../public/images/audbhida-ink.webp)
 
-## Observed behavior
+## Observed development
 
-The real-score 73F2 replay starts at 101 nodes after the historical preparation,
-reaches 260 nodes / 48 connected runs by 30 seconds, and retains those branches
-across phrase changes and orientation. At 300 seconds desktop reaches its
-1000-node budget and mobile its 420-node budget. Signals, local wet responses
-and attached organ renewal continue after structural maturity.
+The ten connected seed nodes reveal their existing A/B/C curves over the
+opening passage. Historical prefeed no longer creates an already flowering
+sheet. For real-score 73F2, the first flower begins around 26 seconds; blue and
+yellow companions follow. Other seeds shift those arrivals with their score.
 
-The same replay records 77 lifetime flower births on desktop and 51 on mobile,
-with six/four concurrent heads. This is bounded renewal at actual sites, not
-77 flowers accumulating on the sheet. Afterimages preserve donor brush identity.
+| Score time | Desktop nodes / flowers | Mobile nodes / flowers |
+| --- | --- | --- |
+| 30 seconds | 14 / 1 | 14 / 1 |
+| 300 seconds | 66 / 5 | 70 / 3 |
+
+This replaces the previous 260 nodes by 30 seconds and 1000/420 nodes by
+five minutes. Musical tempo is unchanged. Sparse phrase returns extend the
+structure, and small flowers enrich established branches.
+
+Persistent leaf marks keep their pigment, birth time and attachment through
+flower generations. They sit on real stem curves slightly behind the heads.
+An anchor, companions and smaller satellites use soft pink, blue, yellow,
+lilac, apricot and coral pigments. Each seed has the full set available.
+Seven/five heads are ceilings, not goals.
+
+Local support, maturity and musical returns determine which site opens next.
+Flowers remain long enough to matter. Significant heads leave selected donor
+impressions with small offsets; sparse growth echoes reuse real earlier runs.
+These fade through cached overlays without rebuilding the dry sheet per frame.
+The familiar flower sites return after a quiet interval.
 
 ## Verification
 
 - Astro check: zero errors/warnings; 15 existing unused-variable hints in studies.
-- Build: 31 pages; verify-build validates 535 local links/assets.
-- Unit suite: 101/102 pass, including all 24 new occurrence/model/renderer tests.
-- Ink integration: 62 checks pass, six pinned seeds, desktop/mobile real-score
-  traces through 300 seconds, exact settled pixels across 15/30 FPS.
-- Preservation: 19 checks pass, including Sound living-ink entry, legacy direct workbench, same-Canvas
-  continuity, URL/export behavior, sound consent and no-Canvas fallback.
-- Existing production browser, experience, UI and audio-loading suites pass.
-- Content/provenance and deliberate Signal ledger checks pass.
+- Build: 31 pages; 536 local links/assets and content/provenance checks pass.
+- Unit suite: 106/107 pass. All 27 focused model/renderer/flower tests pass.
+- Ink integration: 70 checks, six pinned seeds, desktop/mobile traces through
+  300 seconds and exact settled pixels across 15/30 FPS.
+- Preservation: 19 checks, including Sound ink entry, explicit legacy workbench,
+  Canvas continuity, URL/PNG export, sound consent and no-Canvas fallback.
+- Production experience and UI checks pass. Guidance stays until first input;
+  keyboard input dismisses it. Sound state is visibly labelled.
+- The prior production-browser and audio-loading gates were not rerun for this
+  visual refinement; composition/audio sources and fingerprints are preserved.
 
-The one unit failure predates this work: 2f857f8 shortened Why I Build Weird
-Things, while its source ledger still requires the original body hash.
-Writing, its ledger and its preservation test are untouched. pnpm verify / CI
-therefore remain blocked at that existing assertion; this is not a green release.
+The sole unit failure predates this work: 2f857f8 shortened Why I Build Weird
+Things while its source ledger requires the original body hash. Writing, its
+ledger and its preservation test are untouched. Aggregate pnpm verify / CI
+therefore remain non-green at that existing assertion.
 
-UI checks now test the genuine responsive Memory fallback rather than a fixed
-1000px image, and test its intentionally static shelf preview rather than
-attempting to interact with its hidden Canvas. No Memory behavior was changed.
-
-## Performance and resource evidence
+## Performance and evidence
 
 Final headless Edge progressive 30 FPS replay records p95 Canvas submission
-of 5.6 ms desktop and 3.2 ms mobile, down from the initial uncached 18.6/12 ms.
-The live-shape raster cache is explicitly bounded at 16/8 MiB and releases
-obsolete shapes, resized surfaces and disposed resources. The 300-second
-desktop snapshot retains about 7.1 MB of pigment rasters; mobile about .94 MB.
+of 2.4 ms desktop / 1.5 ms mobile. Accelerated multi-phrase snapshots record
+16.9 / 12.3 ms p95. These measure synchronous Canvas work, not GPU completion
+or physical-device/Safari performance.
 
-A cold multi-phrase seek still has a larger first-paint cost: the accelerated
-snapshot replay records draw p95 around 62/22 ms. These are synchronous headless
-Canvas measurements, not GPU completion or physical-phone/Safari measurements.
-They do not replace Himu's visual and listening review.
+At 300 seconds live pigment caches hold approximately 2.44 MB desktop /
+0.50 MB mobile, within the unchanged 16/8 MiB cache ceilings. Obsolete rasters
+and disposed backing canvases are released. Memory opacity is separate from
+dry-cache invalidation.
 
-## Reproduction and artifacts
+Run pnpm test:ink for a self-starting dev-server gate, or set
+INK_INTEGRATION_ORIGIN to reuse Astro dev. Integration imports real source
+through Vite. Text evidence is checks.json, preservation.json and summary.json
+here; source hashes normalize CRLF to LF.
 
-Run pnpm test:ink for a self-starting development-server integration/preservation
-gate, or set INK_INTEGRATION_ORIGIN to reuse Astro dev. On this Windows host
-BROWSER_PATH points to the installed Edge executable. npm dependencies are unchanged.
+Binary captures remain ignored under .verification/ink-garden/integration/.
+Desktop/mobile 73F2 captures cover 10, 20, 30, 60, 180 and 300 seconds.
+The fallback poster is regenerated from the actual adapter and composer.
 
-Text evidence is checks.json, preservation.json and summary.json beside this
-file. Images remain ignored under .verification/ink-garden/integration/:
-desktop/mobile seed captures and actual 10/20/30/60/300-second painting exports.
-The shipped poster is regenerated through the real adapter, historical warmup,
-immersive Entropy .75, and absolute score-occurrence identities.
-
-The finite ink renderer, seasonal studies, earlier branches and the primary
-checkout's untracked experiments remain preserved. This stops at an unmerged
-review without deployment.
+No earlier renderer, study, branch, Memory artwork or moonwater hero is removed.
+This remains an unmerged review with no deployment.

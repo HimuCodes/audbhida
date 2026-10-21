@@ -19,6 +19,10 @@
     "src/lib/signal/clock.ts": {
       "sha256": "d7f37b627f7ce140ec0ec5d351f0a7813841a41b805ee97e09a9cb7e6504a602",
       "reason": "Expose the scheduled score timestamp from the existing clock so visual event delivery is independent of timer lateness. Composition, tick grid, audio timestamps and phrase generation remain unchanged."
+    },
+    "src/lib/signal/visual.ts": {
+      "sha256": "eb06286f05cee08483dacb3a291b65f7facc11c745c12e30577e5928fdae60d8",
+      "reason": "Consolidate the static garden score so branch strokes group by tone and width into single subpath elements; rendering is pixel-identical while the built Sound page drops from 115 to 73 path nodes. Topology, feeds, canvas rendering and saved prints are unchanged."
     }
   }
 }

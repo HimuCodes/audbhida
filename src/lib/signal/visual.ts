@@ -14,11 +14,21 @@ const f = (n: number) => n.toFixed(2);
 
 /** Static fallback and export use the same persistent topology as the live field. */
 export function gardenSVG(garden: GardenState, at = Infinity): string {
-  const segments = garden.nodes.slice(1).map(node => {
-    const p = growthProgress(node, at); if (!p) return '';
+  // Group curves by (tone, width) so one SVG element can carry many strokes;
+  // M-gap subpaths render identically to separate paths with far fewer nodes.
+  const strokes = new Map<string, { tone: string; width: string; d: string[] }>();
+  for (const node of garden.nodes.slice(1)) {
+    const p = growthProgress(node, at); if (!p) continue;
     const curve = branchCurve(garden.nodes[node.parent!], node, p);
-    return `<path d="M${f(curve.start.x)} ${f(curve.start.y)}C${f(curve.c1.x)} ${f(curve.c1.y)} ${f(curve.c2.x)} ${f(curve.c2.y)} ${f(curve.end.x)} ${f(curve.end.y)}" stroke="${tone(node.layer)}" stroke-width="${f(node.thickness)}"/>`;
-  }).join('');
+    const stroke = tone(node.layer), width = f(node.thickness);
+    const key = stroke + '|' + width;
+    const entry = strokes.get(key) ?? { tone: stroke, width, d: [] };
+    entry.d.push(`M${f(curve.start.x)} ${f(curve.start.y)}C${f(curve.c1.x)} ${f(curve.c1.y)} ${f(curve.c2.x)} ${f(curve.c2.y)} ${f(curve.end.x)} ${f(curve.end.y)}`);
+    strokes.set(key, entry);
+  }
+  const segments = [...strokes.values()].map(stroke =>
+    `<g stroke="${stroke.tone}" stroke-width="${stroke.width}"><path d="${stroke.d.join('')}"/></g>`
+  ).join('');
   const leaves = garden.leaves.filter(leaf => leaf.born <= at).map(leaf => {
     const node = garden.nodes[leaf.node], x = node.x + Math.cos(leaf.angle) * leaf.length, y = node.y + Math.sin(leaf.angle) * leaf.length;
     if (leaf.kind === 'spore') return `<circle cx="${f(x)}" cy="${f(y)}" r="1.4" fill="#6b8a70"/>`;

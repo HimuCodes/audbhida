@@ -3,7 +3,7 @@ interface Props {preview?: boolean;}
 const {preview = false} = Astro.props;
 ---
 <div class:list={['memory-study', {preview}]} data-memory-study data-preview={String(preview)} role="img" aria-label="Pencil grass beneath sunlight and crisp and soft green leaf shadows">
-  <img class="memory-postcard" data-memory-still src="/images/memory-study.webp" width="1000" height="746" loading="lazy" decoding="async" alt=""/>
+  <img class="memory-postcard" data-memory-still src="/images/memory-study.webp" srcset="/images/memory-study-640.webp 640w, /images/memory-study.webp 1000w" sizes="(max-width:700px) 94vw, (max-width:1100px) 90vw, 850px" width="1000" height="746" loading="lazy" decoding="async" alt=""/>
   <canvas data-memory-scene hidden aria-hidden="true"></canvas>
 </div>
 {!preview && <p class="meta memory-caption">grass, passing shade, afternoon light</p>}
@@ -14,7 +14,8 @@ const {preview = false} = Astro.props;
       import('../../lib/memory-study').then(({mountMemoryStudy}) => mountMemoryStudy(entry.target as HTMLElement));
     }
   }, {rootMargin: '120px'});
-  document.querySelectorAll<HTMLElement>('[data-memory-study]').forEach(root => observer.observe(root));
+  // Previews stay stills so a shelf specimen never competes with the page's live canvas.
+  document.querySelectorAll<HTMLElement>('[data-memory-study]:not([data-preview="true"])').forEach(root => observer.observe(root));
 </script>
 <style>
   .memory-study{position:relative;isolation:isolate;width:100%;max-width:850px;aspect-ratio:1000/746;margin-inline:auto}

@@ -18,6 +18,8 @@ type PaintRecord = {
   exposure?: 'current' | 'recent' | 'ghost'; paths?: number[][];
   reveal?: number; detail?: number; run?: InkRun; lengths?: number[];
   flowerKind?: InkOrgan['flowerKind']; opening?: number; life?: number;
+  /** Concentration of a selected head. Unspecified marks keep the reviewed value of 1. */
+  focus?: number;
 };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
@@ -310,8 +312,11 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
       visibleGlyphs++;
       const fade = Math.min(1, (1 - age / glyph.lifetime) * 4);
       const colour = glyph.colour === 'rose' ? blueSpring.blush : glyph.colour === 'mint' ? blueSpring.moss : glyph.colour === 'signal' ? blueSpring.blue : blueSpring.graphite;
-      const opacity = fade * (glyph.kind === 'body' ? .40 : .88);
-      const size = glyph.kind === 'body' ? 29 : glyph.kind === 'anchor' ? 34 : compact ? 36 : 29;
+      // Accented pulse travellers carry the readable musical cue. The majority
+      // retain their quieter size; no new glyph or event is introduced.
+      const accented=glyph.kind==='pulse'&&glyph.energy>=.45;
+      const opacity = fade * (glyph.kind === 'body' ? .40 : accented ? .96 : .88);
+      const size = glyph.kind === 'body' ? 29 : glyph.kind === 'anchor' ? 34 : accented ? compact?40:34 : compact ? 36 : 29;
       if (glyph.kind === 'packet' || glyph.kind === 'echo') {
         for (const [index, primitive] of canonicalGlyphs[glyph.kind].entries()) {
           const point = projection.point(inkGlyphPoint(glyph, model.garden, at, reduced, index * (glyph.kind === 'packet' ? .09 : .25)));

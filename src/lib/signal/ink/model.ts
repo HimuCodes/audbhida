@@ -12,7 +12,7 @@ export interface InkOrgan {
   born:number; duration:number; angle:number; length:number; width:number;
   color:string; opacity:number; exposure?:'current'|'recent'|'ghost';
   anchor?:{x:number;y:number}; sourceId?:string;
-  flowerKind?:'open'|'cup'|'spray'; opening?:number; role?:'anchor'|'companion'|'satellite'; life?:number;
+  flowerKind?:'open'|'cup'|'spray'; opening?:number; role?:'anchor'|'companion'|'satellite'; life?:number; focus?:number;
 }
 export interface InkEcho { id:string; runId:string; born:number; life:number; dx:number; dy:number; opacity:number; }
 interface Site {
@@ -77,22 +77,28 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     const leafAnchor=node.parent===null?undefined:branchCurve(garden.nodes[node.parent],node,.76).end;
     const common={node:site.node,born:site.born,duration:2,
       color:site.kind==='leaf'?blueSpring.moss:blueSpring.blush,opacity:site.kind==='flower'?.82:.62};
-    const leaves=[-1,1].map((side,i)=>({
+    const foliage=stream(seed,'ink-foliage',site.node),grown=site.node>=10;
+    const sides=!grown||foliage()>.4?[-1,1]:[foliage()<.5?-1:1];
+    const leaves=sides.map((side,i)=>({
       node:site.node,born:site.leafBorn,duration:2,opacity:.62,id:`site:${site.node}:leaf:${i}`,kind:'leaf' as const,
       anchor:leafAnchor,
-      angle:node.angle+side*(.7+leafRandom()*.25),length:(site.node<10?28:15)+leafRandom()*14,width:(site.node<10?12:8)+leafRandom()*7,
+      angle:node.angle+side*(.7+leafRandom()*.25)+(grown?(foliage()-.5)*.3:0),
+      length:((site.node<10?28:15)+leafRandom()*14)*(grown?.8+foliage()*.4:1),
+      width:((site.node<10?12:8)+leafRandom()*7)*(grown?.75+foliage()*.4:1),
       color:side<0?blueSpring.moss:blueSpring.cyan,
     }));
     if(site.kind==='leaf')return leaves;
     if(site.kind==='bud')return [{...common,id:`site:${site.node}:${site.generation}:bud`,kind:'bud',
       angle:node.angle,length:13,width:9},...leaves];
-    const length=site.node===4?90:site.node===7?48:site.node===9?48:26+random()*8;
+    const returning=site.generation>0&&site.generation%2===1;
+    const length=(site.node===4?90:site.node===7?48:site.node===9?48:26+random()*8)*(returning&&[4,7,9].includes(site.node)?1.08:1);
     const role:InkOrgan['role']=site.node===4?'anchor':site.node===7||site.node===9?'companion':'satellite';
     const palette=flowerPigments?.[site.colorIndex%flowerPigments.length]??blueSpring.blush;
-    const flowerKind:NonNullable<InkOrgan['flowerKind']>=role==='anchor'?'open':random()<.34?'cup':random()<.5?'spray':'open';
+    const flowerKind:NonNullable<InkOrgan['flowerKind']>=role==='anchor'?'open':site.node===7?'cup':site.node===9?'spray':random()<.34?'cup':random()<.5?'spray':'open';
     const flower={...common,id:`site:${site.node}:${site.generation}:flower`,kind:'flower' as const,
       angle:node.angle+(random()-.5)*.5+(site.lean??0),length,width:length*.93,color:palette,
-      flowerKind,opening:flowerKind==='open'?1:flowerKind==='cup'?.65:.9,role,born:site.bloomBorn??site.born,duration:7};
+      flowerKind,opening:flowerKind==='open'?1:flowerKind==='cup'?.65:.9,role,focus:role==='anchor'?1.16:1,
+      born:site.bloomBorn??site.born,duration:7};
     return [...leaves,flower];
   };
   function refreshOrgans(){organs=sites.flatMap(siteMarks).slice(0,organLimit);}
@@ -110,7 +116,12 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
       if(!candidates.length)return;
       sites.splice(sites.indexOf(candidates[0]),1);
     }
-    const colorIndex=node===4?0:node===7?1:node===9?2:Math.floor(stream(seed,'ink-site-colour',node)()*flowerPigments.length);
+    const colour=stream(seed,'ink-site-colour',node);
+    const neighbour=node>=10&&sites.length&&colour()<.55?sites.reduce((best,site)=>{
+      const target=garden.nodes[node],a=garden.nodes[site.node],b=garden.nodes[best.node];
+      return Math.hypot(target.x-a.x,target.y-a.y)<Math.hypot(target.x-b.x,target.y-b.y)?site:best;
+    }):undefined;
+    const colorIndex=node===4?0:node===7?1:node===9?2:neighbour?neighbour.colorIndex:Math.floor(colour()*flowerPigments.length);
     sites.push({node,generation:0,kind,born:at,leafBorn:at,returns:0,support:0,lastCycle:-1,colorIndex});
   }
   for(const node of [2,3,6,8])addSite(node,garden.nodes[node].born+garden.nodes[node].duration);
@@ -135,7 +146,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     const score=/^score:(\d+):/.exec(id);
     return score?Math.floor(Number(score[1])/16):Math.floor(at/3);
   }
-  const diameter=(site:Site)=>site.node===4?90:site.node===7||site.node===9?48:30;
+  const diameter=(site:Site)=>(site.node===4?90:site.node===7||site.node===9?48:34)*(site.generation>0&&site.generation%2===1&&[4,7,9].includes(site.node)?1.08:1);
   function fitsBloom(site:Site){
     const node=garden.nodes[site.node];
     return sites.every(other=>other.kind!=='flower'||other===site||

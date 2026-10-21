@@ -413,6 +413,9 @@ function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1
 
 function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
   const diameter = mark.length || 105, across = mark.width || diameter;
+  // Only selected live heads ask for a little more concentration. Unspecified
+  // marks keep the reviewed painter's exact commands and open morphology.
+  const focus = Math.max(1, Math.min(1.2, mark.focus ?? 1));
   const target = flowerForm(mark);
   // New morphologies unfurl with their brush gesture. Historical open heads
   // retain their exact original progress-independent form.
@@ -460,7 +463,7 @@ function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
       // Two or three current folds provide a focal edge among the remembered
       // layers. Each is interrupted; no perimeter or ghost is sharpened.
       line(ctx, curve, .22, Math.min(.41, reveal), .76,
-        weight * .39 * surface.detail, ink, petalWidth * (.12 + petal.asymmetry * .15));
+        weight * .39 * surface.detail * focus, ink, petalWidth * (.12 + petal.asymmetry * .15));
       line(ctx, curve, .49, Math.min(.63, reveal), .7,
         weight * .24 * surface.detail, ink, petalWidth * .04);
     }
@@ -470,7 +473,7 @@ function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
   // read as one head rather than several leaves or independent stains.
   const centerReveal = clamp((progress - .36) / .64), center = diameter * .015;
   pool(ctx, center, 0, diameter * .055 * open, across * .042 * open, -.2,
-    alpha * (current ? .32 : .24) * centerReveal, mixColor(color, palette.graphite, .13), r);
+    alpha * (current ? .32 * focus : .24) * centerReveal, mixColor(color, palette.graphite, .13), r);
   ctx.fillStyle = palette.lemon;
   for (let i = 0; i < 19; i++) {
     const a = r() * TAU, distance = Math.sqrt(r()) * diameter * .052 * open;

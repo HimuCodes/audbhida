@@ -32,27 +32,15 @@ try {
   const musicRequests = [];
   music.on('request', request => musicRequests.push(request.url()));
   await music.goto(`${origin}/sound/`);
-  await music.waitForSelector('[data-sound-toggle]:enabled');
-  assert.equal(await music.locator('.releases audio').count(), 5, 'five verified tracks');
-  assert.ok(!musicRequests.some(url => /\.(mp3|wav)(?:[?#]|$)/.test(url)), 'no recordings fetched before consent or Play');
-  const firstTrack = music.locator('.releases audio').first(), secondTrack = music.locator('.releases audio').nth(1);
-  await firstTrack.evaluate(audio => audio.play());
-  await music.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  assert.ok(await firstTrack.evaluate(audio => !audio.paused));
-  await secondTrack.evaluate(audio => audio.play());
-  assert.ok(await firstTrack.evaluate(audio => audio.paused), 'only one recording owns playback');
-  assert.ok(await secondTrack.evaluate(audio => !audio.paused));
-  await music.locator('[data-sound-toggle]').click();
-  assert.ok(await secondTrack.evaluate(audio => audio.paused), 'global mute stops the track');
-  await secondTrack.evaluate(audio => audio.play());
-  await music.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  // Headless Chromium keeps pages visible; exercise the real hidden-state listener.
-  await music.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await music.waitForFunction(() => [...document.querySelectorAll('audio')].every(audio => audio.paused));
-  await music.close();
+  await music.waitForSelector('.player-ready');
+  assert.equal(await music.locator('[data-sound-toggle]').count(),0,'normal pages have no global consent control');
+  assert.equal(await music.locator('.releases audio').count(),5);
+  assert.ok(!musicRequests.some(url=>/\.(mp3|wav)(?:[?#]|$)/.test(url)),'no recordings fetched before Play');
+  const first=music.locator('[data-player]').first(),second=music.locator('[data-player]').nth(1);
+  await first.locator('[data-player-play]').click();await music.waitForFunction(()=>!document.querySelector('[data-player] audio').paused);
+  await second.locator('[data-player-play]').click();assert.ok(await first.locator('audio').evaluate(audio=>audio.paused),'one audible owner');
+  await music.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+  await music.waitForFunction(()=>[...document.querySelectorAll('audio')].every(audio=>audio.paused));await music.close();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const requests = [];
   page.on('pageerror', error => errors.push(error.message)); page.on('request', request => requests.push(request.url()));
@@ -62,7 +50,7 @@ try {
   await page.locator('[data-audbhida-tune]>summary').click();
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
   assert.ok(!requests.some(url => /\/audio\/.*\.(?:wav|mp3)/.test(url)), 'no audio assets before consent');
-  await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 12);
+  await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.shoots) > 0);
   await page.locator('[data-pause]').click();
   const paused = await page.locator('[data-instrument]').getAttribute('data-segments');
   await page.waitForTimeout(450);
@@ -76,38 +64,22 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
   const selectedRequests=requests.filter(url=>url.includes('/audio/oddity/'));
   assert.ok(selectedRequests.length>0&&selectedRequests.length<=4,'only the compatible selected material set loads');
-  await page.locator('[data-audbhida-exit]').click();
-  await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  assert.match(await page.locator('[data-caption]').textContent(), /sound on|gentle event|pluck to hear/);
-  await page.locator('[data-trace] a').click();
-  await page.waitForSelector('[data-audbhida][data-stage="open"]');
-  await page.waitForFunction(() => document.querySelector('[data-sound-state]')?.textContent === 'sound on ●');
-  await page.locator('[data-sound-toggle]').click();
-  assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
-  await page.goto(`${origin}/drawer/`);
-  await page.waitForSelector('[data-sound-toggle]:enabled');
-  const clip = page.locator('[data-sound-clip]').first();
-  await clip.evaluate(audio => { audio.dataset.plays = '0'; audio.addEventListener('play', () => audio.dataset.plays = String(Number(audio.dataset.plays) + 1)); });
-  await page.locator('[data-sound-toggle]').click();
-  await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  await clip.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(350);
-  assert.equal(await clip.getAttribute('data-plays'), '0', 'Drawer recordings do not autoplay after consent');
-  assert.ok(await clip.evaluate(audio => audio.paused));
-  await clip.evaluate(audio => audio.play());
-  await page.waitForFunction(() => Number(document.querySelector('[data-sound-clip]').dataset.plays) >= 1);
-  await page.locator('[data-sound-toggle]').click();
-  assert.ok(await clip.evaluate(audio => audio.paused));
-  await clip.evaluate(audio => audio.play());
-  await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  await page.locator('[data-sound-toggle]').click();
-  assert.ok(await clip.evaluate(audio => audio.paused));
+  await page.locator('[data-audbhida-exit]').click();await page.waitForURL(origin+'/');
+  assert.equal(await page.locator('[data-sound-toggle]').count(),0);
+  const portal=page.locator('[data-audbhida-portal]');await portal.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');
+  await page.waitForFunction(()=>document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true');
+  await page.locator('[data-sound-toggle]').click();assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false');
+  await page.goto(`${origin}/drawer/#afters`);await page.waitForSelector('.player-ready');
+  const clip=page.locator('[data-sound-clip]').first();await clip.locator('..').scrollIntoViewIfNeeded();await page.waitForTimeout(350);
+  assert.ok(await clip.evaluate(audio=>audio.paused),'Drawer recordings do not autoplay');
+  const player=clip.locator('..');await player.locator('[data-player-play]').click();await page.waitForFunction(()=>!document.querySelector('[data-sound-clip]').paused);
+  await player.locator('[data-player-play]').click();assert.ok(await clip.evaluate(audio=>audio.paused));
   await page.goto(`${origin}/signal/`);
   await page.waitForSelector('[data-instrument].js-ready');
   await page.screenshot({ path: '.verification/signal-desktop.png', fullPage: true });
   const growing = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await growing.goto(`${origin}/signal/?entropy=0.8`);
-  await growing.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.segments) > 160, null, { timeout: 35000 });
+  await growing.goto(`${origin}/signal/?seed=A19C&entropy=0.8`);
+  await growing.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.shoots) > 3, null, { timeout: 35000 });
   await growing.screenshot({ path: '.verification/signal-grown.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${origin}/signal/?seed=A19C&entropy=0.85&mutation=4&memory=2`);
@@ -127,7 +99,7 @@ try {
   assert.equal(await pulses.inputValue(), '6');
   assert.equal(await reduced.locator('[data-dots] circle[r="5"]').count(), 6);
   const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  for (const route of ['/', '/made/', '/sound/', '/notes/', '/about/', '/signal/', '/lab/', '/lab/rhythm/', '/drawer/', '/made/cablescope/', '/made/nirvanagni/', '/made/lorapwn/', '/made/ginti/', '/made/slipper-zero/', '/notes/why-i-build-weird-things/']) {
+  for (const route of ['/', '/made/', '/sound/', '/notes/', '/about/', '/signal/', '/lab/', '/lab/rhythm/', '/lab/memory-study/', '/drawer/', '/made/cablescope/', '/made/nirvanagni/', '/made/lorapwn/', '/made/ginti/', '/made/slipper-zero/', '/notes/why-i-build-weird-things/']) {
     await plain.goto(origin + route); assert.ok(await plain.locator('h1').isVisible());
     assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow at ${route}`);
   }
@@ -145,7 +117,7 @@ try {
   await plain.goto(origin); await plain.screenshot({ path: '.verification/home-no-js.png', fullPage: true });
   assert.deepEqual(errors, []);
   if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')), 'production requests use built assets');
-  const report = { mode, checks: ['unpublished source URLs inaccessible', 'five manual tracks / one audible owner / global mute / hidden-tab pause', 'exact undated poem rendering', 'no autoplay/fetch before consent', 'growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'global mute', 'SVG export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
+  const report = { mode, checks: ['unpublished source URLs inaccessible', 'five custom players / one audible owner / hidden-tab pause', 'exact undated poem rendering', 'no autoplay/fetch before consent', 'seasonal growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'local sound mute', 'PNG print export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
   await writeFile(`.verification/browser-${mode}.json`, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser?.close(); server?.kill(); }

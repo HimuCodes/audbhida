@@ -1,0 +1,28 @@
+{
+  "baselineCommit": "0a6166f935146aeb0ae31ab4e2619c8aaa2dc4e8",
+  "previousFixture": "signal-v0.9.5.json",
+  "implementationBase": "4333709ce6eb1a03ec7277e40153628e0fda8dcc",
+  "note": "Only these deliberate v0.9.6 changes override historical source hashes. v0.9.5 and v0.8.3 fixtures remain unchanged. Composition fingerprints and core music source hashes remain strict.",
+  "sources": {
+    "src/lib/signal/runtime.ts": {
+      "sha256": "9b7e057efe6e01a583ed96dbd3e6fa92a5bd15654da030a81b38aa2ce0622841",
+      "reason": "Owned living-ink topology receives performed-occurrence identity, prepares the same historical seed phrase in normal/reduced motion and on reset, checks Canvas capability before hiding the real poster, and retains native PNG export/resource disposal. The managed garden now publishes its keyboard aim point and reports planting in the live status region, and the global shortcut layer no longer intercepts Enter while the Canvas holds focus. Sound workbench graph, SVG fallback, musical events and audio scheduling remain unchanged."
+    },
+    "src/lib/signal/session.ts": {
+      "sha256": "79e341d313c24ac72d114a6e677b1de9916990326aea0f6efc81ce0b242f1015",
+      "reason": "Component-specific trusted gesture unlock and lazy restoration replace the removed global sound control; shared tab consent and single audible ownership remain."
+    },
+    "src/components/signal/Instrument.astro": {
+      "sha256": "21c012fa95ad883867bc4a2eadb501668fb8bf944a75c7ae53ced15945e9bed9",
+      "reason": "Immersive Audbhida and its portals show the living-ink print (audbhida-ink.webp) as the first-paint and no-JS poster and open with the living-ink artwork; the seasonal prop is renamed ink with immersive as the default. The Sound workbench keeps its SVG score and controls. The bitmap is lazy and sound remains opt-in. The keyboard help now names the immersive plant, hold-to-sustain and steer gestures for the garden only."
+    },
+    "src/lib/signal/clock.ts": {
+      "sha256": "2a7d29e5a47e7b955692ed7854e20b308cea1840d12fe9b8f94f36eb1e9d6599",
+      "reason": "Expose the scheduled score timestamp from the existing clock so visual event delivery is independent of timer lateness. Composition, tick grid, audio timestamps and phrase generation remain unchanged. Approved living-ink garden: optional performed-occurrence metadata distinguishes absolute scheduled steps, including held repeats, without changing musical events, audio timing, or workbench behavior."
+    },
+    "src/lib/signal/visual.ts": {
+      "sha256": "eb06286f05cee08483dacb3a291b65f7facc11c745c12e30577e5928fdae60d8",
+      "reason": "Consolidate the static garden score so branch strokes group by tone and width into single subpath elements; rendering is pixel-identical while the built Sound page drops from 115 to 73 path nodes. Topology, feeds, canvas rendering and saved prints are unchanged."
+    }
+  }
+}

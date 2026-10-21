@@ -20,12 +20,15 @@ try {
     AudioBufferSourceNode.prototype.stop=function(...args){if(this.buffer?.duration>6&&args[0]-this.context.currentTime<.1)window.wholeStops.push(this.buffer.duration);return stop.apply(this,args);};
   });
   await page.route('**/audio/**',async route=>{await held;await route.continue().catch(()=>{});});
-  await page.goto('http://127.0.0.1:4335/');await page.locator('.specimen-signal').click();
+  await page.goto('http://127.0.0.1:4335/sound/');
+  const entry=page.locator('[data-audbhida-portal]');await entry.scrollIntoViewIfNeeded();await page.waitForSelector('[data-portal-ready]');
+  await page.evaluate(async()=>{const{audio}=await import('/src/lib/signal/audio.ts');const schedule=audio.schedule.bind(audio);window.entrySchedules=[];audio.schedule=(event,at)=>{window.entrySchedules.push({id:event.id,velocity:event.velocity,stage:document.querySelector('[data-audbhida]')?.getAttribute('data-stage')});schedule(event,at);};});
+  await entry.click();
   await page.waitForSelector('[data-audbhida][data-stage="open"]');
+  assert.ok(await page.evaluate(()=>window.entrySchedules.some(event=>event.id==='portal:0'&&event.velocity===.35&&event.stage==='entering')),'the original quiet portal Pulse is audible during the frozen handoff');
   await page.waitForSelector('[data-sound-toggle]:enabled');
   // Join after the initial sample onset has passed, as a visitor normally would.
   await page.waitForTimeout(1600);
-  await page.locator('[data-sound-toggle]').click();
   await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true', null, {timeout:2000});
   assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'true','Sound must enable without waiting for held sample requests');
   assert.equal(await page.evaluate(()=>window.sampleRequests),selectedIds.length,'only the selected set starts in parallel before any response is released');
@@ -34,9 +37,9 @@ try {
   await page.waitForFunction(()=>window.wholeSources.length>0,null,{timeout:3000});
   assert.ok(await page.evaluate(()=>window.wholeSources.every(source=>source.at-source.now<.8)),'late samples enter at the next beat, not the next form');
   await page.locator('[data-audbhida-tune]>summary').click();
-  await page.locator('[data-setting=density]').fill('5');
+  await page.locator('[data-audbhida] [data-setting=density]').fill('5');
   assert.equal(await page.evaluate(()=>window.wholeStops.length),0,'changing density must let sustained recordings breathe');
-  await page.locator('[data-layer=grain]').click();
+  await page.locator('[data-audbhida] [data-layer=grain]').click();
   assert.ok(await page.evaluate(()=>window.wholeStops.length)>0,'disabling Grain must stop its recordings');
   await page.locator('[data-sound-toggle]').click();
   // A second cold load must not start sounds after consent has been revoked.
@@ -46,7 +49,7 @@ try {
   muted.on('console',message=>{if(message.text()==='whole recording started')started++;});
   await muted.addInitScript(()=>{const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){if(this.buffer?.duration>6)console.log('whole recording started');return start.apply(this,args);};});
   await muted.route('**/audio/**',async route=>{await pendingMuted;await route.continue().catch(()=>{});});
-  await muted.goto('http://127.0.0.1:4335/signal/');
+  await muted.goto('http://127.0.0.1:4335/signal/?seed=73F2');
   await muted.waitForSelector('[data-audbhida][data-stage="open"]');
   await muted.locator('[data-sound-toggle]:enabled').click();
   await muted.waitForFunction(()=>document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true');
@@ -54,7 +57,7 @@ try {
   await muted.waitForTimeout(1500);assert.equal(started,0,'late decoding must respect mute');
   const failed=await browser.newPage();
   await failed.route('**/audio/**',route=>route.fulfill({status:404,body:'unavailable'}));
-  await failed.goto('http://127.0.0.1:4335/signal/');await failed.waitForSelector('[data-audbhida][data-stage="open"]');
+  await failed.goto('http://127.0.0.1:4335/signal/?seed=73F2');await failed.waitForSelector('[data-audbhida][data-stage="open"]');
   await failed.locator('[data-sound-toggle]').click();
   await failed.waitForFunction(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');const stats=audio.diagnostics();return stats.failed.length>0&&stats.pending===0;});
   const fallback=await failed.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
@@ -63,17 +66,17 @@ try {
   assert.equal(await failed.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'true','missing recordings do not prevent generated playback');
   // Repeated seed changes must evict unused decodes, retain one listener and release on exit.
   const banks=[];
-  await page.locator('[data-layer=grain]').click();await page.locator('[data-sound-toggle]').click();
+  await page.locator('[data-audbhida] [data-layer=grain]').click();await page.locator('[data-sound-toggle]').click();
   for(let i=0;i<6;i++){
-    await page.locator('[data-new]').click();
+    await page.locator('[data-audbhida] [data-new]').click();
     await page.waitForFunction(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics().pending===0;});
     const stats=await page.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
     assert.ok(stats.ids.length<=4&&stats.selected.length<=4&&stats.decodedBytes<24*1024*1024,'decoded bank stays bounded');
     assert.equal(stats.listeners,1,'one active sample-ready listener');banks.push(stats.decodedBytes);
   }
-  await page.locator('[data-audbhida-exit]').click();await page.waitForURL('http://127.0.0.1:4335/');
+  await page.locator('[data-audbhida-exit]').click();await page.waitForURL('http://127.0.0.1:4335/sound/');
   const clean=await page.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
-  assert.equal(clean.decodedBytes??0,0);assert.equal(clean.pending,0);
+  assert.equal(clean.decodedBytes??0,0);assert.equal(clean.pending,0);assert.equal(clean.listeners,0);
   console.log('Decoded bank bytes across six seeds:',banks.join(', '));
   console.log('PASS: immediate enable, selected parallel fetches, delayed entry, sustained settings, layer stop, mute during loading and missing-sample fallback');
 }finally{release();await browser?.close();server.kill();}

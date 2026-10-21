@@ -1,4 +1,4 @@
-# Content inventory / v0.9.5
+# Content inventory / v0.9.6
 
 Inventory date: 2026-10-16. This records selected v0.9 content and held candidates;
 it does not promise to migrate every item. See SOURCE_MAP for evidence and visibility.
@@ -20,7 +20,7 @@ it does not promise to migrate every item. See SOURCE_MAP for evidence and visib
 | Sound sketch | Auralis sample/output.ogg + private Rust source | Prose-only lineage in Sound | Private source/sample neither copied nor linked |
 | Field/personal recording | Ten supplied complete Oddity sounds, sources.json | Existing Signal palette; Afters/Grain Freeze in Drawer | Preserve delivery/provenance. Not labeled field recordings; dates/locations unknown |
 | Field/personal recording | Future approved recordings | None supplied for migration | Empty bucket; no invented material |
-| Lab experiment | Audbhida (internal Signal) + rhythm spacing | Existing /signal/ + lab/rhythm | v0.9.5 immersive artwork; rhythm and normal Lab layout preserved |
+| Lab experiment | Audbhida (internal Signal) + Afterimage | /signal/ + /lab/afterimage/ | Live Canvas portal and verified photographic memory; earlier /lab/rhythm/ retained quietly |
 | Drawer artifact | bench.md → himu-bench.jpg | Existing Home/Drawer photo | Preserve; entry date is not proof of capture date |
 | Drawer artifact | afters.md, grain-freeze.md | Existing Drawer whole sounds | Preserve; no recording-date inference |
 | Drawer artifact | Public startup.rs, Ginti benchmark, credited Slipper UI | Three new Drawer materials | Exact public evidence; UI credit retained; no fake prototype imagery |
@@ -141,8 +141,8 @@ were copied unchanged; exact provenance is in `src/data/media-sources.json`.
 
 The five rows with explicit mappings are published; unknown mappings remain
 held and those files are not copied. Found Your Peace stays a single without
-an inferred release year. Native controls use `preload="none"` and the existing
-global sound owner; no hover/autoplay or old turntable interface is introduced.
+an inferred release year. Custom waveform players use `preload="none"` and the shared
+single sound owner (native controls remain the no-JS fallback); no hover/autoplay or old turntable interface is introduced.
 
 The music page repeats a generic `me & j · 2025` track label; it is not evidence
 that every track belongs to one release. Per-track dates, durations, BPM, credits,
@@ -179,3 +179,20 @@ canonical registry. Ginti's title and one early naming sentence are approved.
 Audbhida uses the twelve supplied glyph forms and the existing ten complete
 catalog sounds. Only compatible selected recordings load after consent; unused
 choices do not become newly published works. No Audbhida song URL/date is guessed.
+
+## v0.9.6 disposition
+
+No new writing, recording, project fact, photograph or release is published.
+All 23 local originals and twelve published poem bodies remain byte-identical;
+existing notes/essay remain intact. The Repetition page wrapper now points to
+unseeded Audbhida; its source body is unchanged. Afters' current public palette
+reference is named Audbhida.
+
+Afterimage reuses only himu-bench.jpg, photo-01.jpg and photo-03.jpg, selected
+from existing verified Drawer image records. The two photographs retain unknown
+date/place/context. Waveforms derive from the five existing songs and the two
+existing Drawer recordings, with SHA-256, measured duration and 64 real amplitude
+bins in src/data/waveforms.json. No fabricated waveform, audio remix or asset
+replacement is introduced. 73F2 remains the authored Sound specimen, while public
+unseeded routes and Home/Lab portals receive fresh seeds. Rhythm remains reachable
+at /lab/rhythm/; Afterimage adds /lab/afterimage/. See the phase verification record.

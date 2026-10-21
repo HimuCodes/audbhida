@@ -44,12 +44,15 @@ for (const record of JSON.parse(read('src/data/writing-sources.json')).filter(it
   assert.ok(item && !item.includes('<pubDate>'), 'poem has no invented RSS date');
 }
 const baseline = JSON.parse(read('tests/fixtures/signal-v0.8.3.json'));
-const current = JSON.parse(read('tests/fixtures/signal-v0.9.5.json'));
+const previous = JSON.parse(read('tests/fixtures/signal-v0.9.5.json'));
+const current = JSON.parse(read('tests/fixtures/signal-v0.9.6.json'));
 assert.equal(current.baselineCommit,baseline.commit);
+assert.equal(current.previousFixture,'signal-v0.9.5.json');
+const overrides={...previous.sources,...current.sources};
 for(const file of Object.keys(current.sources))assert.ok(file in baseline.sources,'only a named historical source can override its baseline');
 for (const [file, expected] of Object.entries(baseline.sources)) {
-  if(current.sources[file])assert.ok(current.sources[file].reason.length>30,'intentional change has a reviewable reason');
-  assert.equal(digest(read(file).replaceAll('\r\n', '\n')), current.sources[file]?.sha256??expected, `Signal source matches deliberate baseline: ${file}`);
+  if(overrides[file])assert.ok(overrides[file].reason.length>30,'intentional change has a reviewable reason');
+  assert.equal(digest(read(file).replaceAll('\r\n', '\n')), overrides[file]?.sha256??expected, `Signal source matches deliberate baseline: ${file}`);
 }
 for(const item of JSON.parse(read('src/data/font-sources.json'))){assert.equal(digest(readFileSync(item.file)),item.sha256);assert.equal(digest(readFileSync(path.join('dist',item.file.slice('public/'.length)))),item.sha256);assert.equal(readFileSync(item.file).length,item.bytes);assert.ok(existsSync(item.license));}
 const profile = read('docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md');

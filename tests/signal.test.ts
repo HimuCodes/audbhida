@@ -108,3 +108,15 @@ test('plant glyph renders and survives entropy morph',()=>{
     assert.ok(marks.every(m=>!m.d.includes('NaN')));
   }
 });
+
+ test('scheduled visual timestamps are independent of lookahead callback cadence',()=>{
+  const replay=(cadence:number)=>{
+    let now=0;
+    const records:{id:string;at:number}[]=[],state=initialState('73F2');
+    const clock=new SignalClock(state,()=>now,(event,at)=>records.push({id:event.id,at:Math.round(clock.timeAt(at)*1e9)/1e9}));
+    clock.start();
+    for(now=cadence;now<60.2;now+=cadence)clock.tick();
+    clock.stop();return records.filter(item=>item.at<=60);
+  };
+  assert.deepEqual(replay(.025),replay(.05));
+ });

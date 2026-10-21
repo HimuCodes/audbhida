@@ -1,0 +1,254 @@
+{
+  "origin": "http://127.0.0.1:4355",
+  "startedAt": "2026-10-21T17:15:59.710Z",
+  "checks": [
+    {
+      "name": "Sound-page Audbhida preview mounts the living-ink renderer",
+      "passed": true,
+      "details": {
+        "ready": "true",
+        "scene": "living-ink",
+        "hasSVG": false,
+        "hasPosterImage": true,
+        "fallbackHidden": true,
+        "seed": "73F2"
+      }
+    },
+    {
+      "name": "Sound portal keeps its fallback hidden only after mounting",
+      "passed": true,
+      "details": {
+        "fallbackHidden": true
+      }
+    },
+    {
+      "name": "Sound portal entry preserves its exact canvas and living-ink artwork",
+      "passed": true,
+      "details": {
+        "sameRoot": true,
+        "sameCanvas": true,
+        "svg": false,
+        "image": true,
+        "url": "http://127.0.0.1:4355/signal/?seed=73F2"
+      }
+    },
+    {
+      "name": "Sound portal entry uses a seed URL without the legacy workbench view",
+      "passed": true,
+      "details": {
+        "url": "http://127.0.0.1:4355/signal/?seed=73F2"
+      }
+    },
+    {
+      "name": "copy URL retains the living-ink seed URL",
+      "passed": true,
+      "details": {
+        "copied": "http://127.0.0.1:4355/signal/?seed=73F2",
+        "current": "http://127.0.0.1:4355/signal/?seed=73F2"
+      }
+    },
+    {
+      "name": "Sound living-ink print downloads a PNG",
+      "passed": true,
+      "details": {
+        "filename": "audbhida-73F2.png",
+        "prefix": "89504e470d0a1a0a",
+        "bytes": 45116
+      }
+    },
+    {
+      "name": "direct view=workbench selects the legacy scene and SVG export API",
+      "passed": true,
+      "details": {
+        "seed": "9A31",
+        "workbench": "true",
+        "svg": false,
+        "image": true,
+        "exportSVG": "function",
+        "exportPrint": "undefined",
+        "scene": "botanical-blueprint"
+      }
+    },
+    {
+      "name": "ordinary direct entry continues to select the living-ink artwork",
+      "passed": true,
+      "details": {
+        "scene": "living-ink",
+        "image": true,
+        "svg": false,
+        "exportSVG": "undefined",
+        "exportPrint": "function"
+      }
+    },
+    {
+      "name": "1280px Tune starts closed",
+      "passed": true
+    },
+    {
+      "name": "1280px Tune keeps music readable and advanced controls folded",
+      "passed": true,
+      "details": {
+        "open": true,
+        "advancedOpen": false,
+        "height": 353.984375,
+        "viewport": 900,
+        "labelFont": 13,
+        "densityVisible": true,
+        "overflow": false,
+        "sound": "sound off"
+      }
+    },
+    {
+      "name": "1280px advanced growth remains keyboard accessible",
+      "passed": true
+    },
+    {
+      "name": "390px Tune starts closed",
+      "passed": true
+    },
+    {
+      "name": "390px Tune keeps music readable and advanced controls folded",
+      "passed": true,
+      "details": {
+        "open": true,
+        "advancedOpen": false,
+        "height": 369.171875,
+        "viewport": 844,
+        "labelFont": 13,
+        "densityVisible": true,
+        "overflow": false,
+        "sound": "sound off"
+      }
+    },
+    {
+      "name": "390px advanced growth remains keyboard accessible",
+      "passed": true
+    },
+    {
+      "name": "paused reset cancels lookahead audio and restores the authored seed graph",
+      "passed": true,
+      "details": {
+        "voices": 0,
+        "events": 22,
+        "segments": 9,
+        "playing": false
+      }
+    },
+    {
+      "name": "paused reset stays at the authored specimen without scheduled growth",
+      "passed": true,
+      "details": {
+        "events": 22,
+        "segments": 9
+      }
+    },
+    {
+      "name": "disposal releases the display backing as well as all painting buffers",
+      "passed": true,
+      "details": {
+        "displayBytes": 0,
+        "rasterBytes": 0
+      }
+    },
+    {
+      "name": "/ portal mounts the living-ink artwork",
+      "passed": true,
+      "details": {
+        "seed": "6346",
+        "workbench": "",
+        "scene": "living-ink",
+        "image": true,
+        "svg": false,
+        "ready": "true"
+      }
+    },
+    {
+      "name": "/lab/ portal mounts the living-ink artwork",
+      "passed": true,
+      "details": {
+        "seed": "87D6",
+        "workbench": "",
+        "scene": "living-ink",
+        "image": true,
+        "svg": false,
+        "ready": "true"
+      }
+    },
+    {
+      "name": "direct no-Canvas2D entry retains the visible poster and readable Audbhida information",
+      "passed": true,
+      "details": {
+        "visible": true,
+        "readableTitle": "Audbhida",
+        "readableInfo": "info",
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "direct no-Canvas2D entry has no uncaught page errors",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "home no-Canvas2D portal keeps its static route fallback link",
+      "passed": true,
+      "details": {
+        "href": "/signal/?seed=D1B6"
+      }
+    },
+    {
+      "name": "home fallback entry reaches the static signal route when Canvas2D is unavailable",
+      "passed": true,
+      "details": {
+        "url": "http://127.0.0.1:4355/signal/?seed=6518",
+        "visible": true,
+        "title": "Audbhida",
+        "seed": "6518"
+      }
+    },
+    {
+      "name": "Canvas2D fallback handling has no uncaught page errors",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "preserved and unavailable-Canvas routes report no unexpected console errors",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "page": "sound-portal",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:4355/favicon.ico"
+    },
+    {
+      "page": "sound-portal",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:4355/favicon.ico"
+    }
+  ],
+  "exports": {
+    "sound": {
+      "filename": "audbhida-73F2.png",
+      "prefix": "89504e470d0a1a0a",
+      "bytes": 45116
+    }
+  },
+  "audioBank": {
+    "ids": [],
+    "decodedBytes": 0,
+    "voices": 0,
+    "selected": [
+      "booku",
+      "freeze",
+      "glitch-08"
+    ],
+    "pending": 3,
+    "failed": [],
+    "listeners": 1
+  },
+  "finishedAt": "2026-10-21T17:16:05.522Z"
+}

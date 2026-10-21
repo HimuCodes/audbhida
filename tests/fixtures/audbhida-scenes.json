@@ -1,0 +1,98 @@
+{
+  "note": "Three seed-derived grammars only. All use 84 BPM, C major, 16-bar form and identical default controls: density 3, mutation 2, memory 5, entropy .75, growth 0, all layers on. Motifs remain seed-derived; no musical source or URL semantics change.",
+  "scenes": [
+    {
+      "seed": "10DC",
+      "kind": "sky-bloom",
+      "planSHA256": "e71a9a657b053fac852bf152f03990877d353efebeea3d193654da670cc7abce",
+      "checkpoints": [
+        {
+          "at": 10,
+          "nodes": 168,
+          "events": 16,
+          "flowers": 0,
+          "body": 4,
+          "panes": 0
+        },
+        {
+          "at": 30,
+          "nodes": 280,
+          "events": 50,
+          "flowers": 0,
+          "body": 11,
+          "panes": 2
+        },
+        {
+          "at": 60,
+          "nodes": 406,
+          "events": 99,
+          "flowers": 1,
+          "body": 22,
+          "panes": 2
+        }
+      ]
+    },
+    {
+      "seed": "202F",
+      "kind": "botanical-blueprint",
+      "planSHA256": "7051e7e8ba2bfca7a5b61a3d7fe772b6783af990be89e8ae9f08435318cda662",
+      "checkpoints": [
+        {
+          "at": 10,
+          "nodes": 146,
+          "events": 15,
+          "flowers": 0,
+          "body": 4,
+          "panes": 0
+        },
+        {
+          "at": 30,
+          "nodes": 238,
+          "events": 47,
+          "flowers": 0,
+          "body": 11,
+          "panes": 2
+        },
+        {
+          "at": 60,
+          "nodes": 340,
+          "events": 94,
+          "flowers": 1,
+          "body": 22,
+          "panes": 2
+        }
+      ]
+    },
+    {
+      "seed": "08E6",
+      "kind": "meadow-signal",
+      "planSHA256": "1f9dd2f61fb60ca50cada1cc5f730565e95a50b3b95f132b1326c1d67070c94d",
+      "checkpoints": [
+        {
+          "at": 10,
+          "nodes": 165,
+          "events": 17,
+          "flowers": 0,
+          "body": 4,
+          "panes": 0
+        },
+        {
+          "at": 30,
+          "nodes": 261,
+          "events": 51,
+          "flowers": 0,
+          "body": 11,
+          "panes": 3
+        },
+        {
+          "at": 60,
+          "nodes": 384,
+          "events": 99,
+          "flowers": 1,
+          "body": 22,
+          "panes": 3
+        }
+      ]
+    }
+  ]
+}

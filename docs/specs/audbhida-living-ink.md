@@ -1,119 +1,113 @@
-# Audbhida living-ink integration
+# Audbhida living-ink garden
 
-21 October 2026. Direction: Himu — "we don't need this canopy design at all for
-/signal; all we need is the ink design which evolves based on sound and
-entirely replaces the current canopy design". The ink-garden integration plan
-below it (living-ink washes on warm paper, signal-blue glyph pings, afterimages
-as memory) is now the canonical Audbhida artwork. This contract supersedes
-[also-spec seasonal integration](audbhida-seasonal-integration.md) for immersive
-Audbhida and its portals. The seasonal canopy artwork is retired from public
-mounting: it stays in-tree as an unmounted variant, and the standalone studies
-are untouched WIP in the owner's main checkout — not merged here.
+21 October 2026. Himu approved a persistent musical garden with the reviewed
+ink materials: retain the paper, brushes, pigment and flower forms, restore
+main's musical branching and travelling glyphs, and make spatial interaction
+immediately meaningful. The existing ink specimen begins one connected
+organism. Substantial new branching should appear within 20–30 seconds at
+ordinary tempo. This supersedes the finite A/B/C integration in ca1f42a and
+the earlier [seasonal integration](audbhida-seasonal-integration.md).
+Seasonal studies and the original ink study remain preserved research.
 
-## Where things live
+## Module ownership
 
-- `src/lib/signal/ink/renderer.js`, `pigment.js`, `palettes.js` — ported
-  verbatim from the review study `experiments/audbhida-living-ink`
-  (worktree `audbhida-living-ink-study`). Two surgical import edits: prng is
-  `../prng.ts`, glyphs come from `../glyph-source.ts`.
-- `src/lib/signal/ink/glyphs.js` — rewritten to import the site's
-  `canonicalGlyphs` (single source of truth) with the study's `paintGlyph`
-  kept verbatim.
-- `src/lib/signal/ink/artwork.ts` — the site adapter; every music → ink
-  decision lives here, nowhere else.
-- `scripts/generate-ink-poster.mjs` + `public/images/audbhida-ink.webp` —
-  the no-JS/first-paint poster, generated from the real ported adapter.
-- Retired but retained: `src/lib/seasonal/` (createSeasonalArtwork) has no
-  remaining live importer; it may be deleted in a later cleanup unit.
+- src/lib/signal/ink/model.ts owns the persistent graph, glyph ecology,
+  attached organ sites, afterimages, wet responses and occurrence dedupe.
+- garden-renderer.ts paints that state; projection.ts supplies the same
+  reversible camera for branches, glyphs, touch and keyboard aim.
+- pigment.js, palettes.js and glyphs.js retain the reviewed materials and
+  the site's canonical glyph source. Piecewise cubic paths extend the
+  painter; existing single-cubic, leaf and flower output stays unchanged.
+- artwork.ts implements InstrumentArtwork and owns the model and Canvas
+  resources. The runtime's workbench graph remains bypassed for living ink.
+- renderer.js is the preserved finite study renderer, no longer the live
+  organism. Its fixed regions and five-statement lifecycle are historical.
 
-## Factory matrix
+The model reuses the existing feedGarden, branchCurve and glyph semantics.
+No separate random plant skeleton or per-frame topology is allowed. The three
+reviewed stem paths become ten real seed nodes with valid parent attachments;
+A/B/C are initial paths, not lifetime branch or flower limits. The site's one
+seeded PRNG supplies addressed growth, pigment, organ and input streams.
 
-- direct `/signal/` entry → `createInkArtwork` (living ink).
-- `/signal/?view=workbench` and the Sound-page portal → legacy
-  `createAudbhidaArtwork` (SVG botanical blueprint; unchanged).
-- Home and Lab portals → `createInkArtwork` via the portal default in
-  `preview.ts`; `entry.ts` passes `undefined` and inherits it.
-- Memory, hero moonwater, ordinary page layout: unchanged.
+## Events and interaction
 
-## Adapter ontology (the only place sound meets ink)
+Scheduled score occurrences carry score:absoluteStep:eventId identity.
+The absolute step continues through held phrases even when musical event IDs
+repeat. Input occurrences have their own namespace. Optional occurrence
+metadata never enters musical event objects or changes audio scheduling.
+Dedupe runs before growth, ecology and material changes. Recent IDs are bounded
+at 512 with a retired frontier. Sample-join events are audio-only. Portal
+audition does not feed growth twice; a remembered plant performed in a later
+score cycle is a new occurrence.
 
-The site composer speaks ONE motif family per seed (`compose(seed).motifFamily`:
-a base id plus related member ids, including `vN` variants). The four-bar role
-of each pulse note's bar selects the ink family, per the study's grammar
-"statement, repeat, related member, answer":
+Normal and reduced-motion mounts prepare the same preceding historical phrase
+at negative score times through prefeed; positive step zero is a distinct
+performance. Reset restores the same seeded preparation. The former claim
+that mutable statement counters deduped prefeed/live pulses was incorrect.
 
-- `familyOf(bar = step >> 4)`: bars 0/1 → A, bar 2 → B, bar 3 → C.
-- Statement counters per family wrap `((count - 1) % 5) + 1`, so long sessions
-  revisit the backbone; lifecycle dedupe (the renderer's completed sets) makes
-  each statement's bloom flower exactly once.
-- `memoryOf` anchors new arcs on the A backbone; later arcs stay self-related.
-- occurrenceIds are `${family}:${count}:${noteIndex}`; grains and body/air
-  events keep separate occurrences (`${event.id}:grain|body|air`).
-- A statement whose closing note was eaten by a density drop closes when the
-  next pulse at `noteIndex === 0` re-opens the same family — the open
-  occurrenceId is re-fed with `closesStatement: true` and
-  `noteIndex: max(1, open.index)`; seen-dedupe makes double closure impossible.
-- member note counts come once from `compose(state.seed).motifFamily`; an
-  unknown `vN` member defaults to 3 notes.
-- Planted notes (`event.plant && event.anchor`) call `inkRenderer.constrain`
-  and leave one wet mark, steering out of the statement arc. Gesture intents
-  anchor/echo/vector land as wet marks (vector moves stay dry). Hold/noise
-  fall through to body/air occurrences.
-- Live-session duration floor is `.5` s (study fixture used `.15` over a fixed
-  60 s minute) so live presses stay visible past the study minute; identity is
-  preserved below 57.6 s.
+- Pulse intervals guide new connected branching. Repetition retains its paths.
+- Growth changes future segment count; Entropy changes future geometry without
+  moving existing nodes or changing Density, Mutation, Memory, tempo or audio.
+- Tap plays and plants a local note. Drag emits visible vector feedback and
+  steers the following eligible shoots rather than adding a branch per move.
+- Hold has a sustained glyph/sound response; release changes glyph state without
+  adding geometry. Shift Enter adds texture; arrows aim and Enter plants.
+- Body support reinforces stored stems. Leaves, buds and flowers attach to real
+  nodes and renew on accepted musical events. Frames never advance biology.
 
-## Runtime seam
+## Materials, maturity and budgets
 
-`InstrumentArtwork` gains an optional `prefeed?(events, timeOf, state)`.
-Only owned-topology mounts in reduced motion use it: runtime calls
-`artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state)`
-so a reduced mount prints the whole currently scheduled phrase as one settled
-sheet before interaction. Stable occurrenceIds make a later live feed of the
-same scheduled events dedupe safely. Normal-motion and garden artworks are
-untouched. `statistics()` (shelf segments) reads the ink committed mark count.
+Paint connected event runs along their stored piecewise cubics. Glyph travel
+samples those same curves, including packet-dot and echo sequencing. Fine
+stems preserve paper space; richer washes and flower heads stay selective.
+The original main/companion/offshoot flower forms remain available, while new
+sites can flower and renew beyond the former three lifetime blooms.
 
-## Presentation
+Persistent node budgets begin at 1000 desktop, 420 mobile and 220 for a portal.
+Promotion allows further growth. Lower budgets retain existing nodes, organs
+and memories; they constrain future additions. Glyphs are capped at 40/24,
+organ marks at 96, afterimages at 10, wet responses at 24. Concurrent flowers
+normally cap at six/four; existing desktop flowers survive a portrait change
+and return naturally to the lower budget. After structural maturity, branches
+remain while travelling signals, wet input and bounded organ renewal continue.
+No endlessly growing committed-mark list or repeated baking of pigment is used.
 
-The adapter letterboxes the study's design field — desktop 1000×750, mobile
-(`max-width: 600px`) 750×1000 — onto the live canvas with `blueSpring.paper`
-surround. The private painting backing is capped at
-`min(1.5, devicePixelRatio, 1200 / boxWidth)` on desktop and width 720 on
-mobile. An orientation change mid-session rebuilds the renderer: arc
-bookkeeping survives; remembered blooms restart (deliberate cost). Artwork
-reports `fps: 30`, `ownsTopology: true`, and marks
-`scene='living-ink'`, `palette='blue-spring'` on the instrument root plus
-`strokes` (committed marks), `shoots` (branch count), `flowers`,
-`semanticEvents` for the immersive shelf stats. The aim ring stays a cobalt
-circle in `blueSpring.blue`, mapped through the 1000×500 gesture world.
+Dry pigment is reconstructible from bounded state. Cache invalidation includes
+Body reinforcement and replaced organ sites. Cached pigment rasters are bounded
+at 16/8 MiB desktop/mobile and retain only live shapes. Resizing and rotation repaint the
+same organism. Raster resources are released on dispose. Rendering is capped
+at 30 FPS, display DPR at 1.5, and backing width at 1200 desktop / 720 mobile.
+Portrait turns the same world upward with matching inverse input mapping.
+Paper margins preserve the sheet's proportions.
 
-Engine invariants worth checking in any future verification: renderer
-`statistics().attachmentError` stays below .001 by construction (A2↔B0 and
-A3↔C0 region joins), `flowerCount` rides the study arc (main, companion,
-offshoot blooms), afterimages are capped, marks commit exactly once when dry,
-and seeds are addressed per canvas so paper tooth survives size changes.
+## Public behavior and preservation
 
-## Sound, keyboard, reduced motion, no-JS
+Direct /signal and Home/Lab portals use the living-ink garden. Sound's explicit
+view=workbench route keeps its existing graph, SVG fallback/export, seeded
+73F2 restoration and musical behavior. Memory, moonwater, ordinary layouts,
+recordings, composition, synthesis, effects and samples remain unchanged.
 
-Unchanged from the shared contract: sound opt-in with one audible owner;
-`M` only inside Audbhida; fresh direct `/signal/` entry silent; hidden tabs
-stop the clock and rendering; Space pauses; N reseeds; R resets to the seeded
-specimen; export stays a native PNG print (`exportPrint` — the ink adapter
-defines no `exportSVG`). Reduced motion renders discrete event updates and no
-continuous loop. No-JS direct entry shows the real living-ink poster
-(`audbhida-ink.webp`) with identity and fallback text; Sound keeps its SVG
-fallback.
+Sound is opt-in; fresh direct entry is silent. Consent stays shared for the tab,
+with one audible owner. Portal activation unlocks audio inside the trusted
+input gesture. Hidden tabs stop scheduling and pixels. The actual portal
+Canvas/controller/organism survives entry and return. Reduced motion uses
+settled discrete event updates without a travelling animation loop. PNG export
+uses the real painting; no-JS and no-Canvas entry retain its generated poster,
+identity and readable fallback. Ordinary links have no click sounds.
 
 ## Verification
 
-`astro check` zero errors; `astro build` 31 pages with the poster in
-public+dist; live review of `/signal/?seed=73F2` grows the ink garden with zero
-console errors, and `scripts/verify-content.mjs` passes with the updated
-deliberate-change ledger (`tests/fixtures/signal-v0.9.6.json`:
-`runtime.ts`, `Instrument.astro`). Not yet done in this unit: the two
-playwright suites still target the seasonal ontology and must be retargeted —
-`scripts/verify-ink-integration.mjs` (from `verify-seasonal-integration.mjs`)
-and `scripts/verify-audbhida-preservation.mjs` (from
-`verify-seasonal-preservation.mjs`). The full check-by-check adaptation map
-and the decision/flaw log live in
-[docs/design/audbhida/living-ink-port.md](../design/audbhida/living-ink-port.md).
+pnpm test:ink starts a local dev server and runs integration and preservation
+checks. Set INK_INTEGRATION_ORIGIN to reuse a running dev server. Integration
+imports real source through Vite, so a production preview is insufficient.
+Node model/renderer tests cover occurrence identity, controls, connected curves,
+shared input projection, resize, renewable organs and long-session bounds.
+Browser replay checks representative seeds, normal/reduced parity, exact settled
+pixel equality across cadences, real input/audio behavior and native PNG export.
+
+Review captures include entry, 10, 20, 30, 60 and 300 seconds on desktop/portrait.
+Binary evidence stays in ignored .verification/ink-garden/; text ledgers live
+under docs/verification/ink-integration/. Physical-device/Safari subjective
+listening and motion review remain distinct from headless measurements.
+The [port log](../design/audbhida/living-ink-port.md) records history and corrections.
+Stop at an unmerged review; do not deploy or delete historical branches/studies.

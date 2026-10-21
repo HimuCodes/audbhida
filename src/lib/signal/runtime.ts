@@ -19,7 +19,7 @@ export interface InstrumentArtwork {
   dispose?(): void;
   input?(x:number,y:number,width:number,height:number):{x:number;y:number};
   feed(event: SignalEvent, garden: GardenState, at: number, state: SignalState, occurrenceId?: string): void;
-  /** Reduced motion seeds the artwork with the whole scheduled phrase at once. */
+  /** Prepare one historical seed phrase identically in normal and reduced motion. */
   prefeed?(events: SignalEvent[], timeOf: (event: SignalEvent) => number, state: SignalState): void;
   draw(canvas: HTMLCanvasElement, garden: GardenState, at: number, reduced: boolean, aim?: {step:number;midi:number}): void;
   reset(seed: string): void;
@@ -63,6 +63,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   if (!compact && params.has('entropy') && Number.isFinite(Number(params.get('entropy')))) state.entropy = Math.max(0, Math.min(1, Number(params.get('entropy'))));
   if (!compact && params.has('layers')) for (const layer of layers) state.activeLayers[layer] = params.get('layers')!.split(',').includes(layer);
   const canvas = root.querySelector('canvas')!, reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (options.artwork?.ownsTopology && !canvas.getContext('2d', { alpha: false }))
+    throw new DOMException('Canvas2D is unavailable.', 'NotSupportedError');
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const status = (text: string) => { get('[data-status]').textContent = text; };
   let garden = createGarden(state.seed, preview?220:innerWidth < 600 ? 420 : 1000);
@@ -161,7 +163,9 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   const reset = () => {
     clearPending(); if (state.audioEnabled) audio.cancel(); garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
     options.artwork?.reset(state.seed);
-    clock.reset(); if (!state.playing || !active || !visible || document.hidden || !options.managed && reduced.matches && !state.audioEnabled) {clock.stop();clearPending();if(state.audioEnabled)audio.cancel();}
+    clock.reset();
+    if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
+    if (!state.playing || !active || !visible || document.hidden || !options.managed && reduced.matches && !state.audioEnabled) {clock.stop();clearPending();if(state.audioEnabled)audio.cancel();}
     selectSamples();
     selected = -1; signature = ''; eventList(); seedLabel(); startVisual();
   };
@@ -299,11 +303,11 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else { followSound(); resume(); updateButtons(); } }, { signal: lifetime.signal });
   reduced.addEventListener('change', () => { if (reduced.matches && !state.audioEnabled) suspend(); else resume(); startVisual(); }, { signal: lifetime.signal });
   window.addEventListener('pagehide', () => controller.dispose(), { signal: lifetime.signal });
+  if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
   if (active) clock.start();
   if (reduced.matches) {
     clearPending(); clock.stop();
-    if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
-    else for (const event of clock.events) feedGarden(garden, event, 0, state);
+    if (!options.artwork?.ownsTopology) for (const event of clock.events) feedGarden(garden, event, 0, state);
   }
   eventList(); updateButtons(); startVisual();
   const unsubscribeSound = subscribeSound(followSound);

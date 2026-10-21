@@ -2,7 +2,7 @@
 
 Immersive Audbhida and its shared portals follow the
 [living-ink contract](docs/specs/audbhida-living-ink.md): the living-ink
-renderer — washes on the owner's warm paper with graphite lines, cobalt pings,
+garden — washes on the owner's warm paper with graphite lines, travelling cobalt glyphs,
 moss and blush pigment, evolving from the same scheduled Signal events as the
 sound — is the canonical artwork. Himu's direction on 21 October 2026 retires
 the seasonal canopy from /signal entirely; it remains in-tree only as an
@@ -353,13 +353,16 @@ score inspection and help controls. No-JavaScript direct entry shows the real
 living-ink print, identity and fallback text. Sound retains its SVG fallback.
 
 The exact twelve source glyph primitives remain authoritative in the preserved
-workbench; living-ink Audbhida pings them as notation at its own growth nodes.
-Living-ink Audbhida uses the same scheduled SignalEvent for audio and its own
-paper: statement arcs wrap five per ink family over the four-bar form role
-(statement, repeat, related member, answer), flowers ride the study arc
-(main, companion, offshoot) and complete at most once, and afterimages hold
-memory. No legacy tree is drawn behind it. No
-composition, synthesis, effect, sample or level changes.
+workbench; living-ink Audbhida moves them along the same stored curves that
+its ink brushes paint. Its owned persistent graph starts from the reviewed
+ink specimen and grows through the proven musical branching rules: one
+connected organism with spatial touch steering, meaningful Entropy/Growth,
+and substantial new branching within 20–30 seconds. Attached leaves, buds
+and flowers renew beyond three lifetime blooms; bounded afterimages retain
+memory. Normal and reduced motion prepare the same historical seed phrase.
+Mature branches remain while signals, wet responses and organ renewal continue.
+Resize reprojects the same organism. No composition, synthesis, effect, sample
+or level changes. The living-ink contract defines occurrence identity and bounds.
 
 The preserved workbench's earlier [three-world review gallery](docs/verification/v0.9.6-prototype/README.md)
 records the superseded immersive prototype. Within that workbench, every seed

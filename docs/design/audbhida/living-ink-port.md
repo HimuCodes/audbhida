@@ -4,8 +4,12 @@
 is the honest record of how /signal's canonical artwork changed from the
 seasonal canopy to the living-ink renderer, what we got wrong, what is left
 unfinished, and how a later agent should proceed. The settled contract is
-[docs/specs/audbhida-living-ink.md](../specs/audbhida-living-ink.md); this
+[docs/specs/audbhida-living-ink.md](../../specs/audbhida-living-ink.md); this
 file is the history and the outstanding-work map.
+
+> Sections 1–7 describe the initial ca1f42a port. The approved living-garden
+> continuation and corrections are recorded in section 8; the linked contract
+> governs the current implementation.
 
 ## 1. Why the canopy was retired
 
@@ -254,3 +258,56 @@ node scripts/generate-ink-poster.mjs           # poster regeneration (spawns dev
 - Poster: `audbhida-ink.webp` in public and dist; Instrument.astro lazy img
   with correct alt; homepage portal shows the poster pre-click and mounts
   living ink at entry/scroll.
+
+## 8. From a finite specimen to the approved living ink garden
+
+Himu compared the hosted main-branch organism with the port and clarified the
+missing behavior: a proper garden with musical branching, moving glyphs and
+spatial sound/geometry response, retaining the ink traces. He chose to expand
+the existing connected specimen, with substantial growth in 20–30 seconds,
+and explicitly approved implementation of that plan. A fixed settled specimen
+was too limited; the sound tempo should remain unchanged.
+
+The audit found three real defects in the initial port: deferred closure was
+rejected by the renderer's seen guard; mutable pulse counters defeated claimed
+prefeed dedupe; Entropy/Growth controls were inert. The new model retires that
+finite ontology rather than adding more A/B/C slots. The old renderer remains
+a preserved study. Normal/reduced initialization now shares one explicit
+historical phrase, and optional absolute-step occurrence metadata distinguishes
+held performances without changing musical events or their audio timestamps.
+
+The ten authored stem nodes now form an actual connected graph. Existing main
+growth and glyph semantics operate on it inside the ink module. The painter
+reuses the reviewed pigment/flowers, extends strokes to connected piecewise
+cubics, and samples glyph motion on those same curves. Existing single-cubic,
+leaf and flower drawing commands are regression checked against ca1f42a.
+Bounded organ sites renew rather than retaining every historical mark.
+
+Orientation now reprojects the same graph, organ sites and afterimages. The
+previous accepted loss of remembered blooms is resolved. Lower budgets constrain
+future additions without truncating existing biology. Reset has an authored,
+prepared nonempty baseline; the old sections' zero-segment assertion was wrong.
+
+The new integration and preservation scripts leave seasonal evidence historical.
+Experience's existing holding/glyph assertions are meaningful again. UI's
+Memory no-JS check accepts a genuinely loaded responsive image instead of
+requiring 1000px when the browser correctly selects the 640px asset. Its shelf
+touch check now targets the visible still and asserts that its Canvas remains
+hidden, matching the approved earlier preview change.
+
+The unrelated writing test remains intentionally visible: 2f857f8 removed two
+passages from Why I Build Weird Things, while its provenance ledger still
+requires the original body. This work does not edit writing, its source ledger
+or that test, and must not report the complete unit suite as green.
+
+Verification results, captures, measured performance and limitations for this
+continuation are recorded under docs/verification/ink-integration/. Binary
+evidence stays ignored. No historical study or branch is deleted; no merge or
+deployment is part of this work.
+
+Final independent review also corrected donor afterimage seed identity, paused
+input beyond the bounded occurrence window, reduced-motion whole-run settling
+and up-to-3ms early event delivery, and quiet unsupported-Canvas fallback.
+The pigment cache avoids repainting unchanged brush geometry while preserving
+exact settled pixels across drawing cadences. The verification README records
+measured streaming and cold-paint costs separately.

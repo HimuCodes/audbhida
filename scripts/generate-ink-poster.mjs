@@ -13,7 +13,6 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const port=process.env.INK_POSTER_PORT||4475;
 const seed=process.env.INK_POSTER_SEED||'73F2';
-const cycles=[0,1,2,3,4];
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 async function waitFor(url,timeoutMs){
@@ -53,21 +52,22 @@ try{
     const artwork=artworkModule.createInkArtwork(seedValue,host);
     artwork.reset(seedValue);
     const state=storeModule.initialState(seedValue);
+    state.entropy=.75; // Match fresh immersive /signal, without changing its music.
     const stepDuration=60/state.bpm/4,mutationPeriod=Math.max(1,5-state.mutation);
     let variation=0,last=0;
+    artwork.prefeed(generatorModule.generatePhrase(state),event=>(event.step-64)*stepDuration,state);
     const phraseRows=[];
     for(let cycle=0;cycle<5;cycle++){
       if(cycle>0&&cycle%mutationPeriod===0)variation++;
       const events=generatorModule.generatePhrase(state,variation,cycle);
       for(const event of events){
         const at=(cycle*64+event.step)*stepDuration;
-        artwork.feed(event,null,at,state);
+        artwork.feed(event,null,at,state,`score:${cycle*64+event.step}:${event.id}`);
         last=Math.max(last,at);
       }
       phraseRows.push({cycle,variation,events:events.length});
     }
-    artwork.draw(canvas,null,last+4,true);   // dead-settle every scheduled mark
-    artwork.draw(canvas,null,last+4,true);   // once more: the sealed canonical batch
+    artwork.draw(canvas,null,last+4,true);   // Absolute settled print, independent of prior draw cadence.
     const print=artwork.exportPrint();
     const image=new Image();
     await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=print.dataURL;});
@@ -85,7 +85,7 @@ try{
   await writeFile(path.join(evidence,'ink-print-1200x900.png'),png);
   await writeFile(path.join(evidence,'poster-meta.json'),JSON.stringify({
     seed,engine:'createInkArtwork',cycles:result.phraseRows,bpm:result.bpm,
-    stats:result.stats,
+    stats:result.stats,inspection:result.inspection,
     pngBytes:png.length,webpBytes:webp.length,
     pngSha256:sha256(png),webpSha256:sha256(webp),
     consoleErrors:errors,

@@ -5,8 +5,8 @@
   "note": "Only these deliberate v0.9.6 changes override historical source hashes. v0.9.5 and v0.8.3 fixtures remain unchanged. Composition fingerprints and core music source hashes remain strict.",
   "sources": {
     "src/lib/signal/runtime.ts": {
-      "sha256": "d3a6245bfc9ac195cda3284c747ca562ec38a96b5414e3f75593fab8b6f90353",
-      "reason": "Route scheduled events to one artwork-owned visual state, cap updates at 30 FPS, dispose its resources, use its PNG print and clear reset lookahead while paused. Living-ink addition: an optional artwork prefeed(events, timeOf, state) seam lets reduced-motion owned-topology mounts settle the whole currently scheduled phrase into one printed frame before interaction. Composer, voices, effects, samples, clock cadence and the Sound workbench SVG fallback remain unchanged. Approved living-ink garden: optional performed-occurrence metadata distinguishes absolute scheduled steps, including held repeats, without changing musical events, audio timing, or workbench behavior."
+      "sha256": "90aa76f82d9d0872c0c9ff6130ff75128075e2cbc80d67b56b4975c8239ba62b",
+      "reason": "Owned living-ink topology receives performed-occurrence identity, prepares the same historical seed phrase in normal/reduced motion and on reset, checks Canvas capability before hiding the real poster, and retains native PNG export/resource disposal. Sound workbench graph, SVG fallback, musical events and audio scheduling remain unchanged."
     },
     "src/lib/signal/session.ts": {
       "sha256": "79e341d313c24ac72d114a6e677b1de9916990326aea0f6efc81ce0b242f1015",

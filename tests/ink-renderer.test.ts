@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inkProjection } from '../src/lib/signal/ink/projection.ts';
 import { inkRunPaths, inkGlyphPoint, createInkGardenRenderer } from '../src/lib/signal/ink/garden-renderer.ts';
+import { createInkArtwork } from '../src/lib/signal/ink/artwork.ts';
 import { paintMark } from '../src/lib/signal/ink/pigment.js';
 import { createInkGarden } from '../src/lib/signal/ink/model.ts';
 import { branchCurve } from '../src/lib/signal/curves.ts';
@@ -139,3 +140,34 @@ test('a paused reduced-motion plant settles its whole accepted run and terminal 
     renderer.dispose();
   });
 });
+
+test('a reduced ink adapter presents accepted score events even when the scheduler delivers milliseconds early', () => browserFixture(canvas => {
+  const media = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
+  const ratio = Object.getOwnPropertyDescriptor(globalThis, 'devicePixelRatio');
+  Object.defineProperty(globalThis, 'matchMedia', { configurable: true, value: () => ({ matches: false }) });
+  Object.defineProperty(globalThis, 'devicePixelRatio', { configurable: true, value: 1 });
+  Object.assign(canvas, { getBoundingClientRect: () => ({ width: 1000, height: 750 }) });
+  const root = { dataset: {} } as unknown as HTMLElement;
+  try {
+    const art = createInkArtwork('73F2', root), state = initialState('73F2'), garden = createInkGarden('73F2').garden;
+    art.reset('73F2');
+    const event = generatePhrase(state).find(event => event.layer === 'pulse')!;
+    art.feed(event, garden, 10.002, state, 'score:56:early');
+    art.draw(canvas, garden, 10, true);
+    const info = art.inspect!() as { segments: number; at: number; renderer: { marks: number; settledMarks: number; activeMarks: number; glyphs: number } };
+    assert.equal(info.at, 10.002);
+    assert.equal(info.renderer.settledMarks, info.renderer.marks);
+    assert.equal(info.renderer.activeMarks, 0);
+    assert.ok(info.renderer.glyphs > 0);
+    art.dispose!();
+  } finally {
+    if (media) Object.defineProperty(globalThis, 'matchMedia', media); else Reflect.deleteProperty(globalThis, 'matchMedia');
+    if (ratio) Object.defineProperty(globalThis, 'devicePixelRatio', ratio); else Reflect.deleteProperty(globalThis, 'devicePixelRatio');
+  }
+}));
+
+test('unavailable Canvas2D uses the existing quiet unsupported-feature fallback', () => browserFixture(canvas => {
+  Object.assign(canvas, { getContext: () => null });
+  assert.throws(() => createInkGardenRenderer(canvas, createInkGarden('73F2')),
+    error => error instanceof DOMException && error.name === 'NotSupportedError');
+}));

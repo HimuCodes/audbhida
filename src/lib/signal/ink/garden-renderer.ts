@@ -123,7 +123,7 @@ function pigmentBounds(mark: PaintRecord) {
 export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkGarden) {
   const ctx = painting.getContext('2d', { alpha: false });
   const dry = document.createElement('canvas'), dryCtx = dry.getContext('2d', { alpha: false, willReadFrequently: true });
-  if (!ctx || !dryCtx) throw new Error('Canvas2D is unavailable.');
+  if (!ctx || !dryCtx) throw new DOMException('Canvas2D is unavailable.', 'NotSupportedError');
   let disposed = false, geometryKey = '', dryKey = '', records: PaintRecord[] = [];
   let frames = 0, dryRebuilds = 0, activeMarks = 0, visibleGlyphs = 0, settledMarks = 0;
   const cpu: number[] = [];
@@ -154,7 +154,7 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, right - x); canvas.height = Math.max(1, bottom - y);
     const context = canvas.getContext('2d', { alpha: true, willReadFrequently: true });
-    if (!context) throw new Error('Canvas2D is unavailable.');
+    if (!context) throw new DOMException('Canvas2D is unavailable.', 'NotSupportedError');
     // Integer backing offsets preserve the original subpixel phase. Software
     // source rasters give cold, paced and reduced prints the same pixel source.
     context.setTransform(sx, 0, 0, sy, -x, -y); paintMark(context, mark, 1, blueSpring);

@@ -9,8 +9,8 @@ the seasonal canopy from /signal entirely; its modules, standalone studies,
 and historical plans remain on the preserved `feat/moonwater` research branch.
 The Sound workbench, Memory, hero, and ordinary layouts retain their separate
 contracts, and the three prototype scene descriptions below are historical for
-immersive Audbhida. The [engineering log](docs/design/audbhida/living-ink-port.md)
-holds the port's decisions, flaws and outstanding verification work. The
+immersive Audbhida. The [engineering log](https://github.com/HimuCodes/audbhida/blob/feat/moonwater/docs/design/audbhida/living-ink-port.md)
+holds the historical port decisions. The
 integration remains an unmerged review.
 
 The earlier canopy and orthographic garden contracts stay in the
@@ -30,7 +30,7 @@ canonical content on the merged v0.8.3 foundation. The committed repository-safe
 [00A registry](docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md) supplies
 factual/editorial authority; its uncertainty labels remain in force. v0.9.6 adds clarity, custom recording players, a live
 Audbhida portal, and event-fed visual depth over the merged v0.9.5 experience.
-The authorized phase brief is [Clarity, Depth & Continuity](docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md). Infrastructure,
+The historical phase brief is [Clarity, Depth & Continuity](https://github.com/HimuCodes/audbhida/blob/feat/moonwater/docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md). Infrastructure,
 redirects and domain cutover remain out of scope.
 
 The internal records are [SOURCE_MAP](docs/SOURCE_MAP.md),
@@ -53,7 +53,8 @@ type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
 The homepage introduces Himu, a current note, the supplied photograph, two
 substantial projects with their own interfaces, and a writing interruption.
-The Lab comes first among the featured sections, and Audbhida and the Memory
+Home runs Hero, Transmissions, Lab, the writing interruption, Made, Drawer,
+then About. The hero's onward link targets Transmissions. Audbhida and the Memory
 Study are its two primary specimens, with matching captions, preview
 proportions and the same shared expansion. The brand is a lowercase `himu`
 wordmark whose final dot carries `--signal`; a compact `h.` marks the footer.

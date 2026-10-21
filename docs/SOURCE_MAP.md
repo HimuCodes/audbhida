@@ -222,7 +222,7 @@ older original essay blob/body hash. Their source text is preserved unchanged.
 
 ## v0.9.6 sources and preservation
 
-The authorized phase brief is retained in docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md.
+The historical [phase brief](https://github.com/HimuCodes/audbhida/blob/feat/moonwater/docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md) remains on the research branch; SPEC.md governs the integration.
 It governs implementation scope, not new content publication. The repository-safe
 00A registry remains factual/editorial authority and retains its uncertainty labels.
 System-Design.md and startup.rs exact blob references above and their supported

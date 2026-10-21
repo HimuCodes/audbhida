@@ -30,6 +30,7 @@ export interface InstrumentController {
   readonly state: SignalState;
   readonly garden: GardenState;
   readonly time: number;
+  readonly aimPoint: {x:number;y:number};
   activate(): void;
   suspend(): void;
   dispose(): void;
@@ -314,12 +315,15 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   const unsubscribeSound = subscribeSound(followSound);
   const controller: InstrumentController = {
     get state() { return state; }, get garden() { return garden; }, get time() { return age(); },
+    get aimPoint() { return {x:65+aim.step/63*850,y:Math.max(35,Math.min(445,280-(aim.midi-72)*8))}; },
     activate() { if (disposed) return; active = visible = true; root.dataset.active = 'true'; followSound(); resume(); updateButtons(); },
     suspend() { root.dispatchEvent(new Event('signal:suspend')); active = visible = false; root.dataset.active = 'false'; suspend(); if (options.managed && state.audioEnabled) audio.selectSamples([]); state.audioEnabled = false;unsubscribeSamples?.();unsubscribeSamples=undefined; releaseSound(stopAudio); updateButtons(); },
     dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSound(); options.artwork?.dispose?.(); mounted.delete(root); },
     dispatch(event, remember = false) {
       if (!active || disposed) return;
-      if (remember) clock.addPlant(event);
+      const remembered = !remember || clock.addPlant(event);
+      if (remember && !remembered) status('48 planted notes. Clear plants or reset to make room.');
+      else if (remember && event.intent === 'anchor') status(`Planted at bar ${Math.floor(event.step / 16) + 1} · MIDI ${event.midi}. Sound ${state.audioEnabled ? 'on' : 'off'}.`);
       const occurrenceId = `input:${inputSequence++}:${event.id}`;
       if(event.gesture!=='end')feed(event, age(), occurrenceId);
       else options.artwork?.feed(event, garden, age(), state, occurrenceId);

@@ -53,9 +53,10 @@ export function bindGestures(root:HTMLElement,engine:InstrumentController){
     if(/^Arrow/.test(event.key)||event.key==='Enter'||event.key===' ')root.closest<HTMLElement>('[data-audbhida]')!.dataset.touched='true';
     if(event.key!=='Enter')return;
     event.preventDefault();
-    if(event.shiftKey){if(!event.repeat)emit('noise');return;}
+    if(event.shiftKey){if(!event.repeat){point=engine.aimPoint;emit('noise');}return;}
     if(event.repeat||keyboardPress||root.dataset.active!=='true')return;
-    keyboardPress=true;moving=false;beginPress(true);
+    if(pointer>=0)finish();
+    point=engine.aimPoint;keyboardPress=true;moving=false;beginPress(true);
   },options);
   canvas.addEventListener('keyup',event=>{if(event.key==='Enter'&&keyboardPress)cancelTimers();},options);
   canvas.addEventListener('blur',()=>{if(keyboardPress)cancelTimers();},options);
@@ -63,6 +64,6 @@ export function bindGestures(root:HTMLElement,engine:InstrumentController){
   root.addEventListener('signal:event',event=>{const semantic=(event as CustomEvent<SignalEvent>).detail;if(semantic.gesture!=='end'&&(semantic.intent||semantic.plant))root.dataset.gestures=String(Number(root.dataset.gestures??0)+1);},options);
   window.addEventListener('blur',finish,options);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();},options);
-  canvas.setAttribute('aria-label','Audbhida. Touch to plant, drag to steer, hold to sustain. Arrow keys aim; Enter plants; Shift Enter adds texture. Escape leaves.');
+  canvas.setAttribute('aria-label','Audbhida. Touch to plant, drag to steer, hold to sustain. Arrow keys aim; Enter plants, and holding Enter sustains until release; Shift Enter adds texture. Escape leaves.');
   return()=>{finish();life.abort();};
 }

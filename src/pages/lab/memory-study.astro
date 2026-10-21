@@ -5,8 +5,12 @@ import MemoryStudy from '../../components/lab/MemoryStudy.astro';
 <Base title="Memory Study / himu" description="A sun-washed study in memory — grass and passing leaf shadows.">
   <header class="inner-header"><a class="text-link meta" href="/lab/">← lab</a><h1 style="margin-top:35px">Memory Study</h1><p>a sun-washed study in memory</p></header>
   <MemoryStudy/>
-  <p class="memory-reference meta">A local adaptation of <a href="https://farayan.me/garden">Garden</a> by <a href="https://farayan.me/">Fara Yan</a>, after her <a href="https://farayan.me/dappled">Dappled light</a>.<br/>Grass drawing and leaf silhouettes by Fara Yan.</p>
+  <details class="memory-about" data-memory-about>
+    <summary class="meta">about this study</summary>
+    <p class="memory-reference">A local adaptation of <a href="https://farayan.me/garden">Garden</a> by <a href="https://farayan.me/">Fara Yan</a>, after her <a href="https://farayan.me/dappled">Dappled light</a>.<br/>Grass drawing and leaf silhouettes by Fara Yan.</p>
+    <p class="memory-note">A small study in gratitude to Fara Yan, whose work helped me find its starting point. It also carries the feeling of a quiet lunch in a park in the south of France, on 17 July 2025 — a soft afternoon I wanted to keep.</p>
+  </details>
 </Base>
 <style>
-  .memory-reference{max-width:850px;margin:32px auto 0;font-size:11px;line-height:1.8}
+  .memory-about{width:100%;max-width:850px;margin:32px auto 0;font-size:.8rem;line-height:1.8}.memory-about summary{width:fit-content;min-height:44px;padding-block:12px}.memory-about p{max-width:42rem;margin:14px 0 0}.memory-about a{text-decoration:underline}
 </style>

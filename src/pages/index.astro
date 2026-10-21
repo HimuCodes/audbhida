@@ -16,8 +16,13 @@ const ginti = projects.find(project => project.id === 'ginti')!;
 <Base>
   <header class="home-intro">
     <div class="intro-copy"><p class="eyebrow">{identity.greeting}</p><h1>I build systems,<br/>write things down,<br/>and make a little noise.</h1><div class="lately"><h2 class="eyebrow">lately</h2><dl>{now.map(([label,value]) => <div><dt class="meta">{label}</dt><dd>{value}</dd></div>)}</dl></div></div>
-    <HeroWater/><a class="continue meta" href="#lab">a little further ↓</a>
+    <HeroWater/><a class="continue meta" href="#transmissions">a little further ↓</a>
   </header>
+  <section class="transmissions" id="transmissions" aria-labelledby="transmissions-title">
+    <h2 class="eyebrow" id="transmissions-title">transmissions</h2>
+    {await Promise.all(transmissions.map(async entry => { const {Content} = await render(entry); return <article class="transmission"><Content/><a class="text-link meta" href={entry.data.href}>{entry.data.label} →</a></article>; }))}
+    <figure class="photo-frame"><a href="/drawer/#himu-bench"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
+  </section>
   <section class="home-lab" id="lab" aria-labelledby="lab-title">
     <div class="row"><h2 class="eyebrow" id="lab-title">from the lab</h2><a class="text-link meta" href="/lab/">two experiments →</a></div>
     <div class="lab-shelf">
@@ -37,17 +42,12 @@ const ginti = projects.find(project => project.id === 'ginti')!;
       </article>
     </div>
   </section>
-  <section class="transmissions" id="transmissions" aria-labelledby="transmissions-title">
-    <h2 class="eyebrow" id="transmissions-title">transmissions</h2>
-    {await Promise.all(transmissions.map(async entry => { const {Content} = await render(entry); return <article class="transmission"><Content/><a class="text-link meta" href={entry.data.href}>{entry.data.label} →</a></article>; }))}
-    <figure class="photo-frame"><a href="/drawer/#himu-bench"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
-  </section>
+  <aside class="writing-interruption" aria-label="A writing fragment"><p>Maybe the internet became less interesting when every place started behaving like a product.</p><a class="text-link meta" href="/notes/mystery/">a little mystery →</a></aside>
   <section class="home-made" aria-label="Things I’ve been making">
     <article class="project project-fire"><div><p class="meta">{nirvanagni.data.year} / vision · controls · plc</p><h2><a href="/made/nirvanagni/">Nirvanagni</a></h2><p class="project-description">{nirvanagni.data.description}</p><a class="text-link meta" href="/made/nirvanagni/">follow the control loop →</a></div><Tracker/></article>
     <article class="project project-ginti"><Ginti/><div><p class="meta">{ginti.data.year} / go · cli</p><h2><a href="/made/ginti/">Ginti</a></h2><p class="project-description">{ginti.data.description}</p><a class="text-link meta" href="/made/ginti/">a file in, a few numbers out →</a></div></article>
     <a class="text-link meta" href="/made/">made / the project index →</a>
   </section>
-  <aside class="writing-interruption" aria-label="A writing fragment"><p>Maybe the internet became less interesting when every place started behaving like a product.</p><a class="text-link meta" href="/notes/mystery/">a little mystery →</a></aside>
   <section class="home-drawer" aria-labelledby="drawer-title"><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/#himu-bench">himu-bench.jpg <span>↗</span></a><a href="/drawer/#afters">afters.mp3 <span>↗</span></a><a href="/drawer/#grain-freeze">grain-freeze.mp3 <span>↗</span></a></div></section>
   <section class="about-fragment"><p class="eyebrow">on the other end of this</p><h2>{identity.greeting}</h2><p>{identity.introduction}</p><p>{identity.interests}</p><a class="text-link meta" href="/about/">a little more →</a></section>
 </Base>

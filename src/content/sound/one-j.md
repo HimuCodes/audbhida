@@ -1,5 +1,5 @@
 ---
-title: Me and the Fantabulous Emancipation of One J
+title: Me and the fantabulous emancipation of one J
 kind: release
 year: 2025
 description: A 2025 release by Himu.

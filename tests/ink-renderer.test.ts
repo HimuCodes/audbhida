@@ -77,6 +77,9 @@ test('settled renderer reuses dry pixels, invalidates reinforcement, and never m
     const before = JSON.stringify(model);
     renderer.draw(10, false, false);
     const first = renderer.statistics().dryRebuilds;
+    const cached = renderer.statistics();
+    assert.ok(cached.cachedPigmentBytes > 0);
+    assert.ok(cached.cachedPigmentBytes <= cached.cacheBudgetBytes);
     renderer.draw(11, false, false);
     assert.equal(renderer.statistics().dryRebuilds, first);
     assert.equal(JSON.stringify(model), before);
@@ -85,12 +88,17 @@ test('settled renderer reuses dry pixels, invalidates reinforcement, and never m
     const afterFeed = JSON.stringify(model);
     renderer.draw(25, false, false);
     assert.ok(renderer.statistics().dryRebuilds > first);
+    assert.ok(renderer.statistics().cacheHits > cached.cacheHits);
+    assert.ok(renderer.statistics().cachedMarks <= renderer.statistics().marks);
+    assert.ok(renderer.statistics().cachedPigmentBytes <= renderer.statistics().cacheBudgetBytes);
     assert.equal(JSON.stringify(model), afterFeed);
     canvas.width = 720; canvas.height = 960;
     renderer.draw(25, true, true);
     assert.equal(JSON.stringify(model), afterFeed);
     assert.ok(renderer.statistics().rasterBytes > 0);
     renderer.dispose(); assert.equal(renderer.statistics().rasterBytes, 0);
+    assert.equal(renderer.statistics().cachedPigmentBytes, 0);
+    assert.equal(renderer.statistics().cachedMarks, 0);
   });
 });
 
@@ -110,4 +118,24 @@ test('piecewise pigment paths and independently timed reveal remain finite', () 
     paths: [[0, 0, 30, -15, 70, 0, 100, 0], [100, 0, 130, 0, 180, 45, 200, 80]], reveal: .5 }, .6);
   const numbers = calls.flat().filter(value => typeof value === 'number');
   assert.ok(numbers.length > 100); assert.ok(numbers.every(Number.isFinite));
+});
+
+
+test('a paused reduced-motion plant settles its whole accepted run and terminal organs immediately', () => {
+  browserFixture(canvas => {
+    const model = createInkGarden('73F2'), state = { ...initialState('73F2'), playing: false };
+    const pulse = generatePhrase(state).find(event => event.layer === 'pulse')!;
+    const event = { ...pulse, id: 'reduced:plant', plant: true, anchor: { x: 600, y: 200 }, intent: 'anchor' as const, gesture: 'start' as const };
+    model.feed(event, 0, state, 'reduced:plant');
+    const run = model.runs.at(-1)!;
+    assert.ok(run.nodes.length > 2);
+    assert.ok(model.garden.nodes[run.nodes.at(-1)!].born > 0);
+    const renderer = createInkGardenRenderer(canvas, model), before = JSON.stringify(model);
+    renderer.draw(0, true, false);
+    const stats = renderer.statistics();
+    assert.equal(stats.activeMarks, 0);
+    assert.equal(stats.settledMarks, stats.marks);
+    assert.equal(JSON.stringify(model), before);
+    renderer.dispose();
+  });
 });

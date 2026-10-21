@@ -13,10 +13,10 @@ type InkGarden = ReturnType<typeof createInkGarden>;
 type Projection = ReturnType<typeof inkProjection>;
 type PaintRecord = {
   id: string; sourceId: string; kind: InkOrgan['kind'] | 'stroke';
-  born: number; duration: number; x: number; y: number; angle: number;
+  born: number; duration: number; visibleAt?: number; node?: number; x: number; y: number; angle: number;
   length: number; width: number; color: string; opacity: number;
   exposure?: 'current' | 'recent' | 'ghost'; paths?: number[][];
-  reveal?: number; detail?: number; run?: InkRun; lengths?: number[];
+  reveal?: number; detail?: number; run?: InkRun; lengths?: number[]; rasterKey?: string;
 };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
@@ -95,16 +95,75 @@ function organRecord(organ: InkOrgan, model: InkGarden, projection: Projection):
     angle: Math.atan2(direction.y - point.y, direction.x - point.x) };
 }
 
+
+/** Conservative pigment bounds in design units. Curves remain inside their
+ * control hull; organ margins include dry brush shoulders and pooled pigment. */
+function pigmentBounds(mark: PaintRecord) {
+  if (mark.paths?.length) {
+    const xs = mark.paths.flatMap(path => [path[0], path[2], path[4], path[6]]);
+    const ys = mark.paths.flatMap(path => [path[1], path[3], path[5], path[7]]);
+    const pad = Math.max(8, mark.width * 2 + 4);
+    return { left: Math.min(...xs) - pad, top: Math.min(...ys) - pad,
+      right: Math.max(...xs) + pad, bottom: Math.max(...ys) + pad };
+  }
+  const length = Math.abs(mark.length), width = Math.abs(mark.width);
+  let left = -8, right = length + 8, top = -Math.max(width * 1.8, length * .2) - 8, bottom = -top;
+  if (mark.kind === 'flower') { const radius = Math.max(length, width) + 8; left = top = -radius; right = bottom = radius; }
+  else if (mark.kind === 'wash') { left = -length * .25 - 8; right = length * 1.2 + 8; top = -width - 8; bottom = width + 8; }
+  const c = Math.cos(mark.angle), s = Math.sin(mark.angle);
+  const corners = [[left, top], [right, top], [right, bottom], [left, bottom]]
+    .map(([x, y]) => ({ x: mark.x + x * c - y * s, y: mark.y + x * s + y * c }));
+  return { left: Math.min(...corners.map(p => p.x)), top: Math.min(...corners.map(p => p.y)),
+    right: Math.max(...corners.map(p => p.x)), bottom: Math.max(...corners.map(p => p.y)) };
+}
+
 /** One bounded, reconstructible dry surface plus a wet/glyph overlay. Draw only
  * presents the model: no expiration, topology, random stream or lifecycle is
  * advanced by frames. A cold seek and paced playback therefore share a print. */
 export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkGarden) {
   const ctx = painting.getContext('2d', { alpha: false });
-  const dry = document.createElement('canvas'), dryCtx = dry.getContext('2d', { alpha: false });
+  const dry = document.createElement('canvas'), dryCtx = dry.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!ctx || !dryCtx) throw new Error('Canvas2D is unavailable.');
   let disposed = false, geometryKey = '', dryKey = '', records: PaintRecord[] = [];
-  let frames = 0, dryRebuilds = 0, activeMarks = 0, visibleGlyphs = 0;
+  let frames = 0, dryRebuilds = 0, activeMarks = 0, visibleGlyphs = 0, settledMarks = 0;
   const cpu: number[] = [];
+  type Raster = { canvas: HTMLCanvasElement; x: number; y: number; bytes: number };
+  const rasters = new Map<string, Raster>();
+  let rasterBytes = 0, rasterBudget = 16 * 1024 * 1024, rasterScale = '';
+  let cacheHits = 0, cacheMisses = 0, cacheEvictions = 0;
+  function removeRaster(key: string) {
+    const raster = rasters.get(key); if (!raster) return;
+    raster.canvas.width = raster.canvas.height = 0; rasterBytes -= raster.bytes; rasters.delete(key);
+  }
+  function clearRasters() { for (const key of rasters.keys()) removeRaster(key); }
+  function rasterKey(mark: PaintRecord) {
+    return mark.rasterKey ??= JSON.stringify([mark.sourceId, mark.kind, mark.x, mark.y, mark.angle,
+      mark.length, mark.width, mark.color, mark.opacity, mark.exposure, mark.detail, mark.paths]);
+  }
+  function raster(mark: PaintRecord, sx: number, sy: number): Raster {
+    // Frame time and semantic revision never enter this key. A reinforcement
+    // invalidates only the runs whose thickness changed; new organ generations
+    // retain their own addressed morphology.
+    const key = rasterKey(mark);
+    const cached = rasters.get(key);
+    if (cached) { rasters.delete(key); rasters.set(key, cached); cacheHits++; return cached; }
+    cacheMisses++;
+    const bounds = pigmentBounds(mark);
+    const x = Math.max(0, Math.floor(bounds.left * sx) - 2), y = Math.max(0, Math.floor(bounds.top * sy) - 2);
+    const right = Math.min(painting.width, Math.ceil(bounds.right * sx) + 2), bottom = Math.min(painting.height, Math.ceil(bounds.bottom * sy) + 2);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, right - x); canvas.height = Math.max(1, bottom - y);
+    const context = canvas.getContext('2d', { alpha: true, willReadFrequently: true });
+    if (!context) throw new Error('Canvas2D is unavailable.');
+    // Integer backing offsets preserve the original subpixel phase. Software
+    // source rasters give cold, paced and reduced prints the same pixel source.
+    context.setTransform(sx, 0, 0, sy, -x, -y); paintMark(context, mark, 1, blueSpring);
+    const result = { canvas, x, y, bytes: canvas.width * canvas.height * 4 };
+    while (rasters.size && rasterBytes + result.bytes > rasterBudget) { removeRaster(rasters.keys().next().value!); cacheEvictions++; }
+    if (result.bytes <= rasterBudget) { rasters.set(key, result); rasterBytes += result.bytes; }
+    return result;
+  }
+
   const paper = stream(model.seed, 'pigment', 'paper');
   const dots = Array.from({ length: 1700 }, () => ({ x: paper(), y: paper(), size: .35 + paper() * .35 }));
   function geometry(compact: boolean) {
@@ -132,10 +191,24 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     const under = [...model.afterimages, ...model.accents].map(organ => organRecord(organ, model, projection)).filter((mark): mark is PaintRecord => !!mark);
     const organs = model.organs.map(organ => organRecord(organ, model, projection)).filter((mark): mark is PaintRecord => !!mark);
     records = [...under, ...stems, ...organs];
+    const runBirths = new Map<number, number>();
+    for (const run of model.runs) for (const index of run.nodes.slice(1)) runBirths.set(index, run.born);
+    for (const mark of records) {
+      if (mark.node === undefined) continue;
+      const node = model.garden.nodes[mark.node], born = runBirths.get(mark.node);
+      // An organ created at its new tip's scheduled arrival belongs to the
+      // accepted run. Reduced motion settles both in the same discrete frame.
+      if (node && born !== undefined && mark.born <= node.born + node.duration + .000001)
+        mark.visibleAt = Math.min(mark.born, born);
+    }
+    // A replaced generation or old reinforcement width is no longer a live
+    // resource. Release it now rather than retaining LRU history until full.
+    const live = new Set(records.map(rasterKey));
+    for (const key of rasters.keys()) if (!live.has(key)) removeRaster(key);
     dryKey = '';
   }
   function reveal(mark: PaintRecord, at: number, reduced: boolean) {
-    if (!mark.run || !mark.lengths) return 1;
+    if (reduced || !mark.run || !mark.lengths) return 1;
     const total = mark.lengths.reduce((sum, length) => sum + length, 0);
     const shown = mark.run.nodes.slice(1).reduce((sum, index, i) => {
       const node = model.garden.nodes[index];
@@ -148,9 +221,13 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     const started = performance.now(); geometry(compact);
     const fieldWidth = compact ? 750 : 1000, fieldHeight = compact ? 1000 : 750;
     const sx = painting.width / fieldWidth, sy = painting.height / fieldHeight;
-    const visible = records.filter(mark => mark.born <= at);
+    const scale = painting.width + ':' + painting.height + ':' + compact;
+    if (scale !== rasterScale) { clearRasters(); rasterScale = scale; }
+    rasterBudget = (compact ? 8 : 16) * 1024 * 1024;
+    const visible = records.filter(mark => (reduced ? mark.visibleAt ?? mark.born : mark.born) <= at);
     for (const mark of visible) if (mark.run) mark.reveal = reveal(mark, at, reduced);
     const settled = visible.filter(mark => (reduced || at >= mark.born + mark.duration) && (!mark.run || mark.reveal === 1));
+    settledMarks = settled.length;
     const settledIds = new Set(settled.map(mark => mark.id));
     const wet = visible.filter(mark => !settledIds.has(mark.id));
     const key = `${geometryKey}:${painting.width}:${painting.height}:${settled.map(mark => mark.id).join('|')}`;
@@ -161,7 +238,11 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
       dryCtx.setTransform(sx, 0, 0, sy, 0, 0); dryCtx.globalAlpha = .035; dryCtx.fillStyle = blueSpring.graphite;
       for (const dot of dots) dryCtx.fillRect(dot.x * fieldWidth, dot.y * fieldHeight, dot.size, dot.size);
       dryCtx.globalAlpha = 1;
-      for (const mark of settled) paintMark(dryCtx, mark, 1, blueSpring);
+      dryCtx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const mark of settled) {
+        const image = raster(mark, sx, sy); dryCtx.drawImage(image.canvas, image.x, image.y);
+        if (image.bytes > rasterBudget) image.canvas.width = image.canvas.height = 0;
+      }
       dryCtx.globalAlpha = 1; dryKey = key; dryRebuilds++;
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(dry, 0, 0);
@@ -208,13 +289,14 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     draw,
     statistics() {
       const sorted = cpu.slice().sort((a, b) => a - b);
-      return { rasterBytes: disposed ? 0 : (painting.width * painting.height + dry.width * dry.height) * 4,
-        marks: records.length, activeMarks, glyphs: visibleGlyphs, frames, dryRebuilds,
+      return { rasterBytes: disposed ? 0 : (painting.width * painting.height + dry.width * dry.height) * 4 + rasterBytes,
+        cachedPigmentBytes: rasterBytes, cacheBudgetBytes: rasterBudget, cachedMarks: rasters.size, cacheHits, cacheMisses, cacheEvictions,
+        marks: records.length, settledMarks, activeMarks, glyphs: visibleGlyphs, frames, dryRebuilds,
         drawCpuP50: sorted[Math.floor(sorted.length * .5)] ?? 0,
         drawCpuP95: sorted[Math.floor(sorted.length * .95)] ?? 0 };
     },
     dispose() {
-      disposed = true; dry.width = dry.height = 0; records = []; cpu.length = 0;
+      disposed = true; clearRasters(); dry.width = dry.height = 0; records = []; cpu.length = 0;
       geometryKey = dryKey = ''; activeMarks = visibleGlyphs = 0;
     },
   };

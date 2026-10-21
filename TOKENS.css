@@ -1,7 +1,7 @@
 :root {
   /* Surface */
-  --paper: #f8f7f5;
-  --paper-2: #f2f1ed;
+  --paper: #ffffff;
+  --paper-2: #f6f6f6;
   --ink: #171714;
   --ink-soft: #5f5d56;
   --soft: #737168;
@@ -12,6 +12,7 @@
   --mint: #a8c4ad;
   --rose: #c6a4a6;
   --amber: #b58a4a;
+  --heart: #d2453f;
 
   /* Typography */
   --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;

@@ -116,7 +116,7 @@ float sunlight(){
 // Linear receiver radiance; colour grading and paper are subsequent passes.
 vec3 litGrass(float visibility){
  float diffuse=inversesqrt(1.+dot(sunDirection,sunDirection));
- return vec3(.013,.22,.002)+vec3(.47,.79,.22)*visibility*diffuse;
+ return vec3(.011,.19,.002)+vec3(.47,.79,.22)*visibility*diffuse;
 }
 `;}
 export const groundFragment=(samples:number,blockers:number)=>preamble+lighting(samples,blockers,true)+`
@@ -125,7 +125,7 @@ void main(){float visible=sunlight();color=vec4(inspectLight>.5?vec3(visible):li
 `;
 export const grassFragment=(samples:number,blockers:number)=>preamble+lighting(samples,blockers)+`
 in float ink;
-void main(){color=vec4(litGrass(sunlight())*.82,ink);}
+void main(){color=vec4(litGrass(sunlight())*.78,ink);}
 `;
 export const blurFragment=preamble+`
 uniform sampler2D source;

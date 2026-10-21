@@ -11,7 +11,8 @@ export function makeFixture(seed = '73F2') {
   const add = (at, layer, family, statement, noteIndex = 0, closesStatement = false, extras = {}) => {
     const occurrenceId = `${family}:${statement}:${noteIndex}:${layer}:${rows.length}`;
     const r = stream(seed, 'fixture', occurrenceId);
-    const midi = (family === 'B' ? [65, 69] : [60, 64, 67])[noteIndex % (family === 'B' ? 2 : 3)] + transpose;
+    const pitches = family === 'B' ? [65, 69] : family === 'C' ? [67, 72] : [60, 64, 67];
+    const midi = pitches[noteIndex % pitches.length] + transpose;
     rows.push({
       at,
       event: {
@@ -21,7 +22,7 @@ export function makeFixture(seed = '73F2') {
         midi,
         velocity: layer === 'body' ? .3 : .4 + r() * .18,
         duration: layer === 'body' ? 2.6 : layer === 'air' ? 2 : .65,
-        pan: family === 'B' ? .25 : -.15,
+        pan: family === 'B' ? .25 : family === 'C' ? -.35 : -.15,
         entropy: .31,
         bend: r() - .5,
         offsets: Array.from({ length: 12 }, () => r() - .5),
@@ -32,9 +33,9 @@ export function makeFixture(seed = '73F2') {
       },
       state: {
         seed, occurrenceId, motifFamily: family, statement, noteIndex, closesStatement,
-        memoryOf: closesStatement ? { family: family === 'B' && statement === 1 ? 'A' : family, statement: Math.max(1, statement - 1) } : undefined,
+        memoryOf: closesStatement ? { family: family !== 'A' && statement === 1 ? 'A' : family, statement: family === 'C' && statement === 1 ? 3 : Math.max(1, statement - 1) } : undefined,
         mutationEpoch: statement >= 4 ? 1 : 0,
-        memory: 5, mutation: 2, entropy: .31, density: 3, fixtureVersion: 'afterimage-v2',
+        memory: 5, mutation: 2, entropy: .31, density: 3, fixtureVersion: 'spectral-bloom-v3',
       },
     });
   };
@@ -51,5 +52,8 @@ export function makeFixture(seed = '73F2') {
   [1.2, 10, 20, 31, 39, 51].forEach((at, index) => add(at, 'body', 'A', Math.min(5, index + 1)));
   [5.5, 17, 26, 36, 45, 58].forEach((at, index) => add(at, 'grain', index % 3 === 2 ? 'B' : 'A', Math.floor(index / 2) + 1));
   [5.2, 26.4, 39.4].forEach((at, index) => add(at, 'air', 'A', index + 1));
+  // A quieter third voice branches only after A has reached its upper junction.
+  // Each completed return supplies leaf, bud, then partially opened petals.
+  [[38.5, 40], [48, 49], [56, 57]].forEach((times, index) => times.forEach((at, note) => add(at, 'pulse', 'C', index + 1, note, note === 1)));
   return rows.sort((a, b) => a.at - b.at || a.state.occurrenceId.localeCompare(b.state.occurrenceId));
 }

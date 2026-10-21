@@ -340,6 +340,7 @@ function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1
 function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
   const diameter = mark.length || 105, across = mark.width || diameter;
   const form = flowerForm(mark);
+  const current = mark.exposure !== 'recent' && mark.exposure !== 'ghost';
   const open = .75 + form.opening * .25;
   stain(ctx, diameter * .19, across * .17, r, Math.min(1, progress * 2), color, alpha * .6, true, surface);
   for (const [i, petal] of form.petals.entries()) {
@@ -375,18 +376,26 @@ function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
     }
     line(ctx, curve, .43, Math.min(.75, reveal), .55,
       weight * .22 * surface.detail, tone, petalWidth * (.2 + petal.asymmetry * .2));
+    if (current && petal.layer === 'front') {
+      // Two or three current folds provide a focal edge among the remembered
+      // layers. Each is interrupted; no perimeter or ghost is sharpened.
+      line(ctx, curve, .22, Math.min(.41, reveal), .76,
+        weight * .39 * surface.detail, ink, petalWidth * (.12 + petal.asymmetry * .15));
+      line(ctx, curve, .49, Math.min(.63, reveal), .7,
+        weight * .24 * surface.detail, ink, petalWidth * .04);
+    }
     ctx.restore();
   }
   // Pollen and concentrated blush share the attachment, making layered petals
   // read as one head rather than several leaves or independent stains.
   const centerReveal = clamp((progress - .36) / .64), center = diameter * .015;
   pool(ctx, center, 0, diameter * .055 * open, across * .042 * open, -.2,
-    alpha * .24 * centerReveal, mixColor(color, palette.graphite, .13), r);
+    alpha * (current ? .32 : .24) * centerReveal, mixColor(color, palette.graphite, .13), r);
   ctx.fillStyle = palette.lemon;
   for (let i = 0; i < 19; i++) {
     const a = r() * TAU, distance = Math.sqrt(r()) * diameter * .052 * open;
-    const radius = .4 + r() * .9;
-    ctx.globalAlpha = alpha * (.4 + r() * .3) * centerReveal * surface.detail;
+    const radius = (current ? .45 : .4) + r() * (current ? .95 : .9);
+    ctx.globalAlpha = alpha * ((current ? .55 : .4) + r() * .3) * centerReveal * surface.detail;
     ctx.beginPath();
     ctx.ellipse(center + Math.cos(a) * distance, Math.sin(a) * distance, radius, radius * .6, a, 0, TAU);
     ctx.fill();

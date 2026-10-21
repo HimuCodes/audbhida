@@ -5,5 +5,10 @@ export const links = {
   github: { href: 'https://github.com/HimuCodes', label: 'GitHub' },
   linkedin: { href: 'https://www.linkedin.com/in/himanshutiwari17/', label: 'LinkedIn' },
   resume: { href: 'https://links.himu.me/resume.pdf', label: 'résumé' },
-  soundcloud: { href: 'https://soundcloud.com/himumusic', label: 'SoundCloud' },
+  soundcloud: {
+    href: 'https://soundcloud.com/himumusic',
+    label: 'SoundCloud',
+    // The complete catalogue, alongside the two named releases.
+    tracks: { href: 'https://soundcloud.com/himumusic/tracks', label: 'All tracks', type: 'Complete catalogue' },
+  },
 } as const;

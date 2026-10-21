@@ -11,19 +11,35 @@ import type { GardenState } from './garden.ts';
 import type { SignalState } from './store.ts';
 
 export interface InstrumentArtwork {
-  feed(event: SignalEvent, garden: GardenState, at: number, state: SignalState): void;
+  /** This adapter owns the botanical graph; skip the workbench's growth graph. */
+  ownsTopology?: boolean;
+  fps?: number;
+  statistics?(): {segments:number};
+  inspect?(): {segments:number;[key:string]:unknown};
+  dispose?(): void;
+  input?(x:number,y:number,width:number,height:number):{x:number;y:number};
+  feed(event: SignalEvent, garden: GardenState, at: number, state: SignalState, occurrenceId?: string): void;
+  /** Prepare one historical seed phrase identically in normal and reduced motion. */
+  prefeed?(events: SignalEvent[], timeOf: (event: SignalEvent) => number, state: SignalState): void;
   draw(canvas: HTMLCanvasElement, garden: GardenState, at: number, reduced: boolean, aim?: {step:number;midi:number}): void;
   reset(seed: string): void;
   exportSVG?(garden: GardenState, at: number): string;
+  exportPrint?(): {dataURL:string;extension:'png'};
 }
 export interface InstrumentController {
   readonly state: SignalState;
   readonly garden: GardenState;
   readonly time: number;
+  readonly aimPoint: {x:number;y:number};
   activate(): void;
   suspend(): void;
   dispose(): void;
   dispatch(event: SignalEvent, remember?: boolean): void;
+  /** Play an already-visualized entry event without feeding growth twice. */
+  audition(event: SignalEvent): void;
+  setPreview(value:boolean):void;
+  freezeDrawing(value:boolean):void;
+  projectPoint?(x:number,y:number,width:number,height:number):{x:number;y:number};
 }
 const mounted = new WeakMap<HTMLElement, InstrumentController>();
 
@@ -34,10 +50,11 @@ export async function playTrace(seed: string) {
   audio.schedule(clock.events.find(event => event.layer === 'pulse')!, audio.context!.currentTime + .02);
 }
 
-export function mountInstrument(root: HTMLElement, options: { managed?: boolean; artwork?: InstrumentArtwork; search?: string } = {}): InstrumentController {
+export function mountInstrument(root: HTMLElement, options: { managed?: boolean; preview?:boolean; artwork?: InstrumentArtwork; search?: string } = {}): InstrumentController {
   const existing = mounted.get(root); if (existing) return existing;
   const lifetime = new AbortController();
   let active = !options.managed, disposed = false;
+  let preview=!!options.preview,drawingFrozen=false,lastPaint=0;
   const compact = root.dataset.compact === 'true', params = new URLSearchParams(options.search ?? location.search);
   const state = initialState(normalizeSeed(compact ? root.dataset.seed ?? null : params.get('seed')));
   if (options.managed && !params.has('entropy')) state.entropy = .75;
@@ -47,47 +64,52 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   if (!compact && params.has('entropy') && Number.isFinite(Number(params.get('entropy')))) state.entropy = Math.max(0, Math.min(1, Number(params.get('entropy'))));
   if (!compact && params.has('layers')) for (const layer of layers) state.activeLayers[layer] = params.get('layers')!.split(',').includes(layer);
   const canvas = root.querySelector('canvas')!, reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (options.artwork?.ownsTopology && !canvas.getContext('2d', { alpha: false }))
+    throw new DOMException('Canvas2D is unavailable.', 'NotSupportedError');
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const status = (text: string) => { get('[data-status]').textContent = text; };
-  let garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
+  let garden = createGarden(state.seed, preview?220:innerWidth < 600 ? 420 : 1000);
   options.artwork?.reset(state.seed);
   let selected = -1, frame = 0, visible = true, lastBar = -1, signature = '', aiming = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const aim = { step: 0, midi: 72 };
-  let pending: { event: SignalEvent; at: number }[] = [];
+  let pending: { event: SignalEvent; at: number; occurrenceId?: string }[] = [];
+  let inputSequence = 0;
   const now = () => state.audioEnabled && audio.context ? audio.context.currentTime : performance.now() / 1000;
-  const clock = new SignalClock(state, now, (event, at) => {
+  const clock = new SignalClock(state, now, (event, at, absoluteStep) => {
     if (state.audioEnabled) audio.schedule(event, at);
-    pending.push({ event, at }); pending.sort((a, b) => a.at - b.at); armEvents();
+    pending.push({ event, at, occurrenceId: absoluteStep === undefined ? undefined : `score:${absoluteStep}:${event.id}` }); pending.sort((a, b) => a.at - b.at); armEvents();
   });
   const age = () => clock.absoluteStep * clock.stepDuration;
-  const feed = (event: SignalEvent, at: number) => {
+  const feed = (event: SignalEvent, at: number, occurrenceId?: string) => {
+    if(options.artwork?.ownsTopology){options.artwork.feed(event,garden,at,state,occurrenceId);return;}
     if(event.plant && event.anchor && !garden.attractors.some(point=>Math.hypot(point.x-event.anchor!.x,point.y-event.anchor!.y)<1)){
       garden.attractors.unshift({...event.anchor,reached:false});garden.attractors.length=Math.min(72,garden.attractors.length);
     }
     feedGarden(garden,event,at,state);options.artwork?.feed(event,garden,at,state);
   };
-  if (options.managed) {
+  if (options.managed && !options.artwork?.ownsTopology) {
     garden.nodes[0].born = -64 * clock.stepDuration;
     for (const event of clock.events) feedGarden(garden, event, (event.step - 64) * clock.stepDuration, state);
   }
   const clearPending = () => { pending = []; if (timer) clearTimeout(timer); timer = undefined; };
   const render = () => {
-    if (!active || disposed) return;
+    if (!active || !visible || document.hidden || disposed || drawingFrozen) return;
     if (options.artwork) options.artwork.draw(canvas, garden, age(), reduced.matches, aiming?aim:undefined);
     else drawGarden(canvas, garden, reduced.matches ? Infinity : age(), reduced.matches, clock.events[selected]?.id, aiming ? aim : undefined);
-    root.dataset.segments = String(garden.nodes.length - 1);
-    if (!compact) get('[data-growth]').textContent = `${garden.nodes.length - 1} segments / ${garden.nodes.length >= garden.cap ? 'mature' : `growth ${state.growth + 1}`}`;
+    const count=options.artwork?.statistics?.().segments??garden.nodes.length-1;
+    root.dataset.segments = String(count);
+    if (!compact) get('[data-growth]').textContent = `${count} segments / growth ${state.growth + 1}`;
   };
   function armEvents() {
     if (timer || !pending.length || document.hidden) return;
     timer = setTimeout(() => {
       timer = undefined;
       while (pending.length && pending[0].at <= now() + .003) {
-        const {event, at} = pending.shift()!;
-        feed(event, age() - Math.max(0, now() - at));
+        const {event, at, occurrenceId} = pending.shift()!;
+        feed(event, clock.timeAt(at), occurrenceId);
       }
-      eventList(); if (visible) render(); armEvents();
+      eventList(); if (visible && (!frame || reduced.matches)) render(); armEvents();
     }, Math.max(1, (pending[0].at - now()) * 1000));
   }
   function eventList() {
@@ -117,7 +139,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   }
   const loop = () => {
     frame = 0; if (!active || !visible || document.hidden || reduced.matches || !state.playing) return;
-    render(); const bar = Math.floor(clock.step / 16);
+    const now=performance.now(),interval=1000/(options.artwork?.fps??(preview?20:60));
+    if(now-lastPaint>=interval){lastPaint=now-(now-lastPaint)%interval;render();} const bar = Math.floor(clock.step / 16);
     if (bar !== lastBar) {
       lastBar = bar;
       if (!compact) get('[data-bar]').textContent = `bar ${String((clock.phraseIndex * 4 + bar) % compose(state.seed).bars + 1).padStart(2, '0')}`;
@@ -126,34 +149,39 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   };
   const startVisual = () => {
     if (frame) cancelAnimationFrame(frame); frame = 0; render();
-    if (active && visible && !document.hidden && state.playing && !reduced.matches) frame = requestAnimationFrame(loop);
+    if (active && visible && !document.hidden && state.playing && !reduced.matches && !drawingFrozen) frame = requestAnimationFrame(loop);
   };
   const suspend = () => { clock.stop(); if (state.audioEnabled) audio.cancel(); clearPending(); startVisual(); };
   const joinSamples = () => {
     if (state.audioEnabled && state.playing && visible && !document.hidden)
       clock.joinSamples(id => audio.sampleReady(id) && !audio.samplePlaying(id));
   };
-  const unsubscribeSamples = audio.onSampleReady(joinSamples);
+  let unsubscribeSamples:(()=>void)|undefined;
   const selectSamples = () => { if (state.audioEnabled) audio.selectSamples(clock.events.flatMap(event => event.sampleId ? [event.sampleId] : [])); };
   const resume = () => { if (active && state.playing && !document.hidden && (state.audioEnabled || visible && (!reduced.matches || options.managed))) { selectSamples(); clock.resume(); joinSamples(); } startVisual(); };
-  const stopAudio = () => { if (!state.audioEnabled) return; suspend(); state.audioEnabled = false; releaseSound(stopAudio); resume(); updateButtons(); };
-  const seedLabel = () => { get('[data-seed-label]').textContent = state.seed; get('[data-bpm]').textContent = `${state.bpm} bpm`; };
+  const stopAudio = () => { unsubscribeSamples?.();unsubscribeSamples=undefined;if (!state.audioEnabled) return; suspend(); state.audioEnabled = false; releaseSound(stopAudio); resume(); updateButtons(); };
+  const seedLabel = () => { root.dataset.seed=state.seed;get('[data-seed-label]').textContent = state.seed; get('[data-bpm]').textContent = `${state.bpm} bpm`;root.closest('[data-audbhida]')?.querySelector('[data-info-seed]')?.replaceChildren(document.createTextNode(state.seed)); };
   const reset = () => {
     clearPending(); if (state.audioEnabled) audio.cancel(); garden = createGarden(state.seed, innerWidth < 600 ? 420 : 1000);
     options.artwork?.reset(state.seed);
-    clock.reset(); if (!state.playing || reduced.matches && !state.audioEnabled) clock.stop();
+    clock.reset();
+    if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
+    if (!state.playing || !active || !visible || document.hidden || !options.managed && reduced.matches && !state.audioEnabled) {clock.stop();clearPending();if(state.audioEnabled)audio.cancel();}
     selectSamples();
     selected = -1; signature = ''; eventList(); seedLabel(); startVisual();
   };
   const shareURL = () => {
     const url = new URL('/signal/', location.origin); url.searchParams.set('seed', state.seed);
+    if(root.dataset.workbench==='true')url.searchParams.set('view','workbench');
     for (const name of ['growth', 'density', 'mutation', 'memory', 'entropy'] as const) url.searchParams.set(name, String(state[name]));
     url.searchParams.set('layers', layers.filter(layer => state.activeLayers[layer]).join(',')); return url;
   };
-  const saveURL = () => { if (!compact) history.replaceState(history.state, '', shareURL()); };
+  const saveURL = () => { if (!compact && !preview) history.replaceState(history.state, '', shareURL()); };
   const refresh = () => { clock.refresh(); selectSamples(); selected = -1; signature = ''; eventList(); render(); saveURL(); };
   const followSound = () => {
+    if(preview){stopAudio();return;}
     if (active && soundState().enabled && visible && !document.hidden) {
+      unsubscribeSamples??=audio.onSampleReady(joinSamples);
       if (!state.audioEnabled) { claimSound(stopAudio); suspend(); state.audioEnabled = true; audio.setTempo(state.bpm); resume(); updateButtons(); }
     } else stopAudio();
   };
@@ -194,6 +222,8 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     });
     get('[data-reset]').addEventListener('click', () => { state.growth = 0; reset(); saveURL(); updateButtons(); });
     get('[data-export]').addEventListener('click', () => {
+      const print=options.artwork?.exportPrint?.();
+      if(print){const a=document.createElement('a');a.href=print.dataURL;a.download=`audbhida-${state.seed}.${print.extension}`;a.click();return;}
       const drawing = options.artwork?.exportSVG?.(garden, age()) ?? gardenSVG(garden, reduced.matches ? Infinity : age());
       const url = URL.createObjectURL(new Blob([drawing], { type: 'image/svg+xml' })), a = document.createElement('a');
       a.href = url; a.download = `signal-${state.seed}.svg`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -215,7 +245,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
         pan: 0, entropy: state.entropy, bend: r() - .5, offsets: Array.from({ length: 18 }, () => r() - .5),
         plant: true, anchor: { x: 65 + step / 63 * 850, y: Math.max(35, Math.min(445, 280 - (midi - 72) * 8)) } };
       if (!clock.addPlant(plant)) { status('48 planted notes. Clear plants or reset to make room.'); return; }
-      feed(plant, age()); selected = -1; eventList(); startVisual();
+      feed(plant, age(), `input:${inputSequence++}:${plant.id}`); selected = -1; eventList(); startVisual();
       root.dispatchEvent(new CustomEvent('signal:event',{detail:plant}));
       status(`Planted at bar ${Math.floor(step / 16) + 1} · MIDI ${midi}. Sound ${state.audioEnabled ? 'on' : 'off'}.`);
       if (state.audioEnabled) audio.schedule(plant, audio.context!.currentTime + .02);
@@ -231,7 +261,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
         if (event.key === 'ArrowDown') aim.midi = Math.max(50, aim.midi - 1);
         render(); status(`Aim: bar ${Math.floor(aim.step / 16) + 1} · MIDI ${aim.midi}. Enter to plant.`);
       }
-      if (event.key === 'Enter' && !(options.managed && event.shiftKey)) { event.preventDefault(); plantAt(aim.step, aim.midi); }
+      if (event.key === 'Enter' && !options.managed) { event.preventDefault(); plantAt(aim.step, aim.midi); }
     });
     canvas.addEventListener('click', event => {
       if (options.managed) return;
@@ -251,8 +281,9 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     });
     get('[data-clear]').addEventListener('click', () => { clock.clearPlants(); eventList(); status('Planted notes cleared from future phrases. Grown branches remain.'); });
     document.addEventListener('keydown', event => {
-      if (!active || disposed) return;
+      if (!active || disposed || preview) return;
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog.open || (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))) return;
+      if (options.managed && event.key === 'Enter') return;
       if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSound(); return; }
       const map: Record<string, string> = { n: '[data-new]', g: '[data-grow]', h: '[data-hold]', r: '[data-reset]', ' ': '[data-pause]', '?': '[data-help]'};
       if (map[event.key.toLowerCase()]) { event.preventDefault(); get(map[event.key.toLowerCase()]).click(); }
@@ -274,27 +305,38 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else { followSound(); resume(); updateButtons(); } }, { signal: lifetime.signal });
   reduced.addEventListener('change', () => { if (reduced.matches && !state.audioEnabled) suspend(); else resume(); startVisual(); }, { signal: lifetime.signal });
   window.addEventListener('pagehide', () => controller.dispose(), { signal: lifetime.signal });
+  if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
   if (active) clock.start();
   if (reduced.matches) {
-    clearPending(); clock.stop(); for (const event of clock.events) feedGarden(garden, event, 0, state);
+    clearPending(); clock.stop();
+    if (!options.artwork?.ownsTopology) for (const event of clock.events) feedGarden(garden, event, 0, state);
   }
   eventList(); updateButtons(); startVisual();
   const unsubscribeSound = subscribeSound(followSound);
   const controller: InstrumentController = {
     get state() { return state; }, get garden() { return garden; }, get time() { return age(); },
+    get aimPoint() { return {x:65+aim.step/63*850,y:Math.max(35,Math.min(445,280-(aim.midi-72)*8))}; },
     activate() { if (disposed) return; active = visible = true; root.dataset.active = 'true'; followSound(); resume(); updateButtons(); },
-    suspend() { root.dispatchEvent(new Event('signal:suspend')); active = visible = false; root.dataset.active = 'false'; suspend(); if (options.managed && state.audioEnabled) audio.selectSamples([]); state.audioEnabled = false; releaseSound(stopAudio); updateButtons(); },
-    dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSamples(); unsubscribeSound(); mounted.delete(root); },
+    suspend() { root.dispatchEvent(new Event('signal:suspend')); active = visible = false; root.dataset.active = 'false'; suspend(); if (options.managed && state.audioEnabled) audio.selectSamples([]); state.audioEnabled = false;unsubscribeSamples?.();unsubscribeSamples=undefined; releaseSound(stopAudio); updateButtons(); },
+    dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSound(); options.artwork?.dispose?.(); mounted.delete(root); },
     dispatch(event, remember = false) {
       if (!active || disposed) return;
-      if (remember) clock.addPlant(event);
-      if(event.gesture!=='end')feed(event, age());
-      else options.artwork?.feed(event, garden, age(), state);
+      const remembered = !remember || clock.addPlant(event);
+      if (remember && !remembered) status('48 planted notes. Clear plants or reset to make room.');
+      else if (remember && event.intent === 'anchor') status(`Planted at bar ${Math.floor(event.step / 16) + 1} · MIDI ${event.midi}. Sound ${state.audioEnabled ? 'on' : 'off'}.`);
+      const occurrenceId = `input:${inputSequence++}:${event.id}`;
+      if(event.gesture!=='end')feed(event, age(), occurrenceId);
+      else options.artwork?.feed(event, garden, age(), state, occurrenceId);
       root.dispatchEvent(new CustomEvent('signal:event', { detail: event }));
       if (state.audioEnabled && event.gesture!=='end') audio.schedule(event, audio.context!.currentTime + .02);
       eventList(); startVisual();
     },
+    audition(event){if(active&&!disposed&&!preview&&!document.hidden&&state.audioEnabled)audio.schedule(event,audio.context!.currentTime+.02);},
+    setPreview(value){preview=value;root.dataset.preview=String(value);garden.cap=value?Math.max(220,garden.nodes.length):innerWidth<600?420:1000;canvas.tabIndex=value?-1:0;canvas.toggleAttribute('aria-hidden',value);followSound();resume();},
+    freezeDrawing(value){drawingFrozen=value;if(value){cancelAnimationFrame(frame);frame=0;}else startVisual();},
+    projectPoint:options.artwork?.input,
   };
   root.dataset.mounts = String(Number(root.dataset.mounts ?? 0) + 1); mounted.set(root, controller);
+  if(params.has('inspect'))Object.defineProperty(root,'signalInspection',{configurable:true,value:{controller,artwork:options.artwork}});
   return controller;
 }

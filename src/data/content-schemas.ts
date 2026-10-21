@@ -41,6 +41,7 @@ const soundMetadata = z.object({
   links: publicLinks,
   relationship: z.enum(['signal', 'auralis']).optional(),
   releaseId: text.optional(),
+  releaseType: z.enum(['Album', 'EP', 'Single']).optional(),
 });
 
 export const soundSchema = z.union([

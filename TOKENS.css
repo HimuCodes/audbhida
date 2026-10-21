@@ -1,17 +1,18 @@
 :root {
   /* Surface */
-  --paper: #f2f0e9;
-  --paper-2: #e9e7df;
+  --paper: #ffffff;
+  --paper-2: #f6f6f6;
   --ink: #171714;
   --ink-soft: #5f5d56;
-  --soft: #6b685f;
-  --hairline: color-mix(in srgb, var(--ink) 16%, transparent);
+  --soft: #737168;
+  --hairline: color-mix(in srgb, var(--ink) 13%, transparent);
 
   /* Signal accents — never use all at full strength together */
   --signal: #315bd6;
   --mint: #a8c4ad;
   --rose: #c6a4a6;
   --amber: #b58a4a;
+  --heart: #d2453f;
 
   /* Typography */
   --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -24,7 +25,7 @@
 
   /* Geometry */
   --page-pad: clamp(1.25rem, 5vw, 4.5rem);
-  --section-gap: clamp(90px, 14vh, 180px);
+  --section-gap: clamp(76px, 9vh, 128px);
   --measure: 42rem;
   --radius-sm: 8px;
   --radius-md: 16px;
@@ -58,7 +59,7 @@
 
 @media (max-width: 760px) {
   :root {
-    --section-gap: clamp(64px, 10vh, 110px);
+    --section-gap: clamp(58px, 8vh, 96px);
   }
 }
 

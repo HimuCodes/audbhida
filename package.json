@@ -1,6 +1,6 @@
 {
   "name": "himu-signal-garden",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,13 +11,20 @@
     "test": "node --test tests/*.test.ts",
     "test:browser": "node scripts/verify-browser.mjs --prod",
     "test:browser:dev": "node scripts/verify-browser.mjs --dev",
-    "test:experience": "node scripts/verify-experience.mjs",
-    "capture:audbhida": "node scripts/capture-audbhida.mjs",
+    "test:experience": "node scripts/verify-experience.mjs && node scripts/verify-memory-expansion.mjs",
+    "test:ui": "node scripts/verify-ui-v096.mjs",
+    "test:hero": "node scripts/verify-hero-water.mjs",
+    "test:memory": "node scripts/verify-memory-lighting.mjs",
+    "generate:memory-print": "node scripts/generate-memory-print.mjs",
+    "capture:v096": "node scripts/capture-v096.mjs",
+    "capture:audbhida": "node scripts/capture-v096.mjs",
     "test:audio": "node scripts/verify-audio.mjs",
     "test:audio:loading": "node scripts/verify-audio-loading.mjs",
     "prepare:sounds": "node scripts/prepare-oddity.mjs",
     "verify": "node scripts/verify.mjs",
-    "social": "node scripts/generate-social.mjs"
+    "social": "node scripts/generate-social.mjs",
+    "test:ink": "node scripts/verify-ink.mjs",
+    "test:dev-watch": "node scripts/verify-dev-watch.mjs"
   },
   "engines": {
     "node": ">=24.19.0 <25"

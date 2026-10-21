@@ -1,7 +1,7 @@
-# Source map / v0.9.5
+# Source map / v0.9.6
 
 Inventory date: 2026-10-16. Implementation baseline: `HimuCodes/audbhida`
-`cb64853746b146f9a8610e3f00f472c5156b7fe9` (merged v0.9.0, verified main deployment).
+`4333709ce6eb1a03ec7277e40153628e0fda8dcc` (merged v0.9.5; main CI 38864025179 passed).
 This is an internal provenance record, not public copy or permission to publish.
 v0.9 publishes the selected content recorded below; inventory alone does not
 authorize copying every source or publishing private supporting material.
@@ -201,7 +201,7 @@ older original essay blob/body hash. Their source text is preserved unchanged.
   site identifiers, technician/customer details, trackers, or role-source screenshots.
 - Do not claim laf (IOActive), revanced-patches, swot, or provenance-unclear
   helix-assist as original projects. Specific contributions need separate proof.
-- Stop after the v0.9.5 Audbhida PR for human visual review. Domain cutover,
+- Stop after the v0.9.6 clarity/depth PR for human visual review. Domain cutover,
   redirects, infrastructure and v0.9.8 R2 work remain outside this phase.
 
 ## v0.9.5 artwork sources
@@ -219,3 +219,18 @@ older original essay blob/body hash. Their source text is preserved unchanged.
 - Noto Sans Devanagari's official generated subset (गिनती औद्भिद), 3,476 bytes,
   is served locally. Exact source URL/hash and OFL license path are recorded in
   src/data/font-sources.json. It introduces no package or external browser request.
+
+## v0.9.6 sources and preservation
+
+The historical [phase brief](https://github.com/HimuCodes/audbhida/blob/feat/moonwater/docs/specs/v0.9.6_CLARITY_DEPTH_CONTINUITY.md) remains on the research branch; SPEC.md governs the integration.
+It governs implementation scope, not new content publication. The repository-safe
+00A registry remains factual/editorial authority and retains its uncertainty labels.
+System-Design.md and startup.rs exact blob references above and their supported
+factual descriptions are unchanged.
+
+Afterimage and waveform players derive only from existing verified media in
+media-sources.json and audio/oddity/sources.json. No new musical source, private
+Auralis material, project claim or invented photo context is introduced. The exact
+canonical SVG primitives supply the six authored hero forms and existing artwork
+glyphs. Visual palettes/material models use independent addressed RNG streams;
+composition-v0.9 fingerprints and unchanged core music hashes remain release gates.

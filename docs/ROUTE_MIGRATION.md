@@ -103,3 +103,12 @@ About links to that permanent URL.
 - Verify real HTTP statuses, canonical metadata, RSS and sitemap on himu.me after
   cutover. Keep staging deploy configuration unchanged throughout v0.9.
 
+
+## v0.9.6 route additions
+
+`/lab/afterimage/` is the new local photographic experiment,
+registered as /lab/afterimage/ in the sitemap. /lab/rhythm/ remains available,
+linked quietly as an earlier study. /signal/ remains canonical for Audbhida;
+unseeded/invalid public entries replace their URL with a fresh valid seed,
+while explicit valid seeds are retained. No legacy redirects or domain cutover
+are activated in this phase.

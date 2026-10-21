@@ -1,4 +1,4 @@
-# Content schemas / v0.9.5
+# Content schemas / v0.9.6
 
 The collections in `src/content.config.ts` use `src/data/content-schemas.ts`.
 Schemas validate the selected canonical content. Markdown bodies remain the source
@@ -64,3 +64,13 @@ Compatibility considers pitch-shifted tempo together with key; unknown melodic
 metadata is ineligible. This catalog does not infer release dates or authorship.
 The UI title Ginti / गिनती leaves the ginti content ID and artifact registration
 unchanged. All existing collection validation remains in force.
+
+## v0.9.6 presentation data
+
+Collection schemas and authored content remain unchanged. Waveform data is a
+separate derived asset manifest: file, SHA-256, measured seconds and 64 finite
+normalized amplitude peaks. Tests compare every hash to the existing delivery
+file; no browser decoding is needed to display the waveform. Afterimage filters
+verified Drawer image records rather than maintaining a speculative photo catalog.
+Public seed canonicalization is a route concern, separate from the fixed 73F2
+generated Sound record and deterministic internal fixtures.

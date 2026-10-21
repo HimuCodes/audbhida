@@ -19,8 +19,17 @@ for (const file of walk('dist').filter(file => file.endsWith('.html') && !file.i
 }
 const home = read('dist/index.html');
 assert.equal((home.match(/<article class="project /g) ?? []).length, 2, 'Home keeps two project artifacts');
-const markers = ['home-intro', 'id="transmissions"', 'home-made', 'writing-interruption', 'home-lab', 'home-drawer', 'about-fragment'];
-for (let i=1;i<markers.length;i++) assert.ok(home.indexOf(markers[i]) > home.indexOf(markers[i-1]), 'Home keeps its existing section rhythm');
+// Check the actual built markup, including missing or duplicated sections.
+const markers = ['class="home-intro"', 'class="transmissions"', 'class="home-lab"', 'class="writing-interruption"', 'class="home-made"', 'class="home-drawer"', 'class="about-fragment"'];
+const positions = markers.map(marker => {
+  const position = home.indexOf(marker);
+  assert.notEqual(position, -1, `Home includes ${marker}`);
+  assert.equal(home.lastIndexOf(marker), position, `Home includes ${marker} once`);
+  return position;
+});
+for (let i=1;i<positions.length;i++) assert.ok(positions[i] > positions[i-1], 'Home keeps Hero, Transmissions, Lab, Writing, Made, Drawer, About in order');
+assert.ok(home.includes('औद्भिद'), 'the signal-garden specimen names Audbhida in both scripts');
+assert.ok(home.includes('life is just dreams turning into entropy'), 'the footer keeps its one line');
 
 const media = JSON.parse(read('src/data/media-sources.json'));
 assert.equal(media.filter(item => item.file.startsWith('public/songs/')).length, 5);
@@ -44,12 +53,15 @@ for (const record of JSON.parse(read('src/data/writing-sources.json')).filter(it
   assert.ok(item && !item.includes('<pubDate>'), 'poem has no invented RSS date');
 }
 const baseline = JSON.parse(read('tests/fixtures/signal-v0.8.3.json'));
-const current = JSON.parse(read('tests/fixtures/signal-v0.9.5.json'));
+const previous = JSON.parse(read('tests/fixtures/signal-v0.9.5.json'));
+const current = JSON.parse(read('tests/fixtures/signal-v0.9.6.json'));
 assert.equal(current.baselineCommit,baseline.commit);
+assert.equal(current.previousFixture,'signal-v0.9.5.json');
+const overrides={...previous.sources,...current.sources};
 for(const file of Object.keys(current.sources))assert.ok(file in baseline.sources,'only a named historical source can override its baseline');
 for (const [file, expected] of Object.entries(baseline.sources)) {
-  if(current.sources[file])assert.ok(current.sources[file].reason.length>30,'intentional change has a reviewable reason');
-  assert.equal(digest(read(file).replaceAll('\r\n', '\n')), current.sources[file]?.sha256??expected, `Signal source matches deliberate baseline: ${file}`);
+  if(overrides[file])assert.ok(overrides[file].reason.length>30,'intentional change has a reviewable reason');
+  assert.equal(digest(read(file).replaceAll('\r\n', '\n')), overrides[file]?.sha256??expected, `Signal source matches deliberate baseline: ${file}`);
 }
 for(const item of JSON.parse(read('src/data/font-sources.json'))){assert.equal(digest(readFileSync(item.file)),item.sha256);assert.equal(digest(readFileSync(path.join('dist',item.file.slice('public/'.length)))),item.sha256);assert.equal(readFileSync(item.file).length,item.bytes);assert.ok(existsSync(item.license));}
 const profile = read('docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md');

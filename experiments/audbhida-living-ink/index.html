@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Audbhida / living ink study</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header class="study-header">
+      <h1>Audbhida <span>/ living ink study</span></h1>
+      <span class="edition">First material checkpoint</span>
+    </header>
+    <figure class="paper" aria-labelledby="art-caption">
+      <img id="poster" src="./poster.png" width="1200" height="900" alt="A sparse botanical score in translucent blue and moss pigment, with fine graphite connections and one small blossom on warm paper.">
+      <canvas id="artwork" width="1200" height="900" hidden role="img" aria-label="A silent botanical drawing that develops through five returns of a phrase."></canvas>
+      <figcaption id="art-caption" class="art-caption"><span id="art-seed">73F2</span><span>Blue Spring</span><span id="elapsed">00:00</span></figcaption>
+    </figure>
+    <section id="controls" class="controls" aria-label="Drawing playback" hidden>
+      <div class="transport">
+        <button id="play" type="button" aria-pressed="false">Play study</button>
+        <button id="replay" type="button">Replay</button>
+        <div class="checkpoints" aria-label="Drawing checkpoints">
+          <button data-time="0" type="button" aria-pressed="true">0s</button>
+          <button data-time="30" type="button" aria-pressed="false">30s</button>
+          <button data-time="60" type="button" aria-pressed="false">60s</button>
+        </div>
+      </div>
+      <div class="settings">
+        <form id="seed-form"><label for="seed">Seed</label><input id="seed" name="seed" value="73F2" pattern="[A-Fa-f0-9]{4}" maxlength="4" required autocomplete="off" spellcheck="false" aria-describedby="seed-hint"><button type="submit">Load</button><span id="seed-hint" class="sr-only">Four hexadecimal characters, from 0000 to FFFF.</span></form>
+        <button id="save" type="button">Save PNG <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <div class="notes">
+      <p>A silent material study. Five returns of a phrase leave a drawing behind.</p>
+      <p>Pigment, graphite, a few leaves, one bloom. <span class="muted">Sound and visitor constraints come after this review.</span></p>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <noscript><p class="status">The print above is seed 73F2 at sixty seconds. JavaScript enables the live drawing and its checkpoints.</p></noscript>
+    <pre id="debug" hidden></pre>
+  </main>
+</body>
+</html>

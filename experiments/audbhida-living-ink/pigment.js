@@ -59,9 +59,62 @@ function ribbon(ctx, curve, width, shape, progress, alpha, color, options = {}) 
 }
 
 function shapeNoise(r) {
+  // Broad pressure changes, with only two small dry nicks. Independent noise
+  // at every vertex made the first capture's shoulders look uniformly serrated.
+  const anchors = Array.from({ length: 7 }, () => .73 + r() * .5);
+  const nicks = [5 + Math.floor(r() * 8), 16 + Math.floor(r() * 8)];
   const values = [];
-  for (let i = 0; i <= 28; i++) values.push(.78 + r() * .4);
+  for (let i = 0; i <= 28; i++) {
+    const t = i / 28 * 6, a = Math.min(5, Math.floor(t));
+    const fade = .5 - Math.cos((t - a) * Math.PI) * .5;
+    values.push(mix(anchors[a], anchors[a + 1], fade) * (nicks.includes(i) ? .86 : 1));
+  }
   return values;
+}
+
+function pool(ctx, x, y, rx, ry, angle, alpha, color, r) {
+  const radii = Array.from({ length: 14 }, () => .76 + r() * .4);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  for (let i = 0; i < radii.length; i++) {
+    const a = i / radii.length * TAU;
+    const px = Math.cos(a) * rx * radii[i], py = Math.sin(a) * ry * radii[i];
+    if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.fill();
+  ctx.restore();
+}
+
+function pooledDeposits(ctx, curve, width, r, progress, alpha, color, leaf = false) {
+  const count = leaf ? 3 : 2;
+  for (let i = 0; i < count; i++) {
+    const t = .17 + r() * .59, side = (r() - .5) * .48;
+    const p = point(curve, t), d = Math.hypot(p.dx, p.dy) || 1;
+    const envelope = leaf ? Math.sin(Math.PI * t) ** .7 : .8;
+    const x = p.x - p.dy / d * side * width * envelope;
+    const y = p.y + p.dx / d * side * width * envelope;
+    const rx = width * (.12 + r() * .15), ry = width * (.065 + r() * .09);
+    const tilt = Math.atan2(p.dy, p.dx) + (r() - .5) * .6;
+    const opacity = alpha * (.21 + r() * .2) * clamp((progress - t) * 8);
+    pool(ctx, x, y, rx, ry, tilt, opacity, color, r);
+    // A few deposits approach a useful size at normal view; most remain tiny.
+    // Their distribution stays attached to a local pigment concentration.
+    for (let j = 0; j < 7; j++) {
+      const a = r() * TAU, distance = .65 + r() * .7, radius = .22 + r() ** 3 * .72;
+      const gx = x + Math.cos(a) * rx * distance;
+      const gy = y + Math.sin(a) * ry * distance;
+      ctx.globalAlpha = opacity * (.3 + r() * .55);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, radius, radius * .65, tilt, 0, TAU);
+      ctx.fill();
+    }
+  }
 }
 
 function line(ctx, curve, from, to, width, alpha, color, offset = 0) {
@@ -113,8 +166,13 @@ function brush(ctx, mark, progress, color, alpha, r, leaf = false) {
     const offset = (r() - .5) * width * (leaf ? .35 : .5);
     line(ctx, curve, start, end, Math.max(.12, width * (leaf ? .018 : .085)), alpha * (.13 + r() * .2), color, offset);
   }
+  pooledDeposits(ctx, curve, width, r, progress, alpha, color, leaf);
   deposits(ctx, curve, width, r, progress, alpha * .5, color, leaf ? 28 : 15, leaf);
   if (leaf) {
+    // One incomplete shoulder has a narrow concentration; the opposite edge
+    // stays pale. This gives ink a side without drawing an icon-like outline.
+    line(ctx, curve, .26, Math.min(progress, .46), .5, alpha * .23, color, width * .29);
+    line(ctx, curve, .59, Math.min(progress, .72), .35, alpha * .2, color, -width * .26);
     // The vein is broken and low contrast; no closed leaf outline is drawn.
     line(ctx, curve, .05, Math.min(progress, .42), .35, alpha * .21, color, -.25);
     line(ctx, curve, .48, Math.min(progress, .85), .24, alpha * .15, color, .1);
@@ -159,11 +217,19 @@ function stain(ctx, length, width, r, progress, color, alpha, centered = false) 
     }
     ctx.lineWidth = .35 + r() * .45;
     ctx.strokeStyle = color;
-    ctx.globalAlpha = alpha * .16 * progress;
+    ctx.globalAlpha = alpha * .25 * progress;
     ctx.stroke();
   }
+  // Local pools are darker than the wash, while the large body remains
+  // transparent. Unequal patch sizes keep this from becoming a filled ellipse.
+  for (let i = 0; i < 3; i++) {
+    const x = cx + (r() - .5) * length * .65, y = (r() - .5) * width * .48;
+    const px = length * (.045 + r() * .09), py = width * (.07 + r() * .1);
+    const a = (r() - .5) * .8;
+    pool(ctx, x, y, px, py, a, alpha * (.12 + r() * .15) * progress, color, r);
+  }
   for (let i = 0; i < 54; i++) {
-    const a = r() * TAU, distance = Math.sqrt(r()), radius = .15 + r() * .55;
+    const a = r() * TAU, distance = Math.sqrt(r()), radius = .18 + r() ** 3 * 1.05;
     const x = cx + Math.cos(a) * rx * distance * .9, y = Math.sin(a) * ry * distance * .9;
     const opacity = alpha * (.06 + r() * .25) * progress;
     ctx.globalAlpha = opacity;
@@ -217,6 +283,7 @@ function flower(ctx, mark, progress, color, alpha, r, palette) {
     ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .055, color, { swell: 1.35, leaf: 1 });
     ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .2, color, { swell: 1.04, offset: .1, leaf: 1 });
     ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .22, color, { swell: .77, offset: -.17, leaf: 1 });
+    pooledDeposits(ctx, curve, petalWidth, r, reveal, alpha * .75, color, true);
     deposits(ctx, curve, petalWidth, r, reveal, alpha * .45, color, 16, true);
     line(ctx, curve, .08, Math.min(.47, reveal), .35, alpha * .22, color);
     ctx.restore();

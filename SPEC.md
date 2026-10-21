@@ -55,9 +55,20 @@ type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
 The homepage introduces Himu, a current note, the supplied photograph, two
 substantial projects with their own interfaces, and a writing interruption.
-The hero has six exact canonical glyph forms, with one sparse local event
-every 12–20 seconds and a static reduced-motion state. It has no sound, CTA,
-engine or tab stop. Home has exactly one Audbhida entry, a silent live Canvas
+At Himu's request on 21 October 2026, the hero replaces the glyph signature
+with actual procedural water following [Fara Yan's Sparkles](https://farayan.me/sparkles).
+A bounded WebGL2 island raymarches a moving fractal height field, computes
+surface normals and shades reflected sky, directional sunlight, Fresnel and
+transmission. No photograph is used as its surface or lighting. A quiet
+local pointer/touch response steers the sun; native Enter/Space activation
+offers the same input by keyboard. The water moves slowly while visible,
+pauses offscreen/on hidden tabs/in immersive Audbhida, and has no sound or
+Signal engine. A canonical render print gives the first paint, no-JS and
+no-WebGL fallback. Reduced motion keeps that print until activation, then
+renders one lighting state per activation. The GPU initializes after the
+first page paint. Ordinary touch scrolling remains native and the reference
+is credited beside the study. See [hero verification](docs/verification/hero-water.md).
+Home has exactly one Audbhida entry, a silent live Canvas
 in its Lab section. The full controls belong at `/signal`. Navigation and useful content work without
 JavaScript.
 

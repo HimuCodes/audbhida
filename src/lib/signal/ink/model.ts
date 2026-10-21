@@ -94,7 +94,9 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     // The three named pigments - blush, washed blue, pollen - are the flower's
     // public read. Each one opens as a full head, at a size that still reads
     // as a flower inside the small homepage specimen.
-    const length=(site.node===4?96:site.node===7?78:site.node===9?68:26+random()*8)*(returning&&[4,7,9].includes(site.node)?1.08:1);
+    // Blue and pollen keep a smaller hierarchy than blush, but need enough
+    // petal area after the homepage's portrait projection and downsampling.
+    const length=(site.node===4?96:site.node===7?90:site.node===9?86:26+random()*8)*(returning&&[4,7,9].includes(site.node)?1.08:1);
     const role:InkOrgan['role']=site.node===4?'anchor':site.node===7||site.node===9?'companion':'satellite';
     const palette=flowerPigments?.[site.colorIndex%flowerPigments.length]??blueSpring.blush;
     const flowerKind:NonNullable<InkOrgan['flowerKind']>=[4,7,9].includes(site.node)?'open':random()<.34?'cup':random()<.5?'spray':'open';
@@ -149,7 +151,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     const score=/^score:(\d+):/.exec(id);
     return score?Math.floor(Number(score[1])/16):Math.floor(at/3);
   }
-  const diameter=(site:Site)=>(site.node===4?96:site.node===7?78:site.node===9?68:34)*(site.generation>0&&site.generation%2===1&&[4,7,9].includes(site.node)?1.08:1);
+  const diameter=(site:Site)=>(site.node===4?96:site.node===7?90:site.node===9?86:34)*(site.generation>0&&site.generation%2===1&&[4,7,9].includes(site.node)?1.08:1);
   function fitsBloom(site:Site){
     const node=garden.nodes[site.node];
     return sites.every(other=>other.kind!=='flower'||other===site||

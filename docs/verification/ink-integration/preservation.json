@@ -1,6 +1,6 @@
 {
   "origin": "http://127.0.0.1:4355",
-  "startedAt": "2026-10-21T17:15:59.710Z",
+  "startedAt": "2026-10-21T18:52:56.940Z",
   "checks": [
     {
       "name": "Sound-page Audbhida preview mounts the living-ink renderer",
@@ -53,7 +53,7 @@
       "details": {
         "filename": "audbhida-73F2.png",
         "prefix": "89504e470d0a1a0a",
-        "bytes": 45116
+        "bytes": 45358
       }
     },
     {
@@ -154,7 +154,7 @@
       "name": "/ portal mounts the living-ink artwork",
       "passed": true,
       "details": {
-        "seed": "6346",
+        "seed": "D654",
         "workbench": "",
         "scene": "living-ink",
         "image": true,
@@ -166,7 +166,7 @@
       "name": "/lab/ portal mounts the living-ink artwork",
       "passed": true,
       "details": {
-        "seed": "87D6",
+        "seed": "D4D9",
         "workbench": "",
         "scene": "living-ink",
         "image": true,
@@ -193,17 +193,17 @@
       "name": "home no-Canvas2D portal keeps its static route fallback link",
       "passed": true,
       "details": {
-        "href": "/signal/?seed=D1B6"
+        "href": "/signal/?seed=8F3C"
       }
     },
     {
       "name": "home fallback entry reaches the static signal route when Canvas2D is unavailable",
       "passed": true,
       "details": {
-        "url": "http://127.0.0.1:4355/signal/?seed=6518",
+        "url": "http://127.0.0.1:4355/signal/?seed=EDDB",
         "visible": true,
         "title": "Audbhida",
-        "seed": "6518"
+        "seed": "EDDB"
       }
     },
     {
@@ -234,7 +234,7 @@
     "sound": {
       "filename": "audbhida-73F2.png",
       "prefix": "89504e470d0a1a0a",
-      "bytes": 45116
+      "bytes": 45358
     }
   },
   "audioBank": {
@@ -250,5 +250,5 @@
     "failed": [],
     "listeners": 1
   },
-  "finishedAt": "2026-10-21T17:16:05.522Z"
+  "finishedAt": "2026-10-21T18:53:07.116Z"
 }

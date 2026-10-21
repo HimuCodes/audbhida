@@ -34,7 +34,16 @@ try{
       EventTarget.prototype.removeEventListener=function(type,listener,options){const i=records.findIndex(item=>item.target===this&&item.type===type&&item.listener===listener);if(i>=0)records.splice(i,1);return remove.call(this,type,listener,options);};
     });
     await page.goto(origin);assert.equal(await page.locator('[data-sound-toggle]').count(),0);
-    assert.ok(!requests.some(url=>/runtime\.|\.(mp3|wav)(?:[?#]|$)/.test(url)),'hero stays lightweight and silent');
+    // The Lab specimen now leads the homepage, so the Signal renderer can load
+    // with the specimen in view. What must still hold is that the page stays
+    // silent and grants no consent before a gesture, and that a page without
+    // a specimen never pulls in the Signal runtime at all.
+    assert.ok(!requests.some(url=>/\.(mp3|wav)(?:[?#]|$)/.test(url)),'the homepage fetches no recording before consent');
+    assert.notEqual(await page.evaluate(()=>sessionStorage.getItem('himu:sound')),'on','the homepage grants no sound consent');
+    const specimenFree=await browser.newPage();const specimenFreeRequests=[];specimenFree.on('request',r=>specimenFreeRequests.push(r.url()));
+    await specimenFree.goto(origin+'/notes/');await specimenFree.waitForTimeout(1200);
+    assert.ok(!specimenFreeRequests.some(url=>/runtime\./.test(url)),'a page without a specimen stays lightweight');
+    await specimenFree.close();
     const source=page.locator('[data-audbhida-portal]');await source.scrollIntoViewIfNeeded();await page.waitForSelector('[data-portal-ready]');
     const seed=await source.getAttribute('data-seed'),scroll=await page.evaluate(()=>scrollY);
     await source.evaluate(root=>window.portalCanvas=root.querySelector('canvas'));

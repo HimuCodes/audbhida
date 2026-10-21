@@ -19,8 +19,11 @@ for (const file of walk('dist').filter(file => file.endsWith('.html') && !file.i
 }
 const home = read('dist/index.html');
 assert.equal((home.match(/<article class="project /g) ?? []).length, 2, 'Home keeps two project artifacts');
-const markers = ['home-intro', 'id="transmissions"', 'home-made', 'writing-interruption', 'home-lab', 'home-drawer', 'about-fragment'];
+// The Lab leads the featured sections; the project presentations follow it.
+const markers = ['home-intro', 'home-lab', 'id="transmissions"', 'home-made', 'writing-interruption', 'home-drawer', 'about-fragment'];
 for (let i=1;i<markers.length;i++) assert.ok(home.indexOf(markers[i]) > home.indexOf(markers[i-1]), 'Home keeps its existing section rhythm');
+assert.ok(home.includes('औद्भिद'), 'the signal-garden specimen names Audbhida in both scripts');
+assert.ok(home.includes('life is just dreams turning into entropy'), 'the footer keeps its one line');
 
 const media = JSON.parse(read('src/data/media-sources.json'));
 assert.equal(media.filter(item => item.file.startsWith('public/songs/')).length, 5);

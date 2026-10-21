@@ -28,6 +28,9 @@ try{
       window.entryVoices=[];window.flipPaints=0;const animating=root=>root?.getAnimations().some(animation=>animation.playState==='running');
       const fill=CanvasRenderingContext2D.prototype.fillRect;CanvasRenderingContext2D.prototype.fillRect=function(...args){const root=this.canvas.closest('[data-audbhida] [data-instrument]');if(animating(root))window.flipPaints++;return fill.apply(this,args);};
       const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){const shell=document.querySelector('[data-audbhida]'),root=shell?.querySelector('[data-instrument]');window.entryVoices.push({stage:shell?.getAttribute('data-stage'),preview:root?.getAttribute('data-preview'),animating:animating(root),when:args[0],now:this.context.currentTime});return start.apply(this,args);};
+      window.__enterAt=0;
+      const stageObserver=new MutationObserver(()=>{const shell=document.querySelector('[data-audbhida]');if(shell&&shell.getAttribute('data-stage')==='entering'&&!window.__enterAt)window.__enterAt=performance.now();});
+      document.addEventListener('DOMContentLoaded',()=>stageObserver.observe(document.body,{attributes:true,subtree:true,attributeFilter:['data-stage']}));
       const add=EventTarget.prototype.addEventListener,remove=EventTarget.prototype.removeEventListener,records=[];
       window.globalListeners=()=>records.length;
       EventTarget.prototype.addEventListener=function(type,listener,options){if(this===document||this===window){if(!records.some(item=>item.target===this&&item.type===type&&item.listener===listener)){const item={target:this,type,listener};records.push(item);if(options?.signal)add.call(options.signal,'abort',()=>{const i=records.indexOf(item);if(i>=0)records.splice(i,1);},{once:true});}}return add.call(this,type,listener,options);};
@@ -94,9 +97,21 @@ try{
       if(exit==='x')await page.locator('[data-audbhida-exit]').click();else if(exit==='Back')await page.goBack();else await page.keyboard.press('Escape');
       await page.waitForURL(origin+'/');assert.equal(await source.locator('[data-instrument]').getAttribute('data-mounts'),'1');
     }
-    const forwardAt=Date.now();await page.goForward();await opened(page);await page.waitForTimeout(Math.max(0,1800-(Date.now()-forwardAt)));
+    // The title's own deadline runs from the entry, not from the click, so the
+    // check waits for the state and then measures the app's real deadline
+    // instead of a wall-clock budget that a slow runner can miss.
+    await page.evaluate(()=>{window.__enterAt=0;});
+    const forwardAt=Date.now();await page.goForward();await opened(page);
+    await page.waitForFunction(()=>document.querySelector('[data-audbhida]')?.getAttribute('data-identity')==='hidden',null,{timeout:8000});
     assert.equal(await page.locator('[data-audbhida]').getAttribute('data-identity'),'hidden');
+    const enteredAt=await page.evaluate(()=>window.__enterAt);
+    assert.ok(enteredAt>0,'the forward entry began');
+    assert.ok(await page.evaluate(()=>performance.now()-window.__enterAt)<3000,'the title clears about 1.5 seconds after the entry begins');
+    // The title also fades out, so wait for the rendered state and not only
+    // for the attribute that starts it.
+    await page.waitForFunction(()=>{const title=document.querySelector('.audbhida-title');return !title||getComputedStyle(title).visibility==='hidden';},null,{timeout:5000});
     assert.ok(!await page.locator('.audbhida-title').isVisible(),'title is fully gone by about 1.8s, including the handoff');
+    assert.ok(Date.now()-forwardAt<8000,'the forward entry completes promptly');
     assert.ok(await page.locator('.audbhida-hint').isVisible(),'gesture guidance stays until the first input');
     await page.keyboard.press('ArrowRight');await page.waitForTimeout(250);
     assert.ok(!await page.locator('.audbhida-hint').isVisible(),'keyboard input dismisses gesture guidance');

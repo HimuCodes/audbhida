@@ -107,14 +107,32 @@ test('settled renderer reuses dry pixels, invalidates reinforcement, and never m
   });
 });
 
-test('the reviewed single-cubic, leaf and flower pigment commands stay unchanged', () => {
+function reviewedPigmentHash(kind: 'stroke' | 'leaf' | 'flower') {
   const { context, calls } = recordingContext();
   const base = { id: 'fixture:legacy', sourceId: 'fixture:legacy', x: 100, y: 120, angle: .2, length: 85, width: 10, color: '#668f70', opacity: .65 };
-  for (const progress of [.25, .7, 1]) for (const kind of ['stroke', 'leaf', 'flower']) {
+  for (const progress of [.25, .7, 1]) {
     paintMark(context, { ...base, kind, ...(kind === 'stroke' ? { path: [100, 120, 130, 105, 155, 130, 183, 140] } : {}) }, progress);
   }
-  // Captured from ca1f42a's original painter, before the path-chain extension.
-  assert.equal(createHash('sha256').update(JSON.stringify(calls)).digest('hex'), 'e6e604631f57d895cb58e31b735271233e28cb465059e02ed721029d7f006a71');
+  // Native trig can differ by a few ULPs across OS math libraries. At six
+  // decimal places the fixture is stable to 1e-6 canvas units (subpixel) while
+  // still catching meaningful changes to the reviewed brush morphology.
+  const canonicalCalls = calls.map(call => call.map(value => typeof value === 'number' ? Number(value.toFixed(6)) : value));
+  return createHash('sha256').update(JSON.stringify(canonicalCalls)).digest('hex');
+}
+
+test('the reviewed single-cubic stroke painter stays unchanged', () => {
+  // Independently captured from the original ca1f42a study painter.
+  assert.equal(reviewedPigmentHash('stroke'), '2a7cd46b7c9a8e8192961e9ba2e860fa3e49b212d41220ae950bfb1a16ed3956');
+});
+
+test('the reviewed leaf painter stays unchanged', () => {
+  // Independently captured from the original ca1f42a study painter.
+  assert.equal(reviewedPigmentHash('leaf'), 'b74d064c8c9462c56f21b8e2c416bbde9ff19945bc77b0e425a5e9b076cc1e4a');
+});
+
+test('the reviewed default open-flower painter stays unchanged', () => {
+  // Omitting flowerKind protects the original open form used by the study.
+  assert.equal(reviewedPigmentHash('flower'), '5c5eba44b307c4d2f8043db01de749953a5619611c38a84d5a1745b54c664074');
 });
 
 test('piecewise pigment paths and independently timed reveal remain finite', () => {

@@ -1,6 +1,6 @@
 {
-  "origin": "http://127.0.0.1:4350",
-  "startedAt": "2026-10-21T15:37:28.070Z",
+  "origin": "http://127.0.0.1:4355",
+  "startedAt": "2026-10-21T17:15:59.710Z",
   "checks": [
     {
       "name": "Sound-page Audbhida preview mounts the living-ink renderer",
@@ -29,22 +29,22 @@
         "sameCanvas": true,
         "svg": false,
         "image": true,
-        "url": "http://127.0.0.1:4350/signal/?seed=73F2"
+        "url": "http://127.0.0.1:4355/signal/?seed=73F2"
       }
     },
     {
       "name": "Sound portal entry uses a seed URL without the legacy workbench view",
       "passed": true,
       "details": {
-        "url": "http://127.0.0.1:4350/signal/?seed=73F2"
+        "url": "http://127.0.0.1:4355/signal/?seed=73F2"
       }
     },
     {
       "name": "copy URL retains the living-ink seed URL",
       "passed": true,
       "details": {
-        "copied": "http://127.0.0.1:4350/signal/?seed=73F2",
-        "current": "http://127.0.0.1:4350/signal/?seed=73F2"
+        "copied": "http://127.0.0.1:4355/signal/?seed=73F2",
+        "current": "http://127.0.0.1:4355/signal/?seed=73F2"
       }
     },
     {
@@ -53,7 +53,7 @@
       "details": {
         "filename": "audbhida-73F2.png",
         "prefix": "89504e470d0a1a0a",
-        "bytes": 45123
+        "bytes": 45116
       }
     },
     {
@@ -79,6 +79,50 @@
         "exportSVG": "undefined",
         "exportPrint": "function"
       }
+    },
+    {
+      "name": "1280px Tune starts closed",
+      "passed": true
+    },
+    {
+      "name": "1280px Tune keeps music readable and advanced controls folded",
+      "passed": true,
+      "details": {
+        "open": true,
+        "advancedOpen": false,
+        "height": 353.984375,
+        "viewport": 900,
+        "labelFont": 13,
+        "densityVisible": true,
+        "overflow": false,
+        "sound": "sound off"
+      }
+    },
+    {
+      "name": "1280px advanced growth remains keyboard accessible",
+      "passed": true
+    },
+    {
+      "name": "390px Tune starts closed",
+      "passed": true
+    },
+    {
+      "name": "390px Tune keeps music readable and advanced controls folded",
+      "passed": true,
+      "details": {
+        "open": true,
+        "advancedOpen": false,
+        "height": 369.171875,
+        "viewport": 844,
+        "labelFont": 13,
+        "densityVisible": true,
+        "overflow": false,
+        "sound": "sound off"
+      }
+    },
+    {
+      "name": "390px advanced growth remains keyboard accessible",
+      "passed": true
     },
     {
       "name": "paused reset cancels lookahead audio and restores the authored seed graph",
@@ -110,7 +154,7 @@
       "name": "/ portal mounts the living-ink artwork",
       "passed": true,
       "details": {
-        "seed": "BBE8",
+        "seed": "6346",
         "workbench": "",
         "scene": "living-ink",
         "image": true,
@@ -122,7 +166,7 @@
       "name": "/lab/ portal mounts the living-ink artwork",
       "passed": true,
       "details": {
-        "seed": "B672",
+        "seed": "87D6",
         "workbench": "",
         "scene": "living-ink",
         "image": true,
@@ -149,17 +193,17 @@
       "name": "home no-Canvas2D portal keeps its static route fallback link",
       "passed": true,
       "details": {
-        "href": "/signal/?seed=0ACC"
+        "href": "/signal/?seed=D1B6"
       }
     },
     {
       "name": "home fallback entry reaches the static signal route when Canvas2D is unavailable",
       "passed": true,
       "details": {
-        "url": "http://127.0.0.1:4350/signal/?seed=3EE5",
+        "url": "http://127.0.0.1:4355/signal/?seed=6518",
         "visible": true,
         "title": "Audbhida",
-        "seed": "3EE5"
+        "seed": "6518"
       }
     },
     {
@@ -178,19 +222,19 @@
     {
       "page": "sound-portal",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:4350/favicon.ico"
+      "url": "http://127.0.0.1:4355/favicon.ico"
     },
     {
       "page": "sound-portal",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:4350/favicon.ico"
+      "url": "http://127.0.0.1:4355/favicon.ico"
     }
   ],
   "exports": {
     "sound": {
       "filename": "audbhida-73F2.png",
       "prefix": "89504e470d0a1a0a",
-      "bytes": 45123
+      "bytes": 45116
     }
   },
   "audioBank": {
@@ -206,5 +250,5 @@
     "failed": [],
     "listeners": 1
   },
-  "finishedAt": "2026-10-21T15:37:34.093Z"
+  "finishedAt": "2026-10-21T17:16:05.522Z"
 }

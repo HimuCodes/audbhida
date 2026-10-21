@@ -22,7 +22,8 @@
     "test:audio:loading": "node scripts/verify-audio-loading.mjs",
     "prepare:sounds": "node scripts/prepare-oddity.mjs",
     "verify": "node scripts/verify.mjs",
-    "social": "node scripts/generate-social.mjs"
+    "social": "node scripts/generate-social.mjs",
+    "test:ink": "node scripts/verify-ink.mjs"
   },
   "engines": {
     "node": ">=24.19.0 <25"

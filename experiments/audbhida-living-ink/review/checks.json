@@ -1,0 +1,309 @@
+{
+  "seed": "73F2",
+  "palette": "Blue Spring",
+  "origin": "http://127.0.0.1:4426/",
+  "browser": "155.0.4283.62",
+  "scope": "First living ink material checkpoint. Local headless Chromium; viewport emulation is not physical device testing.",
+  "captures": [],
+  "checks": [
+    {
+      "name": "Initial frame has no resolved botanical forms",
+      "passed": true,
+      "evidence": {
+        "seed": "73F2",
+        "time": 0,
+        "eventCount": 0,
+        "committedMarkCount": 4,
+        "activeMarkCount": 0,
+        "leafPairs": 0,
+        "flowerCount": 0,
+        "frames": 1,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 0.5,
+        "drawCpuP95": 0.5,
+        "statements": {
+          "A": 0,
+          "B": 0
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 0,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60,
+        "projection": "desktop-material-checkpoint"
+      }
+    },
+    {
+      "name": "First entry is silent",
+      "passed": true
+    },
+    {
+      "name": "The first minute resolves three to five leaf pairs and exactly one flower",
+      "passed": true,
+      "evidence": {
+        "seed": "73F2",
+        "time": 60,
+        "eventCount": 36,
+        "committedMarkCount": 58,
+        "activeMarkCount": 0,
+        "leafPairs": 4,
+        "flowerCount": 1,
+        "frames": 1,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 16.099999994039536,
+        "drawCpuP95": 16.099999994039536,
+        "statements": {
+          "A": 5,
+          "B": 3
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": true,
+        "sealCount": 1,
+        "at": 60,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60,
+        "projection": "desktop-material-checkpoint"
+      }
+    },
+    {
+      "name": "Reset and seek restore the exact 60-second image",
+      "passed": true,
+      "evidence": {
+        "sha256": "ec36957f2ba2b697c854f1ba653049eb3d68df73ba139b71b9f3f2c42c49871c"
+      }
+    },
+    {
+      "name": "Settled pigment is identical across 30 Hz, 10 Hz and irregular rendering",
+      "passed": true,
+      "evidence": {
+        "sha256": "ec36957f2ba2b697c854f1ba653049eb3d68df73ba139b71b9f3f2c42c49871c",
+        "eventCount": 36,
+        "frameCounts": [
+          1861,
+          620,
+          664
+        ],
+        "finalStatistics": {
+          "seed": "73F2",
+          "time": 62,
+          "eventCount": 36,
+          "committedMarkCount": 58,
+          "activeMarkCount": 0,
+          "leafPairs": 4,
+          "flowerCount": 1,
+          "frames": 1862,
+          "rasterBytes": 7102464,
+          "cachedBrushBytes": 0,
+          "canvasWidth": 1088,
+          "canvasHeight": 816,
+          "drawCpuP50": 0,
+          "drawCpuP95": 1.100000023841858,
+          "statements": {
+            "A": 5,
+            "B": 3
+          },
+          "fixtureDuration": 60,
+          "checkpointOnly": true,
+          "sealed": true,
+          "sealCount": 1
+        }
+      }
+    },
+    {
+      "name": "Paced replay keeps the exact drawing trace across cadences",
+      "passed": true
+    },
+    {
+      "name": "Direct seek restores the exact settled drawing trace",
+      "passed": true
+    },
+    {
+      "name": "Direct seek restores the exact consolidated terminal print",
+      "passed": true,
+      "evidence": {
+        "exact": true,
+        "changedPixels": 0,
+        "totalPixels": 887808,
+        "maxChannelDelta": 0,
+        "absoluteChannelDelta": 0,
+        "meanAbsoluteRGBDelta": 0
+      }
+    },
+    {
+      "name": "Settled paused artwork schedules no further frames",
+      "passed": true,
+      "evidence": {
+        "seed": "73F2",
+        "time": 62,
+        "eventCount": 36,
+        "committedMarkCount": 58,
+        "activeMarkCount": 0,
+        "leafPairs": 4,
+        "flowerCount": 1,
+        "frames": 2,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 12.700000017881393,
+        "drawCpuP95": 12.700000017881393,
+        "statements": {
+          "A": 5,
+          "B": 3
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": true,
+        "sealCount": 1,
+        "at": 60,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60,
+        "projection": "desktop-material-checkpoint"
+      }
+    },
+    {
+      "name": "Pause holds logical time and leaves the render loop stopped",
+      "passed": true
+    },
+    {
+      "name": "Playback remains silent in the first material checkpoint",
+      "passed": true
+    },
+    {
+      "name": "Checkpoint controls work by keyboard",
+      "passed": true
+    },
+    {
+      "name": "Save print downloads a valid PNG",
+      "passed": true,
+      "evidence": {
+        "filename": "audbhida-73F2-60s.png",
+        "bytes": 85961
+      }
+    },
+    {
+      "name": "Export contains the artwork backing dimensions",
+      "passed": true,
+      "evidence": {
+        "width": 1088,
+        "height": 816
+      }
+    },
+    {
+      "name": "Hidden tabs pause score and drawing without catch-up",
+      "passed": true
+    },
+    {
+      "name": "Returning to the tab keeps playback paused",
+      "passed": true
+    },
+    {
+      "name": "Offscreen artwork pauses its score and render loop",
+      "passed": true
+    },
+    {
+      "name": "Reduced motion restores the exact settled drawing trace",
+      "passed": true
+    },
+    {
+      "name": "Reduced motion restores the exact consolidated terminal print",
+      "passed": true,
+      "evidence": {
+        "exact": true,
+        "changedPixels": 0,
+        "totalPixels": 887808,
+        "maxChannelDelta": 0,
+        "absoluteChannelDelta": 0,
+        "meanAbsoluteRGBDelta": 0
+      }
+    },
+    {
+      "name": "Reduced-motion paused frame remains idle",
+      "passed": true
+    },
+    {
+      "name": "No-JavaScript entry shows the renderer-generated print",
+      "passed": true
+    },
+    {
+      "name": "Unavailable Canvas2D keeps a visible print",
+      "passed": true
+    },
+    {
+      "name": "Runtime requests stay local",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "name": "No audio files are fetched",
+      "passed": true
+    },
+    {
+      "name": "No uncaught browser errors",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "name": "Dispose leaves no render loop running",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "requests": [
+    "http://127.0.0.1:4426/?seed=73F2&time=0&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/?seed=73F2&time=0&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js"
+  ],
+  "summary": {
+    "passed": 26,
+    "failed": 0,
+    "performanceProfiled": false,
+    "physicalMobileTested": false
+  }
+}

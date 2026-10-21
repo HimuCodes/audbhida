@@ -3,7 +3,10 @@
 Immersive Audbhida and its shared portals now follow the approved
 [seasonal integration contract](docs/specs/audbhida-seasonal-integration.md):
 the mature Canvas2D botanical sheet evolves through the existing Signal events.
-The standalone study, Memory, hero, ordinary layout and Sound workbench retain
+Season palettes are expressed in the ink-garden family — washes on the
+owner's warm paper with graphite lines, cobalt pings, moss and blush pigment —
+at Himu's direction on 21 October 2026; the room itself stays paper. The
+standalone study, Memory, hero, ordinary layout and Sound workbench retain
 their separate contracts. The three prototype scene descriptions below are
 historical for immersive Audbhida. The integration remains an unmerged review.
 

@@ -1,4 +1,7 @@
-/* Weighted, seed-stable colour and visibility recipes for the seasonal canopy study. */
+/* Weighted, seed-stable colour and visibility recipes for the ink garden.
+   All recipes now read as ink pigment on the site's warm paper (hima light),
+   keeping only the seasonal variation in wash strength, moss/blush balance
+   and one late graphite night among the moods. */
   function freezeRecipe(recipe) {
     Object.freeze(recipe.palette);
     Object.freeze(recipe.density);
@@ -7,81 +10,81 @@
 
   const recipes = [
     freezeRecipe({
-      id: 'blue-spring', name: 'Blue Spring', weight: 24,
+      id: 'blue-spring', name: 'Signal Spring', weight: 24,
       palette: {
-        skyTop: '#5E9EC4', skyBottom: '#A8D1D7', surround: '#DCE8E2',
-        wood: '#354538', woodLight: '#78846A', twig: '#4B6351',
-        leaf: '#4D7B45', leafLight: '#89A960', leafShadow: '#36523B',
-        petal: '#FFF6E9', petalShade: '#E7D4C7', blush: '#E7A9AD', center: '#C99348'
+        skyTop: '#EFEDE9', skyBottom: '#F4F2EE', surround: '#F8F7F5',
+        wood: '#3A3A37', woodLight: '#74726A', twig: '#55604F',
+        leaf: '#87A08F', leafLight: '#A8C4AD', leafShadow: '#5F7466',
+        petal: '#FDF9F4', petalShade: '#DCC4C7', blush: '#C6A4A6', center: '#B58A4A'
       },
       density: { upperLeaves: 0.76, upperFlowers: 0.84, lowerFlowers: 0.18 },
-      mood: 'clear spring air'
+      mood: 'cobalt pings on warm paper'
     }),
     freezeRecipe({
-      id: 'blush-bloom', name: 'Blush Bloom', weight: 17,
+      id: 'blush-bloom', name: 'Rose Wash', weight: 17,
       palette: {
-        skyTop: '#CE939D', skyBottom: '#E5B4B9', surround: '#E7ECE6',
-        wood: '#584039', woodLight: '#92705E', twig: '#76584D',
-        leaf: '#55784B', leafLight: '#91A96C', leafShadow: '#3C5741',
-        petal: '#FFECE8', petalShade: '#E6C4C5', blush: '#CE8B9C', center: '#C99655'
+        skyTop: '#F0EBE7', skyBottom: '#F6F1EC', surround: '#F8F7F5',
+        wood: '#4A3F3B', woodLight: '#8B7466', twig: '#6B5A50',
+        leaf: '#8AA085', leafLight: '#B3C4A5', leafShadow: '#5D6F57',
+        petal: '#FBF1EE', petalShade: '#E3C7C9', blush: '#C68A95', center: '#BC955B'
       },
       density: { upperLeaves: 0.65, upperFlowers: 0.96, lowerFlowers: 0.38 },
-      mood: 'soft blossom weather'
+      mood: 'dusty rose ink weather'
     }),
     freezeRecipe({
-      id: 'summer-jade', name: 'Summer Jade', weight: 24,
+      id: 'summer-jade', name: 'Jade Wash', weight: 24,
       palette: {
-        skyTop: '#3C83AE', skyBottom: '#83B9C0', surround: '#D8E7DC',
-        wood: '#53422D', woodLight: '#88704A', twig: '#706044',
-        leaf: '#356C4B', leafLight: '#78A95F', leafShadow: '#264D3B',
-        petal: '#F5F0DE', petalShade: '#DDD1B8', blush: '#D4A59A', center: '#D6B45C'
+        skyTop: '#E9EDE8', skyBottom: '#F0F3EE', surround: '#F8F7F5',
+        wood: '#43423C', woodLight: '#7E7A68', twig: '#5D6248',
+        leaf: '#789470', leafLight: '#9CB877', leafShadow: '#4E6950',
+        petal: '#F6F2E4', petalShade: '#D9D1B7', blush: '#CFA79B', center: '#C0A254'
       },
       density: { upperLeaves: 0.96, upperFlowers: 0.12, lowerFlowers: 0.04 },
-      mood: 'deep summer shade'
+      mood: 'moss pooling in shade'
     }),
     freezeRecipe({
-      id: 'ember', name: 'Ember', weight: 17,
+      id: 'ember', name: 'Ember Ink', weight: 17,
       palette: {
-        skyTop: '#35677E', skyBottom: '#B67856', surround: '#E6B98D',
-        wood: '#4B302B', woodLight: '#896044', twig: '#744333',
-        leaf: '#C56A26', leafLight: '#EDAA3D', leafShadow: '#7C3E2B',
-        petal: '#FFF0D9', petalShade: '#E2A07A', blush: '#C9664D', center: '#704A32'
+        skyTop: '#ECE5DD', skyBottom: '#F4EDE2', surround: '#F8F7F5',
+        wood: '#46332C', woodLight: '#8A6A4C', twig: '#6F4C39',
+        leaf: '#C07845', leafLight: '#D9A153', leafShadow: '#7C4A30',
+        petal: '#FBF0E2', petalShade: '#E0C1A6', blush: '#C17A58', center: '#8A633F'
       },
       density: { upperLeaves: 0.82, upperFlowers: 0.22, lowerFlowers: 0.26 },
-      mood: 'late light and copper'
+      mood: 'copper pigment at last light'
     }),
     freezeRecipe({
-      id: 'frost', name: 'Frost', weight: 10,
+      id: 'frost', name: 'Pale Frost', weight: 10,
       palette: {
-        skyTop: '#AFC9D3', skyBottom: '#DCE5E4', surround: '#ECF0EB',
-        wood: '#6C7470', woodLight: '#A5ACA3', twig: '#818D8A',
-        leaf: '#567B73', leafLight: '#9DB3A0', leafShadow: '#425E5B',
-        petal: '#F5F2EA', petalShade: '#CCD3DB', blush: '#D4C3D1', center: '#B8A37A'
+        skyTop: '#F0F0EE', skyBottom: '#F6F5F3', surround: '#F8F7F5',
+        wood: '#5A605E', woodLight: '#9AA2A0', twig: '#7B8583',
+        leaf: '#8FA6A0', leafLight: '#B8C4BD', leafShadow: '#64766F',
+        petal: '#F5F2EC', petalShade: '#D3D8D8', blush: '#CDBFC9', center: '#B3A47C'
       },
       density: { upperLeaves: 0.18, upperFlowers: 0.28, lowerFlowers: 0.10 },
-      mood: 'quiet winter morning'
+      mood: 'almost no ink at all'
     }),
     freezeRecipe({
-      id: 'night-bloom', name: 'Night Bloom', weight: 7,
+      id: 'night-bloom', name: 'Ink Night', weight: 7,
       palette: {
-        skyTop: '#172D48', skyBottom: '#234B65', surround: '#14263B',
-        wood: '#302F32', woodLight: '#625752', twig: '#4B4547',
-        leaf: '#355D52', leafLight: '#74906F', leafShadow: '#263F3C',
-        petal: '#D5DCEB', petalShade: '#8999B8', blush: '#BA8297', center: '#E0B56E'
+        skyTop: '#23262E', skyBottom: '#2B3038', surround: '#F8F7F5',
+        wood: '#2C2B30', woodLight: '#5E564F', twig: '#484549',
+        leaf: '#47635C', leafLight: '#7C947E', leafShadow: '#2F4A46',
+        petal: '#D5DCEB', petalShade: '#8A99B8', blush: '#B28396', center: '#D8B470'
       },
       density: { upperLeaves: 0.44, upperFlowers: 0.68, lowerFlowers: 0.42 },
-      mood: 'still flowers after dusk'
+      mood: 'graphite flowers after dusk'
     }),
     freezeRecipe({
       id: 'signal-rare', name: 'Signal Rare', weight: 1,
       palette: {
-        skyTop: '#484B69', skyBottom: '#646782', surround: '#E1DDE4',
-        wood: '#37313D', woodLight: '#777081', twig: '#51495B',
-        leaf: '#6D815A', leafLight: '#A8B681', leafShadow: '#3F5145',
-        petal: '#F7A3A7', petalShade: '#C6687E', blush: '#E98394', center: '#EBC46D'
+        skyTop: '#EAEBE9', skyBottom: '#F1F2F0', surround: '#F8F7F5',
+        wood: '#39353F', woodLight: '#736C80', twig: '#4E4758',
+        leaf: '#6A7D5C', leafLight: '#A4B47E', leafShadow: '#40504A',
+        petal: '#F5B3B6', petalShade: '#C4687E', blush: '#E98593', center: '#E6C26C'
       },
       density: { upperLeaves: 0.62, upperFlowers: 0.24, lowerFlowers: 0.1 },
-      mood: 'one bright note in the grove'
+      mood: 'one bright cobalt note in the grove'
     })
   ];
 

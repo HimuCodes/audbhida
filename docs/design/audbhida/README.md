@@ -55,7 +55,7 @@ Sound remains opt-in under the existing shared consent lifecycle. A fresh direct
 
 ## Type, controls and fallback
 
-Keep the site shell warm and quiet: paper, graphite and Inter for readable text; IBM Plex Mono only for seed, short values and instrumentation. Let the artwork own its botanical colours. Use a clear heading, one large illustration, a short mood line and native controls for a new sheet, recipe selection and optional breeze. Keep keyboard focus visible and mobile layout intentional. The still Blue Spring print remains meaningful without JavaScript; the seasonal controls progressively enhance it.
+Keep the site shell warm and quiet: paper, graphite and Inter for readable text; IBM Plex Mono only for seed, short values and instrumentation. Let the artwork own its botanical colours, drawn from the ink-garden wash family so every season reads as pigment on the owner's paper. Use a clear heading, one large illustration, a short mood line and native controls for a new sheet, recipe selection and optional breeze. Keep keyboard focus visible and mobile layout intentional. The still seasonal print (Signal Spring) remains meaningful without JavaScript; the seasonal controls progressively enhance it.
 
 No seasonal-sheet work changes public routes. Preserve the Memory Study, the standalone canopy and light studies, the Audbhida musical workbench, existing prints and archived references. This package is a visual review surface, not a migration plan.
 

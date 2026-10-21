@@ -22,4 +22,5 @@ try {
   }
   await run('scripts/verify-ink-integration.mjs');
   await run('scripts/verify-audbhida-preservation.mjs');
+  await run('scripts/verify-flower-legibility.mjs');
 } finally { server?.kill(); }

@@ -91,13 +91,16 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     if(site.kind==='bud')return [{...common,id:`site:${site.node}:${site.generation}:bud`,kind:'bud',
       angle:node.angle,length:13,width:9},...leaves];
     const returning=site.generation>0&&site.generation%2===1;
-    const length=(site.node===4?90:site.node===7?48:site.node===9?48:26+random()*8)*(returning&&[4,7,9].includes(site.node)?1.08:1);
+    // The three named pigments - blush, washed blue, pollen - are the flower's
+    // public read. Each one opens as a full head, at a size that still reads
+    // as a flower inside the small homepage specimen.
+    const length=(site.node===4?96:site.node===7?78:site.node===9?68:26+random()*8)*(returning&&[4,7,9].includes(site.node)?1.08:1);
     const role:InkOrgan['role']=site.node===4?'anchor':site.node===7||site.node===9?'companion':'satellite';
     const palette=flowerPigments?.[site.colorIndex%flowerPigments.length]??blueSpring.blush;
-    const flowerKind:NonNullable<InkOrgan['flowerKind']>=role==='anchor'?'open':site.node===7?'cup':site.node===9?'spray':random()<.34?'cup':random()<.5?'spray':'open';
+    const flowerKind:NonNullable<InkOrgan['flowerKind']>=[4,7,9].includes(site.node)?'open':random()<.34?'cup':random()<.5?'spray':'open';
     const flower={...common,id:`site:${site.node}:${site.generation}:flower`,kind:'flower' as const,
       angle:node.angle+(random()-.5)*.5+(site.lean??0),length,width:length*.93,color:palette,
-      flowerKind,opening:flowerKind==='open'?1:flowerKind==='cup'?.65:.9,role,focus:role==='anchor'?1.16:1,
+      flowerKind,opening:flowerKind==='open'?1:flowerKind==='cup'?.65:.9,role,focus:role==='anchor'?1.16:role==='companion'?1.06:1,
       born:site.bloomBorn??site.born,duration:7};
     return [...leaves,flower];
   };
@@ -146,7 +149,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     const score=/^score:(\d+):/.exec(id);
     return score?Math.floor(Number(score[1])/16):Math.floor(at/3);
   }
-  const diameter=(site:Site)=>(site.node===4?90:site.node===7||site.node===9?48:34)*(site.generation>0&&site.generation%2===1&&[4,7,9].includes(site.node)?1.08:1);
+  const diameter=(site:Site)=>(site.node===4?96:site.node===7?78:site.node===9?68:34)*(site.generation>0&&site.generation%2===1&&[4,7,9].includes(site.node)?1.08:1);
   function fitsBloom(site:Site){
     const node=garden.nodes[site.node];
     return sites.every(other=>other.kind!=='flower'||other===site||

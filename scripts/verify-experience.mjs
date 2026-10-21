@@ -120,6 +120,7 @@ try{
     const canonical=await snapshot(portal.locator('[data-instrument]')),scroll=await page.evaluate(()=>scrollY);
     await portal.click();await opened(page);const root=page.locator(instrument);await page.locator('[data-audbhida-tune]>summary').click();
     for(let attempt=0;attempt<3;attempt++){await root.locator('[data-new]').click();if(await root.getAttribute('data-seed')!==canonical.seed)break;}assert.notEqual(await root.getAttribute('data-seed'),canonical.seed);
+    await root.locator('.garden-advanced > summary').click();
     await root.locator('[data-entropy]').fill('20');await root.locator('[data-setting=density]').fill('1');await root.locator('[data-setting=mutation]').fill('4');await root.locator('[data-setting=memory]').fill('1');await root.locator('[data-layer=body]').click();await root.locator('[data-hold]').click();await root.locator('[data-pause]').click();
     const evolved=await snapshot(root);await page.keyboard.press('Escape');await page.waitForURL(origin+route);
     const fixed=route==='/sound/';assert.deepEqual(await snapshot(portal.locator('[data-instrument]')),fixed?canonical:evolved,`${route} restores the intended seed/settings policy`);

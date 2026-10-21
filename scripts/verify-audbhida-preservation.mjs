@@ -81,12 +81,34 @@ try{
     workbench:root.dataset.workbench,scene:root.dataset.scene,image:!!root.querySelector('.static-print img'),svg:!!root.querySelector('.static-print svg'),
     exportSVG:typeof art.exportSVG,exportPrint:typeof art.exportPrint};});
   check('ordinary direct entry continues to select the living-ink artwork',ink.workbench!=='true'&&ink.scene==='living-ink'&&ink.image&&!ink.svg&&ink.exportPrint==='function'&&ink.exportSVG==='undefined',ink);
+  for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+    await direct.setViewportSize(viewport);
+    const tune=direct.locator('[data-audbhida-tune]');
+    check(`${viewport.width}px Tune starts closed`,!await tune.evaluate(element=>element.open));
+    await tune.locator(':scope > summary').focus();await direct.keyboard.press('Enter');
+    const layout=await tune.evaluate(element=>{
+      const panel=element.querySelector(':scope > div'),advanced=element.querySelector('.garden-advanced');
+      const density=element.querySelector('[data-setting=density]'),label=density.closest('label');
+      return{open:element.open,advancedOpen:advanced.open,height:panel.getBoundingClientRect().height,
+        viewport:innerHeight,labelFont:parseFloat(getComputedStyle(label).fontSize),
+        densityVisible:density.getBoundingClientRect().height>0,overflow:document.documentElement.scrollWidth>innerWidth,
+        sound:element.querySelector('[data-sound-state]').textContent};
+    });
+    check(`${viewport.width}px Tune keeps music readable and advanced controls folded`,layout.open&&!layout.advancedOpen&&layout.densityVisible&&layout.labelFont>=13&&layout.height<=layout.viewport*.6+1&&!layout.overflow,layout);
+    await tune.locator('.garden-advanced > summary').focus();await direct.keyboard.press('Enter');
+    check(`${viewport.width}px advanced growth remains keyboard accessible`,await tune.locator('[data-entropy]').isVisible()&&await tune.locator('[data-reset]').isVisible());
+    await tune.locator('.garden-advanced > summary').press('Enter');
+    await tune.locator(':scope > summary').press('Enter');
+  }
+  await direct.setViewportSize({width:1280,height:900});
+  await direct.locator('[data-audbhida] canvas').focus();
   await direct.keyboard.press('m');
   await direct.waitForFunction(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true'&&(audio.diagnostics().voices??0)>0;});
   const audioBank=await direct.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts');return audio.diagnostics();});
   report.audioBank=audioBank;
   await direct.keyboard.press('Space');
   await direct.locator('[data-audbhida-tune]>summary').click();
+  await direct.locator('.garden-advanced > summary').click();
   await direct.locator('[data-audbhida] [data-reset]').click();await direct.waitForTimeout(350);
   const resetAudio=await direct.evaluate(async()=>{const {audio}=await import('/src/lib/signal/audio.ts'),i=document.querySelector('[data-instrument]').signalInspection;return{voices:audio.diagnostics().voices,events:i.artwork.inspect().inkStats.eventCount,segments:i.artwork.inspect().segments,playing:i.controller.state.playing};});
   check('paused reset cancels lookahead audio and restores the authored seed graph',resetAudio.voices===0&&resetAudio.segments>0&&!resetAudio.playing,resetAudio);

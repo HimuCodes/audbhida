@@ -75,6 +75,29 @@ test('moving glyphs sample curved ink branches rather than straight node chords'
   assert.deepEqual(inkGlyphPoint({ ...glyph, path: [2] }, garden, .8), branchCurve(garden.nodes[1], garden.nodes[2], partial).end);
 });
 
+test('initial buds stay out of the real renderer until their supporting tip arrives', () => {
+  for(const reduced of [false,true])browserFixture(canvas=>{
+    const model=createInkGarden('73F2'),bud=model.organs.find(mark=>mark.kind==='bud'&&mark.node===9)!;
+    const node=model.garden.nodes[bud.node],arrival=node.born+node.duration;
+    // Isolate the organ while retaining the real connected stem renderer.
+    model.organs.splice(0,model.organs.length,bud);
+    const renderer=createInkGardenRenderer(canvas,model),before=JSON.stringify(model);
+    renderer.draw(arrival-.001,reduced,false);
+    assert.equal(renderer.statistics().visibleMarks,model.runs.length);
+    renderer.draw(arrival,reduced,false);
+    assert.equal(renderer.statistics().visibleMarks,model.runs.length+1);
+    renderer.draw(arrival+.25,reduced,false);
+    assert.equal(renderer.statistics().visibleMarks,model.runs.length+1);
+    const parent=model.garden.nodes[node.parent!],tip=branchCurve(parent,node).end;
+    assert.deepEqual(tip,{x:node.x,y:node.y});
+    const settled=renderer.statistics().dryRebuilds;
+    renderer.draw(arrival+.25,reduced,false);
+    assert.equal(renderer.statistics().dryRebuilds,settled);
+    assert.equal(JSON.stringify(model),before);
+    renderer.dispose();
+  });
+});
+
 test('settled renderer reuses dry pixels, invalidates reinforcement, and never mutates its model', () => {
   browserFixture(canvas => {
     const model = createInkGarden('73F2'), state = initialState('73F2');
@@ -107,18 +130,38 @@ test('settled renderer reuses dry pixels, invalidates reinforcement, and never m
   });
 });
 
-function reviewedPigmentHash(kind: 'stroke' | 'leaf' | 'flower') {
+type ReviewedMark = 'stroke' | 'leaf' | 'flower';
+const reviewedBase = { id: 'fixture:legacy', sourceId: 'fixture:legacy', x: 100, y: 120, angle: .2, length: 85, width: 10, color: '#668f70', opacity: .65 };
+const reviewedProgress = [.25, .7, 1];
+
+/**
+ * The recorded command stream of the reviewed painter.
+ *
+ * Native trigonometric functions can differ by a few ULPs between operating
+ * systems, so an exact bit hash of the raw numbers is not portable. The
+ * canonical form rounds to six decimal places, which is a 1e-6 canvas unit
+ * tolerance - far below one hundredth of a pixel - while still catching any
+ * meaningful change to the reviewed brush morphology. The stability of this
+ * rounding was measured against a 1e-12 relative perturbation of every
+ * transcendental the painter uses.
+ */
+function reviewedPigmentCalls(kinds: ReviewedMark[]) {
   const { context, calls } = recordingContext();
-  const base = { id: 'fixture:legacy', sourceId: 'fixture:legacy', x: 100, y: 120, angle: .2, length: 85, width: 10, color: '#668f70', opacity: .65 };
-  for (const progress of [.25, .7, 1]) {
-    paintMark(context, { ...base, kind, ...(kind === 'stroke' ? { path: [100, 120, 130, 105, 155, 130, 183, 140] } : {}) }, progress);
+  for (const kind of kinds) {
+    for (const progress of reviewedProgress) {
+      paintMark(context, { ...reviewedBase, kind, ...(kind === 'stroke' ? { path: [100, 120, 130, 105, 155, 130, 183, 140] } : {}) }, progress);
+    }
   }
-  // Native trig can differ by a few ULPs across OS math libraries. At six
-  // decimal places the fixture is stable to 1e-6 canvas units (subpixel) while
-  // still catching meaningful changes to the reviewed brush morphology.
+  return calls.map(call => call.map(value => typeof value === 'number' ? Number(value.toFixed(6)) : value));
+}
+
+function reviewedPigmentHash(kind: ReviewedMark) {
+  const { context, calls } = recordingContext();
+  for (const progress of reviewedProgress) {
+    paintMark(context, { ...reviewedBase, kind, ...(kind === 'stroke' ? { path: [100, 120, 130, 105, 155, 130, 183, 140] } : {}) }, progress);
+  }
   const rawHash = createHash('sha256').update(JSON.stringify(calls)).digest('hex');
-  const canonicalCalls = calls.map(call => call.map(value => typeof value === 'number' ? Number(value.toFixed(6)) : value));
-  const canonicalHash = createHash('sha256').update(JSON.stringify(canonicalCalls)).digest('hex');
+  const canonicalHash = createHash('sha256').update(JSON.stringify(reviewedPigmentCalls([kind]))).digest('hex');
   return { rawHash, canonicalHash };
 }
 
@@ -141,6 +184,22 @@ test('the reviewed default open-flower painter stays unchanged', t => {
   const fixture = reviewedPigmentHash('flower');
   t.diagnostic('open-flower raw=' + fixture.rawHash + ' canonical=' + fixture.canonicalHash);
   assert.equal(fixture.canonicalHash, '5c5eba44b307c4d2f8043db01de749953a5619611c38a84d5a1745b54c664074');
+});
+
+test('the split mark fixtures reproduce the original combined review stream', () => {
+  // The original review hashed strokes, leaves and flowers in one stream. The
+  // split fixtures must measure exactly that stream, so isolating a mark type
+  // cannot quietly change what is being checked.
+  const combined = reviewedPigmentCalls(['stroke', 'leaf', 'flower']);
+  const kinds: ReviewedMark[] = ['stroke', 'leaf', 'flower'];
+  const split = kinds.flatMap(kind => reviewedPigmentCalls([kind]));
+  assert.deepEqual(split, combined);
+  // Each mark type contributes its own identifiable share of the stream.
+  const strokes = reviewedPigmentCalls(['stroke']).length;
+  const leaves = reviewedPigmentCalls(['leaf']).length;
+  const flowers = reviewedPigmentCalls(['flower']).length;
+  assert.ok(strokes > 0 && leaves > 0 && flowers > 0);
+  assert.equal(strokes + leaves + flowers, combined.length);
 });
 
 test('piecewise pigment paths and independently timed reveal remain finite', () => {

@@ -6,12 +6,20 @@
   <img src="/images/hero-water.webp" width="616" height="431" alt="" aria-hidden="true" data-water-still loading="eager" decoding="async"/>
   <canvas hidden aria-hidden="true"></canvas>
 </button>
-<a class="water-source" href="https://farayan.me/sparkles">after Fara Yan ↗</a>
-<p class="water-name">हिमांशु — hima (snow) + anshu (ray): one whose rays are cool like snow.</p>
+<p class="water-name"><button class="water-meaning" type="button" aria-expanded="false" aria-controls="water-gloss" aria-label="Himanshu — what the name means" title="what the name means" data-water-meaning><span lang="sa">हिमांशु</span></button></p>
+<p class="water-gloss" id="water-gloss" hidden>one whose rays are cool like snow.</p>
 </div>
 <script>
   import {mountHeroWater} from '../../lib/hero-water';
   document.querySelectorAll<HTMLButtonElement>('[data-hero-water]').forEach(mountHeroWater);
+  document.querySelectorAll<HTMLButtonElement>('[data-water-meaning]').forEach(button=>{
+    const panel=document.getElementById(button.getAttribute('aria-controls')||'');
+    button.addEventListener('click',()=>{
+      const open=button.getAttribute('aria-expanded')==='true';
+      button.setAttribute('aria-expanded',String(!open));
+      if(panel)panel.hidden=open;
+    });
+  });
 </script>
 <style>
   .hero-water-study{justify-self:center;width:340px;max-width:calc(100% + 80px)}
@@ -20,8 +28,13 @@
   .hero-water:disabled{opacity:1;cursor:default}
   .hero-water:focus-visible{outline:1px solid var(--signal);outline-offset:5px}
   .hero-water img,.hero-water canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-  .water-source{display:block;width:fit-content;margin:6px 3px 0 auto;font:9px/1.6 var(--font-mono);color:var(--soft)}
-  .water-name{display:block;margin:5px 3px 0;text-align:right;font:10.5px/1.55 var(--font-mono);color:var(--soft)}
+  .water-name{display:block;margin:9px 3px 0;text-align:right;font:10.5px/1.55 var(--font-mono);color:var(--soft)}
+  .water-meaning{position:relative;display:inline-block;min-height:0;padding:5px 1px;border:0;border-bottom:1px dotted var(--hairline);border-radius:2px;background:none;font:inherit;color:var(--ink)}
+  .water-meaning::after{content:'';position:absolute;inset:-7px -3px}
+  .water-meaning:hover{border-bottom-color:currentColor}
+  .water-meaning:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .water-meaning[aria-expanded=true]{border-bottom-style:solid}
+  .water-gloss{display:block;margin:5px 3px 0;text-align:right;font:10.5px/1.55 var(--font-mono);color:var(--soft)}
   @media(max-width:1050px){.hero-water-study{width:220px;max-width:100%}}
   @media(max-width:760px){.hero-water-study{width:210px;max-width:66%;justify-self:end;margin:0 0 18px}}
 </style>

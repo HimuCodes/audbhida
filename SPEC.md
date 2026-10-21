@@ -51,19 +51,32 @@ raw copies in public/build output; Vite denies development-server access to
 ## Site
 
 Keep the balance of 60% quiet personal internet, 25% project-specific
-interfaces, and 15% concentrated generative interaction. Use near-white paper (#f8f7f5),
-secondary paper (#f2f1ed), graphite and softer hairlines. Audbhida alone paints
+interfaces, and 15% concentrated generative interaction. Use a crisp white
+page (#ffffff), a very subtle neutral secondary surface (#f6f6f6), graphite
+and softer hairlines. Audbhida alone paints
 living ink on its own warm paper — the blue-spring palette with graphite,
 cobalt, moss and blush pigments — and its colours stay inside the artwork. Main
 type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
 The homepage introduces Himu, a current note, the supplied photograph, two
 substantial projects with their own interfaces, and a writing interruption.
+The Lab comes first among the featured sections, and Audbhida and the Memory
+Study are its two primary specimens, with matching captions, preview
+proportions and the same shared expansion. The brand is a lowercase `himu`
+wordmark whose final dot carries `--signal`; a compact `h.` marks the footer.
+The footer carries one line, "life is just dreams turning into entropy", with a
+small heart beside it: the heart is a real button, it turns red when pressed,
+it exposes its state with `aria-pressed`, and it keeps no count and no
+tracking. Links use one treatment. `.text-link` keeps its subtle bottom border
+and darkens that border on hover, without also taking the global underline;
+every other link takes a single underline on hover.
 At Himu's request on 21 October 2026, the hero replaces the glyph signature
 with actual procedural water following [Fara Yan's Sparkles](https://farayan.me/sparkles).
 It is moonwater: the owner's name Himanshu joins hima "snow" and anshu "ray"
 as "one whose rays are cool like snow," so the study is lit by a low moon,
-not a sun. A bounded WebGL2 island raymarches a moving fractal height field, computes
+not a sun. The Devanagari name itself is the interactive element: activating
+`हिमांशु` reveals that sentence, and the hima/anshu decomposition is never
+shown. A bounded WebGL2 island raymarches a moving fractal height field, computes
 surface normals and shades reflected night sky, directional moonlight, Fresnel and
 transmission. No photograph is used as its surface or lighting. A quiet
 local pointer/touch response steers the moonlight; native Enter/Space activation
@@ -72,8 +85,9 @@ pauses offscreen/on hidden tabs/in immersive Audbhida, and has no sound or
 Signal engine. A canonical render print gives the first paint, no-JS and
 no-WebGL fallback. Reduced motion keeps that print until activation, then
 renders one lighting state per activation. The GPU initializes after the
-first page paint. Ordinary touch scrolling remains native and the reference
-is credited beside the study. See [hero verification](docs/verification/hero-water.md).
+first page paint. Ordinary touch scrolling remains native. The hero carries
+no visible third-party reference; the attribution stays in this document and
+in the research notes. See [hero verification](docs/verification/hero-water.md).
 Home has exactly one Audbhida entry, a silent live Canvas
 in its Lab section. The full controls belong at `/signal`. Navigation and useful content work without
 JavaScript.
@@ -101,12 +115,20 @@ remain held; the approved display title is “You're okay, take your time.”
 `/about` shows a short personal introduction, a closed native `yap more…`
 disclosure with four short deeper paragraphs, and restrained links.
 `/lab` contains experiments that visitors can try, currently Audbhida and
-the Memory Study. `/lab/rhythm/` remains as a quiet earlier study. The Memory
+the Memory Study. Both specimens leave the page through the same shared
+expansion that immersive Audbhida already plays: the activated element grows
+into its full-screen study, the page fades behind it, and Back, Escape,
+scroll position and focus all return the visitor where they were. Reduced
+motion keeps the same destination without the movement, and entering the
+Memory Study never grants sound consent. `/lab/rhythm/` remains as a quiet
+earlier study. The Memory
 Study (route `/lab/memory-study/`, replacing the earlier photographic
 Afterimage) is a passive WebGL2 light study, closely following Farayan's
 [Garden](https://farayan.me/garden) and [Dappled light](https://farayan.me/dappled).
 Fara Yan's hand-drawn grass and two leaf silhouettes are credited on the study
-page, with links to her original works. Three bounded parametric L-system
+page, with links to her original works. Its grass pigment sits a little deeper
+than the first study so the foliage carries definition, while the sunlit
+pools, the leaf shadows and the paper keep their existing brightness. Three bounded parametric L-system
 productions follow the reference's fine, middle and broad foliage groups,
 camera and sunlight orientation. Curved connected branches carry alternating
 or whorled leaves, with their silhouette openings discarded in the depth pass.
@@ -343,7 +365,10 @@ Interrupted entry cleans up.
 After entry the title completely disappears (about 1.8 seconds from activation),
 and the hint disappears automatically or after interaction, including keyboard.
 The resting chrome is three zones: SVG exit top right, Info bottom left, one
-sound/Tune dock bottom right. Info contains the supplied meaning/history,
+sound/Tune dock bottom right. Info carries a small custom botanical sprig
+rather than a generic information mark; it keeps an accessible name, a
+hover/focus hint and the same 44px hit area as the other controls. Info
+contains the supplied meaning/history,
 Auralis lineage, current seed and Copy URL. Info/Tune are native disclosures,
 mutually exclusive, with default triangles suppressed. Glyph controls retain
 accessible text and focus states, without global black pressed styling.
@@ -359,13 +384,18 @@ ink specimen and grows through the proven musical branching rules: one
 connected organism with spatial touch steering, meaningful Entropy/Growth,
 and gradual, selective development over musical returns. Persistent leaves, buds
 and flowers renew beyond three lifetime blooms; bounded afterimages retain
-memory. Normal and reduced motion share the same progressively revealed seed
+memory. Three named pigments are the flower's public read — blush pink,
+washed blue and pollen yellow — and each opens as a full head, at a size that
+still reads as a flower inside the small homepage specimen. Later satellites
+keep the cup and spray silhouettes, so the three primaries stay legible
+without flattening every bloom into the same shape. Normal and reduced motion
+share the same progressively revealed seed
 graph; historical prefeed retains occurrence identity without populating it.
 Mature branches remain while signals, wet responses and organ renewal continue.
 Resize reprojects the same organism. No composition, synthesis, effect, sample
 or level changes. The living-ink contract defines occurrence identity and bounds.
 
-The preserved workbench's earlier [three-world review gallery](docs/verification/v0.9.6-prototype/README.md)
+The preserved workbench's earlier three-world review gallery stays in the research branch
 records the superseded immersive prototype. Within that workbench, every seed
 deterministically selects Sky Bloom, Botanical Blueprint or Meadow Signal.
 The existing topology drives botanical attachments, a simplified vascular stem,

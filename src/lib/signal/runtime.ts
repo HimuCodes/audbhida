@@ -260,7 +260,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
         if (event.key === 'ArrowDown') aim.midi = Math.max(50, aim.midi - 1);
         render(); status(`Aim: bar ${Math.floor(aim.step / 16) + 1} · MIDI ${aim.midi}. Enter to plant.`);
       }
-      if (event.key === 'Enter' && !(options.managed && event.shiftKey)) { event.preventDefault(); plantAt(aim.step, aim.midi); }
+      if (event.key === 'Enter' && !options.managed) { event.preventDefault(); plantAt(aim.step, aim.midi); }
     });
     canvas.addEventListener('click', event => {
       if (options.managed) return;
@@ -282,6 +282,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     document.addEventListener('keydown', event => {
       if (!active || disposed || preview) return;
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog.open || (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))) return;
+      if (options.managed && event.key === 'Enter') return;
       if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleSound(); return; }
       const map: Record<string, string> = { n: '[data-new]', g: '[data-grow]', h: '[data-hold]', r: '[data-reset]', ' ': '[data-pause]', '?': '[data-help]'};
       if (map[event.key.toLowerCase()]) { event.preventDefault(); get(map[event.key.toLowerCase()]).click(); }

@@ -7,7 +7,7 @@ import type { SignalEvent } from './generator.ts';
 
 export function bindGestures(root:HTMLElement,engine:InstrumentController){
   const canvas=root.querySelector('canvas')!,life=new AbortController(),options={signal:life.signal};
-  let sequence=0,pointer=-1,held=false,moving=false,lastMove=0,lastTap=-Infinity;
+  let sequence=0,pointer=-1,held=false,moving=false,lastMove=0,lastTap=-Infinity,keyboardPress=false;
   let start={x:0,y:0},point={x:65,y:280};
   let holdTimer:ReturnType<typeof setTimeout>|undefined,repeatTimer:ReturnType<typeof setInterval>|undefined;
   const position=(event:PointerEvent)=>{const box=canvas.getBoundingClientRect();const p=engine.projectPoint?.(event.clientX-box.left,event.clientY-box.top,box.width,box.height)??unprojectScene(directScene(engine.state.seed),{x:event.clientX-box.left,y:event.clientY-box.top},box.width,box.height);return{x:Math.max(35,Math.min(960,p.x)),y:Math.max(35,Math.min(445,p.y))};};
@@ -22,16 +22,23 @@ export function bindGestures(root:HTMLElement,engine:InstrumentController){
     if(kind==='hold')event.notes=composition.chords[Math.floor(engine.time/(60/state.bpm*4))%composition.bars].notes.slice(0,2);
     root.closest<HTMLElement>('[data-audbhida]')!.dataset.touched='true';engine.dispatch(event,remember);
   };
-  const finish=()=>{
+  const cancelTimers=()=>{
     if(holdTimer)clearTimeout(holdTimer);if(repeatTimer)clearInterval(repeatTimer);holdTimer=undefined;repeatTimer=undefined;
-    if(held)emit('hold','end');held=false;moving=false;
+    if(held)emit('hold','end');held=false;moving=false;keyboardPress=false;
+  };
+  const finish=()=>{
+    cancelTimers();
     if(pointer>=0&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);pointer=-1;
+  };
+  const beginPress=(keyboard=false)=>{
+    const repeat=!keyboard&&performance.now()-lastTap<1100;if(!keyboard)lastTap=performance.now();
+    emit(repeat?'echo':'anchor','start',true);
+    holdTimer=setTimeout(()=>{held=true;emit('hold');let count=0;repeatTimer=setInterval(()=>{if(++count>=7){if(repeatTimer)clearInterval(repeatTimer);repeatTimer=undefined;return;}emit('hold');},1250);},350);
   };
   canvas.addEventListener('pointerdown',event=>{
     if(!event.isPrimary||event.button!==0||root.dataset.active!=='true')return;
     event.preventDefault();canvas.focus({preventScroll:true});finish();pointer=event.pointerId;canvas.setPointerCapture(pointer);point=position(event);start={x:event.clientX,y:event.clientY};
-    const repeat=performance.now()-lastTap<1100;lastTap=performance.now();emit(repeat?'echo':'anchor','start',true);
-    holdTimer=setTimeout(()=>{held=true;emit('hold');let count=0;repeatTimer=setInterval(()=>{if(++count>=7){if(repeatTimer)clearInterval(repeatTimer);repeatTimer=undefined;return;}emit('hold');},1250);},350);
+    beginPress();
   },options);
   canvas.addEventListener('pointermove',event=>{
     if(event.pointerId!==pointer)return;
@@ -42,7 +49,16 @@ export function bindGestures(root:HTMLElement,engine:InstrumentController){
   },options);
   const endPointer=(event:PointerEvent)=>{if(event.pointerId===pointer)finish();};
   canvas.addEventListener('pointerup',endPointer,options);canvas.addEventListener('pointercancel',endPointer,options);canvas.addEventListener('lostpointercapture',endPointer,options);
-  canvas.addEventListener('keydown',event=>{if(/^Arrow/.test(event.key)||event.key==='Enter'||event.key===' ')root.closest<HTMLElement>('[data-audbhida]')!.dataset.touched='true';if(event.key==='Enter'&&event.shiftKey&&!event.repeat){event.preventDefault();emit('noise');}},options);
+  canvas.addEventListener('keydown',event=>{
+    if(/^Arrow/.test(event.key)||event.key==='Enter'||event.key===' ')root.closest<HTMLElement>('[data-audbhida]')!.dataset.touched='true';
+    if(event.key!=='Enter')return;
+    event.preventDefault();
+    if(event.shiftKey){if(!event.repeat)emit('noise');return;}
+    if(event.repeat||keyboardPress||root.dataset.active!=='true')return;
+    keyboardPress=true;moving=false;beginPress(true);
+  },options);
+  canvas.addEventListener('keyup',event=>{if(event.key==='Enter'&&keyboardPress)cancelTimers();},options);
+  canvas.addEventListener('blur',()=>{if(keyboardPress)cancelTimers();},options);
   root.addEventListener('signal:suspend',finish,options);
   root.addEventListener('signal:event',event=>{const semantic=(event as CustomEvent<SignalEvent>).detail;if(semantic.gesture!=='end'&&(semantic.intent||semantic.plant))root.dataset.gestures=String(Number(root.dataset.gestures??0)+1);},options);
   window.addEventListener('blur',finish,options);

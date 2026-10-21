@@ -257,7 +257,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
         for(let index=before;index<garden.nodes.length;index++){
           garden.nodes[index].born=at+(index-before)*.45;garden.nodes[index].duration=.45;
         }
-        if(guidedPulse)steering!.remaining--;
+        if(guidedPulse&&garden.nodes.length>before)steering!.remaining--;
       }
       // The workbench's matureBloom has a lifetime cap of two/three. Suppress
       // it here only; this organism renews attached organ sites independently.

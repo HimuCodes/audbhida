@@ -4,6 +4,7 @@ import { createInkGarden, type InkGarden } from '../src/lib/signal/ink/model.ts'
 import { generatePhrase, type SignalEvent } from '../src/lib/signal/generator.ts';
 import { initialState, type SignalState } from '../src/lib/signal/store.ts';
 import { flowerForm } from '../src/lib/signal/ink/pigment.js';
+import { growthProgress } from '../src/lib/signal/garden.ts';
 
 const base=generatePhrase(initialState()).find(event=>event.layer==='pulse')!;
 const note=(id:string,details:Partial<SignalEvent>={}):SignalEvent=>({...base,id,...details});
@@ -28,7 +29,17 @@ test('the authored specimen is a connected seed graph with real offshoot attachm
     assert.ok(Number.isFinite(node.angle));assert.ok(node.born>=0&&node.born<=20);
   }
   assert.equal(model.organs.filter(mark=>mark.kind==='bud').length,3);
-  assert.deepEqual(model.organs.filter(mark=>mark.kind==='bud').map(mark=>mark.born).map(Math.round),[20,20,21]);
+  const buds=model.organs.filter(mark=>mark.kind==='bud');
+  assert.deepEqual(buds.map(mark=>mark.born).map(Math.round),[20,20,21]);
+  for(const bud of buds){
+    const node=model.garden.nodes[bud.node],arrival=Math.max(20,node.born+node.duration);
+    assert.equal(bud.born,arrival);
+    assert.equal(growthProgress({born:bud.born,duration:bud.duration} as Parameters<typeof growthProgress>[0],arrival-.001),0);
+    assert.equal(growthProgress({born:bud.born,duration:bud.duration} as Parameters<typeof growthProgress>[0],arrival),0);
+    assert.ok(growthProgress({born:bud.born,duration:bud.duration} as Parameters<typeof growthProgress>[0],arrival+bud.duration/2)>.49);
+    assert.equal(growthProgress({born:bud.born,duration:bud.duration} as Parameters<typeof growthProgress>[0],arrival+bud.duration,true),1);
+    assert.equal(growthProgress({born:bud.born,duration:bud.duration} as Parameters<typeof growthProgress>[0],arrival-.001,true),0);
+  }
   assert.equal(model.organs.filter(mark=>mark.kind==='leaf').length,14);
   assert.equal(model.garden.nodes[0].born,0);
   assert.ok(model.garden.nodes.slice(1).some(node=>node.born>0));
@@ -86,6 +97,43 @@ test('a drag guides exactly three accepted pulses, including the last eligible p
   assert.deepEqual(counts,[10,14,18,22]);
 });
 
+test('guided steering expires after five seconds and exhausts after three successful shoots',()=>{
+  const expired=createInkGarden('73F2'),exhausted=createInkGarden('73F2'),state=initialState();
+  expired.feed(note('expired-drag',{intent:'vector',gesture:'move',anchor:{x:500,y:250}}),0,state);
+  expired.feed(note('too-late'),5.001,state);assert.equal(expired.garden.nodes.length,10);
+  exhausted.feed(note('exhausted-drag',{intent:'vector',gesture:'move',anchor:{x:500,y:250}}),0,state);
+  for(let index=1;index<=3;index++)exhausted.feed(note(`exhaust:${index}`),index,state);
+  exhausted.feed(note('after-quota'),4,state);assert.equal(exhausted.garden.nodes.length,22);
+});
+
+test('body, air, explicit anchors and duplicate deliveries do not spend guided pulse quota',()=>{
+  const model=createInkGarden('73F2'),state=initialState();
+  model.feed(note('quota-drag',{intent:'vector',gesture:'move',anchor:{x:500,y:250}}),0,state);
+  model.feed(note('quota-body',{layer:'body',motif:undefined}),.2,state);
+  model.feed(note('quota-air',{layer:'air',motif:undefined}),.3,state);
+  const beforeExplicit=model.garden.nodes.length;
+  model.feed(note('explicit-anchor',{plant:true,anchor:{x:760,y:180}}),1,state);
+  assert.ok(model.garden.nodes.length>beforeExplicit);
+  assert.ok(model.garden.nodes.slice(beforeExplicit).every(node=>node.eventId==='explicit-anchor'));
+  const guided=note('guided-duplicate');
+  assert.equal(model.feed(guided,1.2,state),true);
+  const afterFirst=model.garden.nodes.length;
+  assert.equal(model.feed(guided,1.2,state),false);assert.equal(model.garden.nodes.length,afterFirst);
+  model.feed(note('guided-after-duplicate-2'),1.4,state);
+  model.feed(note('guided-after-duplicate-3'),1.6,state);
+  assert.equal(model.garden.nodes.length,beforeExplicit+16);
+});
+
+test('a capped guided pulse keeps its quota until three later shoots succeed',()=>{
+  const model=createInkGarden('73F2',{cap:10}),state=initialState();
+  model.feed(note('capped-drag',{intent:'vector',gesture:'move',anchor:{x:500,y:250}}),0,state);
+  for(let index=1;index<=3;index++)model.feed(note(`blocked:${index}`),index,state);
+  assert.equal(model.garden.nodes.length,10);
+  model.setBudget(40,16);
+  for(let index=1;index<=3;index++)model.feed(note(`unblocked:${index}`),4+index*.2,state);
+  assert.equal(model.garden.nodes.length,22);
+});
+
 test('attachment diagnostics catch corrupt graph and organ links while accepting ghost offsets',()=>{
   const model=createInkGarden('73F2');
   assert.equal(model.statistics().attachmentError,0);
@@ -117,10 +165,13 @@ test('attachment diagnostics catch corrupt graph and organ links while accepting
 test('motif return memory stays bounded, deterministic, and protects attached sites',()=>{
   const state=initialState(),first=createInkGarden('73F2'),second=createInkGarden('73F2');
   const feed=(model:InkGarden)=>{
-    for(let index=0;index<2000;index++)model.feed(note(`motif:${index}`,{motif:`M${index}`}),index*.1,state);
-    model.feed(note('post-eviction',{motif:'post-eviction'}),200,state);
-    model.feed(note('post-eviction-support',{layer:'body',motif:undefined}),201,state);
-    model.feed(note('post-eviction-return',{motif:'post-eviction'}),203,state);
+    for(let index=0;index<2000;index++){
+      const event=note(`motif:${index}`,{motif:`M${index}`});
+      model.feed(event,30,state,`input:${index}:${event.id}`);
+    }
+    model.feed(note('protected-bud-support',{layer:'body',motif:undefined}),30,state,'input:2000:support');
+    const returning=note('motif:1999-return',{motif:'M1999'});
+    model.feed(returning,30,state,'score:176:return');
   };
   feed(first);feed(second);
   assert.ok(first.statistics().motifReturnCount<=128);
@@ -128,7 +179,7 @@ test('motif return memory stays bounded, deterministic, and protects attached si
   assert.equal(first.statistics().protectedMotifReturnCount,first.statistics().siteMotifCount);
   assert.equal(first.statistics().motifReturnCount,second.statistics().motifReturnCount);
   assert.deepEqual(first.organs,second.organs);
-  assert.ok(first.statistics().flowerBirths>0,'a live bud can still transition after return-map eviction');
+  assert.ok(first.statistics().flowerBirths>0,'a motif chosen before history saturation still returns to bloom its attached bud');
 });
 
 test('hold release changes glyph state without adding branches and noise has immediate feedback',()=>{

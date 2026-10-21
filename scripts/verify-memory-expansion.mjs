@@ -8,7 +8,7 @@ const server=spawn(process.execPath,['node_modules/astro/astro.js',dev?'dev':'pr
 let log='',browser;for(const stream of [server.stdout,server.stderr])stream.on('data',chunk=>{log=(log+chunk).slice(-4000);});
 const preview='[data-memory-preview]',overlay='[data-memory-overlay]';
 const restored=async(page,original)=>{
-  await page.waitForURL(original.url);
+  await page.waitForFunction(url=>location.href===url,original.url);
   await page.waitForFunction(expected=>!document.querySelector('[data-memory-overlay]')&&document.body.getAttribute('data-memory-open')===expected,original.bodyState);
   assert.equal(await page.locator('[inert]').count(),original.inert,'background inert state is restored');
   assert.equal(await page.title(),original.title,'document title is restored');
@@ -24,7 +24,7 @@ try {
   await mkdir('.verification/memory-expansion',{recursive:true});
   let ready=false;for(let i=0;i<120;i++){try{if((await fetch(origin,{signal:AbortSignal.timeout(1000)})).ok){ready=true;break;}}catch{}if(server.exitCode!==null)break;await new Promise(resolve=>setTimeout(resolve,250));}
   assert.ok(ready,`Memory expansion server started.\n${log}`);
-  browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader'],...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
+  browser=await chromium.launch({headless:true,ignoreDefaultArgs:['--disable-back-forward-cache'],args:['--enable-unsafe-swiftshader'],...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
   const errors=[];
   // Pause real Web Animations at their start so interruption is deterministic,
   // regardless of CPU speed or a slow browser runner.
@@ -95,6 +95,24 @@ try {
     await page.keyboard.press('Escape');await restored(page,original);
     console.log(`PASS ${name} full study, keyboard exit, repeated entry, Forward and reduced-motion lifecycle`);await page.close();
   }
+  // A real document navigation restores from BFCache without a popstate.
+  // The cached dialog and its history entry must return together.
+  const cached=await browser.newPage();cached.on('pageerror',error=>errors.push(error.message));
+  await cached.addInitScript(()=>{
+    window.memoryCachedPage=false;window.memoryFrameCount=0;window.memoryResumeAt=0;
+    const draw=WebGL2RenderingContext.prototype.drawArrays;
+    WebGL2RenderingContext.prototype.drawArrays=function(...args){if(this.canvas.closest('[data-memory-overlay]'))window.memoryFrameCount++;return draw.apply(this,args);};
+    window.addEventListener('pageshow',event=>{window.memoryCachedPage=event.persisted;if(event.persisted)window.memoryResumeAt=window.memoryFrameCount;});
+  });
+  const beforeCache=await prepare(cached,'/lab/');await cached.locator(preview).click();await cached.waitForSelector(`${overlay}[data-stage="open"]`);
+  await cached.waitForSelector(`${overlay} [data-memory-study][data-ready]`);
+  await cached.goto(origin+'/about/');await cached.evaluate(()=>history.back());
+  await cached.waitForFunction(()=>location.pathname==='/lab/memory-study/'&&window.memoryCachedPage);
+  assert.equal(await cached.locator(`${overlay}[data-stage="open"]`).count(),1,'BFCache restores the study alongside its immersive URL');
+  await cached.waitForFunction(()=>window.memoryFrameCount>window.memoryResumeAt,null,{timeout:5000});
+  assert.notEqual(await cached.evaluate(()=>sessionStorage.getItem('himu:sound')),'on','BFCache restore never enables sound');
+  await cached.keyboard.press('Escape');await restored(cached,beforeCache);
+  console.log('PASS real BFCache restores the immersive study, history, title and focus');await cached.close();
   assert.deepEqual(errors,[],'no uncaught page errors');
   console.log('Memory expansion verification passed.');
 } finally {await browser?.close();server.kill();}

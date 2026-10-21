@@ -173,5 +173,7 @@ export function installMemoryStudyExpansion(): void {
       if (origin?.source.isConnected) void open(origin.source, id);
     }
   });
-  window.addEventListener('pagehide', () => { returning = false; close(); });
+  // BFCache keeps this document and its history entry together. The renderer
+  // pauses on pagehide and resumes on pageshow; keep the owned dialog intact.
+  window.addEventListener('pagehide', event => { if (!event.persisted) { returning = false; close(); } });
 }

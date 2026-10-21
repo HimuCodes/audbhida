@@ -8,6 +8,24 @@ const TAU = Math.PI * 2;
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const mix = (a, b, t) => a + (b - a) * t;
 
+function mixColor(color, other, amount) {
+  if (!/^#[a-f\d]{6}$/i.test(color) || !/^#[a-f\d]{6}$/i.test(other)) return color;
+  const channels = [1, 3, 5].map(i => Math.round(mix(parseInt(color.slice(i, i + 2), 16), parseInt(other.slice(i, i + 2), 16), amount)));
+  return '#' + channels.map(n => n.toString(16).padStart(2, '0')).join('');
+}
+
+function closedContour(ctx, points) {
+  // A midpoint curve keeps a seeded irregular shoulder without polygon tips.
+  const last = points.at(-1), first = points[0];
+  ctx.beginPath();
+  ctx.moveTo((last[0] + first[0]) * .5, (last[1] + first[1]) * .5);
+  for (let i = 0; i < points.length; i++) {
+    const next = points[(i + 1) % points.length], p = points[i];
+    ctx.quadraticCurveTo(p[0], p[1], (p[0] + next[0]) * .5, (p[1] + next[1]) * .5);
+  }
+  ctx.closePath();
+}
+
 function point(curve, t) {
   const u = 1 - t;
   return {
@@ -77,13 +95,11 @@ function pool(ctx, x, y, rx, ry, angle, alpha, color, r) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.beginPath();
-  for (let i = 0; i < radii.length; i++) {
+  const points = radii.map((radius, i) => {
     const a = i / radii.length * TAU;
-    const px = Math.cos(a) * rx * radii[i], py = Math.sin(a) * ry * radii[i];
-    if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
-  }
-  ctx.closePath();
+    return [Math.cos(a) * rx * radius, Math.sin(a) * ry * radius];
+  });
+  closedContour(ctx, points);
   ctx.fillStyle = color;
   ctx.globalAlpha = alpha;
   ctx.fill();
@@ -150,36 +166,36 @@ function deposits(ctx, curve, width, r, progress, alpha, color, count, leaf = fa
   }
 }
 
-function brush(ctx, mark, progress, color, alpha, r, leaf = false) {
+function brush(ctx, mark, progress, color, alpha, r, leaf = false, surface = { detail: 1, wet: 0, breadth: 0 }) {
   const length = mark.length || (leaf ? 35 : 70), width = mark.width || (leaf ? 16 : 2);
   const curve = curveFor(mark, r, length, width), shape = shapeNoise(r), leafKind = leaf ? 1 + Math.floor(r() * 3) : 0;
-  ribbon(ctx, curve, width, shape, progress, alpha * .07, color, { swell: 1.4, leaf: leafKind });
+  ribbon(ctx, curve, width, shape, progress, alpha * .07, color, { swell: 1.4 + surface.breadth, leaf: leafKind });
   ribbon(ctx, curve, width, shape, progress, alpha * .18, color, { swell: 1.08, offset: -.06, leaf: leafKind });
-  ribbon(ctx, curve, width, shape, progress, alpha * .31, color, { swell: .86, offset: .08, leaf: leafKind });
+  ribbon(ctx, curve, width, shape, progress, alpha * (.31 + surface.wet * .1), color, { swell: .86, offset: .08, leaf: leafKind });
   // A second narrow pass sits to one side. It reads as pooled pigment rather
   // than a dark contour drawn around the whole leaf.
-  ribbon(ctx, curve, width, shape, progress, alpha * .2, color, { swell: .46, offset: -.37, leaf: leafKind });
+  ribbon(ctx, curve, width, shape, progress, alpha * (.2 + surface.wet * .12), color, { swell: .46, offset: -.37, leaf: leafKind });
   const gaps = leaf ? 4 : 6;
   for (let i = 0; i < gaps; i++) {
     const start = .045 + i / gaps * .88 + r() * .035;
     const end = Math.min(progress, start + .045 + r() * .09);
     const offset = (r() - .5) * width * (leaf ? .35 : .5);
-    line(ctx, curve, start, end, Math.max(.12, width * (leaf ? .018 : .085)), alpha * (.13 + r() * .2), color, offset);
+    line(ctx, curve, start, end, Math.max(.12, width * (leaf ? .018 : .085)), alpha * (.13 + r() * .2) * surface.detail, color, offset);
   }
-  pooledDeposits(ctx, curve, width, r, progress, alpha, color, leaf);
-  deposits(ctx, curve, width, r, progress, alpha * .5, color, leaf ? 28 : 15, leaf);
+  pooledDeposits(ctx, curve, width, r, progress, alpha * (.4 + .6 * surface.detail) * (1 + surface.wet * .55), color, leaf);
+  deposits(ctx, curve, width, r, progress, alpha * .5 * surface.detail, color, leaf ? 28 : 15, leaf);
   if (leaf) {
     // One incomplete shoulder has a narrow concentration; the opposite edge
     // stays pale. This gives ink a side without drawing an icon-like outline.
-    line(ctx, curve, .26, Math.min(progress, .46), .5, alpha * .23, color, width * .29);
-    line(ctx, curve, .59, Math.min(progress, .72), .35, alpha * .2, color, -width * .26);
+    line(ctx, curve, .26, Math.min(progress, .46), .5, alpha * .23 * surface.detail, color, width * .29);
+    line(ctx, curve, .59, Math.min(progress, .72), .35, alpha * .2 * surface.detail, color, -width * .26);
     // The vein is broken and low contrast; no closed leaf outline is drawn.
-    line(ctx, curve, .05, Math.min(progress, .42), .35, alpha * .21, color, -.25);
-    line(ctx, curve, .48, Math.min(progress, .85), .24, alpha * .15, color, .1);
+    line(ctx, curve, .05, Math.min(progress, .42), .35, alpha * .21 * surface.detail, color, -.25);
+    line(ctx, curve, .48, Math.min(progress, .85), .24, alpha * .15 * surface.detail, color, .1);
   }
 }
 
-function stain(ctx, length, width, r, progress, color, alpha, centered = false) {
+function stain(ctx, length, width, r, progress, color, alpha, centered = false, surface = { detail: 1, wet: 0, breadth: 0 }) {
   const n = 26, lobes = [];
   const cx = centered ? 0 : length * .45;
   const rx = length * .5, ry = width * .5;
@@ -193,14 +209,14 @@ function stain(ctx, length, width, r, progress, color, alpha, centered = false) 
     { scale: 1.035, opacity: .12, dx: .4, dy: -.3 },
     { scale: .94, opacity: .21, dx: 0, dy: 0 },
   ]) {
-    ctx.beginPath();
+    const points = [];
     for (let i = 0; i < n; i++) {
-      const a = i / n * TAU;
-      const x = cx + Math.cos(a) * rx * lobes[i] * pass.scale * wet;
-      const y = Math.sin(a) * ry * lobes[i] * pass.scale * wet + Math.sin(a * 3 + tilt) * width * .035;
-      if (i) ctx.lineTo(x + pass.dx, y + pass.dy); else ctx.moveTo(x + pass.dx, y + pass.dy);
+      const a = i / n * TAU, scale = pass.scale + (pass.scale > 1.1 ? surface.breadth * .22 : 0);
+      const x = cx + Math.cos(a) * rx * lobes[i] * scale * wet;
+      const y = Math.sin(a) * ry * lobes[i] * scale * wet + Math.sin(a * 3 + tilt) * width * .035;
+      points.push([x + pass.dx, y + pass.dy]);
     }
-    ctx.closePath();
+    closedContour(ctx, points);
     ctx.fillStyle = color;
     ctx.globalAlpha = alpha * pass.opacity * Math.min(1, progress * 4);
     ctx.fill();
@@ -217,7 +233,7 @@ function stain(ctx, length, width, r, progress, color, alpha, centered = false) 
     }
     ctx.lineWidth = .35 + r() * .45;
     ctx.strokeStyle = color;
-    ctx.globalAlpha = alpha * .25 * progress;
+    ctx.globalAlpha = alpha * .25 * progress * surface.detail * (1 + surface.wet * .7);
     ctx.stroke();
   }
   // Local pools are darker than the wash, while the large body remains
@@ -226,12 +242,12 @@ function stain(ctx, length, width, r, progress, color, alpha, centered = false) 
     const x = cx + (r() - .5) * length * .65, y = (r() - .5) * width * .48;
     const px = length * (.045 + r() * .09), py = width * (.07 + r() * .1);
     const a = (r() - .5) * .8;
-    pool(ctx, x, y, px, py, a, alpha * (.12 + r() * .15) * progress, color, r);
+    pool(ctx, x, y, px, py, a, alpha * (.12 + r() * .15) * progress * (.3 + .7 * surface.detail) * (1 + surface.wet * .65), color, r);
   }
   for (let i = 0; i < 54; i++) {
     const a = r() * TAU, distance = Math.sqrt(r()), radius = .18 + r() ** 3 * 1.05;
     const x = cx + Math.cos(a) * rx * distance * .9, y = Math.sin(a) * ry * distance * .9;
-    const opacity = alpha * (.06 + r() * .25) * progress;
+    const opacity = alpha * (.06 + r() * .25) * progress * surface.detail;
     ctx.globalAlpha = opacity;
     ctx.beginPath();
     ctx.ellipse(x, y, radius, radius * .7, a, 0, TAU);
@@ -255,52 +271,67 @@ function grain(ctx, mark, progress, color, alpha, r) {
   }
 }
 
-function bud(ctx, mark, progress, color, alpha, r) {
+function bud(ctx, mark, progress, color, alpha, r, surface) {
   const length = mark.length || 11, width = mark.width || 8;
   ctx.save();
   ctx.translate(length * .16, 0);
-  stain(ctx, length * .7, width, r, progress, color, alpha * .8);
+  stain(ctx, length * .7, width, r, progress, color, alpha * .8, false, surface);
   const c = [0, 0, length * .4, -width * .55, length * .83, -width * .1, length * .88, 0];
-  line(ctx, c, 0, progress, .65, alpha * .4, color);
+  line(ctx, c, 0, progress, .65, alpha * .4 * surface.detail, color);
   ctx.restore();
 }
 
-function flower(ctx, mark, progress, color, alpha, r, palette) {
-  const diameter = mark.length || 42, across = mark.width || diameter;
-  const count = 4 + Math.floor(r() * 3), twist = r() * TAU;
-  // The first phase is unresolved pigment at the center. The same footprint
-  // separates into open lobes; there is no complete sprite switched in.
-  stain(ctx, diameter * .28, across * .24, r, Math.min(1, progress * 2.5), color, alpha * .65, true);
+function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
+  const diameter = mark.length || 72, across = mark.width || diameter;
+  const count = 2 + (r() > .42 ? 1 : 0), twist = (r() - .5) * .45;
+  // Two or three unequal bract-like pigment lobes form an open cup. Their
+  // broad overlap replaces the earlier even radial daisy, while retaining the
+  // same fine ink stem, paper and brush shoulders as the rest of the drawing.
+  stain(ctx, diameter * .22, across * .19, r, Math.min(1, progress * 2), color, alpha * .65, true, surface);
   for (let i = 0; i < count; i++) {
-    const angle = twist + i / count * TAU + (r() - .5) * .2;
-    const petalLength = diameter * (.35 + r() * .13);
-    const petalWidth = across * (.19 + r() * .07);
-    const lag = i / count * .15, reveal = clamp((progress - lag) / (1 - lag));
-    const curve = [diameter * .025, 0, petalLength * .25, -petalWidth * .13, petalLength * .72, petalWidth * .17, petalLength, (r() - .5) * petalWidth * .18];
+    const angle = twist + [-.91, .83, .06][i] + (r() - .5) * .19;
+    const petalLength = diameter * ((i === 2 ? .57 : .47) + r() * .075);
+    const petalWidth = across * (.4 + r() * .1);
+    const lag = i * .075, reveal = clamp((progress - lag) / (1 - lag));
+    const curve = [diameter * .015, 0, petalLength * .19, -petalWidth * .08, petalLength * .7, petalWidth * .08, petalLength, (r() - .5) * petalWidth * .2];
     const shape = shapeNoise(r);
     ctx.save();
     ctx.rotate(angle);
-    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .055, color, { swell: 1.35, leaf: 1 });
-    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .2, color, { swell: 1.04, offset: .1, leaf: 1 });
-    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .22, color, { swell: .77, offset: -.17, leaf: 1 });
-    pooledDeposits(ctx, curve, petalWidth, r, reveal, alpha * .75, color, true);
-    deposits(ctx, curve, petalWidth, r, reveal, alpha * .45, color, 16, true);
-    line(ctx, curve, .08, Math.min(.47, reveal), .35, alpha * .22, color);
+    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .065, color, { swell: 1.3 + surface.breadth, leaf: 1 });
+    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .23, color, { swell: 1.03, offset: .11, leaf: 1 });
+    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * (.23 + surface.wet * .12), color, { swell: .73, offset: -.2, leaf: 1 });
+    pooledDeposits(ctx, curve, petalWidth, r, reveal, alpha * (.45 + surface.detail * .45) * (1 + surface.wet * .45), color, true);
+    deposits(ctx, curve, petalWidth, r, reveal, alpha * .35 * surface.detail, color, 18, true);
+    // One focused vein and two incomplete side traces; ghosts keep only the
+    // broad lobes. Details never become a mesh or a closed flower outline.
+    const ink = mixColor(color, palette.graphite, .18);
+    line(ctx, curve, .07, Math.min(.77, reveal), .45, alpha * .24 * surface.detail, ink);
+    for (let j = 0; j < 2; j++) {
+      const t = .27 + j * .22, p = point(curve, t), tip = point(curve, t + .19);
+      const side = j ? -1 : 1, offset = petalWidth * (.14 + r() * .08);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.quadraticCurveTo(tip.x * .98, tip.y + side * offset * .35, tip.x, tip.y + side * offset);
+      ctx.lineWidth = .28;
+      ctx.strokeStyle = ink;
+      ctx.globalAlpha = alpha * .17 * surface.detail * clamp((reveal - t) * 4);
+      ctx.stroke();
+    }
+    // One sharp fold fades into a broad soft shoulder, like a pressed petal.
+    line(ctx, curve, .48, Math.min(.78, reveal), .48, alpha * .22 * surface.detail, color, petalWidth * .2);
     ctx.restore();
   }
-  // A small granulated heart provides the only concentrated flower accent.
-  const centerReveal = clamp((progress - .48) / .52);
+  const centerReveal = clamp((progress - .4) / .6);
   ctx.fillStyle = palette.lemon;
-  for (let i = 0; i < 11; i++) {
-    const a = r() * TAU, distance = Math.sqrt(r()) * diameter * .065;
-    const radius = .3 + r() * .6;
-    ctx.globalAlpha = alpha * (.35 + r() * .3) * centerReveal;
+  for (let i = 0; i < 9; i++) {
+    const a = r() * TAU, distance = Math.sqrt(r()) * diameter * .047;
+    const radius = .34 + r() * .8;
+    ctx.globalAlpha = alpha * (.37 + r() * .28) * centerReveal * surface.detail;
     ctx.beginPath();
-    ctx.arc(Math.cos(a) * distance, Math.sin(a) * distance, radius, 0, TAU);
+    ctx.ellipse(Math.cos(a) * distance, Math.sin(a) * distance, radius, radius * .6, a, 0, TAU);
     ctx.fill();
   }
 }
-
 /** Draw a deterministic wet-pigment mark in the 1000 x 750 design field.
  * Cubic mark.path coordinates are global; angle is radians. Flower length and
  * width describe the whole bloom's diameter. Other marks extend along local +x.
@@ -308,17 +339,26 @@ function flower(ctx, mark, progress, color, alpha, r, palette) {
 export function paintMark(ctx, mark, progress = 1, palette = blueSpring) {
   const p = clamp(Number.isFinite(progress) ? progress : 1);
   if (!ctx || !mark || p <= 0 || mark.opacity === 0) return;
-  const color = palette[mark.color] || mark.color || palette.moss;
-  const alpha = clamp(mark.opacity ?? .6);
-  const r = stream(String(mark.id || 'unaddressed'), 'pigment', mark.kind);
+  const exposure = ['recent', 'ghost'].includes(mark.exposure) ? mark.exposure : 'current';
+  const strength = { current: 1, recent: .45, ghost: .18 }[exposure];
+  const detail = ({ current: 1, recent: .32, ghost: 0 }[exposure]) * clamp(mark.detail ?? 1);
+  const wet = p === 1 ? 0 : Math.sin(p * Math.PI) ** .65;
+  const surface = { detail, wet: exposure === 'current' ? wet : wet * .25, breadth: exposure === 'ghost' ? .55 : exposure === 'recent' ? .2 : 0 };
+  const pigment = palette[mark.color] || mark.color || palette.moss;
+  const color = mixColor(pigment, palette.paper, exposure === 'ghost' ? .18 : exposure === 'recent' ? .1 : .025 * (1 - wet));
+  const alpha = clamp((mark.opacity ?? .6) * strength * (1 + surface.wet * .5));
+  // Finish the gesture before the final drying phase, then lower its local
+  // contrast. At exactly p=1 the quiet result is committed once to history.
+  const reveal = Math.min(1, p / .76);
+  const r = stream(String(mark.sourceId || mark.id || 'unaddressed'), 'pigment', mark.kind);
   ctx.save();
   ctx.translate(mark.x || 0, mark.y || 0);
   ctx.rotate(mark.angle || 0);
-  if (mark.kind === 'stroke') brush(ctx, mark, p, color, alpha, r);
-  else if (mark.kind === 'wash') stain(ctx, mark.length || 70, mark.width || 28, r, p, color, alpha);
-  else if (mark.kind === 'grain') grain(ctx, mark, p, color, alpha, r);
-  else if (mark.kind === 'leaf') brush(ctx, mark, p, color, alpha, r, true);
-  else if (mark.kind === 'bud') bud(ctx, mark, p, color, alpha, r);
-  else if (mark.kind === 'flower') flower(ctx, mark, p, color, alpha, r, palette);
+  if (mark.kind === 'stroke') brush(ctx, mark, reveal, color, alpha, r, false, surface);
+  else if (mark.kind === 'wash') stain(ctx, mark.length || 70, mark.width || 28, r, reveal, color, alpha, false, surface);
+  else if (mark.kind === 'grain') grain(ctx, mark, reveal, color, alpha * (.3 + .7 * detail), r);
+  else if (mark.kind === 'leaf') brush(ctx, mark, reveal, color, alpha, r, true, surface);
+  else if (mark.kind === 'bud') bud(ctx, mark, reveal, color, alpha, r, surface);
+  else if (mark.kind === 'flower') flower(ctx, mark, reveal, color, alpha, r, palette, surface);
   ctx.restore();
 }

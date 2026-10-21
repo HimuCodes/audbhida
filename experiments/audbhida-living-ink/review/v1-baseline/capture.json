@@ -1,0 +1,243 @@
+{
+  "seed": "73F2",
+  "palette": "Blue Spring",
+  "origin": "http://127.0.0.1:4426/",
+  "browser": "155.0.4283.62",
+  "scope": "First living ink material checkpoint. Local headless Chromium; viewport emulation is not physical device testing.",
+  "captures": [
+    {
+      "name": "seed-73F2-0s.png",
+      "sha256": "5501769424cb5e6cf5863a976e1a442381f5213815c1c863b152c700d276a320",
+      "at": 0
+    },
+    {
+      "name": "seed-73F2-30s.png",
+      "sha256": "67cc8b8cd3fb88fc242b57953dd4e7596217d76b12c7a9edf86250218a52c121",
+      "at": 30
+    },
+    {
+      "name": "seed-73F2-60s.png",
+      "sha256": "d926b15256f201a7cb72a5c79052d98cd9d8ae692baf9402aecf182ff843efa8",
+      "at": 60
+    },
+    {
+      "name": "pigment-closeup-1.png",
+      "sha256": "47776fcb8a2c2108617aa23109ff9b4a3961eb0c70ebf506a8fbae8fbeae4fda",
+      "region": {
+        "x": 290.1333333333334,
+        "y": 277.44,
+        "width": 326.4,
+        "height": 261.12,
+        "css": {
+          "x": 176,
+          "y": 65,
+          "width": 1088,
+          "height": 816
+        },
+        "canvas": {
+          "width": 1088,
+          "height": 816
+        },
+        "occupiedSamples": 602
+      }
+    },
+    {
+      "name": "pigment-closeup-2.png",
+      "sha256": "76e2e09797592f3019458658ce1dee2d6c261e52c951cb2a68bfa44d9ba15a33",
+      "region": {
+        "x": 471.4666666666667,
+        "y": 114.24,
+        "width": 326.4,
+        "height": 261.12,
+        "css": {
+          "x": 176,
+          "y": 65,
+          "width": 1088,
+          "height": 816
+        },
+        "canvas": {
+          "width": 1088,
+          "height": 816
+        },
+        "occupiedSamples": 255
+      }
+    },
+    {
+      "name": "canonical-print.png",
+      "sha256": "1393920fa6e3b225fe6cf54960b1627c94e9b212d11645b09d5b223bb82b8e02",
+      "at": 60,
+      "artworkOnly": true
+    }
+  ],
+  "checks": [
+    {
+      "at": 0,
+      "statistics": {
+        "seed": "73F2",
+        "time": 0,
+        "eventCount": 0,
+        "committedMarkCount": 4,
+        "activeMarkCount": 0,
+        "leafPairs": 0,
+        "flowerCount": 0,
+        "frames": 1,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 0.4000000059604645,
+        "drawCpuP95": 0.4000000059604645,
+        "statements": {
+          "A": 0,
+          "B": 0
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 0,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60,
+        "projection": "desktop-material-checkpoint"
+      }
+    },
+    {
+      "at": 30,
+      "statistics": {
+        "seed": "73F2",
+        "time": 30,
+        "eventCount": 20,
+        "committedMarkCount": 30,
+        "activeMarkCount": 2,
+        "leafPairs": 1,
+        "flowerCount": 0,
+        "frames": 1,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 1.0999999940395355,
+        "drawCpuP95": 1.0999999940395355,
+        "statements": {
+          "A": 3,
+          "B": 1
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 30,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60,
+        "projection": "desktop-material-checkpoint"
+      }
+    },
+    {
+      "at": 60,
+      "statistics": {
+        "seed": "73F2",
+        "time": 60,
+        "eventCount": 36,
+        "committedMarkCount": 58,
+        "activeMarkCount": 0,
+        "leafPairs": 4,
+        "flowerCount": 1,
+        "frames": 1,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 12,
+        "drawCpuP95": 12,
+        "statements": {
+          "A": 5,
+          "B": 3
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": true,
+        "sealCount": 1,
+        "at": 60,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60,
+        "projection": "desktop-material-checkpoint"
+      }
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "requests": [
+    "http://127.0.0.1:4426/?seed=73F2&time=0&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/?seed=73F2&time=60",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js"
+  ],
+  "runtimeTransfer": {
+    "uncompressedBytes": 149361,
+    "files": [
+      {
+        "name": "index.html",
+        "bytes": 2741
+      },
+      {
+        "name": "style.css",
+        "bytes": 2708
+      },
+      {
+        "name": "main.js",
+        "bytes": 6602
+      },
+      {
+        "name": "prng.js",
+        "bytes": 805
+      },
+      {
+        "name": "glyphs.js",
+        "bytes": 5531
+      },
+      {
+        "name": "palettes.js",
+        "bytes": 242
+      },
+      {
+        "name": "pigment.js",
+        "bytes": 15248
+      },
+      {
+        "name": "score-fixture.js",
+        "bytes": 2482
+      },
+      {
+        "name": "renderer.js",
+        "bytes": 14007
+      },
+      {
+        "name": "poster.png",
+        "bytes": 98995
+      }
+    ],
+    "note": "Uncompressed local runtime bytes including fallback print; excludes review captures and tooling."
+  }
+}

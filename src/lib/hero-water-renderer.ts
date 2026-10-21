@@ -65,8 +65,8 @@ vec3 normal(vec3 p,float distance){
 }
 vec3 sky(vec3 ray){
   // Night sky: ink zenith, cold porcelain horizon, a small cobalt-lifted moon.
-  vec3 zenith=mix(vec3(.072,.09,.138),vec3(.019,.028,.055),smoothstep(0.,.8,max(ray.y,0.)));
-  vec3 atmosphere=mix(vec3(.93,.95,.98),zenith,smoothstep(-.02,.15,ray.y));
+  vec3 zenith=mix(vec3(.095,.132,.2),vec3(.028,.042,.075),smoothstep(0.,.8,max(ray.y,0.)));
+  vec3 atmosphere=mix(vec3(.94,.96,.985),zenith,smoothstep(-.02,.15,ray.y));
   float alignment=max(dot(ray,sunDirection),0.);
   return atmosphere+vec3(.88,.92,.99)*(pow(alignment,256.)*2.+pow(alignment,8.)*.3);
 }
@@ -81,15 +81,19 @@ void main(){
   float fresnel=.02+.98*pow(1.-max(dot(n,view),0.),5.);
   float crest=clamp(p.y/waveHeight+.5,0.,1.);
   // Moonwater colours (linear light): ink body, cobalt signal through the crests, paper-cold glints.
-  vec3 depth=vec3(.0124,.0287,.0554),surface=vec3(.0072,.0177,.0389);
+  vec3 depth=vec3(.0198,.0459,.0886),surface=vec3(.0115,.0283,.0622);
   vec3 base=mix(depth,surface,crest);
-  vec3 diffuse=base*(.3+.7*max(dot(n,sunDirection),0.));
+  vec3 diffuse=base*(.45+.55*max(dot(n,sunDirection),0.));
   float scattering=pow(max(dot(view,normalize(-sunDirection+n*.3)),0.),4.)*1.1*crest;
   vec3 transmitted=vec3(.0268,.104,.56)*scattering;
   vec3 reflected=sky(reflect(ray,n));
   vec3 halfway=normalize(sunDirection+view);
   float glint=pow(max(dot(n,halfway),0.),256.);
-  vec3 moonlight=vec3(.87,.91,.97)*glint*2.4;
+  // Rain of faint stars inside the moon path: fixed world cells, gentle pulse.
+  float trail=pow(max(dot(n,halfway),0.),64.);
+  float star=texelFetch(noiseField,ivec2(p.xz*19.)&255,0).r;
+  float twinkle=.5+.5*sin(time*1.9+star*80.);
+  vec3 moonlight=vec3(.87,.91,.97)*(glint*2.4+trail*star*twinkle*.85);
   vec3 radiance=mix(diffuse+transmitted,reflected,fresnel)+moonlight;
   // Diagnostic views use the same computed geometry and light, never a bitmap.
   if(inspect==1)radiance=n*.5+.5;

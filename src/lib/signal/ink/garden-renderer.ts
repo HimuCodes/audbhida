@@ -1,0 +1,221 @@
+import { branchCurve } from '../curves.ts';
+import { growthProgress, type GardenState } from '../garden.ts';
+import type { LivingGlyph } from '../glyph-events.ts';
+import { canonicalGlyphs, type GlyphPrimitive } from '../glyph-source.ts';
+import { stream } from '../prng.ts';
+import { paintMark } from './pigment.js';
+import { paintGlyph } from './glyphs.js';
+import { blueSpring } from './palettes.js';
+import { inkProjection, type InkPoint } from './projection.ts';
+import type { createInkGarden, InkOrgan, InkRun } from './model.ts';
+
+type InkGarden = ReturnType<typeof createInkGarden>;
+type Projection = ReturnType<typeof inkProjection>;
+type PaintRecord = {
+  id: string; sourceId: string; kind: InkOrgan['kind'] | 'stroke';
+  born: number; duration: number; x: number; y: number; angle: number;
+  length: number; width: number; color: string; opacity: number;
+  exposure?: 'current' | 'recent' | 'ghost'; paths?: number[][];
+  reveal?: number; detail?: number; run?: InkRun; lengths?: number[];
+};
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+/** This is the actual curve shown by the painter, including its stored tangent. */
+export function inkRunPaths(run: InkRun, garden: GardenState, project: (point: InkPoint) => InkPoint): number[][] {
+  return run.nodes.slice(1).flatMap(index => {
+    const node = garden.nodes[index];
+    if (!node || node.parent === null || !garden.nodes[node.parent]) return [];
+    const curve = branchCurve(garden.nodes[node.parent], node);
+    const points = [curve.start, curve.c1, curve.c2, curve.end].map(project);
+    return [points.flatMap(point => [point.x, point.y])];
+  });
+}
+function projectedLength(path: number[]) {
+  let length = 0, px = path[0], py = path[1];
+  for (let i = 1; i <= 8; i++) {
+    const t = i / 8, u = 1 - t;
+    const x = u ** 3 * path[0] + 3 * u * u * t * path[2] + 3 * u * t * t * path[4] + t ** 3 * path[6];
+    const y = u ** 3 * path[1] + 3 * u * u * t * path[3] + 3 * u * t * t * path[5] + t ** 3 * path[7];
+    length += Math.hypot(x - px, y - py); px = x; py = y;
+  }
+  return Math.max(.001, length);
+}
+function curveLength(garden: GardenState, from: number, to: number) {
+  const a = garden.nodes[from], b = garden.nodes[to];
+  if (!a || !b) return 0;
+  let length = 0, previous: InkPoint = a;
+  for (let i = 1; i <= 8; i++) {
+    const point = branchCurve(a, b, i / 8).end;
+    length += Math.hypot(point.x - previous.x, point.y - previous.y); previous = point;
+  }
+  return length;
+}
+
+/** Glyphs sample the same cubic routes as pigment. Relay and gate retain their
+ * deliberate discontinuity; anchors and sustained holds remain pinned. */
+export function inkGlyphPoint(glyph: LivingGlyph, garden: GardenState, at: number, reduced = false, offset = 0): InkPoint {
+  if (glyph.anchor) return glyph.anchor;
+  const nodes = glyph.path.filter(index => garden.nodes[index]);
+  if (!nodes.length) return garden.nodes[0] ?? { x: 65, y: 280 };
+  if (nodes.length === 1) return garden.nodes[nodes[0]];
+  const age = Math.max(0, at - glyph.born - offset);
+  let progress = reduced ? 1 : clamp(age / Math.max(.1, glyph.lifetime * .8));
+  if (glyph.held) progress = .45;
+  if (glyph.kind === 'gate') progress = .65;
+  if (glyph.kind === 'relay') progress = progress < .5 ? 0 : 1;
+  const lengths = nodes.slice(1).map((index, i) => curveLength(garden, nodes[i], index));
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  let remaining = progress * total;
+  for (let i = 0; i < lengths.length; i++) {
+    if (remaining <= lengths[i] || i === lengths.length - 1) {
+      return branchCurve(garden.nodes[nodes[i]], garden.nodes[nodes[i + 1]], clamp(remaining / Math.max(.001, lengths[i]))).end;
+    }
+    remaining -= lengths[i];
+  }
+  return garden.nodes[nodes.at(-1)!];
+}
+
+const glyphPaths = new Map<string, Path2D>();
+function drawPrimitive(ctx: CanvasRenderingContext2D, mark: GlyphPrimitive) {
+  ctx.beginPath();
+  if (mark.shape === 'rect') ctx.rect(mark.x!, mark.y!, mark.width!, mark.height!);
+  else if (mark.shape === 'circle') ctx.arc(mark.cx!, mark.cy!, mark.r!, 0, Math.PI * 2);
+  else {
+    let path = glyphPaths.get(mark.d!);
+    if (!path) { path = new Path2D(mark.d!); glyphPaths.set(mark.d!, path); }
+    mark.fill ? ctx.fill(path) : ctx.stroke(path); return;
+  }
+  mark.fill ? ctx.fill() : ctx.stroke();
+}
+function organRecord(organ: InkOrgan, model: InkGarden, projection: Projection): PaintRecord | undefined {
+  const anchor = organ.anchor ?? model.garden.nodes[organ.node];
+  if (!anchor) return;
+  const point = projection.point(anchor), direction = projection.point({ x: anchor.x + Math.cos(organ.angle), y: anchor.y + Math.sin(organ.angle) });
+  return { ...organ, sourceId: organ.sourceId ?? `${model.seed}:${organ.id}`, x: point.x, y: point.y,
+    angle: Math.atan2(direction.y - point.y, direction.x - point.x) };
+}
+
+/** One bounded, reconstructible dry surface plus a wet/glyph overlay. Draw only
+ * presents the model: no expiration, topology, random stream or lifecycle is
+ * advanced by frames. A cold seek and paced playback therefore share a print. */
+export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkGarden) {
+  const ctx = painting.getContext('2d', { alpha: false });
+  const dry = document.createElement('canvas'), dryCtx = dry.getContext('2d', { alpha: false });
+  if (!ctx || !dryCtx) throw new Error('Canvas2D is unavailable.');
+  let disposed = false, geometryKey = '', dryKey = '', records: PaintRecord[] = [];
+  let frames = 0, dryRebuilds = 0, activeMarks = 0, visibleGlyphs = 0;
+  const cpu: number[] = [];
+  const paper = stream(model.seed, 'pigment', 'paper');
+  const dots = Array.from({ length: 1700 }, () => ({ x: paper(), y: paper(), size: .35 + paper() * .35 }));
+  function geometry(compact: boolean) {
+    const key = `${model.revision}:${compact}`;
+    if (key === geometryKey) return;
+    geometryKey = key;
+    const projection = inkProjection(compact ? 750 : 1000, compact ? 1000 : 750, compact);
+    const stems: PaintRecord[] = model.runs.flatMap(run => {
+      const paths = inkRunPaths(run, model.garden, projection.point);
+      if (!paths.length) return [];
+      const nodes = run.nodes.slice(1).map(index => model.garden.nodes[index]).filter(Boolean);
+      const first = nodes[0], origin = { x: paths[0][0], y: paths[0][1] };
+      const lengths = paths.map(projectedLength);
+      const last = Math.max(run.born + run.duration, ...nodes.map(node => node.born + node.duration));
+      const addressed = stream(model.seed, 'ink-run', run.id);
+      return [{ id: run.id, sourceId: `${model.seed}:${run.id}`, kind: 'stroke' as const,
+        born: run.born, duration: Math.max(.001, last - run.born + .5),
+        x: origin.x, y: origin.y, angle: 0, length: lengths.reduce((sum, length) => sum + length, 0),
+        width: Math.max(.85, nodes.reduce((sum, node) => sum + node.thickness, 0) / nodes.length * 1.22),
+        color: first.trunk ? blueSpring.moss : addressed() < .22 ? blueSpring.blue : blueSpring.moss,
+        opacity: first.trunk ? .76 : .59, paths, run, lengths, detail: 1 }];
+    });
+    // Underpainting stays under the connected stems; leaves, buds and heads
+    // remain attached to graph nodes rather than accumulating at old marks.
+    const under = [...model.afterimages, ...model.accents].map(organ => organRecord(organ, model, projection)).filter((mark): mark is PaintRecord => !!mark);
+    const organs = model.organs.map(organ => organRecord(organ, model, projection)).filter((mark): mark is PaintRecord => !!mark);
+    records = [...under, ...stems, ...organs];
+    dryKey = '';
+  }
+  function reveal(mark: PaintRecord, at: number, reduced: boolean) {
+    if (!mark.run || !mark.lengths) return 1;
+    const total = mark.lengths.reduce((sum, length) => sum + length, 0);
+    const shown = mark.run.nodes.slice(1).reduce((sum, index, i) => {
+      const node = model.garden.nodes[index];
+      return sum + (node ? growthProgress(node, at, reduced) * mark.lengths![i] : 0);
+    }, 0);
+    return clamp(shown / Math.max(.001, total));
+  }
+  function draw(at: number, reduced: boolean, compact: boolean) {
+    if (disposed || !ctx || !dryCtx || !painting.width || !painting.height) return;
+    const started = performance.now(); geometry(compact);
+    const fieldWidth = compact ? 750 : 1000, fieldHeight = compact ? 1000 : 750;
+    const sx = painting.width / fieldWidth, sy = painting.height / fieldHeight;
+    const visible = records.filter(mark => mark.born <= at);
+    for (const mark of visible) if (mark.run) mark.reveal = reveal(mark, at, reduced);
+    const settled = visible.filter(mark => (reduced || at >= mark.born + mark.duration) && (!mark.run || mark.reveal === 1));
+    const settledIds = new Set(settled.map(mark => mark.id));
+    const wet = visible.filter(mark => !settledIds.has(mark.id));
+    const key = `${geometryKey}:${painting.width}:${painting.height}:${settled.map(mark => mark.id).join('|')}`;
+    if (key !== dryKey) {
+      dry.width = painting.width; dry.height = painting.height;
+      dryCtx.setTransform(1, 0, 0, 1, 0, 0); dryCtx.globalAlpha = 1;
+      dryCtx.fillStyle = blueSpring.paper; dryCtx.fillRect(0, 0, dry.width, dry.height);
+      dryCtx.setTransform(sx, 0, 0, sy, 0, 0); dryCtx.globalAlpha = .035; dryCtx.fillStyle = blueSpring.graphite;
+      for (const dot of dots) dryCtx.fillRect(dot.x * fieldWidth, dot.y * fieldHeight, dot.size, dot.size);
+      dryCtx.globalAlpha = 1;
+      for (const mark of settled) paintMark(dryCtx, mark, 1, blueSpring);
+      dryCtx.globalAlpha = 1; dryKey = key; dryRebuilds++;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(dry, 0, 0);
+    ctx.setTransform(sx, 0, 0, sy, 0, 0);
+    for (const mark of wet) {
+      const progress = reduced ? 1 : clamp((at - mark.born) / Math.max(.001, mark.duration));
+      paintMark(ctx, mark, progress, blueSpring);
+    }
+    activeMarks = wet.length; visibleGlyphs = 0;
+    const projection = inkProjection(fieldWidth, fieldHeight, compact);
+    const root = projection.point(model.garden.nodes[0]);
+    paintGlyph(ctx, 'anchor', root.x - 8, root.y - 18, compact ? 24 : 26, .52, blueSpring.blue);
+    for (const glyph of model.ecology.glyphs) {
+      const age = at - glyph.born;
+      if (age < 0 || age >= glyph.lifetime) continue;
+      visibleGlyphs++;
+      const fade = Math.min(1, (1 - age / glyph.lifetime) * 4);
+      const colour = glyph.colour === 'rose' ? blueSpring.blush : glyph.colour === 'mint' ? blueSpring.moss : glyph.colour === 'signal' ? blueSpring.blue : blueSpring.graphite;
+      const opacity = fade * (glyph.kind === 'body' ? .40 : .88);
+      const size = glyph.kind === 'body' ? 29 : glyph.kind === 'anchor' ? 32 : 25;
+      if (glyph.kind === 'packet' || glyph.kind === 'echo') {
+        for (const [index, primitive] of canonicalGlyphs[glyph.kind].entries()) {
+          const point = projection.point(inkGlyphPoint(glyph, model.garden, at, reduced, index * (glyph.kind === 'packet' ? .09 : .25)));
+          ctx.save(); ctx.translate(point.x - size / 2, point.y - size / 2); ctx.scale(size / 144, size / 144);
+          ctx.globalAlpha = opacity * (primitive.opacity ?? 1); ctx.fillStyle = ctx.strokeStyle = colour;
+          ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; drawPrimitive(ctx, primitive); ctx.restore();
+        }
+      } else {
+        const point = projection.point(inkGlyphPoint(glyph, model.garden, at, reduced));
+        let angle = glyph.kind === 'error' ? Math.PI : 0;
+        if (glyph.kind === 'vector') {
+          const from = projection.point(model.garden.nodes[glyph.path[0]] ?? model.garden.nodes[0]);
+          const to = projection.point(model.garden.nodes[glyph.path.at(-1)!] ?? model.garden.nodes[0]);
+          angle = Math.atan2(to.y - from.y, to.x - from.x);
+        }
+        ctx.save(); ctx.translate(point.x, point.y); ctx.rotate(angle); ctx.globalAlpha = 1;
+        paintGlyph(ctx, glyph.kind, 0, 0, size, opacity, colour); ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1; frames++;
+    cpu.push(performance.now() - started); if (cpu.length > 180) cpu.shift();
+  }
+  return {
+    draw,
+    statistics() {
+      const sorted = cpu.slice().sort((a, b) => a - b);
+      return { rasterBytes: disposed ? 0 : (painting.width * painting.height + dry.width * dry.height) * 4,
+        marks: records.length, activeMarks, glyphs: visibleGlyphs, frames, dryRebuilds,
+        drawCpuP50: sorted[Math.floor(sorted.length * .5)] ?? 0,
+        drawCpuP95: sorted[Math.floor(sorted.length * .95)] ?? 0 };
+    },
+    dispose() {
+      disposed = true; dry.width = dry.height = 0; records = []; cpu.length = 0;
+      geometryKey = dryKey = ''; activeMarks = visibleGlyphs = 0;
+    },
+  };
+}

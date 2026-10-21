@@ -27,6 +27,17 @@ function closedContour(ctx, points) {
 }
 
 function point(curve, t) {
+  if (curve.segments) {
+    const distance = clamp(t) * curve.totalLength;
+    let before = 0;
+    for (let i = 0; i < curve.segments.length; i++) {
+      const length = curve.lengths[i];
+      if (distance <= before + length || i === curve.segments.length - 1) {
+        return point(curve.segments[i], clamp((distance - before) / Math.max(.001, length)));
+      }
+      before += length;
+    }
+  }
   const u = 1 - t;
   return {
     x: u ** 3 * curve[0] + 3 * u * u * t * curve[2] + 3 * u * t * t * curve[4] + t ** 3 * curve[6],
@@ -37,6 +48,29 @@ function point(curve, t) {
 }
 
 function curveFor(mark, r, length, width) {
+  // A connected garden run is one brush gesture, rather than a tapered dab
+  // at each tiny segment. Existing single-cubic study marks stay unchanged.
+  if (mark.paths?.length) {
+    const c = Math.cos(mark.angle || 0), s = Math.sin(mark.angle || 0);
+    const segments = mark.paths.map(path => {
+      const local = [];
+      for (let i = 0; i < 8; i += 2) {
+        const x = path[i] - mark.x, y = path[i + 1] - mark.y;
+        local.push(x * c + y * s, -x * s + y * c);
+      }
+      return local;
+    });
+    const lengths = segments.map(segment => {
+      let length = 0, previous = point(segment, 0);
+      for (let i = 1; i <= 8; i++) {
+        const current = point(segment, i / 8);
+        length += Math.hypot(current.x - previous.x, current.y - previous.y);
+        previous = current;
+      }
+      return Math.max(.001, length);
+    });
+    return { segments, lengths, totalLength: lengths.reduce((sum, length) => sum + length, 0) };
+  }
   if (mark.path?.length === 8) {
     const c = Math.cos(mark.angle || 0), s = Math.sin(mark.angle || 0), local = [];
     for (let i = 0; i < 8; i += 2) {
@@ -418,7 +452,7 @@ export function paintMark(ctx, mark, progress = 1, palette = blueSpring) {
   const alpha = clamp((mark.opacity ?? .6) * strength * (1 + surface.wet * .5));
   // Finish the gesture before the final drying phase, then lower its local
   // contrast. At exactly p=1 the quiet result is committed once to history.
-  const reveal = Math.min(1, p / .76);
+  const reveal = Number.isFinite(mark.reveal) ? clamp(mark.reveal) : Math.min(1, p / .76);
   const r = stream(String(mark.sourceId || mark.id || 'unaddressed'), 'pigment', mark.kind);
   ctx.save();
   ctx.translate(mark.x || 0, mark.y || 0);

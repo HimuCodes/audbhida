@@ -1,0 +1,113 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { inkProjection } from '../src/lib/signal/ink/projection.ts';
+import { inkRunPaths, inkGlyphPoint, createInkGardenRenderer } from '../src/lib/signal/ink/garden-renderer.ts';
+import { paintMark } from '../src/lib/signal/ink/pigment.js';
+import { createInkGarden } from '../src/lib/signal/ink/model.ts';
+import { branchCurve } from '../src/lib/signal/curves.ts';
+import { initialState } from '../src/lib/signal/store.ts';
+import { generatePhrase } from '../src/lib/signal/generator.ts';
+import type { LivingGlyph } from '../src/lib/signal/glyph-events.ts';
+
+function recordingContext() {
+  const calls: unknown[][] = [];
+  const context = new Proxy<Record<PropertyKey, unknown>>({ globalAlpha: 1 }, {
+    get(target, key) { return key in target ? target[key] : (...args: unknown[]) => { calls.push([String(key), ...args]); }; },
+    set(target, key, value) { target[key] = value; calls.push(['set', String(key), value]); return true; },
+  }) as unknown as CanvasRenderingContext2D;
+  return { context, calls };
+}
+function browserFixture(run: (canvas: HTMLCanvasElement) => void) {
+  const beforeDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const beforePath = Object.getOwnPropertyDescriptor(globalThis, 'Path2D');
+  const canvas = () => {
+    const { context } = recordingContext();
+    return { width: 1000, height: 750, getContext: () => context } as unknown as HTMLCanvasElement;
+  };
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement: canvas } });
+  Object.defineProperty(globalThis, 'Path2D', { configurable: true, value: class { d: string; constructor(d: string) { this.d = d; } } });
+  try { run(canvas()); }
+  finally {
+    if (beforeDocument) Object.defineProperty(globalThis, 'document', beforeDocument); else Reflect.deleteProperty(globalThis, 'document');
+    if (beforePath) Object.defineProperty(globalThis, 'Path2D', beforePath); else Reflect.deleteProperty(globalThis, 'Path2D');
+  }
+}
+
+test('ink camera round trips world points through desktop, portrait and paper margins', () => {
+  for (const [width, height, compact] of [[1440, 900, false], [1000, 750, false], [390, 844, true], [844, 390, false]] as const) {
+    const projection = inkProjection(width, height, compact);
+    for (const world of [{ x: 65, y: 280 }, { x: 960, y: 35 }, { x: 35, y: 445 }, { x: 503.21, y: 217.87 }]) {
+      const actual = projection.inverse(projection.point(world));
+      assert.ok(Math.abs(actual.x - world.x) < 1e-9); assert.ok(Math.abs(actual.y - world.y) < 1e-9);
+    }
+    assert.ok(projection.width <= width + 1e-9); assert.ok(projection.height <= height + 1e-9);
+  }
+  assert.deepEqual(inkProjection(1000, 750, false).point({ x: 400, y: 200 }), { x: 400, y: 300 });
+});
+
+test('ink run cubics keep every real parent attachment and world endpoint', () => {
+  const model = createInkGarden('73F2');
+  const projection = inkProjection(1000, 750, false);
+  for (const run of model.runs) {
+    const paths = inkRunPaths(run, model.garden, projection.point);
+    assert.equal(paths.length, run.nodes.length - 1);
+    paths.forEach((path, i) => {
+      const node = model.garden.nodes[run.nodes[i + 1]], parent = model.garden.nodes[node.parent!];
+      const a = projection.point(parent), b = projection.point(node);
+      assert.deepEqual(path.slice(0, 2), [a.x, a.y]); assert.deepEqual(path.slice(-2), [b.x, b.y]);
+    });
+  }
+});
+
+test('moving glyphs sample curved ink branches rather than straight node chords', () => {
+  const model = createInkGarden('73F2'), garden = model.garden;
+  const glyph: LivingGlyph = { id: 'test', eventId: 'test', kind: 'pulse', born: 0, lifetime: 2, path: [0, 1], energy: .5, angle: 0, colour: 'signal' };
+  const expected = branchCurve(garden.nodes[0], garden.nodes[1], .5).end;
+  assert.deepEqual(inkGlyphPoint(glyph, garden, .8), expected);
+  assert.deepEqual(inkGlyphPoint(glyph, garden, .8, true), { x: garden.nodes[1].x, y: garden.nodes[1].y });
+  assert.deepEqual(inkGlyphPoint({ ...glyph, kind: 'anchor', anchor: { x: 500, y: 220 } }, garden, 1), { x: 500, y: 220 });
+  assert.deepEqual(inkGlyphPoint({ ...glyph, kind: 'relay' }, garden, .2), { x: garden.nodes[0].x, y: garden.nodes[0].y });
+});
+
+test('settled renderer reuses dry pixels, invalidates reinforcement, and never mutates its model', () => {
+  browserFixture(canvas => {
+    const model = createInkGarden('73F2'), state = initialState('73F2');
+    const renderer = createInkGardenRenderer(canvas, model);
+    const before = JSON.stringify(model);
+    renderer.draw(10, false, false);
+    const first = renderer.statistics().dryRebuilds;
+    renderer.draw(11, false, false);
+    assert.equal(renderer.statistics().dryRebuilds, first);
+    assert.equal(JSON.stringify(model), before);
+    const body = generatePhrase(state).find(event => event.layer === 'body')!;
+    model.feed(body, 20, state, 'renderer:body');
+    const afterFeed = JSON.stringify(model);
+    renderer.draw(25, false, false);
+    assert.ok(renderer.statistics().dryRebuilds > first);
+    assert.equal(JSON.stringify(model), afterFeed);
+    canvas.width = 720; canvas.height = 960;
+    renderer.draw(25, true, true);
+    assert.equal(JSON.stringify(model), afterFeed);
+    assert.ok(renderer.statistics().rasterBytes > 0);
+    renderer.dispose(); assert.equal(renderer.statistics().rasterBytes, 0);
+  });
+});
+
+test('the reviewed single-cubic, leaf and flower pigment commands stay unchanged', () => {
+  const { context, calls } = recordingContext();
+  const base = { id: 'fixture:legacy', sourceId: 'fixture:legacy', x: 100, y: 120, angle: .2, length: 85, width: 10, color: '#668f70', opacity: .65 };
+  for (const progress of [.25, .7, 1]) for (const kind of ['stroke', 'leaf', 'flower']) {
+    paintMark(context, { ...base, kind, ...(kind === 'stroke' ? { path: [100, 120, 130, 105, 155, 130, 183, 140] } : {}) }, progress);
+  }
+  // Captured from ca1f42a's original painter, before the path-chain extension.
+  assert.equal(createHash('sha256').update(JSON.stringify(calls)).digest('hex'), 'e6e604631f57d895cb58e31b735271233e28cb465059e02ed721029d7f006a71');
+});
+
+test('piecewise pigment paths and independently timed reveal remain finite', () => {
+  const { context, calls } = recordingContext();
+  paintMark(context, { id: 'connected', kind: 'stroke', x: 0, y: 0, angle: 0, length: 200, width: 3, color: '#668f70', opacity: .7,
+    paths: [[0, 0, 30, -15, 70, 0, 100, 0], [100, 0, 130, 0, 180, 45, 200, 80]], reveal: .5 }, .6);
+  const numbers = calls.flat().filter(value => typeof value === 'number');
+  assert.ok(numbers.length > 100); assert.ok(numbers.every(Number.isFinite));
+});

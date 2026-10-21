@@ -43,7 +43,34 @@ function tune(root:HTMLElement){
   const summary=document.createElement('summary');summary.setAttribute('aria-label','Tune Audbhida');summary.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 7H20M4 17H20M9 3V11M15 13V21"/></svg><span>tune</span>';panel.append(summary);
   const controls=document.createElement('div');for(const child of [...root.children])if(!child.matches('.field,.instrument-status'))controls.append(child);
   const seed=controls.querySelector('.signal-title');if(seed?.firstChild)seed.firstChild.textContent='seed ';
-  const old=controls.querySelector<HTMLDetailsElement>('.tune');if(old){old.open=true;old.querySelector('summary')!.hidden=true;}
+  const old=controls.querySelector<HTMLDetailsElement>('.tune');
+  if(root.dataset.workbench==='true'){
+    if(old){old.open=true;old.querySelector('summary')!.hidden=true;}
+  }else{
+    // Move the existing controls, preserving their handlers, IDs and defaults.
+    const advanced=document.createElement('details');advanced.className='garden-advanced';
+    const more=document.createElement('summary');more.textContent='growth & more';advanced.append(more);
+    const body=document.createElement('div');advanced.append(body);
+    const transport=controls.querySelector('.transport')!,cluster=transport.querySelector('.cluster')!;
+    const growth=document.createElement('div');growth.className='garden-growth';
+    growth.append(controls.querySelector('[data-grow]')!,transport.querySelector('.cluster:last-child')!);
+    body.append(growth,controls.querySelector('.entropy-control')!);
+    controls.querySelector('[data-hold]')!.textContent='hold phrase';
+    if(old){
+      const music=old.querySelector('.tune-grid')!;music.setAttribute('aria-label','Musical variation');
+      controls.insertBefore(music,old);
+      old.querySelector('summary')!.remove();
+      body.append(...old.children);old.remove();
+    }
+    const actions=controls.querySelector('.instrument-bottom')!;
+    const housekeeping=document.createElement('div');housekeeping.className='garden-housekeeping';
+    for(const selector of ['[data-copy]','[data-reset]','[data-clear]'])housekeeping.append(controls.querySelector(selector)!);
+    body.append(housekeeping,controls.querySelector('.event-details')!);
+    // Transport and music precede optional geometry, files and score inspection.
+    controls.insertBefore(transport,controls.querySelector('.layer-controls'));
+    controls.insertBefore(advanced,actions);
+    cluster.setAttribute('aria-label','Playback');
+  }
   panel.append(controls);root.append(panel);
 }
 async function open(source?:HTMLElement,input=new URL(location.href),fromHistory=false,portal?:Portal,pulse?:SignalEvent){

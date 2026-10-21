@@ -12,6 +12,9 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     server: {
+      // Generated captures can be locked while Playwright saves them on Windows.
+      // fs.deny blocks serving them; watcher exclusions must be configured separately.
+      watch: { ignored: ['**/.verification', '**/.verification/**', '**/.qa', '**/.qa/**'] },
       fs: {
         allow: [projectRoot, sharedNodeModules],
         // Retain Vite's default exclusions and block local source material.

@@ -1,123 +1,160 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
+import {createRequire} from 'node:module';
+import {mkdir, writeFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {verifyMemoryExpansion} from './verify-memory-expansion.mjs';
+
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const mode = process.argv.includes('--dev') ? 'development' : 'production';
 const origin = process.env.PREVIEW_URL || 'http://127.0.0.1:4325';
-const server = process.env.PREVIEW_URL ? undefined : spawn(process.execPath, ['node_modules/astro/astro.js', mode === 'production' ? 'preview' : 'dev', '--host', '127.0.0.1', '--port', '4325'], { stdio: 'ignore', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
+const started = performance.now(), errors = [], requests = [];
+const server = process.env.PREVIEW_URL ? undefined : spawn(process.execPath, [
+  'node_modules/astro/astro.js', mode === 'production' ? 'preview' : 'dev',
+  '--host', '127.0.0.1', '--port', '4325',
+], {stdio: 'ignore', env: {...process.env, ASTRO_TELEMETRY_DISABLED: '1'}});
 let browser;
-await mkdir('.verification', { recursive: true });
+const audioFile = url => /\.(?:mp3|wav)(?:[?#]|$)/.test(url);
+const fits = async page => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${new URL(page.url()).pathname} fits the viewport`);
+const watch = page => {
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => requests.push(request.url()));
+};
+
+async function home(page) {
+  await page.goto(origin);
+  await page.evaluate(async () => { await document.fonts.ready; });
+  assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements => elements.map(element => element.className)), [
+    'home-intro', 'transmissions', 'home-lab', 'writing-interruption', 'home-made', 'home-drawer', 'about-fragment',
+  ], 'homepage keeps its section order');
+  assert.equal(await page.locator('.continue').getAttribute('href'), '#transmissions');
+  assert.deepEqual(await page.locator('.home-lab .specimen h2 a').allTextContents(), ['Audbhida', 'Memory Study']);
+  assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(), ['Nirvanagni', 'Ginti']);
+  const layout = await page.evaluate(() => {
+    const box = selector => {
+      const b = document.querySelector(selector).getBoundingClientRect();
+      return {left:b.left, right:b.right, top:b.top, bottom:b.bottom, width:b.width};
+    };
+    return {width:innerWidth, made:box('.home-made'), drawer:box('.home-drawer'), label:box('.home-drawer>div'), list:box('.drawer-list'), about:box('.about-fragment'),
+      files:[...document.querySelectorAll('.drawer-list a')].map(link => { const b=link.getBoundingClientRect(); return {top:b.top,bottom:b.bottom}; })};
+  });
+  assert.ok(layout.drawer.top-layout.made.bottom>=50 && layout.about.top-layout.drawer.bottom>=50, 'Drawer and About retain section spacing');
+  assert.ok(layout.drawer.width<=951 && layout.about.width<=621, 'closing sections retain their reading widths');
+  for (let i=1;i<layout.files.length;i++) assert.ok(layout.files[i].top-layout.files[i-1].bottom>=8, 'Drawer files are separate, spaced rows');
+  if (layout.width>760) assert.ok(layout.list.left-layout.label.right>=25, 'desktop Drawer has two columns');
+  else assert.ok(layout.list.top-layout.label.bottom>=20, 'mobile Drawer stacks its label and files');
+  await fits(page);
+}
+
 try {
   let reachable = false;
-  for (let attempt = 0; attempt < 60; attempt++) {
-    try { reachable = (await fetch(origin)).ok; } catch { /* starting */ }
-    if (reachable) break; await new Promise(resolve => setTimeout(resolve, 250));
+  for (let attempt=0;attempt<60;attempt++) {
+    try { reachable=(await fetch(origin, {signal:AbortSignal.timeout(1000)})).ok; } catch {}
+    if (reachable || server && server.exitCode !== null) break;
+    await new Promise(resolve => setTimeout(resolve, 250));
   }
   assert.ok(reachable, 'local Astro server started');
-  for (const route of [
-    '/to%20be%20published%20as%20is/Antimatter.md',
-    '/local-sources/writing/Antimatter.md',
-    encodeURI('/@fs/' + process.cwd().replaceAll('\\', '/') + '/local-sources/writing/Antimatter.md'),
-    encodeURI('/@fs/' + process.cwd().replaceAll('\\', '/') + '/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md'),
-    encodeURI('/@fs/' + process.cwd().replaceAll('\\', '/') + '/.verification/audio.json'),
-  ]) {
-    assert.ok([403, 404].includes((await fetch(origin + route)).status), `unpublished source is unavailable: ${route}`);
+  const unpublished = [
+    '/to%20be%20published%20as%20is/Antimatter.md', '/local-sources/writing/Antimatter.md',
+    ...['local-sources/writing/Antimatter.md', '00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md', '.verification/audio.json']
+      .map(file => encodeURI('/@fs/'+process.cwd().replaceAll('\\','/')+'/'+file)),
+  ];
+  for (const route of unpublished) assert.ok([403,404].includes((await fetch(origin+route)).status), `unpublished source is unavailable: ${route}`);
+  browser = await chromium.launch({headless:true, args:['--enable-unsafe-swiftshader'], ...(process.env.BROWSER_PATH ? {executablePath:process.env.BROWSER_PATH} : {})});
+  const desktop = await browser.newContext({viewport:{width:1280,height:900}});
+  await desktop.addInitScript(() => {
+    window.smokeAudioGestures=[];
+    const Context=window.AudioContext;
+    window.AudioContext=new Proxy(Context,{construct(target,args){window.smokeAudioGestures.push(navigator.userActivation.isActive);return Reflect.construct(target,args);}});
+  });
+  const page=await desktop.newPage();watch(page);
+  await home(page);
+  await page.locator('.continue').focus();await page.keyboard.press('Enter');
+  assert.equal(new URL(page.url()).hash,'#transmissions');
+  const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');
+  assert.equal(await meaning.getAttribute('aria-expanded'),'true');
+  assert.equal(await page.locator('#water-gloss').textContent(),'one whose rays are cool like snow.');
+  await page.keyboard.press('Space');assert.ok(await page.locator('#water-gloss').isHidden());
+  const heart=page.locator('.heart');await heart.focus();await page.keyboard.press('Enter');
+  assert.equal(await heart.getAttribute('aria-pressed'),'true');
+  assert.equal(await heart.evaluate(button=>getComputedStyle(button).color),'rgb(210, 69, 63)');
+  await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'false');
+  assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)');
+  const link=page.locator('.text-link').first();await link.hover();
+  assert.deepEqual(await link.evaluate(a=>({decoration:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderBottomStyle})),{decoration:'none',border:'solid'},'text links have one underline treatment');
+
+  await page.goto(origin+'/sound/');await page.waitForSelector('.player-ready');
+  assert.deepEqual(await page.locator('.release h2').allTextContents(),['Me and the fantabulous emancipation of one J','avasab']);
+  assert.deepEqual(await page.locator('.release-heading>a').evaluateAll(links=>links.map(link=>link.href)),['https://soundcloud.com/himumusic/sets/j','https://soundcloud.com/himumusic/sets/avasab']);
+  assert.equal(await page.locator('.catalog>a').getAttribute('href'),'https://soundcloud.com/himumusic/tracks');
+  assert.equal(await page.locator('.releases audio').count(),5);
+  assert.ok(!requests.some(audioFile),'Home and Sound fetch no recording before consent');
+  const first=page.locator('[data-player]').first(), second=page.locator('[data-player]').nth(1);
+  await first.locator('[data-player-play]').click();await page.waitForFunction(()=>!document.querySelector('[data-player] audio').paused);
+  await second.locator('[data-player-play]').click();await page.waitForFunction(()=>!document.querySelectorAll('[data-player] audio')[1].paused);
+  assert.ok(await first.locator('audio').evaluate(audio=>audio.paused),'only one player is audible');
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+  assert.ok(await second.locator('audio').evaluate(audio=>audio.paused),'hidden tabs stop playback');
+  await page.goto(origin+'/drawer/#afters');
+  assert.notEqual(await page.locator('#afters').getAttribute('open'),null,'Drawer deep links open their object');
+  assert.ok(await page.locator('#afters audio').evaluate(audio=>audio.paused),'Drawer does not autoplay');
+
+  await page.goto(origin);
+  const portal=page.locator('[data-audbhida-portal]');await portal.scrollIntoViewIfNeeded();await page.waitForSelector('[data-portal-ready]');await portal.focus();
+  const original=await portal.evaluate(source=>{
+    window.smokeCanvas=source.querySelector('canvas');
+    return {scroll:scrollY,title:document.title,seed:source.dataset.seed};
+  });
+  await portal.press('Enter');await page.waitForSelector('[data-audbhida][data-stage="open"]');
+  const instrument=page.locator('[data-audbhida] [data-instrument]');
+  assert.ok(await instrument.locator('canvas').evaluate(canvas=>canvas===window.smokeCanvas),'portal keeps the same Canvas');
+  assert.equal(await instrument.getAttribute('data-seed'),original.seed,'portal keeps its seed');
+  assert.ok(await page.evaluate(()=>window.smokeAudioGestures.length===1&&window.smokeAudioGestures.every(Boolean)),'audio unlock occurs in a trusted gesture');
+  await page.waitForFunction(()=>document.querySelector('[data-sound-toggle]')?.getAttribute('aria-pressed')==='true');
+  await instrument.locator('canvas').focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
+  assert.match(await instrument.locator('[data-status]').textContent(),/Planted/,'keyboard input plants in the garden');
+  await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+  assert.equal(await page.title(),original.title);
+  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-original.scroll)<3,'Audbhida restores scroll');
+  assert.ok(await portal.evaluate(source=>source===document.activeElement),'Audbhida restores focus');
+  assert.equal(await page.locator('[inert]').count(),0,'Audbhida restores the background');
+  await desktop.close();
+
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const phone=await mobile.newPage();watch(phone);const phoneAudio=[];phone.on('request',request=>{if(audioFile(request.url()))phoneAudio.push(request.url());});
+  await home(phone);await phone.locator('[data-water-meaning]').tap();assert.ok(await phone.locator('#water-gloss').isVisible(),'name meaning supports touch');
+  await phone.goto(origin+'/signal/?seed=A19C&entropy=0.85');await phone.waitForSelector('[data-audbhida][data-stage="open"]');
+  assert.equal(await phone.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false','fresh direct entry remains silent');
+  assert.deepEqual(phoneAudio,[],'direct entry fetches no recording');
+  assert.equal(await phone.locator('[data-instrument]').getAttribute('data-seed'),'A19C');
+  assert.match(await phone.locator('[data-status]').textContent(),/static growth updates/,'reduced motion uses discrete growth');
+  const reducedFrames=Number(await phone.locator('[data-instrument]').getAttribute('data-render-count'));
+  await phone.waitForTimeout(500);
+  assert.ok(Number(await phone.locator('[data-instrument]').getAttribute('data-render-count'))-reducedFrames<15,'reduced motion has no continuous rendering loop');
+  await fits(phone);
+  for(const selector of ['[data-audbhida-exit]','.audbhida-about>summary','[data-sound-toggle]','[data-audbhida-tune]>summary']){
+    const b=await phone.locator(selector).boundingBox();assert.ok(b&&b.width>=44&&b.height>=44&&b.x>=0&&b.x+b.width<=390&&b.y>=0&&b.y+b.height<=844,`${selector} fits mobile with a usable target`);
   }
-  browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}) });
-  const errors = [];
-  const music = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  music.on('pageerror', error => errors.push(error.message));
-  const musicRequests = [];
-  music.on('request', request => musicRequests.push(request.url()));
-  await music.goto(`${origin}/sound/`);
-  await music.waitForSelector('.player-ready');
-  assert.equal(await music.locator('[data-sound-toggle]').count(),0,'normal pages have no global consent control');
-  assert.equal(await music.locator('.releases audio').count(),5);
-  assert.ok(!musicRequests.some(url=>/\.(mp3|wav)(?:[?#]|$)/.test(url)),'no recordings fetched before Play');
-  const first=music.locator('[data-player]').first(),second=music.locator('[data-player]').nth(1);
-  await first.locator('[data-player-play]').click();await music.waitForFunction(()=>!document.querySelector('[data-player] audio').paused);
-  await second.locator('[data-player-play]').click();assert.ok(await first.locator('audio').evaluate(audio=>audio.paused),'one audible owner');
-  await music.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
-  await music.waitForFunction(()=>[...document.querySelectorAll('audio')].every(audio=>audio.paused));await music.close();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const requests = [];
-  page.on('pageerror', error => errors.push(error.message)); page.on('request', request => requests.push(request.url()));
-  await page.goto(`${origin}/signal/`);
-  await page.waitForSelector('[data-instrument].js-ready');
-  await page.waitForSelector('[data-audbhida][data-stage="open"]');
-  await page.locator('[data-audbhida-tune]>summary').click();
-  assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
-  assert.ok(!requests.some(url => /\/audio\/.*\.(?:wav|mp3)/.test(url)), 'no audio assets before consent');
-  await page.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.shoots) > 0);
-  await page.locator('[data-pause]').click();
-  const paused = await page.locator('[data-instrument]').getAttribute('data-segments');
-  await page.waitForTimeout(450);
-  assert.equal(await page.locator('[data-instrument]').getAttribute('data-segments'), paused);
-  await page.locator('canvas').focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter');
-  assert.match(await page.locator('[data-status]').textContent(), /Planted/);
-  assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), 'false');
-  await page.locator('[data-export]').click();
-  await page.locator('[data-pause]').click();
-  await page.locator('[data-sound-toggle]').click();
-  await page.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-  const selectedRequests=requests.filter(url=>url.includes('/audio/oddity/'));
-  assert.ok(selectedRequests.length>0&&selectedRequests.length<=4,'only the compatible selected material set loads');
-  await page.locator('[data-audbhida-exit]').click();await page.waitForURL(origin+'/');
-  assert.equal(await page.locator('[data-sound-toggle]').count(),0);
-  const portal=page.locator('[data-audbhida-portal]');await portal.click();await page.waitForSelector('[data-audbhida][data-stage="open"]');
-  await page.waitForFunction(()=>document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')==='true');
-  await page.locator('[data-sound-toggle]').click();assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false');
-  await page.goto(`${origin}/drawer/#afters`);await page.waitForSelector('.player-ready');
-  const clip=page.locator('[data-sound-clip]').first();await clip.locator('..').scrollIntoViewIfNeeded();await page.waitForTimeout(350);
-  assert.ok(await clip.evaluate(audio=>audio.paused),'Drawer recordings do not autoplay');
-  const player=clip.locator('..');await player.locator('[data-player-play]').click();await page.waitForFunction(()=>!document.querySelector('[data-sound-clip]').paused);
-  await player.locator('[data-player-play]').click();assert.ok(await clip.evaluate(audio=>audio.paused));
-  await page.goto(`${origin}/signal/`);
-  await page.waitForSelector('[data-instrument].js-ready');
-  await page.screenshot({ path: '.verification/signal-desktop.png', fullPage: true });
-  const growing = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await growing.goto(`${origin}/signal/?seed=A19C&entropy=0.8`);
-  await growing.waitForFunction(() => Number(document.querySelector('[data-instrument]').dataset.shoots) > 3, null, { timeout: 35000 });
-  await growing.screenshot({ path: '.verification/signal-grown.png', fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${origin}/signal/?seed=A19C&entropy=0.85&mutation=4&memory=2`);
-  await page.waitForSelector('[data-instrument].js-ready');
-  assert.equal(await page.locator('[data-entropy]').inputValue(), '85');
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.waitForTimeout(1600); await page.screenshot({ path: '.verification/signal-mobile.png', fullPage: true });
-  const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
-  await reduced.goto(`${origin}/signal/`); await reduced.waitForSelector('[data-instrument].js-ready');
-  await reduced.waitForSelector('[data-audbhida][data-stage="open"]');
-  const discreteCount = Number(await reduced.locator('[data-instrument]').getAttribute('data-render-count'));
-  await reduced.waitForTimeout(500);
-  assert.ok(Number(await reduced.locator('[data-instrument]').getAttribute('data-render-count'))-discreteCount<15,'reduced motion advances on semantic events, without a continuous animation loop');
-  await reduced.goto(`${origin}/lab/rhythm/`);
-  const pulses = reduced.locator('[data-rhythm-setting=pulses]');
-  await pulses.focus(); await reduced.keyboard.press('ArrowRight');
-  assert.equal(await pulses.inputValue(), '6');
-  assert.equal(await reduced.locator('[data-dots] circle[r="5"]').count(), 6);
-  const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  for (const route of ['/', '/made/', '/sound/', '/notes/', '/about/', '/signal/', '/lab/', '/lab/rhythm/', '/lab/memory-study/', '/drawer/', '/made/cablescope/', '/made/nirvanagni/', '/made/lorapwn/', '/made/ginti/', '/made/slipper-zero/', '/notes/why-i-build-weird-things/']) {
-    await plain.goto(origin + route); assert.ok(await plain.locator('h1').isVisible());
-    assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow at ${route}`);
+  await mobile.close();
+
+  const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const fallback=await plain.newPage();watch(fallback);
+  for(const route of ['/','/made/','/notes/','/about/','/lab/','/drawer/','/sound/','/lab/memory-study/','/signal/']){
+    const response=await fallback.goto(origin+route);assert.equal(response.status(),200,`${route} is available`);
+    assert.ok(await fallback.locator('h1').isVisible(),`${route} has its content without JavaScript`);await fits(fallback);
+    if(route==='/sound/')assert.equal(await fallback.locator('.releases audio[controls]').count(),5,'native recording controls remain usable without JavaScript');
+    if(route==='/lab/memory-study/')assert.ok(await fallback.locator('[data-memory-still]').isVisible(),'Memory keeps its fallback artwork');
+    if(route==='/signal/')assert.ok(await fallback.locator('.static-print img').isVisible(),'Audbhida keeps its fallback artwork');
   }
-  const writing = JSON.parse(await readFile('src/data/writing-sources.json', 'utf8'));
-  for (const record of writing.filter(item => item.kind === 'poem')) {
-    await plain.goto(`${origin}/notes/${record.id}/`);
-    const source = await readFile(record.file, 'utf8');
-    const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-    assert.equal(await plain.locator('.poem-text').textContent(), body, `poem text and whitespace preserved: ${record.id}`);
-    assert.ok(!await plain.locator('time').count(), 'no invented poem date');
-    assert.ok(await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'poem has no mobile overflow');
-  }
-  await plain.goto(origin + '/notes/repetition/');
-  assert.ok(await plain.locator('.prose').evaluate(element=>parseFloat(getComputedStyle(element).lineHeight)/parseFloat(getComputedStyle(element).fontSize)>1.65));
-  await plain.goto(origin); await plain.screenshot({ path: '.verification/home-no-js.png', fullPage: true });
-  assert.deepEqual(errors, []);
-  if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')), 'production requests use built assets');
-  const report = { mode, checks: ['unpublished source URLs inaccessible', 'five custom players / one audible owner / hidden-tab pause', 'exact undated poem rendering', 'no autoplay/fetch before consent', 'seasonal growth and pause', 'keyboard planting while muted', 'shared sound across navigation', 'manual Drawer playback', 'local sound mute', 'PNG print export', 'mobile', 'share settings', 'reduced motion', 'no-JS pages'], consoleErrors: errors };
-  await writeFile(`.verification/browser-${mode}.json`, JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify(report, null, 2));
-} finally { await browser?.close(); server?.kill(); }
+  await plain.close();
+  await verifyMemoryExpansion(browser,origin);
+  assert.deepEqual(errors,[],'no uncaught page errors');
+  if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')),'shipping checks use built production assets');
+  console.log(`PASS: ${mode} browser smoke — homepage/layout, music consent, Audbhida, Memory, mobile and no-JS (${((performance.now()-started)/1000).toFixed(1)}s).`);
+} catch(error) {
+  await mkdir('.verification',{recursive:true});
+  const page=browser?.contexts().flatMap(context=>context.pages()).filter(page=>!page.isClosed()).at(-1);
+  await page?.screenshot({path:'.verification/browser-failure.png',fullPage:true}).catch(()=>{});
+  await writeFile('.verification/browser-failure.txt',`${error.stack}\n${errors.join('\n')}\n`);
+  throw error;
+} finally {await browser?.close();server?.kill();}

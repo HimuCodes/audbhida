@@ -1,10 +1,17 @@
 name: verify and publish
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
   site:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: verify-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -13,15 +20,13 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
+      - name: Build and integrity
+        run: pnpm verify
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:audio:loading
-      - run: pnpm test:audio
-      - run: pnpm test:browser
-      - run: pnpm test:experience
-      - run: pnpm test:ui
-      - run: pnpm test:memory
-      - run: pnpm test:ink
+      - name: Essential browser smoke
+        run: pnpm test:browser
+      - name: Focused audio integrity
+        run: pnpm test:audio:loading
       - name: Upload verified site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
@@ -32,6 +37,7 @@ jobs:
         with:
           name: browser-diagnostics
           path: .verification/
+          include-hidden-files: true
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: site

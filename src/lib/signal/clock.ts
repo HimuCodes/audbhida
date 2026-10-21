@@ -14,8 +14,8 @@ export class SignalClock {
   private frozenSteps=0;
   state:SignalState;
   private now:()=>number;
-  private dispatch:(event:SignalEvent,at:number)=>void;
-  constructor(state:SignalState,now:()=>number,dispatch:(event:SignalEvent,at:number)=>void){this.state=state;this.now=now;this.dispatch=dispatch;this.events=generatePhrase(state);}
+  private dispatch:(event:SignalEvent,at:number,absoluteStep?:number)=>void;
+  constructor(state:SignalState,now:()=>number,dispatch:(event:SignalEvent,at:number,absoluteStep?:number)=>void){this.state=state;this.now=now;this.dispatch=dispatch;this.events=generatePhrase(state);}
   private compose(){this.events=[...generatePhrase(this.state,this.variation,this.phrase),...this.plants.filter(event=>this.state.activeLayers[event.layer])].sort((a,b)=>a.step-b.step);}
   addPlant(plant:SignalEvent){if(this.plants.length>=48)return false;this.plants.push(plant);this.compose();return true;}
   clearPlants(){if(!this.plants.length)return;this.plants=[];this.compose();}
@@ -47,7 +47,7 @@ export class SignalClock {
       const cycle=Math.floor(this.nextStep/64);
       if(cycle!==this.cycle){if(!this.state.held){this.phrase=cycle;if(this.cycle>=0&&this.state.mutation>0&&cycle%Math.max(1,5-this.state.mutation)===0)this.variation++;}this.cycle=cycle;this.refresh();}
       const step=this.nextStep%64,at=this.startAt+this.nextStep*this.stepDuration;
-      for(const event of this.events)if(event.step===step)this.dispatch(event,at+(event.microtiming??0));
+      for(const event of this.events)if(event.step===step)this.dispatch(event,at+(event.microtiming??0),this.nextStep);
       this.nextStep++;
     }
   }

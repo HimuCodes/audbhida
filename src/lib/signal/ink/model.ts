@@ -19,7 +19,10 @@ const organLimit=96, accentLimit=24, memoryLimit=10, recentLimit=512, recentSeco
 /** One persistent organism. Only accepted event occurrences change its graph,
  * organ sites or glyph ecology; the renderer receives data, never a growth job.
  * A retired time frontier rejects old retries after their IDs leave the bounded
- * recent window. Deliver events in score order (small scheduling jitter is OK).
+ * recent window. Explicit input/score ordinals also reject retired same-time
+ * retries while allowing fresh input on a paused score. Unordered arbitrary
+ * IDs dedupe within the recent window; old timestamps remain rejected.
+ * Deliver events in score order (small scheduling jitter is OK).
  */
 export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:number}={}) {
   const seed=normalizeSeed(inputSeed);
@@ -29,6 +32,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
   let organs:InkOrgan[]=[],afterimages:InkOrgan[]=[],accents:InkOrgan[]=[];
   let revision=0,events=0,flowerBirths=0,lastAt=0,newest=-Infinity,retiredBefore=-Infinity;
   const seen=new Map<string,number>();
+  const retiredSequence={input:-1,score:-1};
   let steering:{x:number;y:number;until:number;remaining:number}|undefined;
   const compact=()=>requestedCap<=420;
   const flowerLimit=()=>compact()?4:6;
@@ -73,7 +77,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
   function refreshOrgans(){organs=sites.flatMap(siteMarks).slice(0,organLimit);}
   function remember(organ:InkOrgan,at:number){
     const random=stream(seed,'ink-afterimage',organ.id);
-    afterimages.push({...organ,id:`${organ.id}:memory`,sourceId:organ.sourceId??organ.id,
+    afterimages.push({...organ,id:`${organ.id}:memory`,sourceId:organ.sourceId??`${seed}:${organ.id}`,
       born:at,duration:.9,exposure:'ghost',opacity:organ.opacity*.55,
       anchor:{x:garden.nodes[organ.node].x+(random()-.5)*24,y:garden.nodes[organ.node].y+(random()-.5)*14}});
     if(afterimages.length>memoryLimit)afterimages.splice(0,afterimages.length-memoryLimit);
@@ -107,11 +111,22 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     accents=accents.filter(mark=>at-mark.born<4);
     refreshOrgans();
   }
+  function ordinal(id:string){
+    const match=/^(input|score):(\d+):/.exec(id);
+    return match?{kind:match[1] as 'input'|'score',value:Number(match[2])}:undefined;
+  }
+  function retire(id:string,at:number){
+    seen.delete(id);retiredBefore=Math.max(retiredBefore,at);
+    const sequence=ordinal(id);
+    if(sequence)retiredSequence[sequence.kind]=Math.max(retiredSequence[sequence.kind],sequence.value);
+  }
   function accept(id:string,at:number){
-    if(at<=retiredBefore||at<newest-recentSeconds||seen.has(id))return false;
+    const sequence=ordinal(id);
+    if(at<retiredBefore||at<newest-recentSeconds||seen.has(id)||
+      sequence&&sequence.value<=retiredSequence[sequence.kind])return false;
     seen.set(id,at);newest=Math.max(newest,at);
-    for(const [old,time]of seen)if(time<newest-recentSeconds){seen.delete(old);retiredBefore=Math.max(retiredBefore,time);}
-    while(seen.size>recentLimit){const [old,time]=seen.entries().next().value!;seen.delete(old);retiredBefore=Math.max(retiredBefore,time);}
+    for(const [old,time]of seen)if(time<newest-recentSeconds)retire(old,time);
+    while(seen.size>recentLimit){const [old,time]=seen.entries().next().value!;retire(old,time);}
     return true;
   }
   function accent(event:SignalEvent,at:number,id:string){

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createInkGarden, type InkGarden } from '../src/lib/signal/ink/model.ts';
 import { generatePhrase, type SignalEvent } from '../src/lib/signal/generator.ts';
 import { initialState, type SignalState } from '../src/lib/signal/store.ts';
+import { flowerForm } from '../src/lib/signal/ink/pigment.js';
 
 const base=generatePhrase(initialState()).find(event=>event.layer==='pulse')!;
 const note=(id:string,details:Partial<SignalEvent>={}):SignalEvent=>({...base,id,...details});
@@ -147,4 +148,43 @@ test('budget changes preserve all existing organ sites and afterimages for orien
   assert.equal(model.statistics().nodeCount,model.garden.nodes.length);
   model.setBudget(1000,40);
   assert.equal(JSON.stringify(model.organs),organs);assert.equal(JSON.stringify(model.afterimages),memories);
+});
+
+
+test('remembered flowers retain the exact seeded morphology of their live donor',()=>{
+  const model=createInkGarden('73F2',{cap:10}),state=initialState();
+  const donors=new Map<string,ReturnType<typeof flowerForm>>();let remembered=0;
+  for(let at=0;at<80;at++){
+    for(const organ of model.organs)if(organ.kind==='flower'){
+      const sourceId=organ.sourceId??`${model.seed}:${organ.id}`;
+      donors.set(sourceId,flowerForm({...organ,sourceId}));
+    }
+    model.feed(note(`life:${at}`,{layer:'body'}),at,state);
+    for(const memory of model.afterimages){
+      assert.ok(memory.sourceId);assert.ok(donors.has(memory.sourceId));
+      assert.deepEqual(flowerForm(memory),donors.get(memory.sourceId));remembered++;
+    }
+  }
+  assert.ok(remembered>0);
+});
+
+test('a paused score accepts fresh inputs beyond the recent window and still releases held glyphs',()=>{
+  const model=createInkGarden('73F2',{cap:10}),state=initialState(),pausedAt=10;
+  for(let sequence=0;sequence<700;sequence++){
+    const event=note(`drag:${sequence}`,{intent:'vector',gesture:'move',anchor:{x:300,y:200}});
+    assert.equal(model.feed(event,pausedAt,state,`input:${sequence}:${event.id}`),true);
+  }
+  assert.ok(model.statistics().seenCount<=512);
+  const before=snapshot(model);
+  assert.equal(model.feed(note('drag:0'),pausedAt,state,'input:0:drag:0'),false);
+  assert.equal(snapshot(model),before);
+  assert.equal(model.feed(note('hold',{layer:'body',intent:'hold',gesture:'start'}),pausedAt,state,'input:700:hold'),true);
+  assert.ok(model.statistics().heldCount>0);
+  assert.equal(model.feed(note('release',{layer:'body',intent:'hold',gesture:'end'}),pausedAt,state,'input:701:release'),true);
+  assert.equal(model.statistics().heldCount,0);
+  // Non-sequential caller IDs retain bounded recent dedupe without locking a
+  // whole paused timestamp after older arbitrary identities are discarded.
+  const unordered=createInkGarden('73F2',{cap:10});
+  for(let i=0;i<700;i++)assert.equal(unordered.feed(note(`arbitrary:${i}`),pausedAt,state),true);
+  assert.equal(unordered.feed(note('arbitrary:699'),pausedAt,state),false);
 });

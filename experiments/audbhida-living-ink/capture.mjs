@@ -4,7 +4,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = new URL('./', import.meta.url);
-export const review = new URL(process.env.LIVING_INK_REVIEW || 'review/afterimage-v2/', here);
+export const review = new URL(process.env.LIVING_INK_REVIEW || 'review/spectral-v3/', here);
 export const origin = process.env.LIVING_INK_ORIGIN || 'http://127.0.0.1:4426/';
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -21,7 +21,7 @@ export async function createHarness() {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
   return { browser, report: {
     seed: '73F2', palette: 'Blue Spring', origin, browser: browser.version(),
-    scope: 'Living ink + botanical afterimage study. Local headless Chromium; mobile uses viewport/touch emulation, not a physical phone.',
+    scope: 'Spectral bloom material refinement. Local headless Chromium; mobile uses viewport/touch emulation, not a physical phone.',
     captures: [], checks: [], errors: [], externalRequests: [], requests: [],
   } };
 }
@@ -93,6 +93,13 @@ async function semanticCloseups(page, browser, report) {
   const donor = marks.find(mark => mark.id === memories.at(-1).memoryOf);
   await saveCrop(page, report, 'afterimage-closeup.png', markBounds([memories.at(-1), ...(donor ? [donor] : [])], 28), { memoryOf: memories.at(-1).memoryOf });
   const blooms = marks.filter(mark => mark.kind === 'flower' && !mark.memoryOf);
+  const main = blooms.find(mark => mark.flowerRole === 'main');
+  if (main) await saveCrop(page, report, 'main-bloom-closeup.png', markBounds([main], 22), { flowerRole: main.flowerRole, length: main.length });
+  const partial = blooms.find(mark => mark.branchFamily === 'C');
+  if (partial) {
+    const stem = marks.find(mark => mark.kind === 'stroke' && mark.branchFamily === 'C' && !mark.memoryOf);
+    await saveCrop(page, report, 'partial-bloom-attachment-closeup.png', markBounds([partial, ...(stem ? [stem] : [])], 20), { flowerRole: partial.flowerRole, branchFamily: 'C', opening: partial.opening });
+  }
   await saveCrop(page, report, 'multi-flower-branching-closeup.png', markBounds(blooms, 42), { primaryFlowers: blooms.length });
   await seek(page, 2.15);
   const early = await page.evaluate(() => window.livingInkStudy.artwork.inspect());
@@ -103,6 +110,14 @@ async function semanticCloseups(page, browser, report) {
   await seek(page, 5);
   const fade = await saveCrop(page, report, 'glyph-fade-5s.png', bounds, { at: 5, markId: glyph.id });
   await comparisonSheet(browser, [{ bytes: ping, label: '2.15s / origin ping' }, { bytes: fade, label: '5s / same notation, dry' }], 'glyph-ping-and-fade.png', 2, 'Audbhida / signal notation', 'The same event, fresh and settled');
+  await seek(page, 55.2);
+  const bloomGlyph = await page.evaluate(() => window.livingInkStudy.artwork.inspect().marks.find(mark => mark.kind === 'glyph' && mark.role === 'bloom' && mark.born === 55));
+  assert.ok(bloomGlyph, 'the main bloom event needs its notation ping');
+  const bloomBounds = markBounds([bloomGlyph], 15);
+  const bloomPing = await saveCrop(page, report, 'bloom-ping-55.2s.png', bloomBounds, { at: 55.2, markId: bloomGlyph.id });
+  await seek(page, 60);
+  const bloomFade = await saveCrop(page, report, 'bloom-fade-60s.png', bloomBounds, { at: 60, markId: bloomGlyph.id });
+  await comparisonSheet(browser, [{ bytes: bloomPing, label: '55.2s / main bloom ping' }, { bytes: bloomFade, label: '60s / settled registration' }], 'bloom-ping-and-fade.png', 2, 'Audbhida / bloom notation', 'The same significant bloom event, arriving and settled');
   await seek(page, 60);
 }
 export async function runCapture() {
@@ -119,9 +134,9 @@ export async function runCapture() {
     await semanticCloseups(page, browser, report);
     await visitStudy(page, { time: 60, inspect: false });
     await page.screenshot({ path: fileURLToPath(new URL('page-60s.png', review)), fullPage: true });
-    await comparisonSheet(browser, images, 'review-sheet.png', 3, 'Audbhida / living ink + botanical afterimage', '73F2 · Blue Spring · first minute');
-    const baseline = await readFile(new URL('review/v1-baseline/seed-73F2-60s.png', here));
-    await comparisonSheet(browser, [{ bytes: baseline, label: 'Living Ink v1 / 60 seconds' }, { bytes: images.at(-1).bytes, label: 'Ink + Afterimage v2 / 60 seconds' }], 'before-after-60s.png', 2, 'Audbhida / material comparison', 'The same seed, same elapsed time');
+    await comparisonSheet(browser, images, 'review-sheet.png', 3, 'Audbhida / spectral bloom', '73F2 · Blue Spring · spectral bloom refinement');
+    const baseline = await readFile(new URL('review/afterimage-v2/seed-73F2-60s.png', here));
+    await comparisonSheet(browser, [{ bytes: baseline, label: 'Ink + Afterimage v2 / 60 seconds' }, { bytes: images.at(-1).bytes, label: 'Spectral Bloom v3 / 60 seconds' }], 'before-after-60s.png', 2, 'Audbhida / material comparison', 'The same seed, same elapsed time');
     await visitStudy(page, { seed: '19BD', time: 60 }); await saveArtwork(page, report, 'seed-19BD-60s.png', { seed: '19BD', at: 60 });
     const mobile = await createPage(browser, report, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await visitStudy(mobile.page, { time: 60, inspect: false });

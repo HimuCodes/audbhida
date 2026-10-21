@@ -328,6 +328,7 @@ export function flowerPetalCount(mark) {
  */
 export function flowerForm(mark) {
   const r = stream(String(mark.sourceId || mark.id || 'unaddressed'), 'pigment', 'flower-form');
+  const flowerKind = ['cup', 'spray'].includes(mark.flowerKind) ? mark.flowerKind : 'open';
   const petalCount = flowerPetalCount(mark);
   const opening = clamp(Number.isFinite(mark.opening) ? mark.opening : 1);
   const angles = [-1.88, -.93, -.08, .82, 1.79, -.43, .49, 1.17];
@@ -347,7 +348,46 @@ export function flowerForm(mark) {
       layer: front ? 'front' : 'back',
     };
   });
-  return { petalCount, opening, petals };
+  // The original open plan above remains byte-for-byte stable in shape and
+  // random draw order. New forms reuse those same irregular ink organs.
+  if (flowerKind === 'cup') {
+    // Keep the open lip in one broad arc. The mark's normal angle rotates the
+    // cup along with its stem, so the orientation remains deterministic.
+    for (const [i, petal] of petals.entries()) {
+      const side = i < Math.ceil(petalCount / 2) ? -1 : 1;
+      petal.angle = twist + side * (.18 + Math.abs(petal.angle) * .48);
+      petal.length *= .88;
+      petal.width *= .9;
+      petal.curve += side * .045;
+    }
+  } else if (flowerKind === 'spray') {
+    for (const petal of petals) {
+      petal.length *= .67;
+      petal.width *= .72;
+      petal.opacity *= .88;
+    }
+    const satellite = stream(String(mark.sourceId || mark.id || 'unaddressed'), 'pigment', 'flower-satellites');
+    const satelliteCount = 2 + Math.floor(satellite() * 3);
+    for (let i = 0; i < satelliteCount; i++) {
+      const side = i % 2 ? 1 : -1;
+      petals.push({
+        angle: twist + side * (.58 + satellite() * .86),
+        length: .13 + satellite() * .08,
+        width: .13 + satellite() * .07,
+        x: side * (.13 + satellite() * .11),
+        y: (satellite() - .5) * .26,
+        curve: (satellite() - .5) * .3,
+        asymmetry: (satellite() - .5) * .4,
+        opacity: .48 + satellite() * .2,
+        tone: i % 2 ? 'cool' : 'warm',
+        layer: 'back',
+        satellite: true,
+      });
+    }
+  }
+  return flowerKind === 'open'
+    ? { petalCount, opening, petals }
+    : { petalCount, opening, flowerKind, petals };
 }
 
 function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1, asymmetry = 0) {
@@ -373,7 +413,13 @@ function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1
 
 function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
   const diameter = mark.length || 105, across = mark.width || diameter;
-  const form = flowerForm(mark);
+  const target = flowerForm(mark);
+  // New morphologies unfurl with their brush gesture. Historical open heads
+  // retain their exact original progress-independent form.
+  const form = !['cup', 'spray'].includes(mark.flowerKind) ? target : flowerForm({
+    ...mark,
+    opening: target.opening * (.24 + .76 * clamp(progress / .72)),
+  });
   const current = mark.exposure !== 'recent' && mark.exposure !== 'ghost';
   const open = .75 + form.opening * .25;
   stain(ctx, diameter * .19, across * .17, r, Math.min(1, progress * 2), color, alpha * .6, true, surface);

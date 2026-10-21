@@ -9,3 +9,15 @@ export const blueSpring = Object.freeze({
   lemon: '#c9b66c',
   blush: '#c67e8e',
 });
+
+// A small, shared set of low-chroma flower inks. These are pigments rather
+// than new background or lighting colors, so each seed can mix them with its
+// existing paper, graphite and foliage inks.
+export const flowerPigments = Object.freeze([
+  '#c67e8e', // muted pink
+  '#7896b2', // washed blue
+  '#c9b66c', // soft pollen yellow
+  '#a78ca8', // muted lilac
+  '#d39a78', // apricot
+  '#c77c70', // quiet coral
+]);

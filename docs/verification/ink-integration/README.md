@@ -27,7 +27,7 @@ with six/four concurrent heads. This is bounded renewal at actual sites, not
 - Unit suite: 101/102 pass, including all 24 new occurrence/model/renderer tests.
 - Ink integration: 62 checks pass, six pinned seeds, desktop/mobile real-score
   traces through 300 seconds, exact settled pixels across 15/30 FPS.
-- Preservation: 19 checks pass, including Sound SVG workbench, same-Canvas
+- Preservation: 19 checks pass, including Sound living-ink entry, legacy direct workbench, same-Canvas
   continuity, URL/export behavior, sound consent and no-Canvas fallback.
 - Existing production browser, experience, UI and audio-loading suites pass.
 - Content/provenance and deliberate Signal ledger checks pass.

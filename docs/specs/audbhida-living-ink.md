@@ -82,10 +82,13 @@ Paper margins preserve the sheet's proportions.
 
 ## Public behavior and preservation
 
-Direct /signal and Home/Lab portals use the living-ink garden. Sound's explicit
-view=workbench route keeps its existing graph, SVG fallback/export, seeded
-73F2 restoration and musical behavior. Memory, moonwater, ordinary layouts,
-recordings, composition, synthesis, effects and samples remain unchanged.
+Direct /signal and Home/Lab/Sound portals use the living-ink garden. Sound's
+portal keeps its fixed 73F2 seed and opens the ink route without view=workbench.
+Home, Lab and unseeded direct entries choose fresh seeds; explicit shared seeds
+remain reproducible.
+Explicit legacy view=workbench URLs retain their graph, SVG fallback/export
+and musical behavior. Memory, moonwater, ordinary layouts, recordings,
+composition, synthesis, effects and samples remain unchanged.
 
 Sound is opt-in; fresh direct entry is silent. Consent stays shared for the tab,
 with one audible owner. Portal activation unlocks audio inside the trusted

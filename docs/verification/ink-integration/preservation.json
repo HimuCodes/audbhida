@@ -1,61 +1,59 @@
 {
   "origin": "http://127.0.0.1:4350",
-  "startedAt": "2026-10-21T14:32:17.008Z",
+  "startedAt": "2026-10-21T14:56:01.325Z",
   "checks": [
     {
-      "name": "Sound-page Audbhida preview stays on the legacy SVG-backed renderer",
+      "name": "Sound-page Audbhida preview mounts the living-ink renderer",
       "passed": true,
       "details": {
         "ready": "true",
-        "workbench": "true",
-        "scene": "sky-bloom",
-        "hasSVG": true,
-        "hasPosterImage": false,
+        "scene": "living-ink",
+        "hasSVG": false,
+        "hasPosterImage": true,
         "fallbackHidden": true,
         "seed": "73F2"
       }
     },
     {
-      "name": "Sound workbench keeps its portal fallback hidden only after mounting",
+      "name": "Sound portal keeps its fallback hidden only after mounting",
       "passed": true,
       "details": {
         "fallbackHidden": true
       }
     },
     {
-      "name": "Sound portal entry preserves its exact canvas and legacy artwork",
+      "name": "Sound portal entry preserves its exact canvas and living-ink artwork",
       "passed": true,
       "details": {
         "sameRoot": true,
         "sameCanvas": true,
-        "workbench": "true",
-        "svg": true,
-        "image": false,
-        "url": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2"
+        "svg": false,
+        "image": true,
+        "url": "http://127.0.0.1:4350/signal/?seed=73F2"
       }
     },
     {
-      "name": "Sound portal entry carries the workbench view in its shared URL",
+      "name": "Sound portal entry uses a seed URL without the legacy workbench view",
       "passed": true,
       "details": {
-        "url": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2"
+        "url": "http://127.0.0.1:4350/signal/?seed=73F2"
       }
     },
     {
-      "name": "copy URL retains the legacy workbench view",
+      "name": "copy URL retains the living-ink seed URL",
       "passed": true,
       "details": {
-        "copied": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2",
-        "current": "http://127.0.0.1:4350/signal/?view=workbench&seed=73F2"
+        "copied": "http://127.0.0.1:4350/signal/?seed=73F2",
+        "current": "http://127.0.0.1:4350/signal/?seed=73F2"
       }
     },
     {
-      "name": "Sound workbench print still downloads a semantic SVG",
+      "name": "Sound living-ink print downloads a PNG",
       "passed": true,
       "details": {
-        "filename": "signal-73F2.svg",
-        "prefix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 500\" role=\"img\" aria-label=\"Audbhida, seed 73F2\"><rect width=\"1000\" height=\"500\" fill=\"#75c6e3\"/><elli",
-        "bytes": 13822
+        "filename": "audbhida-73F2.png",
+        "prefix": "89504e470d0a1a0a",
+        "bytes": 156106
       }
     },
     {
@@ -112,7 +110,7 @@
       "name": "/ portal mounts the living-ink artwork",
       "passed": true,
       "details": {
-        "seed": "BCD2",
+        "seed": "6D4F",
         "workbench": "",
         "scene": "living-ink",
         "image": true,
@@ -124,7 +122,7 @@
       "name": "/lab/ portal mounts the living-ink artwork",
       "passed": true,
       "details": {
-        "seed": "7D07",
+        "seed": "96B7",
         "workbench": "",
         "scene": "living-ink",
         "image": true,
@@ -151,17 +149,17 @@
       "name": "home no-Canvas2D portal keeps its static route fallback link",
       "passed": true,
       "details": {
-        "href": "/signal/?seed=03F6"
+        "href": "/signal/?seed=F9D5"
       }
     },
     {
       "name": "home fallback entry reaches the static signal route when Canvas2D is unavailable",
       "passed": true,
       "details": {
-        "url": "http://127.0.0.1:4350/signal/?seed=C397",
+        "url": "http://127.0.0.1:4350/signal/?seed=73CE",
         "visible": true,
         "title": "Audbhida",
-        "seed": "C397"
+        "seed": "73CE"
       }
     },
     {
@@ -178,21 +176,21 @@
   "pageErrors": [],
   "consoleErrors": [
     {
-      "page": "sound-workbench",
+      "page": "sound-portal",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
       "url": "http://127.0.0.1:4350/favicon.ico"
     },
     {
-      "page": "sound-workbench",
+      "page": "sound-portal",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
       "url": "http://127.0.0.1:4350/favicon.ico"
     }
   ],
   "exports": {
     "sound": {
-      "filename": "signal-73F2.svg",
-      "prefix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 500\" role=\"img\" aria-label=\"Audbhida, seed 73F2\"><rect width=\"1000\" height=\"500\" fill=\"#75c6e3\"/><elli",
-      "bytes": 13822
+      "filename": "audbhida-73F2.png",
+      "prefix": "89504e470d0a1a0a",
+      "bytes": 156106
     }
   },
   "audioBank": {
@@ -208,5 +206,5 @@
     "failed": [],
     "listeners": 1
   },
-  "finishedAt": "2026-10-21T14:32:23.178Z"
+  "finishedAt": "2026-10-21T14:56:08.379Z"
 }

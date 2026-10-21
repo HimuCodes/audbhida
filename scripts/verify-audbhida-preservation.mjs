@@ -28,43 +28,43 @@ async function openDirect(page,url){
 }
 
 try{
-  // Sound workbench preview mounts the legacy SVG-backed visual, not the living-ink renderer.
-  const sound=await context.newPage();observe(sound,'sound-workbench');
+  // Sound portal preview mounts the living-ink renderer.
+  const sound=await context.newPage();observe(sound,'sound-portal');
   await sound.goto(`${origin}/sound/`);
-  const workbenchSelector='[data-audbhida-portal][data-workbench="true"]';
-  await waitPortal(sound,workbenchSelector);
+  const soundSelector='[data-audbhida-portal]:not([data-workbench="true"])';
+  await waitPortal(sound,soundSelector);
   const preview=await sound.evaluate(sel=>{
     const portal=document.querySelector(sel),root=portal.querySelector('[data-instrument]');
     window.__preservedPreviewRoot=root;window.__preservedPreviewCanvas=root.querySelector('canvas');
     return{ready:portal.dataset.portalReady,workbench:portal.dataset.workbench,scene:root.dataset.scene,
       hasSVG:!!root.querySelector('.static-print svg'),hasPosterImage:!!root.querySelector('.static-print img'),
       fallbackHidden:portal.querySelector('[data-portal-fallback]').hidden,seed:portal.dataset.seed};
-  },workbenchSelector);
-  check('Sound-page Audbhida preview stays on the legacy SVG-backed renderer',preview.ready==='true'&&preview.workbench==='true'&&preview.scene!=='living-ink'&&preview.hasSVG&&!preview.hasPosterImage,preview);
-  check('Sound workbench keeps its portal fallback hidden only after mounting',preview.fallbackHidden===true,{fallbackHidden:preview.fallbackHidden});
+  },soundSelector);
+  check('Sound-page Audbhida preview mounts the living-ink renderer',preview.ready==='true'&&preview.seed==='73F2'&&preview.workbench===undefined&&preview.scene==='living-ink'&&!preview.hasSVG&&preview.hasPosterImage,preview);
+  check('Sound portal keeps its fallback hidden only after mounting',preview.fallbackHidden===true,{fallbackHidden:preview.fallbackHidden});
 
   // Enter the Sound portal, prove it hands off the same instrument/canvas, and test URL and print.
-  await sound.locator(workbenchSelector).click({position:{x:70,y:70}});
-  await sound.waitForFunction(()=>document.querySelector('[data-audbhida]')?.dataset.stage==='open'&&location.pathname==='/signal/'&&new URL(location.href).searchParams.get('view')==='workbench',{timeout:30000});
+  await sound.locator(soundSelector).click({position:{x:70,y:70}});
+  await sound.waitForFunction(()=>document.querySelector('[data-audbhida]')?.dataset.stage==='open'&&location.pathname==='/signal/'&&new URL(location.href).searchParams.get('view')!=='workbench',{timeout:30000});
   const handoff=await sound.evaluate(()=>({sameRoot:document.querySelector('[data-audbhida] [data-instrument]')===window.__preservedPreviewRoot,
     sameCanvas:document.querySelector('[data-audbhida] [data-instrument] canvas')===window.__preservedPreviewCanvas,
     workbench:document.querySelector('[data-audbhida] [data-instrument]').dataset.workbench,
     svg:!!document.querySelector('[data-audbhida] [data-instrument] .static-print svg'),image:!!document.querySelector('[data-audbhida] [data-instrument] .static-print img'),url:location.href}));
-  check('Sound portal entry preserves its exact canvas and legacy artwork',handoff.sameRoot&&handoff.sameCanvas&&handoff.workbench==='true'&&handoff.svg&&!handoff.image,handoff);
+  check('Sound portal entry preserves its exact canvas and living-ink artwork',handoff.sameRoot&&handoff.sameCanvas&&handoff.workbench===undefined&&!handoff.svg&&handoff.image,handoff);
   const parsedURL=new URL(handoff.url);
-  check('Sound portal entry carries the workbench view in its shared URL',parsedURL.searchParams.get('view')==='workbench'&&parsedURL.searchParams.has('seed'),{url:handoff.url});
+  check('Sound portal entry uses a seed URL without the legacy workbench view',parsedURL.searchParams.get('view')!=='workbench'&&parsedURL.searchParams.get('seed')==='73F2',{url:handoff.url});
   await sound.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.__copiedURL=value}}));
   await sound.locator('[data-audbhida] .audbhida-about>summary').click();
   await sound.locator('[data-copy-seeded]').click();
   const copied=await sound.evaluate(()=>window.__copiedURL);
-  check('copy URL retains the legacy workbench view',new URL(copied).searchParams.get('view')==='workbench'&&copied===sound.url(),{copied,current:sound.url()});
+  check('copy URL retains the living-ink seed URL',new URL(copied).searchParams.get('view')!=='workbench'&&new URL(copied).searchParams.has('seed')&&copied===sound.url(),{copied,current:sound.url()});
   await sound.locator('[data-audbhida] .audbhida-about>summary').click();
   await sound.locator('[data-audbhida-tune]>summary').click();
   const downloadPromise=sound.waitForEvent('download',{timeout:15000});
   await sound.locator('[data-audbhida] [data-export]').click();
-  const download=await downloadPromise,svg=await readFile(await download.path(),'utf8');
-  report.exports.sound={filename:download.suggestedFilename(),prefix:svg.slice(0,160),bytes:Buffer.byteLength(svg)};
-  check('Sound workbench print still downloads a semantic SVG',download.suggestedFilename().endsWith('.svg')&&svg.trimStart().startsWith('<svg')&&svg.includes('viewBox="0 0 1000 500"'),report.exports.sound);
+  const download=await downloadPromise,png=await readFile(await download.path());
+  report.exports.sound={filename:download.suggestedFilename(),prefix:png.subarray(0,8).toString('hex'),bytes:png.byteLength};
+  check('Sound living-ink print downloads a PNG',download.suggestedFilename().endsWith('.png')&&png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),report.exports.sound);
   await sound.close();
 
   // Direct routes explicitly distinguish the legacy Sound renderer from living-ink Audbhida.

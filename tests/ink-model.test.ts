@@ -28,6 +28,7 @@ test('the authored specimen is a connected seed graph with real offshoot attachm
     assert.ok(Number.isFinite(node.angle));assert.ok(node.born>=0&&node.born<=20);
   }
   assert.equal(model.organs.filter(mark=>mark.kind==='bud').length,3);
+  assert.deepEqual(model.organs.filter(mark=>mark.kind==='bud').map(mark=>mark.born).map(Math.round),[20,20,21]);
   assert.equal(model.organs.filter(mark=>mark.kind==='leaf').length,14);
   assert.equal(model.garden.nodes[0].born,0);
   assert.ok(model.garden.nodes.slice(1).some(node=>node.born>0));
@@ -73,6 +74,52 @@ test('drag steers subsequent growth without generating a branch for each pointer
   const tap=createInkGarden('73F2');
   tap.feed(note('tap',{plant:true,intent:'anchor',gesture:'start',anchor:{x:500,y:250}}),0,state);
   assert.ok(tap.garden.nodes.length>nodes);assert.ok(tap.accents.some(mark=>mark.anchor?.x===500));
+});
+
+test('a drag guides exactly three accepted pulses, including the last eligible pulse',()=>{
+  const model=createInkGarden('73F2'),state=initialState();
+  model.feed(note('drag',{intent:'vector',gesture:'move',anchor:{x:500,y:250}}),0,state);
+  const counts=[model.garden.nodes.length];
+  for(let index=1;index<=3;index++){
+    model.feed(note(`guided:${index}`),index,state);counts.push(model.garden.nodes.length);
+  }
+  assert.deepEqual(counts,[10,14,18,22]);
+});
+
+test('attachment diagnostics catch corrupt graph and organ links while accepting ghost offsets',()=>{
+  const model=createInkGarden('73F2');
+  assert.equal(model.statistics().attachmentError,0);
+  const root=model.garden.nodes[0],child=model.garden.nodes[1];
+  child.parent=null;assert.ok(model.statistics().attachmentError>0);child.parent=0;
+  child.parent=undefined as unknown as number;assert.ok(model.statistics().attachmentError>0);child.parent=0;
+  child.parent=99;assert.ok(model.statistics().attachmentError>0);child.parent=0;
+  child.parent=1;assert.ok(model.statistics().attachmentError>0);child.parent=0;
+  const originalCurvature=child.curvature;child.curvature=Number.NaN;
+  assert.ok(model.statistics().attachmentError>0);child.curvature=originalCurvature;
+  const originalX=child.x;child.x=Number.NaN;assert.ok(model.statistics().attachmentError>0);child.x=originalX;
+  const leaf=model.organs.find(mark=>mark.kind==='leaf'&&!mark.exposure)!;
+  const leafNode=model.garden.nodes[leaf.node],leafParent=leafNode.parent;
+  leafNode.parent=999;assert.ok(model.statistics().attachmentError>0);leafNode.parent=leafParent;
+  const anchor={...leaf.anchor!};leaf.anchor={x:anchor.x+3,y:anchor.y};
+  assert.ok(model.statistics().attachmentError>0);leaf.anchor=anchor;
+  leaf.node=100;assert.ok(model.statistics().attachmentError>0);leaf.node=2;
+  const ghost=model.afterimages;
+  ghost.push({...leaf,id:'offset-ghost',exposure:'ghost',anchor:{x:leaf.anchor!.x+2,y:leaf.anchor!.y-3}});
+  model.accents.push({...leaf,id:'offset-wet',kind:'wash',anchor:{x:leaf.anchor!.x+5,y:leaf.anchor!.y-4}});
+  assert.equal(model.statistics().attachmentError,0);
+});
+
+test('motif return memory stays bounded, deterministic, and protects attached sites',()=>{
+  const state=initialState(),first=createInkGarden('73F2'),second=createInkGarden('73F2');
+  const feed=(model:InkGarden)=>{
+    for(let index=0;index<2000;index++)model.feed(note(`motif:${index}`,{motif:`M${index}`}),index*.1,state);
+  };
+  feed(first);feed(second);
+  assert.ok(first.statistics().motifReturnCount<=128);
+  assert.ok(first.statistics().protectedMotifReturnCount>0);
+  assert.equal(first.statistics().protectedMotifReturnCount,first.statistics().siteMotifCount);
+  assert.equal(first.statistics().motifReturnCount,second.statistics().motifReturnCount);
+  assert.deepEqual(first.organs,second.organs);
 });
 
 test('hold release changes glyph state without adding branches and noise has immediate feedback',()=>{

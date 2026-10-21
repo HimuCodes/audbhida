@@ -46,6 +46,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
   const compact=()=>requestedCap<=420;
   const flowerLimit=()=>compact()?5:7;
   const siteLimit=()=>compact()?24:32;
+  const motifLimit=128;
   // Keep the musical territories, but give this drawing quiet outer margins.
   for(const target of garden.attractors){target.x=190+(target.x-85)/845*640;target.y=90+(target.y-45)/390*300;}
   const r=stream(seed,'composition','layout'),dx=(r()-.5)*42,dy=(r()-.5)*32,skew=(r()-.5)*.13;
@@ -113,7 +114,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     sites.push({node,generation:0,kind,born:at,leafBorn:at,returns:0,support:0,lastCycle:-1,colorIndex});
   }
   for(const node of [2,3,6,8])addSite(node,garden.nodes[node].born+garden.nodes[node].duration);
-  for(const node of [4,7,9])addSite(node,20,'bud');
+  for(const node of [4,7,9])addSite(node,Math.max(20,garden.nodes[node].born+garden.nodes[node].duration),'bud');
   refreshOrgans();
 
   function ageSites(at:number){
@@ -144,6 +145,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     if(event.layer==='body'&&activeSite)activeSite.support++;
     if(!event.motif)return{site:activeSite,returned:false,mature:false};
     const cycle=motifCycle(id,at),previous=motifReturns.get(event.motif);
+    if(previous){motifReturns.delete(event.motif);motifReturns.set(event.motif,previous);}
     const returned=!!previous&&previous.cycle!==cycle;
     const nextCount=returned?previous!.count+1:previous?.count??1;
     if(previous?.cycle===cycle)return{site:activeSite,returned:false,mature:nextCount>=2};
@@ -161,6 +163,12 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     site??=available.filter(candidate=>!candidate.motif).sort((a,b)=>a.generation-b.generation||a.leafBorn-b.leafBorn)[0];
     site??=available.sort((a,b)=>a.born-b.born)[0];
     motifReturns.set(event.motif,{cycle,count:nextCount,siteNode:site?.node});
+    while(motifReturns.size>motifLimit){
+      const protectedMotifs=new Set(sites.map(candidate=>candidate.motif).filter((value):value is string=>!!value));
+      const evict=[...motifReturns.keys()].find(key=>!protectedMotifs.has(key));
+      if(evict===undefined)break;
+      motifReturns.delete(evict);
+    }
     if(!site)return{site:activeSite,returned,mature:nextCount>=2};
     site.motif=event.motif;activeSite=site;
     if(returned&&site.lastCycle!==cycle)site.returns++;
@@ -231,14 +239,13 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
       }
       const moving=event.intent==='vector'&&event.gesture==='move';
       let growthEvent=event;
-      if(!event.anchor&&steering&&steering.until>=at&&steering.remaining>0&&event.layer==='pulse'){
-        growthEvent={...event,anchor:{x:steering.x,y:steering.y}};steering.remaining--;
-      }
+      const guidedPulse=!event.anchor&&!moving&&!!steering&&steering.until>=at&&steering.remaining>0&&event.layer==='pulse';
+      if(guidedPulse)growthEvent={...event,anchor:{x:steering!.x,y:steering!.y}};
       const before=garden.nodes.length,leavesBefore=garden.leaves.length;
       const motifReady=!!event.motif&&occurrence.mature;
       const canShoot=at>=24&&at-lastShoot>=18&&occurrence.returned&&motifReady&&(occurrence.site?.support??0)>=1&&event.layer==='pulse'||
         !!event.plant&&!!event.anchor&&event.layer==='pulse'||
-        !!steering&&steering.until>=at&&steering.remaining>0&&event.layer==='pulse';
+        guidedPulse;
       if(event.layer==='air')feedGarden(garden,event,at,state);
       if(event.layer==='body'){
         const limit=garden.cap;garden.cap=garden.nodes.length;
@@ -250,6 +257,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
         for(let index=before;index<garden.nodes.length;index++){
           garden.nodes[index].born=at+(index-before)*.45;garden.nodes[index].duration=.45;
         }
+        if(guidedPulse)steering!.remaining--;
       }
       // The workbench's matureBloom has a lifetime cap of two/three. Suppress
       // it here only; this organism renews attached organ sites independently.
@@ -292,12 +300,36 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
       refreshOrgans();revision++;
     },
     statistics(at=lastAt){
+      let attachmentError=0;
+      for(const [index,node]of garden.nodes.entries()){
+        if(![node.x,node.y,node.angle].every(Number.isFinite)){attachmentError++;continue;}
+        if(index===0){if(node.parent!==null)attachmentError++;continue;}
+        if(!Number.isInteger(node.parent)||node.parent===null||node.parent<0||node.parent>=index){attachmentError++;continue;}
+        const curve=branchCurve(garden.nodes[node.parent],node);
+        // Endpoint comparison allows sub-millipixel floating point drift.
+        if(![curve.start.x,curve.start.y,curve.c1.x,curve.c1.y,curve.c2.x,curve.c2.y,curve.end.x,curve.end.y].every(Number.isFinite)||
+          Math.hypot(curve.end.x-node.x,curve.end.y-node.y)>.001)attachmentError++;
+      }
+      for(const mark of [...organs,...afterimages,...accents]){
+        if(!Number.isInteger(mark.node)||mark.node<0||mark.node>=garden.nodes.length){attachmentError++;continue;}
+        if(mark.anchor&&(!Number.isFinite(mark.anchor.x)||!Number.isFinite(mark.anchor.y))){attachmentError++;continue;}
+        if(mark.kind==='leaf'&&mark.exposure!=='ghost'){
+          const node=garden.nodes[mark.node];
+          if(node.parent===null||mark.anchor===undefined){attachmentError++;continue;}
+          if(!Number.isInteger(node.parent)||node.parent<0||node.parent>=garden.nodes.length){attachmentError++;continue;}
+          const expected=branchCurve(garden.nodes[node.parent],node,.76).end;
+          if(Math.hypot(expected.x-mark.anchor.x,expected.y-mark.anchor.y)>.001)attachmentError++;
+        }
+      }
       return{seed,nodes:garden.nodes.length,nodeCount:garden.nodes.length,segments:garden.nodes.length-1,eventCount:events,runCount:runs.length,
         leafCount:organs.filter(mark=>mark.kind==='leaf').length,budCount:organs.filter(mark=>mark.kind==='bud').length,
         flowerCount:organs.filter(mark=>mark.kind==='flower').length,flowerBirths,afterimageCount:afterimages.length,
         accentCount:accents.filter(mark=>at-mark.born<4).length,glyphCount:ecology.glyphs.filter(glyph=>at-glyph.born<glyph.lifetime).length,
         heldCount:ecology.glyphs.filter(glyph=>glyph.held&&at-glyph.born<glyph.lifetime).length,
-        seenCount:seen.size,attachmentError:0,requestedCap,nodeCap:garden.cap,revision};
+        seenCount:seen.size,motifReturnCount:motifReturns.size,motifReturnCap:motifLimit,
+        siteMotifCount:new Set(sites.map(site=>site.motif).filter(Boolean)).size,
+        protectedMotifReturnCount:new Set(sites.map(site=>site.motif).filter((motif):motif is string=>!!motif&&motifReturns.has(motif))).size,
+        attachmentError,requestedCap,nodeCap:garden.cap,revision};
     },
   };
   return model;

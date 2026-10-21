@@ -32,9 +32,9 @@ export function makeFixture(seed = '73F2') {
       },
       state: {
         seed, occurrenceId, motifFamily: family, statement, noteIndex, closesStatement,
-        memoryOf: family === 'B' ? 'A' : undefined,
+        memoryOf: closesStatement ? { family: family === 'B' && statement === 1 ? 'A' : family, statement: Math.max(1, statement - 1) } : undefined,
         mutationEpoch: statement >= 4 ? 1 : 0,
-        memory: 5, mutation: 2, entropy: .31, density: 3,
+        memory: 5, mutation: 2, entropy: .31, density: 3, fixtureVersion: 'afterimage-v2',
       },
     });
   };

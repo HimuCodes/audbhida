@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 const root = new URL('./', import.meta.url);
-const allowed = new Set(['index.html','style.css','main.js','prng.js','glyphs.js','palettes.js','pigment.js','score-fixture.js','renderer.js','poster.png']);
+const allowed = new Set(['index.html','style.css','main.js','prng.js','glyphs.js','palettes.js','pigment.js','score-fixture.js','renderer.js','poster.png','poster-mobile.png']);
 const mime = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png'};
 const port = Number(process.env.PORT || 4426);
 createServer(async (req,res) => {

@@ -1,0 +1,575 @@
+{
+  "seed": "73F2",
+  "palette": "Blue Spring",
+  "origin": "http://127.0.0.1:4426/",
+  "browser": "155.0.4283.62",
+  "scope": "Spectral bloom material refinement. Local headless Chromium; mobile uses viewport/touch emulation, not a physical phone.",
+  "captures": [
+    {
+      "name": "seed-73F2-0s.png",
+      "sha256": "a95ea7f789e6bca889c94174df3826afec477e9812c93eed0afaa013f794ce23",
+      "at": 0
+    },
+    {
+      "name": "seed-73F2-5s.png",
+      "sha256": "df46b5815fe2c48be28d43aaf88212358e1ee8e982e3ebea03405f0fd3a514d4",
+      "at": 5
+    },
+    {
+      "name": "seed-73F2-15s.png",
+      "sha256": "54c8a68bb4bdfb83d1caddbbc4be39f4dbbb7b3a81e71d4ccf7a7e965e41da09",
+      "at": 15
+    },
+    {
+      "name": "seed-73F2-30s.png",
+      "sha256": "f1130a4235d03823b8af959692af5c8dc4872e26ec3a2923a4c0e395090daaa2",
+      "at": 30
+    },
+    {
+      "name": "seed-73F2-45s.png",
+      "sha256": "f13c4c61f0162f3ba70efd9fc4f35193eff74493686dbf9c353bbeba40854cd2",
+      "at": 45
+    },
+    {
+      "name": "seed-73F2-60s.png",
+      "sha256": "8a03f3c0321a183390c8dabac4722b8c893fe0268d0fa3cb24707f660a86f18e",
+      "at": 60
+    },
+    {
+      "name": "canonical-print.png",
+      "sha256": "777a93c8eabbfeb5a7afceecb355327ddecdd8937f39121d11bb6e3d982f7817",
+      "at": 60,
+      "artworkOnly": true
+    },
+    {
+      "name": "afterimage-closeup.png",
+      "sha256": "287fe69ba8057ff03faf957d92bee0c3eceef918b3b2a1f323e8cc3720098368",
+      "bounds": {
+        "x": 419.9235006564296,
+        "y": 97.14663545365444,
+        "width": 281.19146291341633,
+        "height": 266.7683328968752
+      },
+      "memoryOf": "73F2:mark:74"
+    },
+    {
+      "name": "main-bloom-closeup.png",
+      "sha256": "cc8631fcae56776e2e378cd540de84c819e268765c33b9f34abe0e0cae28aba7",
+      "bounds": {
+        "x": 472.61496356984594,
+        "y": 135.41496835052965,
+        "width": 222.5,
+        "height": 222.5
+      },
+      "flowerRole": "main",
+      "length": 105
+    },
+    {
+      "name": "partial-bloom-attachment-closeup.png",
+      "sha256": "3ae65a31a3a07e58c97e476e66106049b58dc697c27ee2e414f106aa32cf78ae",
+      "bounds": {
+        "x": 291.39350078864027,
+        "y": 183.0649683505297,
+        "width": 272.1831560553377,
+        "height": 237.1985022727167
+      },
+      "flowerRole": "offshoot",
+      "branchFamily": "C",
+      "opening": 0.58
+    },
+    {
+      "name": "multi-flower-branching-closeup.png",
+      "sha256": "f4680072d9e5e9d615384f47e8e48a6d0bc585fe5cfa92736715ccbd1475cc9d",
+      "bounds": {
+        "x": 269.39350078864027,
+        "y": 115.41496835052965,
+        "width": 544.99196768865,
+        "height": 279.55
+      },
+      "primaryFlowers": 3
+    },
+    {
+      "name": "glyph-ping-2.15s.png",
+      "sha256": "6bf95d3f9326ad37511c76b9abe7599ecf49b34b883645d6c859c51ec076e12b",
+      "bounds": {
+        "x": 196.64140802233018,
+        "y": 486.839307355904,
+        "width": 97.41575973206201,
+        "height": 97.41575973206204
+      },
+      "at": 2.15,
+      "markId": "73F2:mark:2"
+    },
+    {
+      "name": "glyph-fade-5s.png",
+      "sha256": "3f835e4d5f7fcf6972d7019ce1902062bd4803ac628226d6f3a25eaa6de01b4c",
+      "bounds": {
+        "x": 196.64140802233018,
+        "y": 486.839307355904,
+        "width": 97.41575973206201,
+        "height": 97.41575973206204
+      },
+      "at": 5,
+      "markId": "73F2:mark:2"
+    },
+    {
+      "name": "bloom-ping-55.2s.png",
+      "sha256": "f327757984a4076861817bc23ee223e6a1371f0746cf8d7f373321e874016a60",
+      "bounds": {
+        "x": 547.1426887378841,
+        "y": 180.81015467839313,
+        "width": 97.55643029510975,
+        "height": 97.55643029510975
+      },
+      "at": 55.2,
+      "markId": "73F2:mark:75"
+    },
+    {
+      "name": "bloom-fade-60s.png",
+      "sha256": "9fd8d16ffeeb47e1b37bff81534d6fbee034b1c26643dc592bfa3a4239a15b61",
+      "bounds": {
+        "x": 547.1426887378841,
+        "y": 180.81015467839313,
+        "width": 97.55643029510975,
+        "height": 97.55643029510975
+      },
+      "at": 60,
+      "markId": "73F2:mark:75"
+    },
+    {
+      "name": "seed-19BD-60s.png",
+      "sha256": "c0ab6392263a91fc1fabc832ab7d3df3672e8617f140bf578ed4da23a7ae664a",
+      "seed": "19BD",
+      "at": 60
+    },
+    {
+      "name": "mobile-390x844-60s.png",
+      "sha256": "708d57c1c58ed637d03d9ec1f67354d2548eeb6d34a769a0087bc2883b238744",
+      "at": 60,
+      "viewport": "390x844",
+      "physicalDevice": false
+    }
+  ],
+  "checks": [
+    {
+      "at": 0,
+      "statistics": {
+        "seed": "73F2",
+        "time": 0,
+        "eventCount": 0,
+        "committedMarkCount": 4,
+        "activeMarkCount": 0,
+        "leafPairs": 0,
+        "flowerCount": 0,
+        "budCount": 0,
+        "branchCount": 1,
+        "afterimageCount": 0,
+        "flowerAfterimageCount": 0,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 0,
+          "companion": 0,
+          "offshoot": 0
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 0.30000001192092896,
+        "drawCpuP95": 0.30000001192092896,
+        "statements": {
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 0,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "at": 5,
+      "statistics": {
+        "seed": "73F2",
+        "time": 5,
+        "eventCount": 3,
+        "committedMarkCount": 7,
+        "activeMarkCount": 1,
+        "leafPairs": 0,
+        "flowerCount": 0,
+        "budCount": 0,
+        "branchCount": 1,
+        "afterimageCount": 0,
+        "flowerAfterimageCount": 0,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 0,
+          "companion": 0,
+          "offshoot": 0
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 1,
+        "drawCpuP95": 1,
+        "statements": {
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 5,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "at": 15,
+      "statistics": {
+        "seed": "73F2",
+        "time": 15,
+        "eventCount": 9,
+        "committedMarkCount": 14,
+        "activeMarkCount": 1,
+        "leafPairs": 0,
+        "flowerCount": 0,
+        "budCount": 0,
+        "branchCount": 1,
+        "afterimageCount": 0,
+        "flowerAfterimageCount": 0,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 0,
+          "companion": 0,
+          "offshoot": 0
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 0.5999999940395355,
+        "drawCpuP95": 0.5999999940395355,
+        "statements": {
+          "A": 1,
+          "B": 0,
+          "C": 0
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 15,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "at": 30,
+      "statistics": {
+        "seed": "73F2",
+        "time": 30,
+        "eventCount": 20,
+        "committedMarkCount": 34,
+        "activeMarkCount": 3,
+        "leafPairs": 1,
+        "flowerCount": 0,
+        "budCount": 0,
+        "branchCount": 2,
+        "afterimageCount": 3,
+        "flowerAfterimageCount": 0,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 0,
+          "companion": 0,
+          "offshoot": 0
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 0.800000011920929,
+        "drawCpuP95": 0.800000011920929,
+        "statements": {
+          "A": 3,
+          "B": 1,
+          "C": 0
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 30,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "at": 45,
+      "statistics": {
+        "seed": "73F2",
+        "time": 45,
+        "eventCount": 32,
+        "committedMarkCount": 61,
+        "activeMarkCount": 1,
+        "leafPairs": 3,
+        "flowerCount": 0,
+        "budCount": 3,
+        "branchCount": 3,
+        "afterimageCount": 5,
+        "flowerAfterimageCount": 0,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 0,
+          "companion": 0,
+          "offshoot": 0
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 1.5,
+        "drawCpuP95": 1.5,
+        "statements": {
+          "A": 4,
+          "B": 2,
+          "C": 1
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 45,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "at": 60,
+      "statistics": {
+        "seed": "73F2",
+        "time": 60,
+        "eventCount": 42,
+        "committedMarkCount": 87,
+        "activeMarkCount": 0,
+        "leafPairs": 4,
+        "flowerCount": 3,
+        "budCount": 1,
+        "branchCount": 3,
+        "afterimageCount": 10,
+        "flowerAfterimageCount": 4,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 1,
+          "companion": 1,
+          "offshoot": 1
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 56.099999994039536,
+        "drawCpuP95": 56.099999994039536,
+        "statements": {
+          "A": 5,
+          "B": 3,
+          "C": 3
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": true,
+        "sealCount": 1,
+        "at": 60,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "requests": [
+    "http://127.0.0.1:4426/?seed=73F2&time=0&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/?seed=73F2&time=60",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/?seed=19BD&time=60&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/?seed=73F2&time=60",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster-mobile.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js"
+  ],
+  "mobile": {
+    "seed": "73F2",
+    "time": 60,
+    "eventCount": 42,
+    "committedMarkCount": 87,
+    "activeMarkCount": 0,
+    "leafPairs": 4,
+    "flowerCount": 3,
+    "budCount": 1,
+    "branchCount": 3,
+    "afterimageCount": 10,
+    "flowerAfterimageCount": 4,
+    "constraintCount": 0,
+    "frames": 1,
+    "bloomHierarchy": {
+      "main": 1,
+      "companion": 1,
+      "offshoot": 1
+    },
+    "projection": "mobile",
+    "logicalWidth": 750,
+    "logicalHeight": 1000,
+    "attachmentError": 0,
+    "rasterBytes": 2940000,
+    "cachedBrushBytes": 0,
+    "canvasWidth": 525,
+    "canvasHeight": 700,
+    "drawCpuP50": 58.39999997615814,
+    "drawCpuP95": 58.39999997615814,
+    "statements": {
+      "A": 5,
+      "B": 3,
+      "C": 3
+    },
+    "fixtureDuration": 60,
+    "checkpointOnly": true,
+    "sealed": true,
+    "sealCount": 1,
+    "at": 60,
+    "playing": false,
+    "animating": false,
+    "audioEnabled": false,
+    "duration": 60
+  },
+  "runtimeTransfer": {
+    "uncompressedBytes": 287789,
+    "files": [
+      {
+        "name": "index.html",
+        "bytes": 3212
+      },
+      {
+        "name": "style.css",
+        "bytes": 3304
+      },
+      {
+        "name": "main.js",
+        "bytes": 9417
+      },
+      {
+        "name": "prng.js",
+        "bytes": 805
+      },
+      {
+        "name": "glyphs.js",
+        "bytes": 5531
+      },
+      {
+        "name": "palettes.js",
+        "bytes": 340
+      },
+      {
+        "name": "pigment.js",
+        "bytes": 22279
+      },
+      {
+        "name": "score-fixture.js",
+        "bytes": 3026
+      },
+      {
+        "name": "renderer.js",
+        "bytes": 24796
+      },
+      {
+        "name": "poster.png",
+        "bytes": 142569
+      },
+      {
+        "name": "poster-mobile.png",
+        "bytes": 72510
+      }
+    ],
+    "note": "Uncompressed runtime files including both responsive fallback prints; excludes review captures and tooling."
+  }
+}

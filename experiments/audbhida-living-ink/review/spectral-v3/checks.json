@@ -1,0 +1,1459 @@
+{
+  "seed": "73F2",
+  "palette": "Blue Spring",
+  "origin": "http://127.0.0.1:4426/",
+  "browser": "155.0.4283.62",
+  "scope": "Spectral bloom material refinement. Local headless Chromium; mobile uses viewport/touch emulation, not a physical phone.",
+  "captures": [],
+  "checks": [
+    {
+      "name": "Initial frame has no resolved botanical forms",
+      "passed": true,
+      "evidence": {
+        "seed": "73F2",
+        "time": 0,
+        "eventCount": 0,
+        "committedMarkCount": 4,
+        "activeMarkCount": 0,
+        "leafPairs": 0,
+        "flowerCount": 0,
+        "budCount": 0,
+        "branchCount": 1,
+        "afterimageCount": 0,
+        "flowerAfterimageCount": 0,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 0,
+          "companion": 0,
+          "offshoot": 0
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 2.300000011920929,
+        "drawCpuP95": 2.300000011920929,
+        "statements": {
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": false,
+        "sealCount": 0,
+        "at": 0,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "name": "First entry is silent",
+      "passed": true
+    },
+    {
+      "name": "The first minute resolves three to four leaf pairs, three actual flower heads and one or two unresolved buds",
+      "passed": true,
+      "evidence": {
+        "seed": "73F2",
+        "time": 60,
+        "eventCount": 42,
+        "committedMarkCount": 87,
+        "activeMarkCount": 0,
+        "leafPairs": 4,
+        "flowerCount": 3,
+        "budCount": 1,
+        "branchCount": 3,
+        "afterimageCount": 10,
+        "flowerAfterimageCount": 4,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 1,
+          "companion": 1,
+          "offshoot": 1
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 56.5,
+        "drawCpuP95": 56.5,
+        "statements": {
+          "A": 5,
+          "B": 3,
+          "C": 3
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": true,
+        "sealCount": 1,
+        "at": 60,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "name": "Afterimages reference actual earlier event geometry",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "73F2:mark:16",
+          "memoryOf": "73F2:mark:1",
+          "tier": "recent",
+          "kind": "stroke",
+          "born": 18,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:19",
+          "memoryOf": "73F2:mark:1",
+          "tier": "ghost",
+          "kind": "stroke",
+          "born": 19.5,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:27",
+          "memoryOf": "73F2:mark:8",
+          "tier": "ghost",
+          "kind": "stroke",
+          "born": 28,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:36",
+          "memoryOf": "73F2:mark:11",
+          "tier": "recent",
+          "kind": "stroke",
+          "born": 34.5,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:50",
+          "memoryOf": "73F2:mark:28",
+          "tier": "recent",
+          "kind": "leaf",
+          "born": 42,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:59",
+          "memoryOf": "73F2:mark:28",
+          "tier": "ghost",
+          "kind": "leaf",
+          "born": 47,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:72",
+          "memoryOf": "73F2:mark:62",
+          "tier": "ghost",
+          "kind": "flower",
+          "born": 55,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:73",
+          "memoryOf": "73F2:mark:62",
+          "tier": "recent",
+          "kind": "flower",
+          "born": 55,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:78",
+          "memoryOf": "73F2:mark:74",
+          "tier": "recent",
+          "kind": "flower",
+          "born": 57,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        },
+        {
+          "id": "73F2:mark:79",
+          "memoryOf": "73F2:mark:74",
+          "tier": "ghost",
+          "kind": "flower",
+          "born": 57,
+          "donorExists": true,
+          "earlierDonor": true,
+          "sharedSource": true,
+          "offset": true,
+          "eventBorn": true
+        }
+      ]
+    },
+    {
+      "name": "Recent and distant memory remain bounded semantic exposures",
+      "passed": true,
+      "evidence": {
+        "count": 10,
+        "flowerMemories": 4
+      }
+    },
+    {
+      "name": "The secondary branch starts on the main structure",
+      "passed": true,
+      "evidence": {
+        "branchCount": 2,
+        "attachmentError": 0
+      }
+    },
+    {
+      "name": "Owned raster memory remains exactly two bounded canvases",
+      "passed": true,
+      "evidence": {
+        "seed": "73F2",
+        "time": 60,
+        "eventCount": 42,
+        "committedMarkCount": 87,
+        "activeMarkCount": 0,
+        "leafPairs": 4,
+        "flowerCount": 3,
+        "budCount": 1,
+        "branchCount": 3,
+        "afterimageCount": 10,
+        "flowerAfterimageCount": 4,
+        "constraintCount": 0,
+        "frames": 1,
+        "bloomHierarchy": {
+          "main": 1,
+          "companion": 1,
+          "offshoot": 1
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 53.80000001192093,
+        "drawCpuP95": 53.80000001192093,
+        "statements": {
+          "A": 5,
+          "B": 3,
+          "C": 3
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": true,
+        "sealCount": 1,
+        "at": 60,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "name": "Origin notation has a bounded ping interval",
+      "passed": true,
+      "evidence": {
+        "id": "73F2:mark:2",
+        "sourceId": "73F2:mark:2",
+        "sourceEvent": "A:1:0:pulse:0",
+        "kind": "glyph",
+        "born": 2,
+        "exposure": "current",
+        "duration": 2.4,
+        "x": 245.34928788836118,
+        "y": 535.547187221935,
+        "angle": 0,
+        "length": 39.656329254154116,
+        "width": 1,
+        "color": "#315bd6",
+        "opacity": 0.94,
+        "glyphKind": "pulse",
+        "dryColor": "#5f5d56",
+        "pingDuration": 1.0539298431947828,
+        "anchor": {
+          "x": 227.98187645068396,
+          "y": 550.2649683505297
+        },
+        "role": "origin"
+      }
+    },
+    {
+      "name": "The same origin glyph visibly pings blue then fades",
+      "passed": true,
+      "evidence": {
+        "at": [
+          2.15,
+          5
+        ],
+        "blueSignalMass": [
+          4429,
+          0
+        ],
+        "ratio": 4429
+      }
+    },
+    {
+      "name": "A fully revealed fresh stroke is visibly stronger than its dry state",
+      "passed": true,
+      "evidence": {
+        "markId": "73F2:mark:1",
+        "wetMass": 63850,
+        "dryMass": 43484,
+        "dryRepeatMass": 43484
+      }
+    },
+    {
+      "name": "The main bloom has its own event notation",
+      "passed": true
+    },
+    {
+      "name": "A significant bloom glyph visibly pings then settles into registration",
+      "passed": true,
+      "evidence": {
+        "at": [
+          55.2,
+          60
+        ],
+        "blueSignalMass": [
+          9254,
+          0
+        ],
+        "ratio": 9254
+      }
+    },
+    {
+      "name": "Three current flower heads occupy supported A, B and C sites",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "73F2:mark:62",
+          "role": "companion",
+          "branchFamily": "B",
+          "born": 47,
+          "length": 52,
+          "growsFrom": "73F2:mark:56",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        },
+        {
+          "id": "73F2:mark:74",
+          "role": "main",
+          "branchFamily": "A",
+          "born": 55,
+          "length": 105,
+          "growsFrom": "73F2:mark:53",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        },
+        {
+          "id": "73F2:mark:80",
+          "role": "offshoot",
+          "branchFamily": "C",
+          "born": 57,
+          "length": 54,
+          "growsFrom": "73F2:mark:67",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        }
+      ]
+    },
+    {
+      "name": "The dominant bloom grows to the requested scale while three sites stay distinct",
+      "passed": true,
+      "evidence": {
+        "forms": [
+          {
+            "id": "73F2:mark:62",
+            "role": "companion",
+            "count": 7,
+            "helperCount": 7,
+            "opening": 1,
+            "descriptorCount": 7,
+            "finite": true,
+            "angleGapRange": 0.7770113881630822,
+            "lengthRange": 0.17735372132156046,
+            "widthRange": 0.1073461586236954,
+            "layers": [
+              "back",
+              "front"
+            ]
+          },
+          {
+            "id": "73F2:mark:74",
+            "role": "main",
+            "count": 7,
+            "helperCount": 7,
+            "opening": 1,
+            "descriptorCount": 7,
+            "finite": true,
+            "angleGapRange": 0.6511405602074228,
+            "lengthRange": 0.20530544874491174,
+            "widthRange": 0.1001423620432616,
+            "layers": [
+              "back",
+              "front"
+            ]
+          },
+          {
+            "id": "73F2:mark:80",
+            "role": "offshoot",
+            "count": 6,
+            "helperCount": 6,
+            "opening": 0.58,
+            "descriptorCount": 6,
+            "finite": true,
+            "angleGapRange": 0.5629187367158568,
+            "lengthRange": 0.17396146834871035,
+            "widthRange": 0.0801999762255084,
+            "layers": [
+              "back",
+              "front"
+            ]
+          }
+        ],
+        "memories": [
+          {
+            "id": "73F2:mark:72",
+            "memoryOf": "73F2:mark:62",
+            "angleDelta": 0.30986220818944277,
+            "offset": 37.722908531474665,
+            "earlierDonor": true,
+            "sameForm": true
+          },
+          {
+            "id": "73F2:mark:73",
+            "memoryOf": "73F2:mark:62",
+            "angleDelta": 0.2020729567948729,
+            "offset": 17.368413221511922,
+            "earlierDonor": true,
+            "sameForm": true
+          },
+          {
+            "id": "73F2:mark:78",
+            "memoryOf": "73F2:mark:74",
+            "angleDelta": 0.29858787489123645,
+            "offset": 19.044574721807802,
+            "earlierDonor": true,
+            "sameForm": true
+          },
+          {
+            "id": "73F2:mark:79",
+            "memoryOf": "73F2:mark:74",
+            "angleDelta": 0.3102355426270515,
+            "offset": 39.50168059259386,
+            "earlierDonor": true,
+            "sameForm": true
+          }
+        ],
+        "glyphs": [
+          {
+            "id": "73F2:mark:2",
+            "role": "origin",
+            "sourceEvent": "A:1:0:pulse:0",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:9",
+            "role": "origin",
+            "sourceEvent": "A:2:0:pulse:3",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:12",
+            "role": "origin",
+            "sourceEvent": "B:1:0:pulse:15",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:13",
+            "role": "branch",
+            "sourceEvent": "B:1:0:pulse:15",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:17",
+            "role": "echo",
+            "sourceEvent": "A:2:2:pulse:5",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:20",
+            "role": "echo",
+            "sourceEvent": "B:1:1:pulse:16",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:30",
+            "role": "branch",
+            "sourceEvent": "A:3:2:pulse:8",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:32",
+            "role": "origin",
+            "sourceEvent": "B:2:0:pulse:17",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:41",
+            "role": "origin",
+            "sourceEvent": "C:1:0:pulse:36",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:42",
+            "role": "branch",
+            "sourceEvent": "C:1:0:pulse:36",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:48",
+            "role": "branch",
+            "sourceEvent": "C:1:1:pulse:37",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:54",
+            "role": "echo",
+            "sourceEvent": "A:4:2:pulse:11",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:63",
+            "role": "bloom",
+            "sourceEvent": "B:3:1:pulse:20",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:65",
+            "role": "origin",
+            "sourceEvent": "C:2:0:pulse:38",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:75",
+            "role": "bloom",
+            "sourceEvent": "A:5:2:pulse:14",
+            "eventMatched": true,
+            "meaningful": true
+          },
+          {
+            "id": "73F2:mark:81",
+            "role": "bloom",
+            "sourceEvent": "C:3:1:pulse:41",
+            "eventMatched": true,
+            "meaningful": true
+          }
+        ],
+        "mainLength": 105,
+        "companionLength": 52,
+        "partialOpening": 0.58,
+        "distinctSites": true,
+        "cAttachment": {
+          "parentFamily": "A",
+          "parentNode": 3,
+          "point": {
+            "x": 463.5781545712612,
+            "y": 320.26496835052967
+          }
+        },
+        "cConnected": true
+      }
+    },
+    {
+      "name": "Actual flower plans use five to eight unequal layered petal strokes",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "73F2:mark:62",
+          "role": "companion",
+          "count": 7,
+          "helperCount": 7,
+          "opening": 1,
+          "descriptorCount": 7,
+          "finite": true,
+          "angleGapRange": 0.7770113881630822,
+          "lengthRange": 0.17735372132156046,
+          "widthRange": 0.1073461586236954,
+          "layers": [
+            "back",
+            "front"
+          ]
+        },
+        {
+          "id": "73F2:mark:74",
+          "role": "main",
+          "count": 7,
+          "helperCount": 7,
+          "opening": 1,
+          "descriptorCount": 7,
+          "finite": true,
+          "angleGapRange": 0.6511405602074228,
+          "lengthRange": 0.20530544874491174,
+          "widthRange": 0.1001423620432616,
+          "layers": [
+            "back",
+            "front"
+          ]
+        },
+        {
+          "id": "73F2:mark:80",
+          "role": "offshoot",
+          "count": 6,
+          "helperCount": 6,
+          "opening": 0.58,
+          "descriptorCount": 6,
+          "finite": true,
+          "angleGapRange": 0.5629187367158568,
+          "lengthRange": 0.17396146834871035,
+          "widthRange": 0.0801999762255084,
+          "layers": [
+            "back",
+            "front"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The third flower is partially open on a connected short offshoot",
+      "passed": true,
+      "evidence": {
+        "opening": 0.58,
+        "attachment": {
+          "parentFamily": "A",
+          "parentNode": 3,
+          "point": {
+            "x": 463.5781545712612,
+            "y": 320.26496835052967
+          }
+        }
+      }
+    },
+    {
+      "name": "Flower exposures rotate and offset real earlier botanical forms",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "73F2:mark:72",
+          "memoryOf": "73F2:mark:62",
+          "angleDelta": 0.30986220818944277,
+          "offset": 37.722908531474665,
+          "earlierDonor": true,
+          "sameForm": true
+        },
+        {
+          "id": "73F2:mark:73",
+          "memoryOf": "73F2:mark:62",
+          "angleDelta": 0.2020729567948729,
+          "offset": 17.368413221511922,
+          "earlierDonor": true,
+          "sameForm": true
+        },
+        {
+          "id": "73F2:mark:78",
+          "memoryOf": "73F2:mark:74",
+          "angleDelta": 0.29858787489123645,
+          "offset": 19.044574721807802,
+          "earlierDonor": true,
+          "sameForm": true
+        },
+        {
+          "id": "73F2:mark:79",
+          "memoryOf": "73F2:mark:74",
+          "angleDelta": 0.3102355426270515,
+          "offset": 39.50168059259386,
+          "earlierDonor": true,
+          "sameForm": true
+        }
+      ]
+    },
+    {
+      "name": "Glyph pings mark actual origins, branches, recalls and blooms",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "73F2:mark:2",
+          "role": "origin",
+          "sourceEvent": "A:1:0:pulse:0",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:9",
+          "role": "origin",
+          "sourceEvent": "A:2:0:pulse:3",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:12",
+          "role": "origin",
+          "sourceEvent": "B:1:0:pulse:15",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:13",
+          "role": "branch",
+          "sourceEvent": "B:1:0:pulse:15",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:17",
+          "role": "echo",
+          "sourceEvent": "A:2:2:pulse:5",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:20",
+          "role": "echo",
+          "sourceEvent": "B:1:1:pulse:16",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:30",
+          "role": "branch",
+          "sourceEvent": "A:3:2:pulse:8",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:32",
+          "role": "origin",
+          "sourceEvent": "B:2:0:pulse:17",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:41",
+          "role": "origin",
+          "sourceEvent": "C:1:0:pulse:36",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:42",
+          "role": "branch",
+          "sourceEvent": "C:1:0:pulse:36",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:48",
+          "role": "branch",
+          "sourceEvent": "C:1:1:pulse:37",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:54",
+          "role": "echo",
+          "sourceEvent": "A:4:2:pulse:11",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:63",
+          "role": "bloom",
+          "sourceEvent": "B:3:1:pulse:20",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:65",
+          "role": "origin",
+          "sourceEvent": "C:2:0:pulse:38",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:75",
+          "role": "bloom",
+          "sourceEvent": "A:5:2:pulse:14",
+          "eventMatched": true,
+          "meaningful": true
+        },
+        {
+          "id": "73F2:mark:81",
+          "role": "bloom",
+          "sourceEvent": "C:3:1:pulse:41",
+          "eventMatched": true,
+          "meaningful": true
+        }
+      ]
+    },
+    {
+      "name": "The normal-resolution focal bloom has a stronger visible footprint than current v2",
+      "passed": true,
+      "evidence": {
+        "v2PinkPixels": 2218,
+        "v3PinkPixels": 7698,
+        "region": {
+          "x": 515,
+          "y": 148,
+          "width": 240,
+          "height": 240
+        }
+      }
+    },
+    {
+      "name": "A constraint at 43s keeps formed buds and flower heads attached to their stems",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "73F2:mark:63",
+          "role": "companion",
+          "branchFamily": "B",
+          "born": 47,
+          "length": 52,
+          "growsFrom": "73F2:mark:57",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        },
+        {
+          "id": "73F2:mark:75",
+          "role": "main",
+          "branchFamily": "A",
+          "born": 55,
+          "length": 105,
+          "growsFrom": "73F2:mark:53",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        },
+        {
+          "id": "73F2:mark:81",
+          "role": "offshoot",
+          "branchFamily": "C",
+          "born": 57,
+          "length": 54,
+          "growsFrom": "73F2:mark:68",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        }
+      ]
+    },
+    {
+      "name": "A constraint at 50s keeps formed buds and flower heads attached to their stems",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "73F2:mark:62",
+          "role": "companion",
+          "branchFamily": "B",
+          "born": 47,
+          "length": 52,
+          "growsFrom": "73F2:mark:56",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        },
+        {
+          "id": "73F2:mark:75",
+          "role": "main",
+          "branchFamily": "A",
+          "born": 55,
+          "length": 105,
+          "growsFrom": "73F2:mark:53",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        },
+        {
+          "id": "73F2:mark:81",
+          "role": "offshoot",
+          "branchFamily": "C",
+          "born": 57,
+          "length": 54,
+          "growsFrom": "73F2:mark:67",
+          "earlierBud": true,
+          "budError": 0,
+          "supportError": 0
+        }
+      ]
+    },
+    {
+      "name": "Reset and seek restore the exact 60-second image",
+      "passed": true,
+      "evidence": {
+        "sha256": "a9bcf02699a358915a726581e3a8b28d971dcf16606ab015556f9f2d30e07b63"
+      }
+    },
+    {
+      "name": "Settled pigment is identical across 30 Hz, 10 Hz and irregular rendering",
+      "passed": true,
+      "evidence": {
+        "sha256": "a9bcf02699a358915a726581e3a8b28d971dcf16606ab015556f9f2d30e07b63",
+        "eventCount": 42,
+        "frameCounts": [
+          1861,
+          620,
+          664
+        ],
+        "finalStatistics": {
+          "seed": "73F2",
+          "time": 62,
+          "eventCount": 42,
+          "committedMarkCount": 87,
+          "activeMarkCount": 0,
+          "leafPairs": 4,
+          "flowerCount": 3,
+          "budCount": 1,
+          "branchCount": 3,
+          "afterimageCount": 10,
+          "flowerAfterimageCount": 4,
+          "constraintCount": 0,
+          "frames": 1862,
+          "bloomHierarchy": {
+            "main": 1,
+            "companion": 1,
+            "offshoot": 1
+          },
+          "projection": "desktop",
+          "logicalWidth": 1000,
+          "logicalHeight": 750,
+          "attachmentError": 0,
+          "rasterBytes": 7102464,
+          "cachedBrushBytes": 0,
+          "canvasWidth": 1088,
+          "canvasHeight": 816,
+          "drawCpuP50": 1.0999999940395355,
+          "drawCpuP95": 4.4000000059604645,
+          "statements": {
+            "A": 5,
+            "B": 3,
+            "C": 3
+          },
+          "fixtureDuration": 60,
+          "checkpointOnly": true,
+          "sealed": true,
+          "sealCount": 1
+        }
+      }
+    },
+    {
+      "name": "Paced replay keeps the exact drawing trace across cadences",
+      "passed": true
+    },
+    {
+      "name": "Active marks stay bounded independently of render cadence",
+      "passed": true,
+      "evidence": {
+        "maxima": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "Direct seek restores the exact settled drawing trace",
+      "passed": true
+    },
+    {
+      "name": "Direct seek restores the exact consolidated terminal print",
+      "passed": true,
+      "evidence": {
+        "exact": true,
+        "changedPixels": 0,
+        "totalPixels": 887808,
+        "maxChannelDelta": 0,
+        "absoluteChannelDelta": 0,
+        "meanAbsoluteRGBDelta": 0
+      }
+    },
+    {
+      "name": "Settled paused artwork schedules no further frames",
+      "passed": true,
+      "evidence": {
+        "seed": "73F2",
+        "time": 62,
+        "eventCount": 42,
+        "committedMarkCount": 87,
+        "activeMarkCount": 0,
+        "leafPairs": 4,
+        "flowerCount": 3,
+        "budCount": 1,
+        "branchCount": 3,
+        "afterimageCount": 10,
+        "flowerAfterimageCount": 4,
+        "constraintCount": 0,
+        "frames": 2,
+        "bloomHierarchy": {
+          "main": 1,
+          "companion": 1,
+          "offshoot": 1
+        },
+        "projection": "desktop",
+        "logicalWidth": 1000,
+        "logicalHeight": 750,
+        "attachmentError": 0,
+        "rasterBytes": 7102464,
+        "cachedBrushBytes": 0,
+        "canvasWidth": 1088,
+        "canvasHeight": 816,
+        "drawCpuP50": 52.599999994039536,
+        "drawCpuP95": 52.599999994039536,
+        "statements": {
+          "A": 5,
+          "B": 3,
+          "C": 3
+        },
+        "fixtureDuration": 60,
+        "checkpointOnly": true,
+        "sealed": true,
+        "sealCount": 1,
+        "at": 60,
+        "playing": false,
+        "animating": false,
+        "audioEnabled": false,
+        "duration": 60
+      }
+    },
+    {
+      "name": "Pause holds logical time and leaves the render loop stopped",
+      "passed": true
+    },
+    {
+      "name": "The spectral bloom study remains silent",
+      "passed": true
+    },
+    {
+      "name": "Checkpoint controls work by keyboard",
+      "passed": true
+    },
+    {
+      "name": "Save print downloads a valid PNG",
+      "passed": true,
+      "evidence": {
+        "filename": "audbhida-73F2-60s.png",
+        "bytes": 122030
+      }
+    },
+    {
+      "name": "Export contains the artwork backing dimensions",
+      "passed": true,
+      "evidence": {
+        "width": 1088,
+        "height": 816
+      }
+    },
+    {
+      "name": "Hidden tabs pause score and drawing without catch-up",
+      "passed": true
+    },
+    {
+      "name": "Returning to the tab keeps playback paused",
+      "passed": true
+    },
+    {
+      "name": "Offscreen artwork pauses its score and render loop",
+      "passed": true
+    },
+    {
+      "name": "Reduced motion restores the exact settled drawing trace",
+      "passed": true
+    },
+    {
+      "name": "Reduced motion restores the exact consolidated terminal print",
+      "passed": true,
+      "evidence": {
+        "exact": true,
+        "changedPixels": 0,
+        "totalPixels": 887808,
+        "maxChannelDelta": 0,
+        "absoluteChannelDelta": 0,
+        "meanAbsoluteRGBDelta": 0
+      }
+    },
+    {
+      "name": "Reduced-motion paused frame remains idle",
+      "passed": true
+    },
+    {
+      "name": "No-JavaScript entry shows the renderer-generated print",
+      "passed": true
+    },
+    {
+      "name": "Unavailable Canvas2D keeps a visible print",
+      "passed": true
+    },
+    {
+      "name": "Mobile has an intentional portrait projection and capped backing",
+      "passed": true,
+      "evidence": {
+        "geometry": {
+          "width": 525,
+          "height": 700,
+          "scale": 1.5,
+          "overflow": false
+        },
+        "statistics": {
+          "seed": "73F2",
+          "time": 60,
+          "eventCount": 42,
+          "committedMarkCount": 87,
+          "activeMarkCount": 0,
+          "leafPairs": 4,
+          "flowerCount": 3,
+          "budCount": 1,
+          "branchCount": 3,
+          "afterimageCount": 10,
+          "flowerAfterimageCount": 4,
+          "constraintCount": 0,
+          "frames": 1,
+          "bloomHierarchy": {
+            "main": 1,
+            "companion": 1,
+            "offshoot": 1
+          },
+          "projection": "mobile",
+          "logicalWidth": 750,
+          "logicalHeight": 1000,
+          "attachmentError": 0,
+          "rasterBytes": 2940000,
+          "cachedBrushBytes": 0,
+          "canvasWidth": 525,
+          "canvasHeight": 700,
+          "drawCpuP50": 51.599999994039536,
+          "drawCpuP95": 51.599999994039536,
+          "statements": {
+            "A": 5,
+            "B": 3,
+            "C": 3
+          },
+          "fixtureDuration": 60,
+          "checkpointOnly": true,
+          "sealed": true,
+          "sealCount": 1,
+          "at": 60,
+          "playing": false,
+          "animating": false,
+          "audioEnabled": false,
+          "duration": 60
+        }
+      }
+    },
+    {
+      "name": "Portrait projection preserves the same botanical consequences",
+      "passed": true
+    },
+    {
+      "name": "Input at the settled endpoint leaves no unfinished gesture or ledger entry",
+      "passed": true,
+      "evidence": {
+        "constraints": [],
+        "statistics": {
+          "seed": "73F2",
+          "time": 60,
+          "eventCount": 42,
+          "committedMarkCount": 87,
+          "activeMarkCount": 0,
+          "leafPairs": 4,
+          "flowerCount": 3,
+          "budCount": 1,
+          "branchCount": 3,
+          "afterimageCount": 10,
+          "flowerAfterimageCount": 4,
+          "constraintCount": 0,
+          "frames": 1,
+          "bloomHierarchy": {
+            "main": 1,
+            "companion": 1,
+            "offshoot": 1
+          },
+          "projection": "mobile",
+          "logicalWidth": 750,
+          "logicalHeight": 1000,
+          "attachmentError": 0,
+          "rasterBytes": 2940000,
+          "cachedBrushBytes": 0,
+          "canvasWidth": 525,
+          "canvasHeight": 700,
+          "drawCpuP50": 51.599999994039536,
+          "drawCpuP95": 51.599999994039536,
+          "statements": {
+            "A": 5,
+            "B": 3,
+            "C": 3
+          },
+          "fixtureDuration": 60,
+          "checkpointOnly": true,
+          "sealed": true,
+          "sealCount": 1,
+          "at": 60,
+          "playing": false,
+          "animating": false,
+          "audioEnabled": false,
+          "duration": 60
+        }
+      }
+    },
+    {
+      "name": "Touch creates one signal constraint without creating a flower",
+      "passed": true,
+      "evidence": {
+        "constraints": [
+          {
+            "id": "input:0",
+            "x": 0.6571428571428571,
+            "y": 0.4714390946226478,
+            "at": 1
+          }
+        ],
+        "statistics": {
+          "seed": "73F2",
+          "time": 1,
+          "eventCount": 0,
+          "committedMarkCount": 4,
+          "activeMarkCount": 1,
+          "leafPairs": 0,
+          "flowerCount": 0,
+          "budCount": 0,
+          "branchCount": 1,
+          "afterimageCount": 0,
+          "flowerAfterimageCount": 0,
+          "constraintCount": 1,
+          "frames": 2,
+          "bloomHierarchy": {
+            "main": 0,
+            "companion": 0,
+            "offshoot": 0
+          },
+          "projection": "mobile",
+          "logicalWidth": 750,
+          "logicalHeight": 1000,
+          "attachmentError": 0,
+          "rasterBytes": 2940000,
+          "cachedBrushBytes": 0,
+          "canvasWidth": 525,
+          "canvasHeight": 700,
+          "drawCpuP50": 1.7999999821186066,
+          "drawCpuP95": 1.7999999821186066,
+          "statements": {
+            "A": 0,
+            "B": 0,
+            "C": 0
+          },
+          "fixtureDuration": 60,
+          "checkpointOnly": true,
+          "sealed": false,
+          "sealCount": 0,
+          "at": 1,
+          "playing": false,
+          "animating": false,
+          "audioEnabled": false,
+          "duration": 60
+        }
+      }
+    },
+    {
+      "name": "Paused input immediately leaves its visible signal point in the canvas",
+      "passed": true,
+      "evidence": {
+        "glyph": {
+          "id": "73F2:mark:0",
+          "sourceId": "73F2:mark:0",
+          "sourceEvent": "input:0",
+          "kind": "glyph",
+          "born": 1,
+          "exposure": "current",
+          "duration": 2.4,
+          "x": 492.85714285714283,
+          "y": 471.4390946226478,
+          "angle": 0,
+          "length": 36.72349280421622,
+          "width": 1,
+          "color": "#315bd6",
+          "opacity": 0.94,
+          "glyphKind": "anchor",
+          "dryColor": "#5f5d56",
+          "pingDuration": 0.6880639115348458,
+          "anchor": {
+            "x": 492.85714285714283,
+            "y": 471.4390946226478
+          },
+          "role": "constraint"
+        },
+        "paused": true
+      }
+    },
+    {
+      "name": "The constraint influences an upcoming gesture within five seconds",
+      "passed": true
+    },
+    {
+      "name": "Keyboard aiming places the equivalent constraint",
+      "passed": true
+    },
+    {
+      "name": "The same constraint ledger replays the same print",
+      "passed": true
+    },
+    {
+      "name": "Reset clears the constraint ledger and restores the canonical print",
+      "passed": true
+    },
+    {
+      "name": "Runtime requests stay local",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "name": "No audio files are fetched",
+      "passed": true
+    },
+    {
+      "name": "No uncaught browser errors",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "name": "Dispose leaves no render loop running",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "requests": [
+    "http://127.0.0.1:4426/?seed=73F2&time=0&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/?seed=73F2&time=0&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js",
+    "http://127.0.0.1:4426/?seed=73F2&time=60&inspect=1",
+    "http://127.0.0.1:4426/style.css",
+    "http://127.0.0.1:4426/main.js",
+    "http://127.0.0.1:4426/poster-mobile.png",
+    "http://127.0.0.1:4426/renderer.js",
+    "http://127.0.0.1:4426/score-fixture.js",
+    "http://127.0.0.1:4426/prng.js",
+    "http://127.0.0.1:4426/pigment.js",
+    "http://127.0.0.1:4426/palettes.js",
+    "http://127.0.0.1:4426/glyphs.js"
+  ],
+  "performanceSnapshot": {
+    "scope": "Synthetic rapid 30 Hz replay without wall-time waits; CPU submission only, not a live, aging or physical mobile profile.",
+    "feedMs": {
+      "samples": 42,
+      "p50": 0.09999999403953552,
+      "p95": 0.4000000059604645,
+      "max": 1.399999976158142
+    },
+    "drawMs": {
+      "samples": 1862,
+      "p50": 0.19999998807907104,
+      "p95": 2.800000011920929,
+      "max": 49.099999994039536
+    },
+    "combinedFrameMs": {
+      "samples": 1862,
+      "p50": 0.19999998807907104,
+      "p95": 2.899999976158142,
+      "max": 49.099999994039536
+    }
+  },
+  "summary": {
+    "passed": 54,
+    "failed": 0,
+    "performanceProfiled": false,
+    "physicalMobileTested": false
+  }
+}

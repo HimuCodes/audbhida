@@ -1,0 +1,267 @@
+16:08:05 [content] Syncing content
+16:08:05 [content] Synced content
+16:08:05 [types] Generated 1.09s
+16:08:05 [check] Getting diagnostics for Astro files in C:\Users\himan\.codex\worktrees\audbhida-living-ink-study\himu-signal-garden-docs-v0.3...
+experiments/audbhida-canopy-light/verify.mjs:194:34 - warning ts(6133): 'unattachedNodes' is declared but its value is never read.
+
+194       const missingParents = [], unattachedNodes = [];
+                                     ~~~~~~~~~~~~~~~
+experiments/audbhida-canopy-light/verify.mjs:65:10 - warning ts(6133): 'compareSamples' is declared but its value is never read.
+
+65 function compareSamples(a, b) {
+            ~~~~~~~~~~~~~~
+
+experiments/audbhida-hybrid-composition/botanicals.js:99:9 - warning ts(6133): 'd' is declared but its value is never read.
+
+99   const d = m.lower;
+           ~
+experiments/audbhida-hybrid-composition/botanicals.js:98:9 - warning ts(6133): 'u' is declared but its value is never read.
+
+98   const u = m.upper;
+           ~
+experiments/audbhida-hybrid-composition/botanicals.js:94:26 - warning ts(6133): 'family' is declared but its value is never read.
+
+94 function sideFacets(ctx, family, m, width, shade, light) {
+                            ~~~~~~
+
+experiments/canopy-art-direction/verify-light.mjs:276:9 - warning ts(6133): 'onPixels' is declared but its value is never read.
+
+276   const onPixels = await rememberPixels(page, 'on');
+            ~~~~~~~~
+experiments/canopy-art-direction/verify-light.mjs:224:9 - warning ts(6133): 'layoutHash' is declared but its value is never read.
+
+224   const layoutHash = hash(Buffer.from(offState.layout));
+            ~~~~~~~~~~
+experiments/canopy-art-direction/verify-light.mjs:100:37 - warning ts(6133): 'afterKey' is declared but its value is never read.
+
+100   return page.evaluate(([beforeKey, afterKey, sunSource]) => {
+                                        ~~~~~~~~
+
+experiments/canopy-season-study/renderer.js:14:35 - warning ts(6133): 'groupIndex' is declared but its value is never read.
+
+14     groups.forEach(function(group,groupIndex){
+                                     ~~~~~~~~~~
+experiments/canopy-season-study/renderer.js:4:20 - warning ts(6133): 'TAU' is declared but its value is never read.
+
+4   var W=900,H=1200,TAU=Math.PI*2;
+                     ~~~
+
+experiments/canopy-season-study/scaffold.js:27:10 - warning ts(6133): 'shade' is declared but its value is never read.
+
+27 function shade(hex, k) {            // k>0 lighten, k<0 darken
+            ~~~~~
+
+experiments/memory-canopy-reference/geometry.js:95:30 - warning ts(6133): 'z' is declared but its value is never read.
+
+95   function foliageColour(x,y,z){
+                                ~
+
+experiments/memory-canopy-reference/renderer.js:214:11 - warning ts(6133): 'sun' is declared but its value is never read.
+
+214     const sun=[.35,.45],extent=[3,4],top=7;
+              ~~~
+
+experiments/memory-canopy-reference/verify.mjs:75:43 - warning ts(6133): 'key' is declared but its value is never read.
+
+75   return page.evaluate(async ({ blockerZ, key }) => {
+                                             ~~~
+
+src/lib/seasonal/scaffold.js:33:10 - warning ts(6133): 'shade' is declared but its value is never read.
+
+33 function shade(hex, k) {            // k>0 lighten, k<0 darken
+            ~~~~~
+
+Result (210 files):
+- 0 errors
+- 0 warnings
+- 15 hints
+
+✔ botanical recipe roundtrips without reinterpreting musical parameters (6.1581ms)
+✔ six seeded worlds replay identically independently of rendering and LOD (2133.5619ms)
+✔ thirty minutes of growth and input stay bounded, connected and finite (4075.4002ms)
+✔ environment changes future growth, not committed rest positions; wind moves attached joints (13.9867ms)
+✔ planting enforces spacing and three visitor slots; input-only updates are settled SVGs (7.0053ms)
+✔ soil picking is reversible in every direction and viewport (0.498ms)
+✔ visual point count and entropy cannot change the music (52.3766ms)
+✔ layer toggles cannot shift another instrument’s choices (10.8838ms)
+✔ form returns, and the answer belongs to the original motif family (18.1612ms)
+✔ mutation changes related motifs at zero entropy, and memory retains more of them (60.9623ms)
+✔ a project can carry evidence without requiring an interactive artifact (12.1741ms)
+✔ a poem needs no invented date or summary (4.8014ms)
+✔ releases and sketches do not require a generated seed (3.7866ms)
+✔ Drawer accepts undated files and still requires image descriptions (1.1407ms)
+✔ seeded territories leave negative space and define distinct silhouettes (37.3179ms)
+✔ branch curves meet along the stored tangent and reveal a true curve prefix (6.0324ms)
+✔ melodic ascent and descent guide growth instead of MIDI parity (47.2821ms)
+✔ Body reinforces mature paths within a bounded tapered width (80.4213ms)
+✔ atmosphere buffers stay bounded on small screens and very large displays (2.5909ms)
+✔ seed palettes and bounded material territories are reproducible (5.3342ms)
+✔ matter follows musical/garden state without unbounded tissue or rapid glitches (1837.0819ms)
+✔ v0.9 synthesized composition stays unchanged beneath experience and material changes (144.2981ms)
+✔ garden topology is reproduced from scheduled events, independently of frames (168.474ms)
+✔ new phrases preserve branches; entropy only changes future growth (56.2168ms)
+✔ long sessions stay finite, connected, and within desktop/mobile budgets (1464.1878ms)
+✔ segments extend over time and reduced motion reveals them discretely (1.2811ms)
+✔ twelve primitives reproduce the canonical SVG, including the nine-dot packet (285.834ms)
+✔ semantic glyph ecology is deterministic and remains bounded through long sessions (1054.8107ms)
+✔ young gardens and rapid repeated gestures cannot spam blooms (20.5878ms)
+✔ held glyphs release and queued packet dots follow different positions on stored branches (10.3396ms)
+✔ desktop and portrait input use reversible projections of the same garden (0.8095ms)
+✔ the three parametric plant productions produce a reproducible bounded 3D canopy (1231.2307ms)
+✔ the reference camera basis remains orthonormal and looks down at the receiver (0.5845ms)
+✔ grass instances have anchored, seeded positions and mobile bounds (19.5552ms)
+✔ parallel sunlight penumbra grows with separation and source angular size (0.9234ms)
+✔ bird passes stay sparse, deterministic and bounded above the grass (19.6185ms)
+✔ bounded transformations change pitch, rhythm, or articulation and retain the opening statement (27.4894ms)
+✔ statements repeat before a related member answers; melodic intervals describe actual heard contour (6.6709ms)
+✔ a range of seeds produces different contours while remaining playable (22.1319ms)
+✔ explicit public seeds remain reproducible; missing/invalid values request fresh seeds (3.0538ms)
+✔ browser cryptographic seed source returns four uppercase hex characters (24.3201ms)
+✔ pulse counts and spacing survive every rotation (71.0156ms)
+✔ ten full-duration sources cover glitches, melodies, and textures within the delivery budget (8.0838ms)
+✔ recorded tonal material transposes to the seed’s key or its relative major (9.2141ms)
+✔ ambient recordings overlap and only compatible melodies enter each phrase (594.3683ms)
+✔ seeded material plans stay small, stable, and respect effective pitch and tempo together (47.4884ms)
+✔ joining a running score catches up whole recordings on a beat and stays silent when paused (10.6256ms)
+✔ three pinned visual worlds use the same tempo, harmonic form and controls (165.2277ms)
+✔ scene projection and pointer picking are inverse on desktop and portrait (4.5546ms)
+✔ 10/30/60 musical-time scene fixtures retain the original topology and rare bloom timing (278.3056ms)
+✔ visual event history stays bounded beyond maturity and releases held material (499.0996ms)
+✔ same seed, attachment set and scheduled trace produce the same snapshot (48.6023ms)
+✔ shoots attach to stable scaffold sites, persist across phrases, and respect both caps (5.2529ms)
+✔ planted Pulse events attach to the nearest authored site and expose renderer stats (1.0911ms)
+✔ growth rate budgets only future qualifying shoots; entropy changes only new geometry (27.1837ms)
+✔ grain only adds bounded detail to existing shoots and join replays do nothing (1.1784ms)
+✔ Body support is bounded and rare blooms obey recurrence, maturity, age, cooldown and caps (18.66ms)
+✔ the unchanged score can start attached growth early and reserve its first flower for maturity (169.4647ms)
+✔ gentle and gust Air envelopes stay within bounds, decay, and do not change shoots (2.1029ms)
+✔ a share seed reconstructs the same musical and visual events (156.0546ms)
+✔ three minutes of clock scheduling stays on the musical grid without duplicates (31.6222ms)
+✔ hold repeats a phrase while the playhead keeps advancing (24.6118ms)
+✔ pause freezes position, and resume continues from that position (2.376ms)
+✔ muting every layer produces silence in the shared event stream (0.834ms)
+✔ entropy morphs the same glyph without changing its vocabulary (1.6084ms)
+✔ word counts handle whitespace, line endings, and Unicode (0.8698ms)
+✔ control output has a dead zone and independent directional axes (0.5885ms)
+✔ growth never rewrites the composition (9.7ms)
+✔ bloom and sprout morph without changing vocabulary or NaNs (1.7045ms)
+✔ hero trace creates no audio at import and respects reduced motion (1.5127ms)
+✔ planting is reproducible and never disturbs the generated score (6.5134ms)
+✔ plant glyph renders and survives entropy morph (0.6534ms)
+✔ scheduled visual timestamps are independent of lookahead callback cadence (14.4571ms)
+✔ the physical pluck is reproducible, bounded, and decays (68.3519ms)
+✔ committed waveforms describe the seven real local sources, not generated equalizer bars (89.654ms)
+✔ published writing preserves the exact original body bytes (19.413ms)
+✔ ambiguous forms stay unpublished and the approved display title is separate from its filename (7.6958ms)
+✔ dated writing sorts first and undated writing has stable title order (36.2311ms)
+ℹ tests 78
+ℹ suites 0
+ℹ pass 78
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6618.8635
+16:08:33 [content] Syncing content
+16:08:33 [content] Synced content
+16:08:33 [types] Generated 1.07s
+16:08:33 [build] output: "static"
+16:08:33 [build] mode: "static"
+16:08:33 [build] directory: C:\Users\himan\.codex\worktrees\audbhida-living-ink-study\himu-signal-garden-docs-v0.3\dist\
+16:08:33 [build] Collecting build info...
+16:08:33 [build] ✓ Completed in 1.12s.
+16:08:33 [build] Building static entrypoints...
+16:08:36 [vite] ✓ built in 2.96s
+16:08:36 [build] ✓ Completed in 3.02s.
+
+ building client (vite)
+16:08:36 [vite] transforming...
+16:08:37 [vite] ✓ 66 modules transformed.
+16:08:37 [vite] rendering chunks...
+16:08:37 [vite] computing gzip size...
+16:08:37 [vite] dist/_astro/public-seed.DTAjHzpO.js                                           0.30 kB │ gzip:  0.23 kB
+16:08:37 [vite] dist/_astro/artifacts.DyLQw2dH.js                                             0.30 kB │ gzip:  0.24 kB
+16:08:37 [vite] dist/_astro/Ginti.astro_astro_type_script_index_0_lang.C_mBpgAL.js            0.32 kB │ gzip:  0.25 kB
+16:08:37 [vite] dist/_astro/prng.CD1Zuyeh.js                                                  0.39 kB │ gzip:  0.30 kB
+16:08:37 [vite] dist/_astro/MemoryStudy.astro_astro_type_script_index_0_lang.Bx_6aPPk.js      0.56 kB │ gzip:  0.37 kB
+16:08:37 [vite] dist/_astro/glyph-motion.DHEvsAQC.js                                          0.57 kB │ gzip:  0.36 kB
+16:08:37 [vite] dist/_astro/Instrument.astro_astro_type_script_index_0_lang.tNVTQNDV.js       0.73 kB │ gzip:  0.44 kB
+16:08:37 [vite] dist/_astro/preload-helper.BlTxHScW.js                                        1.11 kB │ gzip:  0.65 kB
+16:08:37 [vite] dist/_astro/Tracker.astro_astro_type_script_index_0_lang.Cx0GKWaJ.js          1.20 kB │ gzip:  0.65 kB
+16:08:37 [vite] dist/_astro/session.EjDaYu7s.js                                               1.22 kB │ gzip:  0.70 kB
+16:08:37 [vite] dist/_astro/AudbhidaPortal.astro_astro_type_script_index_0_lang.D3WKAVAi.js   1.39 kB │ gzip:  0.70 kB
+16:08:37 [vite] dist/_astro/WaveformPlayer.astro_astro_type_script_index_0_lang.NxQHixRM.js   1.95 kB │ gzip:  0.96 kB
+16:08:37 [vite] dist/_astro/scene-director.DWWbwtCS.js                                        2.31 kB │ gzip:  1.22 kB
+16:08:37 [vite] dist/_astro/preview.Ce1mNCuv.js                                               2.32 kB │ gzip:  1.24 kB
+16:08:37 [vite] dist/_astro/HeroWater.astro_astro_type_script_index_0_lang.Bo6seQgn.js        2.77 kB │ gzip:  1.29 kB
+16:08:37 [vite] dist/_astro/composition.DSQBVEJl.js                                           2.87 kB │ gzip:  1.46 kB
+16:08:37 [vite] dist/_astro/gestures.Qaox2UBe.js                                              3.18 kB │ gzip:  1.59 kB
+16:08:37 [vite] dist/_astro/Base.astro_astro_type_script_index_0_lang.C3aUlQrS.js             3.40 kB │ gzip:  1.44 kB
+16:08:37 [vite] dist/_astro/curves.OsWwTOcb.js                                                4.02 kB │ gzip:  2.03 kB
+16:08:37 [vite] dist/_astro/hero-water-renderer.DJdAUagI.js                                   6.31 kB │ gzip:  2.83 kB
+16:08:37 [vite] dist/_astro/experience.B1dlwnSV.js                                            8.07 kB │ gzip:  3.34 kB
+16:08:37 [vite] dist/_astro/audio.CimZe27j.js                                                10.44 kB │ gzip:  3.91 kB
+16:08:37 [vite] dist/_astro/memory-study.OcPZznHV.js                                         22.05 kB │ gzip:  9.04 kB
+16:08:37 [vite] dist/_astro/runtime.BNFdAx70.js                                              22.27 kB │ gzip:  9.05 kB
+16:08:37 [vite] dist/_astro/audbhida-visual.xPCp67hG.js                                      25.03 kB │ gzip:  9.81 kB
+16:08:37 [vite] dist/_astro/artwork.DCNQDcvy.js                                              36.79 kB │ gzip: 14.90 kB
+16:08:37 [vite] ✓ built in 800ms
+
+ generating static routes
+16:08:37 ▶ src/pages/404.astro
+16:08:37   └─ /404.html (+27ms)
+16:08:37 ▶ src/pages/about/index.astro
+16:08:37   └─ /about/index.html (+5ms)
+16:08:37 ▶ src/pages/drawer/index.astro
+16:08:37   └─ /drawer/index.html (+19ms)
+16:08:37 ▶ src/pages/index.astro
+16:08:37   └─ /index.html (+9ms)
+16:08:37 ▶ src/pages/lab/index.astro
+16:08:37   └─ /lab/index.html (+5ms)
+16:08:37 ▶ src/pages/lab/memory-study.astro
+16:08:37   └─ /lab/memory-study/index.html (+8ms)
+16:08:37 ▶ src/pages/lab/rhythm.astro
+16:08:37   └─ /lab/rhythm/index.html (+6ms)
+16:08:37 ▶ src/pages/made/[id].astro
+16:08:37   ├─ /made/ginti/index.html (+7ms)
+16:08:37   ├─ /made/nirvanagni/index.html (+5ms)
+16:08:37   ├─ /made/slipper-zero/index.html (+6ms)
+16:08:37   ├─ /made/cablescope/index.html (+5ms)
+16:08:37   └─ /made/lorapwn/index.html (+5ms)
+16:08:37 ▶ src/pages/made/index.astro
+16:08:37   └─ /made/index.html (+10ms)
+16:08:37 ▶ src/pages/notes/[id].astro
+16:08:37   ├─ /notes/mystery/index.html (+6ms)
+16:08:37   ├─ /notes/repetition/index.html (+4ms)
+16:08:37   ├─ /notes/a-cosmic-day/index.html (+4ms)
+16:08:37   ├─ /notes/drown-in-you/index.html (+5ms)
+16:08:37   ├─ /notes/echoes-of-a-forgotten-quiet/index.html (+5ms)
+16:08:37   ├─ /notes/dimensions-of-love/index.html (+3ms)
+16:08:37   ├─ /notes/hiatus/index.html (+4ms)
+16:08:37   ├─ /notes/i-guess/index.html (+3ms)
+16:08:37   ├─ /notes/familiar-ghost/index.html (+4ms)
+16:08:37   ├─ /notes/innerbloom/index.html (+3ms)
+16:08:37   ├─ /notes/may-ninth/index.html (+3ms)
+16:08:37   ├─ /notes/unfinished-reverie/index.html (+3ms)
+16:08:37   ├─ /notes/we-live-in-time/index.html (+3ms)
+16:08:37   ├─ /notes/youre-okay-take-your-time/index.html (+3ms)
+16:08:37   └─ /notes/why-i-build-weird-things/index.html (+4ms)
+16:08:37 ▶ src/pages/notes/index.astro
+16:08:37   └─ /notes/index.html (+4ms)
+16:08:37 λ src/pages/robots.txt.ts
+16:08:37   └─ /robots.txt (+4ms)
+16:08:37 λ src/pages/rss.xml.ts
+16:08:37   └─ /rss.xml (+4ms)
+16:08:37 ▶ src/pages/signal/index.astro
+16:08:37   └─ /signal/index.html (+4ms)
+16:08:37 λ src/pages/sitemap.xml.ts
+16:08:37   └─ /sitemap.xml (+4ms)
+16:08:37 ▶ src/pages/sound/index.astro
+16:08:37   └─ /sound/index.html (+39ms)
+16:08:37 ✓ Completed in 318ms.
+
+16:08:37 [build] 31 page(s) built in 5.38s
+16:08:37 [build] Complete!
+Verified ignored writing paths and no public/build copies; local originals absent in this checkout.
+Verified five projects, media/font provenance, undated RSS, Home structure, repo-safe identity, and deliberate Signal baselines.
+Verified 31 static pages and 535 local links/assets. Homepage content and SVG score exist before JavaScript.

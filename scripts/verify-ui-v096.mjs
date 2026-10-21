@@ -11,6 +11,16 @@ async function verifyHomeOrder(page){
   assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(),['Nirvanagni','Ginti']);
   for(const id of['transmissions','lab'])assert.equal(await page.locator(`#${id}`).count(),1,`unique ${id} anchor`);
   assert.equal(await page.locator('[data-memory-about]').count(),0,'the personal note stays off the homepage specimen');
+  const closing=await page.evaluate(()=>{
+    const box=selector=>{const b=document.querySelector(selector).getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width};};
+    return{width:innerWidth,made:box('.home-made'),drawer:box('.home-drawer'),label:box('.home-drawer>div'),list:box('.drawer-list'),about:box('.about-fragment'),files:[...document.querySelectorAll('.drawer-list a')].map(link=>{const b=link.getBoundingClientRect();return{top:b.top,bottom:b.bottom};})};
+  });
+  assert.ok(closing.drawer.top-closing.made.bottom>=50,'Drawer keeps breathing room after Made');
+  assert.ok(closing.about.top-closing.drawer.bottom>=50,'About keeps breathing room after Drawer');
+  assert.ok(closing.drawer.width<=951&&closing.about.width<=621,'closing sections retain their authored reading widths');
+  for(let i=1;i<closing.files.length;i++)assert.ok(closing.files[i].top-closing.files[i-1].bottom>=8,'Drawer files remain separate, spaced rows');
+  if(closing.width>760)assert.ok(closing.list.left-closing.label.right>=25,'desktop Drawer places its label beside the file list');
+  else assert.ok(closing.list.top-closing.label.bottom>=20,'mobile Drawer stacks the file list below its label');
 }
 await mkdir('.verification/v096',{recursive:true});
 const server=spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4382'],{stdio:'ignore'});

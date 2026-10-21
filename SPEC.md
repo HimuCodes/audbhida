@@ -300,16 +300,22 @@ static silent fallback. No continuous rendering runs. Metadata is available
 in the inspect list, rather than live-announcing every note. The rhythm study
 is silent and changes only on input.
 
-`pnpm verify` is the release gate. Default browser checks run against the built
-production preview and verify real assets, no audio fetch before consent,
-shared consent across navigation, custom Sound/Drawer playback, local mute, growth,
-keyboard input, mobile, reduced motion, and no-JS readability. Separate dev-only
-audio checks verify immediate enable under held network responses, selected parallel
-fetches, delayed entry into a running score, full-duration decoding/playback,
-and three 48-second offline composition renders. Objective guards reject silent
-expected stems, unsafe peaks, non-finite rendering and prematurely cut sustained
-playback. RMS and coverage remain diagnostic measurements; they do not prescribe
-which material carries the mix or a relative recording/Pulse level.
+Automatic CI has three blocking checks: `pnpm verify` (types, unit tests,
+production build and static integrity), `pnpm test:browser` (essential shipping
+behavior), and `pnpm test:audio:loading` (trusted enable, selected loading,
+late mute, fallback and bounded decoding). The browser smoke shares one
+production server and Chromium instance across desktop/mobile, no-JS content,
+homepage layout, players, Audbhida entry/exit and the core Memory lifecycle.
+Memory's persisted pagehide/pageshow callbacks are exercised deterministically;
+the browser's optional choice to use BFCache is not a release condition.
+
+The manual-only `optional diagnostics` workflow retains the exhaustive UI and
+experience matrices, offline audio renders, Memory lighting physics, ink replay
+and flower raster checks, and hero optics. These remain directly runnable for
+audio/renderer work without blocking every content or styling change.
+Full audio diagnostics reject silent expected stems, unsafe peaks, non-finite
+rendering and prematurely cut playback. RMS and coverage remain diagnostic;
+they do not prescribe a relative recording/Pulse level.
 Canonical/Open Graph metadata, a generated social image, sitemap, and robots
 output are part of the static build.
 
@@ -409,7 +415,7 @@ count caps remain unchanged; only its appearance varies by scene. Static
 fallbacks and SVG export retain the structural score representation, rather
 than claiming to reproduce the prototype's raster compositing.
 
-`test:experience` covers trusted unlock, same Canvas/garden, seeds, panels,
+The optional `test:experience` diagnostics cover trusted unlock, same Canvas/garden, seeds, panels,
 plain links, interruption, repeated contexts/listeners, history, focus/scroll,
 mobile, reduced motion and no-JS. `test:ui` covers custom players, no prefetch,
 Drawer/hash, the passive Memory Study, its still and fallbacks, and eight

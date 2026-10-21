@@ -45,23 +45,113 @@ async function replayCadence(page, cadence) {
     study.pause();
     study.artwork.reset('73F2');
     const fixture = study.fixture.filter(row => row.at <= 60).slice().sort((a, b) => a.at - b.at);
-    let eventIndex = 0, time = 0, frame = 0;
+    let eventIndex = 0, time = 0, frame = 0, maxActive = 0;
+    const feeds = [], draws = [], combined = [];
     const paint = at => {
+      const frameStarted = performance.now();
       while (eventIndex < fixture.length && fixture[eventIndex].at <= Math.min(at, 60)) {
         const row = fixture[eventIndex++];
-        study.artwork.feed(row.event, row.at, row.state);
+        const feedStarted = performance.now(); study.artwork.feed(row.event, row.at, row.state); feeds.push(performance.now() - feedStarted);
       }
-      study.artwork.draw(at, false);
+      const drawStarted = performance.now(); study.artwork.draw(at, false); draws.push(performance.now() - drawStarted);
+      combined.push(performance.now() - frameStarted); maxActive = Math.max(maxActive, study.artwork.statistics().activeMarkCount);
     };
     paint(0);
     while (time < 62) {
       time = Math.min(62, time + cadence[frame++ % cadence.length]);
       paint(time);
     }
-    return { pixels: document.querySelector('#artwork').toDataURL('image/png'), events: eventIndex, frames: frame, statistics: study.artwork.statistics(), trace: JSON.stringify(study.artwork.inspect()) };
+    const summarize = values => { const sorted = values.slice().sort((a, b) => a - b); return { samples: sorted.length, p50: sorted[Math.floor(sorted.length * .5)] ?? 0, p95: sorted[Math.floor(sorted.length * .95)] ?? 0, max: sorted.at(-1) ?? 0 }; };
+    return { pixels: document.querySelector('#artwork').toDataURL('image/png'), events: eventIndex, frames: frame, statistics: study.artwork.statistics(), trace: JSON.stringify(study.artwork.inspect()), maxActive, costs: { feedMs: summarize(feeds), drawMs: summarize(draws), combinedFrameMs: summarize(combined) } };
   }, { cadence });
 }
 
+
+async function semanticChecks(page) {
+  await seek(page, 60);
+  const result = await page.evaluate(() => {
+    const study = window.livingInkStudy, trace = study.artwork.inspect(), marks = [...trace.baseMarks, ...trace.marks];
+    const memories = marks.filter(mark => mark.memoryOf), byId = new Map(marks.map(mark => [mark.id, mark]));
+    const provenance = memories.map(mark => {
+      const donor = byId.get(mark.memoryOf), tier = mark.memoryTier ?? mark.exposure;
+      return { id: mark.id, memoryOf: mark.memoryOf, tier, kind: mark.kind, born: mark.born,
+        donorExists: Boolean(donor), earlierDonor: donor && (donor.born ?? -1) < mark.born,
+        sharedSource: donor && mark.sourceId === (donor.sourceId ?? donor.id),
+        offset: donor && (Math.abs(mark.x - donor.x) + Math.abs(mark.y - donor.y) > .01 || JSON.stringify(mark.path) !== JSON.stringify(donor.path)),
+        eventBorn: study.fixture.some(row => Math.abs(row.at - mark.born) < .000001) };
+    });
+    const branches = marks.filter(mark => !mark.memoryOf && mark.parentFamily === 'A' && mark.parentNode === 2);
+    const attachment = trace.regions.B[0], parent = trace.regions.A[2];
+    return { provenance, flowerMemories: memories.filter(mark => mark.kind === 'flower').length,
+      branchCount: branches.length, attachmentError: Math.hypot(attachment.x - parent.x, attachment.y - parent.y),
+      branchStartsConnected: branches.every(mark => Math.hypot(mark.path[0] - parent.x, mark.path[1] - parent.y) < .000001),
+      statistics: study.statistics() };
+  });
+  check('Afterimages reference actual earlier event geometry', result.provenance.length > 0 && result.provenance.every(mark => mark.donorExists && mark.earlierDonor && mark.sharedSource && mark.offset && mark.eventBorn), result.provenance);
+  check('Recent and distant memory remain bounded semantic exposures', result.provenance.length <= 8 && result.flowerMemories <= 2 && result.provenance.some(mark => mark.tier === 'recent') && result.provenance.some(mark => mark.tier === 'ghost'), { count: result.provenance.length, flowerMemories: result.flowerMemories });
+  check('The secondary branch starts on the main structure', result.branchCount > 0 && result.attachmentError < .000001 && result.branchStartsConnected, { branchCount: result.branchCount, attachmentError: result.attachmentError });
+  check('Owned raster memory remains exactly two bounded canvases', result.statistics.rasterBytes === result.statistics.canvasWidth * result.statistics.canvasHeight * 8 && result.statistics.canvasWidth <= 1200 && result.statistics.cachedBrushBytes === 0, result.statistics);
+
+  await seek(page, 2.15);
+  const glyph = await page.evaluate(() => window.livingInkStudy.artwork.inspect().marks.find(mark => mark.kind === 'glyph' && mark.born >= 2 && mark.born < 3));
+  check('Origin notation has a bounded ping interval', glyph && glyph.pingDuration >= .6 && glyph.pingDuration <= 1.4, glyph);
+  const signalMass = async () => page.evaluate(mark => {
+    const canvas = document.querySelector('#artwork'), context = canvas.getContext('2d'), sx = canvas.width / 1000, sy = canvas.height / 750;
+    const radius = mark.length * .85, x = Math.max(0, Math.floor((mark.x - radius) * sx)), y = Math.max(0, Math.floor((mark.y - radius) * sy));
+    const width = Math.min(canvas.width - x, Math.ceil(radius * 2 * sx)), height = Math.min(canvas.height - y, Math.ceil(radius * 2 * sy));
+    const data = context.getImageData(x, y, width, height).data; let blue = 0;
+    for (let i = 0; i < data.length; i += 4) blue += Math.max(0, data[i + 2] - Math.max(data[i], data[i + 1]) - 5);
+    return blue;
+  }, glyph);
+  const ping = await signalMass(); await seek(page, 5); const faded = await signalMass();
+  check('The same origin glyph visibly pings blue then fades', ping > 0 && ping > faded * 1.5, { at: [2.15, 5], blueSignalMass: [ping, faded], ratio: ping / Math.max(1, faded) });
+
+  const wet = await page.evaluate(async () => {
+    const { paintMark } = await import('/pigment.js'), { blueSpring } = await import('/palettes.js');
+    const study = window.livingInkStudy; study.seek(5);
+    const mark = study.artwork.inspect().marks.find(mark => mark.kind === 'stroke' && mark.born === 2 && !mark.memoryOf);
+    const canvas = document.createElement('canvas'); canvas.width = 1000; canvas.height = 750;
+    const context = canvas.getContext('2d', { willReadFrequently: true }), paper = blueSpring.paper;
+    const measure = progress => { context.fillStyle = paper; context.fillRect(0, 0, 1000, 750); paintMark(context, mark, progress, blueSpring); const data = context.getImageData(0, 0, 1000, 750).data; const rgb = [parseInt(paper.slice(1, 3), 16), parseInt(paper.slice(3, 5), 16), parseInt(paper.slice(5, 7), 16)]; let mass = 0; for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) mass += Math.abs(rgb[c] - data[i + c]); return mass; };
+    return { markId: mark.id, wetMass: measure(.8), dryMass: measure(1), dryRepeatMass: measure(1) };
+  });
+  check('A fully revealed fresh stroke is visibly stronger than its dry state', wet.wetMass > wet.dryMass * 1.1 && wet.dryMass === wet.dryRepeatMass, wet);
+}
+
+async function mobileChecks(browser) {
+  const mobile = await createPage(browser, report, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await visitStudy(mobile.page, { time: 60 });
+  const geometry = await mobile.page.locator('#artwork').evaluate(canvas => { const rect = canvas.getBoundingClientRect(); return { width: canvas.width, height: canvas.height, scale: canvas.width / rect.width, overflow: document.documentElement.scrollWidth > innerWidth }; });
+  const mature = await statistics(mobile.page), originalPixels = await pixels(mobile.page);
+  check('Mobile has an intentional portrait projection and capped backing', geometry.height > geometry.width && Math.abs(geometry.height / geometry.width - 4 / 3) < .01 && geometry.width <= 720 && geometry.scale <= 1.51 && !geometry.overflow, { geometry, statistics: mature });
+  check('Portrait projection preserves the same botanical consequences', mature.leafPairs >= 3 && mature.leafPairs <= 4 && mature.flowerCount === 2 && mature.budCount === 1);
+  const hasConstraint = await mobile.page.evaluate(() => typeof window.livingInkStudy.constrain === 'function');
+  if (hasConstraint) {
+    await mobile.page.evaluate(() => window.livingInkStudy.constrain(.6, .4));
+    const settledInput = await mobile.page.evaluate(() => ({ constraints: window.livingInkStudy.constraints, statistics: window.livingInkStudy.statistics() }));
+    check('Input at the settled endpoint leaves no unfinished gesture or ledger entry', settledInput.constraints.length === 0 && settledInput.statistics.activeMarkCount === 0 && await pixels(mobile.page) === originalPixels, settledInput);
+    await seek(mobile.page, 6);
+    const unconstrained = await mobile.page.evaluate(() => JSON.stringify(window.livingInkStudy.artwork.inspect().marks.filter(mark => mark.born > 1 && mark.born <= 6 && mark.kind !== 'glyph')));
+    await seek(mobile.page, 1);
+    const beforePoint = await pixels(mobile.page);
+    await mobile.page.locator('#artwork').tap({ position: { x: 230, y: 220 } });
+    await mobile.page.evaluate(() => window.livingInkStudy.pause());
+    const touched = await mobile.page.evaluate(() => ({ constraints: window.livingInkStudy.constraints, statistics: window.livingInkStudy.statistics() }));
+    check('Touch creates one signal constraint without creating a flower', touched.constraints.length === 1 && touched.statistics.flowerCount === 0, touched);
+    const point = await mobile.page.evaluate(() => window.livingInkStudy.artwork.inspect().marks.find(mark => mark.role === 'constraint'));
+    check('Paused input immediately leaves its visible signal point in the canvas', !touched.statistics.playing && Boolean(point) && await pixels(mobile.page) !== beforePoint, { glyph: point, paused: !touched.statistics.playing });
+    await seek(mobile.page, 6);
+    const constrained = await mobile.page.evaluate(() => JSON.stringify(window.livingInkStudy.artwork.inspect().marks.filter(mark => mark.born > 1 && mark.born <= 6 && mark.kind !== 'glyph')));
+    check('The constraint influences an upcoming gesture within five seconds', constrained !== unconstrained);
+    await mobile.page.locator('#artwork').focus(); await mobile.page.keyboard.press('ArrowRight'); await mobile.page.keyboard.press('Enter');
+    check('Keyboard aiming places the equivalent constraint', (await mobile.page.evaluate(() => window.livingInkStudy.constraints)).length === 2);
+    await seek(mobile.page, 60); const nudged = await pixels(mobile.page); await seek(mobile.page, 0); await seek(mobile.page, 60);
+    check('The same constraint ledger replays the same print', await pixels(mobile.page) === nudged);
+    await mobile.page.evaluate(() => window.livingInkStudy.reset('73F2')); await seek(mobile.page, 60);
+    check('Reset clears the constraint ledger and restores the canonical print', (await mobile.page.evaluate(() => window.livingInkStudy.constraints)).length === 0 && await pixels(mobile.page) === originalPixels);
+  } else (report.skipped ??= []).push('Visitor constraints were not exposed by this checkpoint.');
+  await mobile.context.close();
+}
 try {
   const { page } = await createPage(browser, report);
   await visitStudy(page);
@@ -72,7 +162,8 @@ try {
 
   await seek(page, 60);
   const mature = await statistics(page), firstPixels = await pixels(page);
-  check('The first minute resolves three to five leaf pairs and exactly one flower', mature.leafPairs >= 3 && mature.leafPairs <= 5 && mature.flowerCount === 1, mature);
+  check('The first minute resolves three to four leaf pairs, two flowers and one unresolved bud', mature.leafPairs >= 3 && mature.leafPairs <= 4 && mature.flowerCount === 2 && mature.budCount === 1, mature);
+  await semanticChecks(page);
   await page.evaluate(() => window.livingInkStudy.reset('73F2'));
   await seek(page, 30);
   await seek(page, 60);
@@ -87,6 +178,8 @@ try {
     finalStatistics: fast.statistics,
   });
   check('Paced replay keeps the exact drawing trace across cadences', fast.trace === slow.trace && fast.trace === irregular.trace);
+  check('Active marks stay bounded independently of render cadence', Math.max(fast.maxActive, slow.maxActive, irregular.maxActive) <= 16, { maxima: [fast.maxActive, slow.maxActive, irregular.maxActive] });
+  report.performanceSnapshot = { scope: 'Synthetic rapid 30 Hz replay without wall-time waits; CPU submission only, not a live, aging or physical mobile profile.', ...fast.costs };
   await seek(page, 60);
   await page.evaluate(() => window.livingInkStudy.artwork.draw(62, false));
   check('Direct seek restores the exact settled drawing trace', await page.evaluate(() => JSON.stringify(window.livingInkStudy.artwork.inspect())) === fast.trace);
@@ -104,7 +197,7 @@ try {
   await page.waitForTimeout(150);
   const stillPaused = await statistics(page);
   check('Pause holds logical time and leaves the render loop stopped', paused.at === stillPaused.at && !stillPaused.playing && !stillPaused.animating);
-  check('Playback remains silent in the first material checkpoint', (await page.evaluate(() => window.__inkAudio.contexts)) === 0 && (await page.evaluate(() => window.__inkAudio.starts)) === 0);
+  check('The afterimage study remains silent', (await page.evaluate(() => window.__inkAudio.contexts)) === 0 && (await page.evaluate(() => window.__inkAudio.starts)) === 0);
   await page.locator('[data-time="30"]').focus();
   await page.keyboard.press('Enter');
   check('Checkpoint controls work by keyboard', Math.abs((await statistics(page)).at - 30) < .001);
@@ -165,6 +258,7 @@ try {
   check('Unavailable Canvas2D keeps a visible print', await blocked.page.locator('img').evaluateAll(images => images.some(image => image.complete && image.naturalWidth > 0 && getComputedStyle(image).display !== 'none' && image.getBoundingClientRect().width > 0)));
   await blocked.context.close();
 
+  await mobileChecks(browser);
   check('Runtime requests stay local', report.externalRequests.length === 0, report.externalRequests);
   check('No audio files are fetched', !report.requests.some(url => /\.(?:wav|mp3|ogg|m4a|aac)(?:$|[?#])/i.test(url)));
   check('No uncaught browser errors', report.errors.length === 0, report.errors);

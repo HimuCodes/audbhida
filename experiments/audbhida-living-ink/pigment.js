@@ -281,58 +281,117 @@ function bud(ctx, mark, progress, color, alpha, r, surface) {
   ctx.restore();
 }
 
+/** The addressed organ count is shared by the painter, trace and verifier.
+ * A remembered exposure keeps its donor's sourceId, including this morphology.
+ */
+export function flowerPetalCount(mark) {
+  return 5 + Math.floor(stream(String(mark.sourceId || mark.id || 'unaddressed'), 'pigment', 'flower-petal-count')() * 4);
+}
+
+/** Pure normalized flower plan. Angles deliberately form an unequal, layered
+ * open head rather than equal spokes around a circle. Width, reach, attachment
+ * and curvature vary independently; opening folds the same organ toward a cup.
+ */
+export function flowerForm(mark) {
+  const r = stream(String(mark.sourceId || mark.id || 'unaddressed'), 'pigment', 'flower-form');
+  const petalCount = flowerPetalCount(mark);
+  const opening = clamp(Number.isFinite(mark.opening) ? mark.opening : 1);
+  const angles = [-1.88, -.93, -.08, .82, 1.79, -.43, .49, 1.17];
+  const twist = (r() - .5) * .26;
+  const petals = Array.from({ length: petalCount }, (_, i) => {
+    const front = i >= Math.ceil(petalCount * .62);
+    return {
+      angle: twist + (angles[i] + (r() - .5) * .29) * (.52 + opening * .48),
+      length: ((front ? .34 : .45) + r() * .17) * (.75 + opening * .25),
+      width: ((front ? .3 : .34) + r() * .12) * (.57 + opening * .43),
+      x: (r() - .35) * .09, y: (r() - .5) * .1,
+      curve: (r() - .5) * .22, asymmetry: (r() - .5) * .35,
+      opacity: .76 + r() * .24,
+      // Tiny warm or cool admixtures use the existing pollen/blue pigments.
+      // They concentrate at overlaps; no new palette or background is added.
+      tone: i % 3 === 0 ? 'warm' : i % 3 === 1 ? 'cool' : 'plain',
+      layer: front ? 'front' : 'back',
+    };
+  });
+  return { petalCount, opening, petals };
+}
+
+function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1, asymmetry = 0) {
+  if (progress <= 0 || alpha <= 0) return;
+  const left = [], right = [], steps = Math.max(3, Math.ceil(28 * progress));
+  for (let i = 0; i <= steps; i++) {
+    const t = progress * i / steps, p = point(curve, t), d = Math.hypot(p.dx, p.dy) || 1;
+    const f = t * 28, a = Math.floor(f), b = Math.min(28, a + 1);
+    const pressure = mix(shape[a], shape[b], f - a);
+    const envelope = Math.max(.012, Math.sin(Math.PI * t) ** .49);
+    const w = width * .5 * envelope * pressure * swell;
+    const nx = -p.dy / d, ny = p.dx / d;
+    left.push([p.x + nx * w * (1 + asymmetry), p.y + ny * w * (1 + asymmetry)]);
+    right.push([p.x - nx * w * (1 - asymmetry), p.y - ny * w * (1 - asymmetry)]);
+  }
+  // The rounded, irregular shoulder remains transparent. A separate incomplete
+  // crease provides selected sharpness, never an outline around the organ.
+  closedContour(ctx, [...left, ...right.reverse()]);
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.fill();
+}
+
 function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
-  const diameter = mark.length || 72, across = mark.width || diameter;
-  const count = 2 + (r() > .42 ? 1 : 0), twist = (r() - .5) * .45;
-  // Two or three unequal bract-like pigment lobes form an open cup. Their
-  // broad overlap replaces the earlier even radial daisy, while retaining the
-  // same fine ink stem, paper and brush shoulders as the rest of the drawing.
-  stain(ctx, diameter * .22, across * .19, r, Math.min(1, progress * 2), color, alpha * .65, true, surface);
-  for (let i = 0; i < count; i++) {
-    const angle = twist + [-.91, .83, .06][i] + (r() - .5) * .19;
-    const petalLength = diameter * ((i === 2 ? .57 : .47) + r() * .075);
-    const petalWidth = across * (.4 + r() * .1);
-    const lag = i * .075, reveal = clamp((progress - lag) / (1 - lag));
-    const curve = [diameter * .015, 0, petalLength * .19, -petalWidth * .08, petalLength * .7, petalWidth * .08, petalLength, (r() - .5) * petalWidth * .2];
+  const diameter = mark.length || 105, across = mark.width || diameter;
+  const form = flowerForm(mark);
+  const open = .75 + form.opening * .25;
+  stain(ctx, diameter * .19, across * .17, r, Math.min(1, progress * 2), color, alpha * .6, true, surface);
+  for (const [i, petal] of form.petals.entries()) {
+    const petalLength = diameter * petal.length, petalWidth = across * petal.width;
+    const lag = i / form.petalCount * .17, reveal = clamp((progress - lag) / (1 - lag));
+    const curve = [0, 0, petalLength * .23, petalWidth * petal.curve,
+      petalLength * .72, -petalWidth * petal.curve * .65, petalLength, petalWidth * petal.curve * .22];
     const shape = shapeNoise(r);
+    const tone = petal.tone === 'warm' ? mixColor(color, palette.lemon, .075)
+      : petal.tone === 'cool' ? mixColor(color, palette.blue, .055) : color;
+    const weight = alpha * petal.opacity;
     ctx.save();
-    ctx.rotate(angle);
-    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .065, color, { swell: 1.3 + surface.breadth, leaf: 1 });
-    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * .23, color, { swell: 1.03, offset: .11, leaf: 1 });
-    ribbon(ctx, curve, petalWidth, shape, reveal, alpha * (.23 + surface.wet * .12), color, { swell: .73, offset: -.2, leaf: 1 });
-    pooledDeposits(ctx, curve, petalWidth, r, reveal, alpha * (.45 + surface.detail * .45) * (1 + surface.wet * .45), color, true);
-    deposits(ctx, curve, petalWidth, r, reveal, alpha * .35 * surface.detail, color, 18, true);
-    // One focused vein and two incomplete side traces; ghosts keep only the
-    // broad lobes. Details never become a mesh or a closed flower outline.
-    const ink = mixColor(color, palette.graphite, .18);
-    line(ctx, curve, .07, Math.min(.77, reveal), .45, alpha * .24 * surface.detail, ink);
+    ctx.translate(diameter * petal.x, across * petal.y);
+    ctx.rotate(petal.angle);
+    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * .055, tone, 1.22 + surface.breadth * .65, petal.asymmetry);
+    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * .17, tone, 1.01, petal.asymmetry);
+    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * (.15 + surface.wet * .1), tone, .77, petal.asymmetry - .09);
+    pooledDeposits(ctx, curve, petalWidth, r, reveal,
+      weight * (.38 + surface.detail * .38) * (1 + surface.wet * .45), tone, true);
+    deposits(ctx, curve, petalWidth, r, reveal, weight * .3 * surface.detail, tone, 14, true);
+    const ink = mixColor(tone, palette.graphite, .15);
+    line(ctx, curve, .1, Math.min(.74, reveal), .43, weight * .22 * surface.detail, ink);
     for (let j = 0; j < 2; j++) {
-      const t = .27 + j * .22, p = point(curve, t), tip = point(curve, t + .19);
-      const side = j ? -1 : 1, offset = petalWidth * (.14 + r() * .08);
+      const t = .26 + j * .21, p = point(curve, t), tip = point(curve, t + .18);
+      const side = j ? -1 : 1, offset = petalWidth * (.15 + r() * .07);
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.quadraticCurveTo(tip.x * .98, tip.y + side * offset * .35, tip.x, tip.y + side * offset);
-      ctx.lineWidth = .28;
+      ctx.lineWidth = .3;
       ctx.strokeStyle = ink;
-      ctx.globalAlpha = alpha * .17 * surface.detail * clamp((reveal - t) * 4);
+      ctx.globalAlpha = weight * .16 * surface.detail * clamp((reveal - t) * 4);
       ctx.stroke();
     }
-    // One sharp fold fades into a broad soft shoulder, like a pressed petal.
-    line(ctx, curve, .48, Math.min(.78, reveal), .48, alpha * .22 * surface.detail, color, petalWidth * .2);
+    line(ctx, curve, .43, Math.min(.75, reveal), .55,
+      weight * .22 * surface.detail, tone, petalWidth * (.2 + petal.asymmetry * .2));
     ctx.restore();
   }
-  const centerReveal = clamp((progress - .4) / .6);
+  // Pollen and concentrated blush share the attachment, making layered petals
+  // read as one head rather than several leaves or independent stains.
+  const centerReveal = clamp((progress - .36) / .64), center = diameter * .015;
+  pool(ctx, center, 0, diameter * .055 * open, across * .042 * open, -.2,
+    alpha * .24 * centerReveal, mixColor(color, palette.graphite, .13), r);
   ctx.fillStyle = palette.lemon;
-  for (let i = 0; i < 9; i++) {
-    const a = r() * TAU, distance = Math.sqrt(r()) * diameter * .047;
-    const radius = .34 + r() * .8;
-    ctx.globalAlpha = alpha * (.37 + r() * .28) * centerReveal * surface.detail;
+  for (let i = 0; i < 19; i++) {
+    const a = r() * TAU, distance = Math.sqrt(r()) * diameter * .052 * open;
+    const radius = .4 + r() * .9;
+    ctx.globalAlpha = alpha * (.4 + r() * .3) * centerReveal * surface.detail;
     ctx.beginPath();
-    ctx.ellipse(Math.cos(a) * distance, Math.sin(a) * distance, radius, radius * .6, a, 0, TAU);
+    ctx.ellipse(center + Math.cos(a) * distance, Math.sin(a) * distance, radius, radius * .6, a, 0, TAU);
     ctx.fill();
   }
-}
-/** Draw a deterministic wet-pigment mark in the 1000 x 750 design field.
+}/** Draw a deterministic wet-pigment mark in the 1000 x 750 design field.
  * Cubic mark.path coordinates are global; angle is radians. Flower length and
  * width describe the whole bloom's diameter. Other marks extend along local +x.
  */
@@ -340,12 +399,13 @@ export function paintMark(ctx, mark, progress = 1, palette = blueSpring) {
   const p = clamp(Number.isFinite(progress) ? progress : 1);
   if (!ctx || !mark || p <= 0 || mark.opacity === 0) return;
   const exposure = ['recent', 'ghost'].includes(mark.exposure) ? mark.exposure : 'current';
-  const strength = { current: 1, recent: .45, ghost: .18 }[exposure];
-  const detail = ({ current: 1, recent: .32, ghost: 0 }[exposure]) * clamp(mark.detail ?? 1);
+  const flowerExposure = mark.kind === 'flower';
+  const strength = (flowerExposure ? { current: 1, recent: .65, ghost: .32 } : { current: 1, recent: .45, ghost: .18 })[exposure];
+  const detail = ((flowerExposure ? { current: 1, recent: .24, ghost: 0 } : { current: 1, recent: .32, ghost: 0 })[exposure]) * clamp(mark.detail ?? 1);
   const wet = p === 1 ? 0 : Math.sin(p * Math.PI) ** .65;
   const surface = { detail, wet: exposure === 'current' ? wet : wet * .25, breadth: exposure === 'ghost' ? .55 : exposure === 'recent' ? .2 : 0 };
   const pigment = palette[mark.color] || mark.color || palette.moss;
-  const color = mixColor(pigment, palette.paper, exposure === 'ghost' ? .18 : exposure === 'recent' ? .1 : .025 * (1 - wet));
+  const color = mixColor(pigment, palette.paper, exposure === 'ghost' ? (flowerExposure ? .09 : .18) : exposure === 'recent' ? (flowerExposure ? .065 : .1) : .025 * (1 - wet));
   const alpha = clamp((mark.opacity ?? .6) * strength * (1 + surface.wet * .5));
   // Finish the gesture before the final drying phase, then lower its local
   // contrast. At exactly p=1 the quiet result is committed once to history.

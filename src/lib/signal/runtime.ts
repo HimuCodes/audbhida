@@ -19,6 +19,8 @@ export interface InstrumentArtwork {
   dispose?(): void;
   input?(x:number,y:number,width:number,height:number):{x:number;y:number};
   feed(event: SignalEvent, garden: GardenState, at: number, state: SignalState): void;
+  /** Reduced motion seeds the artwork with the whole scheduled phrase at once. */
+  prefeed?(events: SignalEvent[], timeOf: (event: SignalEvent) => number, state: SignalState): void;
   draw(canvas: HTMLCanvasElement, garden: GardenState, at: number, reduced: boolean, aim?: {step:number;midi:number}): void;
   reset(seed: string): void;
   exportSVG?(garden: GardenState, at: number): string;
@@ -298,7 +300,9 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   window.addEventListener('pagehide', () => controller.dispose(), { signal: lifetime.signal });
   if (active) clock.start();
   if (reduced.matches) {
-    clearPending(); clock.stop(); if(!options.artwork?.ownsTopology)for (const event of clock.events) feedGarden(garden, event, 0, state);
+    clearPending(); clock.stop();
+    if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
+    else for (const event of clock.events) feedGarden(garden, event, 0, state);
   }
   eventList(); updateButtons(); startVisual();
   const unsubscribeSound = subscribeSound(followSound);

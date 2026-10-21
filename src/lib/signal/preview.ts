@@ -1,5 +1,5 @@
 import {mountInstrument,type InstrumentController,type InstrumentArtwork} from './runtime.ts';
-import {createSeasonalArtwork} from '../seasonal/artwork.ts';
+import {createInkArtwork} from './ink/artwork.ts';
 import {publicSeed} from './public-seed.ts';
 import {unprojectPoint} from './glyph-motion.ts';
 import {compose} from './composition.ts';
@@ -7,7 +7,7 @@ import {stream} from './prng.ts';
 import type {SignalEvent} from './generator.ts';
 export interface Portal {container:HTMLElement;readonly root:HTMLElement;readonly controller:InstrumentController;tap(x?:number,y?:number):SignalEvent;restorePreview():void;}
 const portals=new WeakMap<HTMLElement,Portal>();
-export function mountPortal(container:HTMLElement,factory:(seed:string,root:HTMLElement)=>InstrumentArtwork=createSeasonalArtwork):Portal{
+export function mountPortal(container:HTMLElement,factory:(seed:string,root:HTMLElement)=>InstrumentArtwork=createInkArtwork):Portal{
   const old=portals.get(container);if(old)return old;
   const seed=publicSeed(container.dataset.seed??container.dataset.fixedSeed??null);
   let root=container.querySelector<HTMLElement>('[data-instrument]')!;

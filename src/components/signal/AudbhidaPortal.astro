@@ -4,7 +4,7 @@ interface Props {seed?:string;workbench?:boolean;}
 const{seed,workbench=false}=Astro.props;
 ---
 <div class="audbhida-portal" data-audbhida-portal data-fixed-seed={seed} data-workbench={workbench||undefined} aria-label="Enter Audbhida — a signal garden">
-  <Instrument immersive seasonal={!workbench} seed={seed??'4C2A'} idPrefix="portal"/>
+  <Instrument immersive ink={!workbench} seed={seed??'4C2A'} idPrefix="portal"/>
   <a class="portal-fallback" href={workbench?`/signal/?seed=${seed}&view=workbench`:seed?`/signal/?seed=${seed}`:'/signal/'} aria-label="Enter Audbhida — a signal garden" data-portal-fallback></a>
 </div>
 <script>

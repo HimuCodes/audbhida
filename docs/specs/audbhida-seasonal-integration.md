@@ -1,5 +1,12 @@
 # Audbhida seasonal integration
 
+**Superseded on 21 October 2026.** Himu retired the canopy from /signal
+entirely; the canonical artwork is now the living-ink renderer:
+[audbhida-living-ink.md](audbhida-living-ink.md). The Sound-workbench,
+seed-understanding, entry/FLIP and consent rules of this document still hold
+where the living-ink contract reuses them; the seasonal artwork and its growth
+caps no longer mount anywhere public. History kept verbatim below.
+
 Approved request: Himu's pasted audit, 21 October 2026. Art source:
 `experiments/canopy-season-study` at `5c1af77`. That standalone study is frozen;
 production copies live in `src/lib/seasonal`. Memory Study remains unchanged.

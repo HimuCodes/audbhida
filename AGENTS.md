@@ -284,9 +284,16 @@ If yes, simplify or replace it.
 ## Current implementation contract
 
 For immersive Audbhida and its portals on this branch, follow the approved
-[botanical environment contract](docs/specs/audbhida-botanical-environment.md).
-It supersedes the musical entry and Canvas prototype rules below. Preserve
-Memory separately and keep the existing musical engine in the Sound workbench.
+[living-ink contract](docs/specs/audbhida-living-ink.md): the living-ink
+renderer (ported from the reviewed spectral-bloom study into
+`src/lib/signal/ink/`) is the canonical /signal artwork, evolving from the
+same scheduled Signal events as the sound. The seasonal canopy is retired
+from /signal — kept in-tree only as an unmounted variant; its standalone
+studies are untracked local WIP and must not be committed or "cleaned". The
+Sound workbench keeps its legacy SVG artwork under `view=workbench`; Memory,
+the moonwater hero and ordinary layouts stay separate. The port's decisions,
+known flaws and the outstanding verify-script retarget are recorded in
+[docs/design/audbhida/living-ink-port.md](docs/design/audbhida/living-ink-port.md) — read it before touching the ink engine or its verification.
 
 Before changing public UI or the signal engine, read [SPEC.md](SPEC.md) and [TOKENS.css](TOKENS.css). SPEC.md supersedes the historical v0.1–v0.6 design documents in docs/archive/.
 

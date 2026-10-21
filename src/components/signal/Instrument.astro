@@ -1,7 +1,7 @@
 ---
 import Print from './Print.astro';
-interface Props { compact?: boolean; seed?: string; immersive?: boolean; seasonal?:boolean; idPrefix?:string; }
-const { compact=false, immersive=false, seasonal=immersive, seed=immersive?'4C2A':'73F2',idPrefix='instrument' }=Astro.props;
+interface Props { compact?: boolean; seed?: string; immersive?: boolean; ink?:boolean; idPrefix?:string; }
+const { compact=false, immersive=false, ink=immersive, seed=immersive?'4C2A':'73F2',idPrefix='instrument' }=Astro.props;
 ---
 <section class:list={['instrument', {compact}]} data-instrument data-seed={seed} data-compact={compact} data-immersive={immersive || undefined} aria-label={immersive?'Audbhida signal garden':'Audbhida workbench specimen'}>
   <div class="instrument-top row">
@@ -9,7 +9,7 @@ const { compact=false, immersive=false, seasonal=immersive, seed=immersive?'4C2A
     <span class="meta" data-sound-state>sound off</span>
   </div>
   <div class="field">
-    <div class="static-print">{seasonal?<img src="/images/audbhida-seasonal.webp" width="600" height="800" loading="lazy" decoding="async" alt="An Audbhida botanical sheet: ivory blossoms and olive branches against a blue spring sky."/>:<Print seed={seed} entropy={immersive?.75:.31}/>}</div>
+    <div class="static-print">{ink?<img src="/images/audbhida-ink.webp" width="600" height="450" loading="lazy" decoding="async" alt="An Audbhida living-ink sheet: brush strokes, washes and blue glyph pings drying on warm paper."/>:<Print seed={seed} entropy={immersive?.75:.31}/>}</div>
     <canvas aria-hidden="true" hidden></canvas>
     <span class="field-caption meta">notes feed new growth · click or use the arrow keys to plant</span>
   </div>

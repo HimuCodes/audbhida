@@ -60,7 +60,7 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     if(portal){instrument=portal.controller;root=portal.root;marker=document.createComment('Audbhida portal');root.before(marker);instrument.freezeDrawing(true);}
     else{
       if(standalone&&(standalone.controller.state.seed!==url.searchParams.get('seed')||(standalone.root.dataset.workbench==='true')!==(url.searchParams.get('view')==='workbench'))){standalone.controller.dispose();standalone.root.remove();standalone=undefined;}
-      if(!standalone){const{mountInstrument}=await import('./runtime.ts'),workbench=url.searchParams.get('view')==='workbench',factory=workbench?(await import('./audbhida-visual.ts')).createAudbhidaArtwork:(await import('../seasonal/artwork.ts')).createSeasonalArtwork;token.signal.throwIfAborted();root=template!.cloneNode(true) as HTMLElement;if(workbench)root.dataset.workbench='true';standalone={root,controller:mountInstrument(root,{managed:true,search:url.search,artwork:factory(url.searchParams.get('seed')!,root)})};}
+      if(!standalone){const{mountInstrument}=await import('./runtime.ts'),workbench=url.searchParams.get('view')==='workbench',factory=workbench?(await import('./audbhida-visual.ts')).createAudbhidaArtwork:(await import('./ink/artwork.ts')).createInkArtwork;token.signal.throwIfAborted();root=template!.cloneNode(true) as HTMLElement;if(workbench)root.dataset.workbench='true';standalone={root,controller:mountInstrument(root,{managed:true,search:url.search,artwork:factory(url.searchParams.get('seed')!,root)})};}
       root=standalone.root;instrument=standalone.controller;
     }
     tune(root);

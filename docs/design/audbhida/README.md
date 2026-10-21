@@ -80,9 +80,11 @@ Treat the seasonal sheet set as a consistent family. Changes to the scaffold, re
 
 ## Production integration
 
-The standalone sheet remains silent and unchanged. The production adapter now
-follows the [integration contract](../../specs/audbhida-seasonal-integration.md).
-Its event-owned growth, seed domains, lifecycle, native PNG print and resource
-bounds supersede the future-integration proposals above. The Sound workbench
-and Memory remain separate. Measurements and reproducible checks live in
-`docs/verification/seasonal-integration/`.
+The canopy is no longer the public /signal artwork: on 21 October 2026 Himu
+retired it in favour of the living-ink renderer — see the
+[living-ink contract](../../specs/audbhida-living-ink.md) and the
+[port log](living-ink-port.md). The integration contract that once wired this
+family into production ([../../specs/audbhida-seasonal-integration.md](../../specs/audbhida-seasonal-integration.md))
+is superseded, `src/lib/seasonal/` no longer has a live importer, and its
+evidence stays a historical record under `docs/verification/seasonal-integration/`.
+The standalone seasonal sheet remains silent and unchanged as a study.

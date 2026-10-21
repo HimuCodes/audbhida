@@ -1,28 +1,29 @@
 # himu.me — current specification (staging: hey.himu.me)
 
-Immersive Audbhida and its shared portals now follow the approved
-[seasonal integration contract](docs/specs/audbhida-seasonal-integration.md):
-the mature Canvas2D botanical sheet evolves through the existing Signal events.
-Season palettes are expressed in the ink-garden family — washes on the
-owner's warm paper with graphite lines, cobalt pings, moss and blush pigment —
-at Himu's direction on 21 October 2026; the room itself stays paper. The
-standalone study, Memory, hero, ordinary layout and Sound workbench retain
-their separate contracts. The three prototype scene descriptions below are
-historical for immersive Audbhida. The integration remains an unmerged review.
+Immersive Audbhida and its shared portals follow the
+[living-ink contract](docs/specs/audbhida-living-ink.md): the living-ink
+renderer — washes on the owner's warm paper with graphite lines, cobalt pings,
+moss and blush pigment, evolving from the same scheduled Signal events as the
+sound — is the canonical artwork. Himu's direction on 21 October 2026 retires
+the seasonal canopy from /signal entirely; it remains in-tree only as an
+unmounted variant, and its standalone studies stay local research material.
+The Sound workbench, Memory, hero, and ordinary layouts retain their separate
+contracts, and the three prototype scene descriptions below are historical for
+immersive Audbhida. The superseded
+[seasonal integration contract](docs/specs/audbhida-seasonal-integration.md) is
+kept for the record; the [engineering log](docs/design/audbhida/living-ink-port.md)
+holds the port's decisions, flaws and outstanding verification work. The
+integration remains an unmerged review.
 
 The art research preceding this integration followed the
 [flowering-canopy plan](docs/specs/audbhida-canopy-art-and-light-plan.md):
-plants, wind, light and transmission are reviewed as standalone studies before
-Memory adaptation or musical/site integration. Himu's latest direction makes
-the eventual canopy an evolving procedural-music visualizer. This replaces the
-earlier silent orthographic garden as the future target. Public behavior was
-held until the seasonal integration contract above.
-
-The earlier botanical environment milestone is recorded in the
+plants, wind, light and transmission were reviewed as standalone studies, and
+the mature canopy then drove the now-superseded seasonal integration. That
+plan is historical: no canopy ships from /signal. The earlier orthographic
+garden milestone stays recorded in the
 [Audbhida botanical contract](docs/specs/audbhida-botanical-environment.md).
-Its silent orthographic direction is historical. The seasonal contract now
-governs immersive Audbhida; Memory and the separate musical workbench retain
-their existing behavior.
+Memory and the separate musical workbench retain their existing behavior; the
+living-ink contract above governs immersive Audbhida.
 
 Version 0.9.6. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
@@ -51,9 +52,9 @@ raw copies in public/build output; Vite denies development-server access to
 
 Keep the balance of 60% quiet personal internet, 25% project-specific
 interfaces, and 15% concentrated generative interaction. Use near-white paper (#f8f7f5),
-secondary paper (#f2f1ed), graphite and softer hairlines. Audbhida alone has
-seven seed-derived botanical sky sheets; local
-sky/botanical colours stay inside the artwork. Main
+secondary paper (#f2f1ed), graphite and softer hairlines. Audbhida alone paints
+living ink on its own warm paper — the blue-spring palette with graphite,
+cobalt, moss and blush pigments — and its colours stay inside the artwork. Main
 type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
 The homepage introduces Himu, a current note, the supplied photograph, two
@@ -324,14 +325,14 @@ If its seed/settings change in fullscreen, returning remounts the authored
 Forward reconstructs a changed authored visit from its seeded URL while leaving
 the restored Sound specimen canonical.
 
-A silent seasonal preview shares the actual controller, authored scaffold,
-persistent growth, seed, event stream and Canvas with fullscreen. It mounts
-near the viewport with DPR 1 and a 30 FPS cap. Future shoots cap at 96 desktop /
-48 compact, with three / two musical flowers. Entry
+A silent portal preview shares the actual controller, persistent ink growth,
+seed, event stream and Canvas with fullscreen; the mounted instrument root
+reports `scene='living-ink'`. It mounts near the viewport with a 30 FPS cap,
+and the pre-entry view is the real living-ink poster print. Entry
 acknowledges for 110 ms, freezes the backing bitmap, moves the real root into
 the shell and expands it over 650 ms. Audio promotes before FLIP and the original
 quiet portal Pulse is auditioned without feeding growth twice. Drawing stays
-frozen through FLIP. The same seasonal painting then resumes at full quality.
+frozen through FLIP. The same living-ink sheet then resumes at full quality.
 No cloned SVG/blank surface exists. Sound's explicitly marked workbench retains
 its legacy preview and uses `view=workbench` in entry/share/history links.
 Direct/plain entries use a restrained 240 ms reveal. Reduced motion skips scaling.
@@ -349,13 +350,15 @@ accessible text and focus states, without global black pressed styling.
 Tune retains all existing seed/settings, transport, layers, entropy, growth,
 density, mutation, memory, local Grain replacement, share, reset, clear, export,
 score inspection and help controls. No-JavaScript direct entry shows the real
-seasonal print, identity and fallback text. Sound retains its SVG fallback.
+living-ink print, identity and fallback text. Sound retains its SVG fallback.
 
 The exact twelve source glyph primitives remain authoritative in the preserved
-workbench. Seasonal Audbhida uses the same scheduled SignalEvent for audio and
-its own attached growth. The mature scaffold replaces the old empty-garden
-node-count gate; recurrence, Memory, maturity, a seeded eligibility age and
-cooldown keep musical flowers rare. No legacy tree is drawn behind it. No
+workbench; living-ink Audbhida pings them as notation at its own growth nodes.
+Living-ink Audbhida uses the same scheduled SignalEvent for audio and its own
+paper: statement arcs wrap five per ink family over the four-bar form role
+(statement, repeat, related member, answer), flowers ride the study arc
+(main, companion, offshoot) and complete at most once, and afterimages hold
+memory. No legacy tree is drawn behind it. No
 composition, synthesis, effect, sample or level changes.
 
 The preserved workbench's earlier [three-world review gallery](docs/verification/v0.9.6-prototype/README.md)

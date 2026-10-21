@@ -5,16 +5,16 @@
   "note": "Only these deliberate v0.9.6 changes override historical source hashes. v0.9.5 and v0.8.3 fixtures remain unchanged. Composition fingerprints and core music source hashes remain strict.",
   "sources": {
     "src/lib/signal/runtime.ts": {
-      "sha256": "c228413d10d22cf139e8a424d7d0fa70cc6fd86c84dabf7d3c1c57d2e02b80f1",
-      "reason": "Route scheduled events to one artwork-owned botanical graph, cap visual updates at 30 FPS, dispose its resources, use its PNG print and clear reset lookahead while paused. The Sound workbench retains its original graph and SVG export; composer, voices, effects and samples remain unchanged. Sound-only workbench URLs preserve their legacy artwork and SVG export."
+      "sha256": "130823f9f4dcf196508959ddf9d7401bd3809c220b6fdea2cfdb0de78cc9e065",
+      "reason": "Route scheduled events to one artwork-owned visual state, cap updates at 30 FPS, dispose its resources, use its PNG print and clear reset lookahead while paused. Living-ink addition: an optional artwork prefeed(events, timeOf, state) seam lets reduced-motion owned-topology mounts settle the whole currently scheduled phrase into one printed frame before interaction. Composer, voices, effects, samples, clock cadence and the Sound workbench SVG fallback remain unchanged."
     },
     "src/lib/signal/session.ts": {
       "sha256": "79e341d313c24ac72d114a6e677b1de9916990326aea0f6efc81ce0b242f1015",
       "reason": "Component-specific trusted gesture unlock and lazy restoration replace the removed global sound control; shared tab consent and single audible ownership remain."
     },
     "src/components/signal/Instrument.astro": {
-      "sha256": "99c74521e1e8b32b4c467632714d7d7e40665f04560ac733290aee16038de002",
-      "reason": "Immersive Audbhida and its portals use the approved seasonal Canvas2D fallback WebP; ordinary Sound workbench keeps the original SVG score, controls and musical engine. The bitmap is lazy and sound remains opt-in."
+      "sha256": "356934a05bff1e971cb7bc301a876a3959643ce6d9907bacd319d26f580f5432",
+      "reason": "Immersive Audbhida and its portals show the living-ink print (audbhida-ink.webp) as the first-paint and no-JS poster and open with the living-ink artwork; the seasonal prop is renamed ink with immersive as the default. The Sound workbench keeps its SVG score and controls. The bitmap is lazy and sound remains opt-in."
     },
     "src/lib/signal/clock.ts": {
       "sha256": "d7f37b627f7ce140ec0ec5d351f0a7813841a41b805ee97e09a9cb7e6504a602",

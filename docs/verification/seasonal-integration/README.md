@@ -1,5 +1,10 @@
 # Seasonal Audbhida integration review
 
+> Superseded 21 October 2026: the seasonal canopy was retired from /signal in
+> favour of the [living-ink artwork](../specs/audbhida-living-ink.md). This
+> folder remains the historical evidence of the seasonal era; new ink
+> verification belongs under `docs/verification/ink-integration/`.
+
 21 October 2026. Implementation contract:
 [seasonal integration](../../specs/audbhida-seasonal-integration.md).
 

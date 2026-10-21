@@ -46,6 +46,12 @@ When I chase something I find cool:
 
 > "You escape competition through authenticity." — Naval Ravikant  
 > Building what only I would build means there's no race—just a path only I can walk.
+>
+> "Not wanting something is as good as having it." — Naval Ravikant  
+> Letting go of external scoreboards is what makes late-night tinkering feel like wealth already earned.
+>
+> "The journey is the only thing there is; even success fades quickly." — Naval Ravikant  
+> Shipping, learning, breaking, rewriting—that loop is the reward. The artifact is just a snapshot.
 
 And sometimes the cool-to-you projects _do_ scale, or surprise you, or even get published. But that's never the point. The point is the spark.
 

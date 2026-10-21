@@ -4,6 +4,7 @@ import {seededURL} from './public-seed.ts';
 import type {InstrumentController} from './runtime.ts';
 import type {Portal} from './preview.ts';
 import type {SignalEvent} from './generator.ts';
+import {playExpansion,restoreVisitor} from '../transition.ts';
 let shell=document.querySelector<HTMLElement>('[data-audbhida]');
 let template:HTMLElement|undefined,standalone:{root:HTMLElement;controller:InstrumentController}|undefined;
 let instrument:InstrumentController|undefined,disposeGestures:(()=>void)|undefined;
@@ -21,7 +22,7 @@ function restoreContext(){
   if(shell){shell.hidden=true;shell.dataset.stage='closed';}
   inert.forEach(({element,previous})=>element.inert=previous);inert=[];delete document.body.dataset.audbhidaOpen;
   document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:false}));entered=false;
-  if(context){document.title=context.title;window.scrollTo(0,context.scroll);context.source.focus({preventScroll:true});}
+  if(context){document.title=context.title;restoreVisitor(context.source,context.scroll);}
 }
 function requestExit(){if(direct){location.assign('/');return;}const hadEntry=entered;restoreContext();if(hadEntry&&history.state?.audbhida)history.back();}
 function pause(ms:number,signal:AbortSignal){return new Promise<void>((resolve,reject)=>{const abort=()=>{clearTimeout(timer);reject(new DOMException('Interrupted','AbortError'));};const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},ms);signal.addEventListener('abort',abort,{once:true});});}
@@ -100,9 +101,10 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     // Audio follows the existing composition during FLIP; the backing bitmap stays frozen.
     instrument.setPreview(false);instrument.activate();
     if(soundState().wanted){const current=instrument,visit=context;void enableSound().then(()=>{if(pulse&&!token.signal.aborted&&entered&&context===visit)current.audition(pulse);});}
-    if(box&&!reduced()){
-      const duration=650,motion=root.animate([{transform:`translate(${box.left}px,${box.top}px) scale(${box.width/innerWidth},${box.height/innerHeight})`},{transform:'translate(0,0) scale(1,1)'}],{duration,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});root.style.transformOrigin='0 0';
-      const page=document.querySelector<HTMLElement>('.page')!;animations=[motion,page.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration,fill:'forwards'})];await motion.finished;
+    // The shared transition grows the root out of the visitor's own element.
+    if(box){
+      const expansion=playExpansion(root,portal!.container,reduced());
+      animations=expansion.animations;await expansion.finished;
     }else if(!reduced()){const reveal=shell!.animate([{opacity:0},{opacity:1}],{duration:240,fill:'forwards'});animations=[reveal];await reveal.finished;}
     token.signal.throwIfAborted();
     instrument.setPreview(false);instrument.freezeDrawing(false);instrument.activate();

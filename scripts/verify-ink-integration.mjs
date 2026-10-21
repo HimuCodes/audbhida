@@ -9,7 +9,7 @@ import {chromium} from 'playwright';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const origin=process.env.INK_INTEGRATION_ORIGIN||'http://127.0.0.1:4350';
 const output=path.join(root,'.verification/ink-garden/integration');
-const evidence=path.join(root,'docs/verification/ink-integration/checks.json');
+const evidence=path.join(output,'checks.json');
 const browserPath=process.env.BROWSER_PATH||(process.platform==='win32'?'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe':undefined);
 await mkdir(output,{recursive:true});await mkdir(path.dirname(evidence),{recursive:true});
 const report={origin,startedAt:new Date().toISOString(),checks:[],errors:[],consoleErrors:[],requests:[],seeds:[],traces:[],lifecycle:{}};

@@ -119,6 +119,6 @@ Review desktop/mobile score captures at 10, 20, 30, 60, 180 and 300 seconds
 across representative seeds. Assess the pace as well as the final print:
 room to notice early marks, a meaningful development by 30 seconds, flowers
 that reward waiting, and retained paper space at maturity.
-Binary evidence stays in ignored .verification/ink-garden/; text ledgers live
-under docs/verification/ink-integration/. The port log records prior decisions.
+Generated captures and text ledgers stay in ignored .verification/ink-garden/.
+The port log records prior decisions.
 Stop at an unmerged review. Preserve historical branches and studies.

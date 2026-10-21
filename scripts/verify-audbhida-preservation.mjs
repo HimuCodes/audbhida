@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const evidence=path.join(root,'docs/verification/ink-integration/preservation.json');
+const evidence=path.join(root,'.verification/ink-garden/integration/preservation.json');
 const origin=process.env.INK_INTEGRATION_ORIGIN||'http://127.0.0.1:4350';
 const browserPath=process.env.BROWSER_PATH||(process.platform==='win32'?'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe':undefined);
 await mkdir(path.dirname(evidence),{recursive:true});

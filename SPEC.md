@@ -5,23 +5,16 @@ Immersive Audbhida and its shared portals follow the
 garden — washes on the owner's warm paper with graphite lines, travelling cobalt glyphs,
 moss and blush pigment, evolving from the same scheduled Signal events as the
 sound — is the canonical artwork. Himu's direction on 21 October 2026 retires
-the seasonal canopy from /signal entirely; it remains in-tree only as an
-unmounted variant, and its standalone studies stay local research material.
+the seasonal canopy from /signal entirely; its modules, standalone studies,
+and historical plans remain on the preserved `feat/moonwater` research branch.
 The Sound workbench, Memory, hero, and ordinary layouts retain their separate
 contracts, and the three prototype scene descriptions below are historical for
-immersive Audbhida. The superseded
-[seasonal integration contract](docs/specs/audbhida-seasonal-integration.md) is
-kept for the record; the [engineering log](docs/design/audbhida/living-ink-port.md)
+immersive Audbhida. The [engineering log](docs/design/audbhida/living-ink-port.md)
 holds the port's decisions, flaws and outstanding verification work. The
 integration remains an unmerged review.
 
-The art research preceding this integration followed the
-[flowering-canopy plan](docs/specs/audbhida-canopy-art-and-light-plan.md):
-plants, wind, light and transmission were reviewed as standalone studies, and
-the mature canopy then drove the now-superseded seasonal integration. That
-plan is historical: no canopy ships from /signal. The earlier orthographic
-garden milestone stays recorded in the
-[Audbhida botanical contract](docs/specs/audbhida-botanical-environment.md).
+The earlier canopy and orthographic garden contracts stay in the
+[research archive](https://github.com/HimuCodes/audbhida/tree/feat/moonwater/docs).
 Memory and the separate musical workbench retain their existing behavior; the
 living-ink contract above governs immersive Audbhida.
 

@@ -294,6 +294,6 @@ Signal Field uses persistent, event-fed growth. Low entropy produces engineered 
 
 Sound consent is shared for the current browser tab. Component Play and Audbhida entry unlock sound synchronously in the trusted gesture. Audbhida alone exposes sound/mute and M; ordinary pages use local recording players. Keep one audible owner and stop playback on hidden tabs. A fresh direct /signal/ entry stays silent.
 
-The homepage hero uses an authored, silent canonical glyph signature. Its Lab section exposes one live Canvas Audbhida portal and photographic Afterimage. The same Canvas/controller/garden survives entry and return. /lab means “I made this”; /drawer means “I kept this”. Preserve that distinction. For phase boundaries and verification, read the current SPEC; v0.9.6 stops at an unmerged review PR.
+The homepage hero is moonwater — the owner's name light (hima "snow" + anshu "ray"): an authored, silent print of low moonlight on procedural water. Its Lab section exposes one live Canvas Audbhida portal and photographic Afterimage. The same Canvas/controller/garden survives entry and return. /lab means “I made this”; /drawer means “I kept this”. Preserve that distinction. For phase boundaries and verification, read the current SPEC; v0.9.6 stops at an unmerged review PR.
 
 Commit each completed, verified unit as you work, as requested by Himu. Keep unrelated working-tree changes out of those commits.

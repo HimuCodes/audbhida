@@ -64,10 +64,11 @@ vec3 normal(vec3 p,float distance){
   return normalize(vec3(x,2.*epsilon,z));
 }
 vec3 sky(vec3 ray){
-  vec3 zenith=mix(vec3(.35,.55,.82),vec3(.1,.2,.45),smoothstep(0.,.8,max(ray.y,0.)));
-  vec3 atmosphere=mix(vec3(1.),zenith,smoothstep(-.02,.15,ray.y));
+  // Night sky: ink zenith, cold porcelain horizon, a small cobalt-lifted moon.
+  vec3 zenith=mix(vec3(.072,.09,.138),vec3(.019,.028,.055),smoothstep(0.,.8,max(ray.y,0.)));
+  vec3 atmosphere=mix(vec3(.93,.95,.98),zenith,smoothstep(-.02,.15,ray.y));
   float alignment=max(dot(ray,sunDirection),0.);
-  return atmosphere+vec3(1.,.791,.604)*(pow(alignment,256.)*2.+pow(alignment,8.)*.3);
+  return atmosphere+vec3(.88,.92,.99)*(pow(alignment,256.)*2.+pow(alignment,8.)*.3);
 }
 vec3 tone(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -79,17 +80,17 @@ void main(){
   vec3 p=eye+ray*distance,n=normal(p,distance),view=-ray;
   float fresnel=.02+.98*pow(1.-max(dot(n,view),0.),5.);
   float crest=clamp(p.y/waveHeight+.5,0.,1.);
-  // Reference water colours, converted from sRGB to linear light.
-  vec3 depth=vec3(.0666,.1559,.2423),surface=vec3(.0284,.1144,.147);
+  // Moonwater colours (linear light): ink body, cobalt signal through the crests, paper-cold glints.
+  vec3 depth=vec3(.0124,.0287,.0554),surface=vec3(.0072,.0177,.0389);
   vec3 base=mix(depth,surface,crest);
   vec3 diffuse=base*(.3+.7*max(dot(n,sunDirection),0.));
   float scattering=pow(max(dot(view,normalize(-sunDirection+n*.3)),0.),4.)*1.1*crest;
-  vec3 transmitted=vec3(.205,.708,.591)*scattering;
+  vec3 transmitted=vec3(.0268,.104,.56)*scattering;
   vec3 reflected=sky(reflect(ray,n));
   vec3 halfway=normalize(sunDirection+view);
   float glint=pow(max(dot(n,halfway),0.),256.);
-  vec3 sunlight=vec3(1.,.791,.604)*glint*3.;
-  vec3 radiance=mix(diffuse+transmitted,reflected,fresnel)+sunlight;
+  vec3 moonlight=vec3(.87,.91,.97)*glint*2.4;
+  vec3 radiance=mix(diffuse+transmitted,reflected,fresnel)+moonlight;
   // Diagnostic views use the same computed geometry and light, never a bitmap.
   if(inspect==1)radiance=n*.5+.5;
   if(inspect==2)radiance=vec3(glint);
@@ -107,7 +108,7 @@ export interface WaterSurface {
   dispose():void;
 }
 
-/** Ray-intersected water, finite-difference normals and an actual directional sun. */
+/** Ray-intersected water, finite-difference normals and a low directional moon. */
 export function createWaterSurface(canvas:HTMLCanvasElement):WaterSurface|null{
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'low-power',preserveDrawingBuffer:true});
   if(!gl)return null;
@@ -137,7 +138,7 @@ export function createWaterSurface(canvas:HTMLCanvasElement):WaterSurface|null{
       gl.viewport(0,0,canvas.width,canvas.height);
     };resize();
     return {resize,dispose,render:(time,x=0,y=0,inspect=0)=>{
-      const azimuth=-2.8-x*.22,elevation=.85+y*.12;
+      const azimuth=-2.8-x*.22,elevation=.3+y*.12;
       gl.useProgram(program);gl.uniform1f(timeLocation,time);gl.uniform2f(resolutionLocation,canvas.width,canvas.height);
       gl.uniform3f(sunLocation,Math.cos(elevation)*Math.sin(azimuth),Math.sin(elevation),Math.cos(elevation)*Math.cos(azimuth));
       gl.uniform1i(inspectLocation,inspect);gl.drawArrays(gl.TRIANGLES,0,3);

@@ -57,10 +57,12 @@ The homepage introduces Himu, a current note, the supplied photograph, two
 substantial projects with their own interfaces, and a writing interruption.
 At Himu's request on 21 October 2026, the hero replaces the glyph signature
 with actual procedural water following [Fara Yan's Sparkles](https://farayan.me/sparkles).
-A bounded WebGL2 island raymarches a moving fractal height field, computes
-surface normals and shades reflected sky, directional sunlight, Fresnel and
+It is moonwater: the owner's name Himanshu joins hima "snow" and anshu "ray"
+as "one whose rays are cool like snow," so the study is lit by a low moon,
+not a sun. A bounded WebGL2 island raymarches a moving fractal height field, computes
+surface normals and shades reflected night sky, directional moonlight, Fresnel and
 transmission. No photograph is used as its surface or lighting. A quiet
-local pointer/touch response steers the sun; native Enter/Space activation
+local pointer/touch response steers the moonlight; native Enter/Space activation
 offers the same input by keyboard. The water moves slowly while visible,
 pauses offscreen/on hidden tabs/in immersive Audbhida, and has no sound or
 Signal engine. A canonical render print gives the first paint, no-JS and

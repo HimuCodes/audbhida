@@ -61,20 +61,31 @@ page/link/metadata verification. CI runs this command and the browser checks.
 pnpm exec playwright install chromium
 pnpm test:browser
 pnpm test:experience
+pnpm test:ui
+pnpm test:hero
 pnpm test:audio:loading
 pnpm test:audio
 ```
 
 The default browser check starts `astro preview` against the production build.
-It covers navigation, real built assets, consent across pages, global mute,
-manual Drawer playback, keyboard planting, pause, growth, exports, mobile,
-reduced motion, and no-JS pages. It also checks all twelve poems against their
-exact published text, mobile project pages, and the five tracks' opt-in playback.
+It covers native navigation and built assets, shared sound consent, Sound/Drawer
+playback ownership, keyboard planting, Canvas continuity, mobile/reduced motion
+and no-JS content. Full experience diagnostics additionally exercise repeated
+entry, control settings, gestures and export.
 Static checks verify media hashes, undated RSS, private-link exclusions, the
 homepage structure, unchanged core music/growth sources, and deliberate v0.9.5
 changes against retained v0.8.3/v0.9 fixtures. `test:browser:dev` is available for development.
 Set `BROWSER_PATH` for an installed browser executable or `PREVIEW_URL` for an
 existing server of the chosen type. Results go into ignored `.verification/`.
+
+The shipping browser smoke also checks both studies during their actual return:
+Canvas retention, audio cancellation, rapid Back/Forward, repeated close requests
+and restored focus, scroll and inert state. It reuses the shared assertions in
+`scripts/immersive-return-checks.mjs`, so CI exercises these through
+`pnpm test:browser`. The full `test:experience` diagnostics add viewport resize and
+removed-target returns; `test:ui` checks players/disclosures and eight responsive
+widths; `test:hero` checks the original water renderer, keyboard/touch, reduced
+motion and fallbacks. Visual changes still require desktop/mobile screenshot review.
 
 The separate audio checks use a temporary development server for source-module
 inspection. They hold all sample responses open to verify immediate enable
@@ -83,8 +94,9 @@ decode every full source, check long playback, and render three 48-second
 compositions through the real Web Audio graph. Separate recording and pluck
 stems report levels and coverage without imposing a relative mix balance. Checks
 retain absolute silence, peak, finite-render and sustained-playback guards. They
-also save listening previews and a multi-seed growth sheet. CI runs the browser, experience and two audio
-checks, and each temporary server shuts down on completion.
+also save listening previews and a multi-seed growth sheet. CI runs the production
+browser smoke and focused audio-loading check after `pnpm verify`. Each temporary
+server shuts down on completion.
 
 On Windows, `powershell -File scripts/local.ps1 -Action verify` also works with
 the Codex bundled Node runtime if the active nvm shim is unavailable.

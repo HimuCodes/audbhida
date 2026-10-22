@@ -68,8 +68,6 @@
   --motion-disclosure: 220ms;
   --motion-page: 180ms;
   --focus-softness: 1px;
-  --edge-softness: 1.5px;
-  --panel-backdrop-softness: 6px;
   /* Layering */
   --z-base: 0;
   --z-artifact: 10;

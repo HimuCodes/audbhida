@@ -78,7 +78,6 @@ export function initPresentation(): void {
   if (installed) return;
   installed = true;
   const lifetime = new AbortController();
-  const options = { signal: lifetime.signal };
   const enhance = (scope: ParentNode) => {
     const details = [...scope.querySelectorAll<HTMLDetailsElement>(flowDetails)];
     if (scope instanceof HTMLDetailsElement && scope.matches(flowDetails)) details.push(scope);
@@ -93,49 +92,7 @@ export function initPresentation(): void {
   });
   changes.observe(document.body, { childList: true, subtree: true });
 
-  const top = document.querySelector<HTMLElement>('[data-viewport-edge="top"]');
-  const bottom = document.querySelector<HTMLElement>('[data-viewport-edge="bottom"]');
-  if (!top || !bottom) return;
-  let frame = 0, topVisible = false, bottomVisible = false;
-  const media = matchMedia('(max-width: 760px)');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const contrast = matchMedia('(forced-colors: active)');
-  const update = () => {
-    frame = 0;
-    const height = media.matches ? 32 : 56;
-    const remaining = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY);
-    const focused = document.activeElement;
-    const editing = focused instanceof HTMLElement && focused.matches('input, textarea, select, [contenteditable="true"]');
-    const keyboard = focused instanceof HTMLElement && focused.matches(':focus-visible');
-    const allowed = !document.hidden && !motion.matches && !contrast.matches && !editing && !keyboard
-      && !document.body.hasAttribute('data-audbhida-open') && !document.body.hasAttribute('data-memory-open')
-      && document.documentElement.scrollHeight > innerHeight + 1;
-    if (!allowed) { topVisible = false; bottomVisible = false; }
-    else {
-      if (topVisible ? scrollY <= height - 16 : scrollY > height) topVisible = !topVisible;
-      if (bottomVisible ? remaining <= height : remaining > height + 16) bottomVisible = !bottomVisible;
-    }
-    top.dataset.edgeVisible = String(topVisible);
-    bottom.dataset.edgeVisible = String(bottomVisible);
-  };
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-  window.addEventListener('scroll', schedule, { ...options, passive: true });
-  window.addEventListener('resize', schedule, options);
-  window.addEventListener('pageshow', schedule, options);
-  document.addEventListener('focusin', schedule, options);
-  document.addEventListener('focusout', schedule, options);
-  document.addEventListener('visibilitychange', schedule, options);
-  media.addEventListener('change', schedule, options);
-  motion.addEventListener('change', schedule, options);
-  contrast.addEventListener('change', schedule, options);
-  const bodyState = new MutationObserver(schedule);
-  bodyState.observe(document.body, { attributes: true, attributeFilter: ['data-audbhida-open', 'data-memory-open'] });
-  const size = new ResizeObserver(schedule);
-  size.observe(document.body);
   window.addEventListener('pagehide', event => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
-    if (!event.persisted) { lifetime.abort(); changes.disconnect(); bodyState.disconnect(); size.disconnect(); }
-  }, options);
-  update();
+    if (!event.persisted) { lifetime.abort(); changes.disconnect(); }
+  }, { signal: lifetime.signal });
 }

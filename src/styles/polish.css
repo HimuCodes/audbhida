@@ -94,48 +94,12 @@
   animation: page-settle-in var(--motion-page) var(--ease-out) both;
 }
 @keyframes page-settle-out {
-  from { opacity: 1; filter: blur(0); }
-  to { opacity: 0; filter: blur(var(--focus-softness)); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 @keyframes page-settle-in {
-  from { opacity: 0; filter: blur(var(--focus-softness)); }
-  to { opacity: 1; filter: blur(0); }
-}
-
-/* Shallow, masked edges stay outside the page and never take pointer input. */
-.viewport-softness {
-  display: none;
-  position: fixed;
-  inset-inline: 0;
-  height: 56px;
-  z-index: 20;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--fast) var(--ease-out);
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .viewport-softness {
-    display: block;
-    backdrop-filter: blur(var(--edge-softness));
-    -webkit-backdrop-filter: blur(var(--edge-softness));
-  }
-}
-.viewport-softness[data-edge-visible=true] { opacity: 1; }
-.viewport-softness-top {
-  top: 0;
-  mask-image: linear-gradient(to bottom, #000, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
-}
-.viewport-softness-bottom {
-  bottom: 0;
-  mask-image: linear-gradient(to top, #000, transparent);
-  -webkit-mask-image: linear-gradient(to top, #000, transparent);
-}
-body[data-audbhida-open] .viewport-softness,
-body[data-memory-open] .viewport-softness,
-body:has(:focus-visible) .viewport-softness {
-  opacity: 0;
-  visibility: hidden;
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* The Memory frame moves independently; its resting chrome follows afterward. */
@@ -149,11 +113,7 @@ body:has(:focus-visible) .viewport-softness {
   opacity: 0;
   pointer-events: none;
 }
-@media (max-width: 760px) {
-  .viewport-softness { height: 32px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .viewport-softness { display: none; }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -162,7 +122,6 @@ body:has(:focus-visible) .viewport-softness {
   }
 }
 @media (forced-colors: active) {
-  .viewport-softness { display: none; }
   .utility .utility-menu {
     background: Canvas;
     backdrop-filter: none;

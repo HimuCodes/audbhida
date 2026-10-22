@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {verifyMemoryExpansion} from './verify-memory-expansion.mjs';
+import {verifyImmersiveReturn} from './immersive-return-checks.mjs';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -82,9 +83,18 @@ try {
   assert.equal(await heart.evaluate(button=>getComputedStyle(button).color),'rgb(210, 69, 63)');
   await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)');
+  const utility=page.locator('.utility>summary');await utility.focus();await utility.press('Enter');
+  await page.locator('.utility-menu a').first().waitFor({state:'visible'});await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.querySelector('.utility').open);
+  assert.ok(await utility.evaluate(el=>document.activeElement===el),'utility Escape restores summary focus');
+  await utility.click();await page.locator('.home-intro h1').click();
+  await page.waitForFunction(()=>!document.querySelector('.utility').open);
   const link=page.locator('.text-link').first();await link.hover();
   assert.deepEqual(await link.evaluate(a=>({decoration:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderBottomStyle})),{decoration:'none',border:'solid'},'text links have one underline treatment');
 
+  await page.evaluate(()=>document.documentElement.dataset.navigationDocument='original');
+  await page.locator('.site-nav a[href="/notes/"]').click();await page.waitForURL(origin+'/notes/');
+  assert.notEqual(await page.evaluate(()=>document.documentElement.dataset.navigationDocument),'original','ordinary links retain native document navigation');
   await page.goto(origin+'/sound/');await page.waitForSelector('.player-ready');
   assert.deepEqual(await page.locator('.release h2').allTextContents(),['Me and the fantabulous emancipation of one J','avasab']);
   assert.deepEqual(await page.locator('.release-heading>a').evaluateAll(links=>links.map(link=>link.href)),['https://soundcloud.com/himumusic/sets/j','https://soundcloud.com/himumusic/sets/avasab']);
@@ -151,6 +161,7 @@ try {
     if(route==='/signal/')assert.ok(await fallback.locator('.static-print img').isVisible(),'Audbhida keeps its fallback artwork');
   }
   await plain.close();
+  for(const kind of ['audbhida','memory'])await verifyImmersiveReturn(browser,origin,kind);
   await verifyMemoryExpansion(browser,origin);
   assert.deepEqual(errors,[],'no uncaught page errors');
   if(mode==='production')assert.ok(!requests.some(url=>url.includes('/@vite/client')||url.includes('/src/')),'shipping checks use built production assets');

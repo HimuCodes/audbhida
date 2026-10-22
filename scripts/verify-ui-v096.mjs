@@ -74,6 +74,16 @@ try{
     await normal.locator('[data-audbhida-tune]>summary').click();const panel=await normal.locator('.audbhida-tune>div').boundingBox();assert.ok(panel.x>=0&&panel.x+panel.width<=width&&panel.y>=0,`Tune fits ${width}`);
   }
   await normal.goto(origin);await normal.keyboard.press('m');assert.notEqual(await normal.evaluate(()=>sessionStorage.getItem('himu:sound')),'on','M is not a global sound shortcut');await normal.setViewportSize({width:320,height:568});await normal.screenshot({path:'.verification/v096/home-320-top.png'});
+  // Retained from the former polish suite: text zoom and missing fonts are
+  // different accessibility failures from a narrow viewport.
+  const scaled=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+  await scaled.goto(origin);await scaled.addStyleTag({content:'html{font-size:200%!important}'});
+  assert.ok(await scaled.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Home fits at 200% text size');
+  await scaled.close();
+  const unstyledFont=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await unstyledFont.route(/\.woff2(?:[?#]|$)/,route=>route.abort());await unstyledFont.goto(origin);await unstyledFont.evaluate(()=>document.fonts.ready);
+  assert.ok(await unstyledFont.locator('.home-intro h1').isVisible(),'font fallback keeps the headline readable');
+  assert.ok(await unstyledFont.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Home fits with unavailable fonts');await unstyledFont.close();
   const memoryRequests=[];normal.on('request',request=>memoryRequests.push(request.url()));
   await normal.goto(origin+'/lab/memory-study/');await normal.waitForSelector('[data-memory-study][data-ready="1"]');await normal.waitForSelector('[data-memory-study] canvas:not([hidden])');
   const about=normal.locator('[data-memory-about]');await about.locator('summary').focus();await normal.keyboard.press('Enter');

@@ -162,7 +162,7 @@ Project artifact names are registered in `src/data/artifacts.ts`, with a
 matching component in `src/components/artifacts/registry.ts`. Content schema
 validation rejects unregistered artifacts.
 
-## Typography, continuity and soft focus / 22 October 2026
+## Typography, continuity and light / 22 October 2026
 
 Himu approved a presentation-only finishing pass. Preserve the living-ink
 garden, moonwater, static Memory preview, authored content and section order.
@@ -174,8 +174,8 @@ tokens. Small spacing follows a 4px base, with larger gaps generally using
 Both immersive studies retain the shared 650ms expansion and now return to
 their real source over 360ms. The actual Audbhida Canvas/controller/organism
 survives both directions; sound and scheduling stop at exit initiation. Memory
-keeps its Canvas alive until return completes, then disposes. A viewport-sized
-1.5px optical veil softens only the handoff. Loading cancels immediately;
+keeps its Canvas alive until return completes, then disposes. The handoff uses
+scaling and opacity without a full-screen blur layer. Loading cancels immediately;
 interrupted visible entry returns from its displayed frame. History, focus,
 scroll, direct entry, hidden-tab cleanup and reduced motion keep their native
 semantics. Missing return targets fall back to a short fade.
@@ -195,13 +195,16 @@ or focus. Ordinary controls have a small press response; artwork surfaces do
 not. Resting text and navigation stay sharp, without sibling dimming.
 
 Ordinary documents opt into native cross-document transitions: a stable nav
-and 180ms content crossfade with at most 1px temporary softness. There is no
+and a crisp 180ms opacity crossfade. There is no
 client router or general link interception. Direct artwork routes opt out.
-Masked viewport edges are 56px desktop/32px narrow, at most 1.5px blur, and
-stop before the page end. They take no input and disappear during immersion,
-keyboard focus/editing, reduced motion and forced colours. Unsupported browsers
+Viewport edges have no overlays, blur or scroll observers. Unsupported browsers
 retain ordinary navigation and disclosures. No scroll reveals or new continuous
 animation loops are introduced.
+
+The moonwater retains its original artwork, cooler palette, proportions and
+name reveal. One still CSS light field spans 116% of its width, with a faint
+near-white warm centre feathering into the neutral page. It needs no pointer
+input or animation, including on touch screens and in reduced motion.
 
 This pass does not change music, sound consent, artwork geometry, shaders,
 rendering framerates, content schemas, hosting or canonical-domain configuration.

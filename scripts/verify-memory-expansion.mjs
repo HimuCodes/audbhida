@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {pathToFileURL} from 'node:url';
+import {verifyImmersiveReturn} from './immersive-return-checks.mjs';
 
 const preview='[data-memory-preview]',overlay='[data-memory-overlay]';
 // The shipping smoke reuses its browser and server. The standalone command
@@ -23,7 +24,7 @@ const prepare=async(page,route='/lab/')=>{
   return {url:page.url(),title:await page.title(),scroll:await page.evaluate(()=>scrollY),inert:await page.locator('[inert]').count(),bodyState:await page.locator('body').getAttribute('data-memory-open')};
 };
 try {
-  if(full)await mkdir('.verification/memory-expansion',{recursive:true});
+  if(full){await mkdir('.verification/memory-expansion',{recursive:true});await verifyImmersiveReturn(browser,origin,'memory',{full:true});}
   const errors=[];
   // Pause real Web Animations at their start so interruption is deterministic,
   // regardless of CPU speed or a slow browser runner.

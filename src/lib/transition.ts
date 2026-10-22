@@ -34,33 +34,18 @@ const still = (reduced: boolean) => reduced || document.hidden;
 const frame = (box: DOMRectReadOnly, natural: DOMRectReadOnly) =>
   `translate(${box.left - natural.left}px,${box.top - natural.top}px) scale(${box.width / natural.width},${box.height / natural.height})`;
 
-/** The optical layer is viewport-sized; a long page never becomes a blur buffer. */
-function veil(): HTMLElement | undefined {
-  if (!CSS.supports('backdrop-filter', 'blur(1.5px)')) return;
-  const element = document.createElement('div');
-  element.dataset.immersiveVeil = '';
-  element.setAttribute('aria-hidden', 'true');
-  element.style.cssText = 'position:fixed;inset:0;z-index:85;pointer-events:none;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);';
-  document.body.append(element);
-  return element;
-}
-
-function play(root: HTMLElement, frames: Keyframe[], duration: number, pageFrames?: Keyframe[], returning = false): Expansion {
+function play(root: HTMLElement, frames: Keyframe[], duration: number, pageFrames?: Keyframe[]): Expansion {
   const animations: Animation[] = [];
-  let optical: HTMLElement | undefined;
   try {
     const motion = root.animate(frames, { duration, easing: expansionEasing, fill: 'forwards' });
     animations.push(motion);
     const page = document.querySelector<HTMLElement>('.page');
     if (page && pageFrames) {
-      optical = veil();
       animations.push(page.animate(pageFrames, { duration, easing: expansionEasing, fill: 'forwards' }));
-      if (optical) animations.push(optical.animate(returning ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration, fill: 'forwards' }));
     }
-    return { animations, finished: motion.finished.then(() => undefined).finally(() => optical?.remove()) };
+    return { animations, finished: motion.finished.then(() => undefined) };
   } catch (error) {
     animations.forEach(animation => animation.cancel());
-    optical?.remove();
     throw error;
   }
 }
@@ -81,9 +66,9 @@ export function playReturn(root: HTMLElement, source: HTMLElement | undefined, r
   const box = source?.isConnected ? source.getBoundingClientRect() : undefined;
   const natural = root.getBoundingClientRect();
   const pageFrames = [{ opacity: origin.pageOpacity }, { opacity: 1 }];
-  if (!box?.width || !box.height || !natural.width || !natural.height) return play(root, [{ opacity: 1 }, { opacity: 0 }], 140, pageFrames, true);
+  if (!box?.width || !box.height || !natural.width || !natural.height) return play(root, [{ opacity: 1 }, { opacity: 0 }], 140, pageFrames);
   root.style.transformOrigin = '0 0';
-  return play(root, [{ transform: frame(origin.box, natural) }, { transform: frame(box, natural) }], returnDuration, pageFrames, true);
+  return play(root, [{ transform: frame(origin.box, natural) }, { transform: frame(box, natural) }], returnDuration, pageFrames);
 }
 
 /** Put the visitor back without an extra scroll caused by focus. */

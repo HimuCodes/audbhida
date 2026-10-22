@@ -102,10 +102,6 @@ try{
     await direct.waitForFunction(()=>getComputedStyle(document.querySelector('.garden-advanced'),'::details-content').contentVisibility==='visible');
     await tune.locator('[data-entropy]').waitFor({state:'visible',timeout:4000});
     check(`${viewport.width}px advanced growth remains keyboard accessible`,await tune.locator('[data-entropy]').isVisible()&&await tune.locator('[data-reset]').isVisible());
-    // The advanced disclosure reveals its controls over 220ms.
-    await direct.waitForFunction(()=>getComputedStyle(document.querySelector('.garden-advanced'),'::details-content').contentVisibility==='visible');
-    await tune.locator('[data-entropy]').waitFor({state:'visible',timeout:4000});
-    check(`${viewport.width}px advanced growth remains keyboard accessible`,await tune.locator('[data-entropy]').isVisible()&&await tune.locator('[data-reset]').isVisible());
     await tune.locator('.garden-advanced > summary').press('Enter');
     await tune.locator(':scope > summary').press('Enter');
   }

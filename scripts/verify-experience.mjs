@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {verifyImmersiveReturn} from './immersive-return-checks.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const origin=(process.env.PREVIEW_URL||'http://127.0.0.1:4346').replace(/\/$/,'');
@@ -12,6 +13,7 @@ const returned=async(page,url)=>{await page.waitForURL(url);await page.waitForFu
 try{
   for(let i=0;i<60;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(resolve=>setTimeout(resolve,250));}
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
+  await verifyImmersiveReturn(browser,origin,'audbhida',{full:true});
   const errors=[],audioHandoffs=[],portalRestorations=[];
   // Interrupt a genuinely cold lazy runtime, then retry in the same document.
   const cold=await browser.newPage();let releaseCold;const held=new Promise(resolve=>releaseCold=resolve);

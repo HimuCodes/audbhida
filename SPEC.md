@@ -44,8 +44,8 @@ raw copies in public/build output; Vite denies development-server access to
 ## Site
 
 Keep the balance of 60% quiet personal internet, 25% project-specific
-interfaces, and 15% concentrated generative interaction. Use a crisp white
-page (#ffffff), a very subtle neutral secondary surface (#f6f6f6), graphite
+interfaces, and 15% concentrated generative interaction. Use soft neutral
+page paper (#fbfbfb), a very subtle neutral secondary surface (#f6f6f6), graphite
 and softer hairlines. Audbhida alone paints
 living ink on its own warm paper — the blue-spring palette with graphite,
 cobalt, moss and blush pigments — and its colours stay inside the artwork. Main
@@ -161,6 +161,51 @@ About and Drawer mark that menu active; the primary navbar words stay unchanged.
 Project artifact names are registered in `src/data/artifacts.ts`, with a
 matching component in `src/components/artifacts/registry.ts`. Content schema
 validation rejects unregistered artifacts.
+
+## Typography, continuity and soft focus / 22 October 2026
+
+Himu approved a presentation-only finishing pass. Preserve the living-ink
+garden, moonwater, static Memory preview, authored content and section order.
+Ordinary pages use #fbfbfb; artwork-owned paper and pigments stay independent.
+Greeting, headline and body retain their existing proportions through role
+tokens. Small spacing follows a 4px base, with larger gaps generally using
+8px steps. The greeting remains 12px and the hero remains fluid at 42–78px.
+
+Both immersive studies retain the shared 650ms expansion and now return to
+their real source over 360ms. The actual Audbhida Canvas/controller/organism
+survives both directions; sound and scheduling stop at exit initiation. Memory
+keeps its Canvas alive until return completes, then disposes. A viewport-sized
+1.5px optical veil softens only the handoff. Loading cancels immediately;
+interrupted visible entry returns from its displayed frame. History, focus,
+scroll, direct entry, hidden-tab cleanup and reduced motion keep their native
+semantics. Missing return targets fall back to a short fade.
+
+A cancelled opening releases the page it claimed: the next study still opens
+and no history entry survives it. A cached page returns with its portal alive —
+only a real unload disposes the organism — and a returning tab resumes the same
+canvas instead of a frozen one. One study at a time owns the document.
+
+Utility opens/closes over 180/140ms; Info/Tune use 220/160ms. Floating paper is
+94% opaque with 6px local backdrop blur and an opaque fallback; the utility menu
+keeps its own blur at 1px. Native flow
+disclosures expand over 220ms where supported, and their authored markup is
+never re-parented: a closed panel keeps the browser's own hidden semantics, so
+its contents never take the keyboard. Link arrows move 2px on hover
+or focus. Ordinary controls have a small press response; artwork surfaces do
+not. Resting text and navigation stay sharp, without sibling dimming.
+
+Ordinary documents opt into native cross-document transitions: a stable nav
+and 180ms content crossfade with at most 1px temporary softness. There is no
+client router or general link interception. Direct artwork routes opt out.
+Masked viewport edges are 56px desktop/32px narrow, at most 1.5px blur, and
+stop before the page end. They take no input and disappear during immersion,
+keyboard focus/editing, reduced motion and forced colours. Unsupported browsers
+retain ordinary navigation and disclosures. No scroll reveals or new continuous
+animation loops are introduced.
+
+This pass does not change music, sound consent, artwork geometry, shaders,
+rendering framerates, content schemas, hosting or canonical-domain configuration.
+Review stays on feat/cohesive-site, unmerged, with a local production preview.
 
 ## Shared sound consent
 

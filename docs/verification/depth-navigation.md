@@ -19,8 +19,9 @@ outline.
 
 `page-focus.ts` and `page-focus.css` coordinate three small treatments:
 
-- The homepage's existing feathered edge backdrops keep their 6px desktop / 3px
-  mobile values and narrow bands. Paper tint is reduced to 12% to avoid washout.
+- The homepage edge backdrops keep their 6px desktop / 3px mobile maximum blur,
+  with separate, broader bottom zones and gradual multi-stop masks. Paper tint
+  is reduced to 7% to avoid washout.
 - IntersectionObserver selects the section crossing 45% of viewport height.
   Adjacent visible photographs/specimens can soften by 0.5px. A separate
   observer allows that only when the entire visual wrapper is inside the clear

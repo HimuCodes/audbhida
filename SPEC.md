@@ -68,9 +68,11 @@ Links use one treatment. `.text-link` keeps its subtle bottom border
 and reveals its ink underline from the left on hover or keyboard focus;
 every other link takes a single underline on hover.
 
-The homepage adds two fixed, masked viewport-edge backdrop zones: 6px blur in
-64–100px bands at desktop sizes; 3px in 36–50px bands on mobile. Their masks
-feather into a clear center. Navigation sits above them. Keyboard focus clears
+The homepage adds two fixed, masked viewport-edge backdrop zones: 6px maximum
+blur in separate top `clamp(80px, 11svh, 120px)` and bottom
+`clamp(130px, 17svh, 180px)` bands on desktop; 3px in top 36–50px and bottom
+52–68px bands on mobile. Multi-stop masks fade gradually into a clear center,
+with a 7% paper wash. Navigation sits above them. Keyboard focus clears
 the zones immediately; artwork hover also clears them. Reduced motion, high
 contrast preferences and immersive entry remove them. Unsupported CSS keeps
 the page clear. Homepage section focus uses IntersectionObserver at 45% of

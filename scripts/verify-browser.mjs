@@ -69,7 +69,11 @@ try {
   });
   const page=await desktop.newPage();watch(page);
   await home(page);
+  const focusBackdrop=page.locator('[data-viewport-focus]');
+  assert.equal(await focusBackdrop.count(),1,'homepage has one viewport focus backdrop');
+  assert.deepEqual(await focusBackdrop.evaluate(element=>({hidden:element.getAttribute('aria-hidden'),pointerEvents:getComputedStyle(element).pointerEvents,opacity:getComputedStyle(element).opacity,mainFilter:getComputedStyle(document.querySelector('#main')).filter})),{hidden:'true',pointerEvents:'none',opacity:'1',mainFilter:'none'},'desktop focus backdrop is hidden from assistive tech, passive and does not filter page content');
   await page.locator('.continue').focus();await page.keyboard.press('Enter');
+  assert.equal(await focusBackdrop.evaluate(element=>getComputedStyle(element).opacity),'0','keyboard focus immediately clears the homepage backdrop');
   assert.equal(new URL(page.url()).hash,'#transmissions');
   const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');
   assert.equal(await meaning.getAttribute('aria-expanded'),'true');
@@ -139,7 +143,9 @@ try {
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const phone=await mobile.newPage();watch(phone);const phoneAudio=[];phone.on('request',request=>{if(audioFile(request.url()))phoneAudio.push(request.url());});
-  await home(phone);await phone.locator('[data-water-meaning]').tap();assert.ok(await phone.locator('#water-gloss').isVisible(),'name meaning supports touch');
+  await home(phone);
+  assert.equal(await phone.locator('[data-viewport-focus]').evaluate(element=>getComputedStyle(element).display),'none','reduced motion removes the homepage focus backdrop');
+  await phone.locator('[data-water-meaning]').tap();assert.ok(await phone.locator('#water-gloss').isVisible(),'name meaning supports touch');
   await phone.goto(origin+'/signal/?seed=A19C&entropy=0.85');await phone.waitForSelector('[data-audbhida][data-stage="open"]');
   assert.equal(await phone.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false','fresh direct entry remains silent');
   assert.deepEqual(phoneAudio,[],'direct entry fetches no recording');

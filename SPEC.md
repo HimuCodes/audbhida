@@ -66,6 +66,17 @@ About, RSS, the year and the redundant external home link are omitted.
 Links use one treatment. `.text-link` keeps its subtle bottom border
 and darkens that border on hover, without also taking the global underline;
 every other link takes a single underline on hover.
+
+The homepage adds two fixed, masked viewport-edge backdrop zones: 6px blur in
+64–100px bands at desktop sizes; 3px in 36–50px bands on mobile. Their masks
+feather into a clear center. Navigation sits above them. Keyboard focus clears
+the zones immediately; artwork hover also clears them. Reduced motion, high
+contrast preferences and immersive entry remove them. Unsupported CSS keeps
+the page clear. There is no section-filter system or scroll JavaScript.
+The utility menu uses one faint shadow, text/underline feedback and directional
+arrows; Lab specimens retain stable activation frames with fine corner ticks.
+See [viewport-focus verification](docs/verification/viewport-focus.md).
+
 At Himu's request on 21 October 2026, the hero replaces the glyph signature
 with actual procedural water following [Fara Yan's Sparkles](https://farayan.me/sparkles).
 It is moonwater: the owner's name Himanshu joins hima "snow" and anshu "ray"

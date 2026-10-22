@@ -35,9 +35,8 @@
 .utility .utility-menu {
   opacity: 0;
   transform: translateY(-4px);
-  filter: blur(var(--focus-softness));
   background: var(--paper);
-  transition: opacity var(--motion-menu-out) var(--ease-out), transform var(--motion-menu-out) var(--ease-out), filter var(--motion-menu-out) var(--ease-out);
+  transition: opacity var(--motion-menu-out) var(--ease-out), transform var(--motion-menu-out) var(--ease-out);
 }
 .utility[open] .utility-menu {
   opacity: 1;
@@ -49,14 +48,6 @@
   .utility[open] .utility-menu {
     opacity: 0;
     transform: translateY(-4px);
-    filter: blur(var(--focus-softness));
-  }
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .utility .utility-menu {
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter: blur(var(--focus-softness));
-    -webkit-backdrop-filter: blur(var(--focus-softness));
   }
 }
 @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
@@ -129,3 +120,12 @@
     filter: none;
   }
 }
+/* The four dots keep their shape; the open state is a small asymmetric spread. */
+.utility[open]>summary circle:nth-child(1){transform:translate(-1px,-1px)}
+.utility[open]>summary circle:nth-child(2){transform:translate(1px,0)}
+.utility[open]>summary circle:nth-child(3){transform:translate(0,1px)}
+.utility[open]>summary circle:nth-child(4){transform:translate(1px,1px)}
+/* Respond through existing caption instrumentation, without moving either world. */
+.specimen .meta{transition:color var(--fast) var(--ease-out)}
+.specimen:has([data-audbhida-portal]:is(:hover,:focus-visible))>.meta{color:var(--signal)}
+.specimen:has([data-memory-preview]:is(:hover,:focus-visible))>.meta{color:var(--ink)}

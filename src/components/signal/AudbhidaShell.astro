@@ -43,7 +43,7 @@ import Instrument from './Instrument.astro';
   @media(pointer:coarse){.audbhida-tune>summary>span,.audbhida-about>summary>span{opacity:1;bottom:40px}}
   @media(prefers-reduced-motion:reduce){.audbhida-title,.audbhida-hint{transition:none}}
   /* Floating paper stays nearly opaque; only its own surface softens. */
-  .audbhida-about>div,.audbhida-tune>div{background:var(--paper);opacity:0;transform:translateY(4px);filter:blur(1px);transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out),filter 160ms var(--ease-out)}
+  .audbhida-about>div,.audbhida-tune>div{background:var(--paper);opacity:0;transform:translateY(4px);transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out)}
   .audbhida-about[open]>div,.audbhida-tune[open]>div{opacity:1;transform:none;filter:none;transition-duration:220ms}
   @supports(backdrop-filter:blur(6px)){.audbhida-about>div,.audbhida-tune>div{background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
   @supports selector(details::details-content){.audbhida-about::details-content,.audbhida-tune::details-content{transition:content-visibility 160ms allow-discrete}.audbhida-about[open]::details-content,.audbhida-tune[open]::details-content{transition-duration:220ms}}

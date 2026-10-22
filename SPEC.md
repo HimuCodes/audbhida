@@ -187,11 +187,13 @@ canvas instead of a frozen one. One study at a time owns the document.
 
 Utility opens/closes over 180/140ms; Info/Tune use 220/160ms. Floating paper is
 94% opaque with 6px local backdrop blur and an opaque fallback; the utility menu
-keeps its own blur at 1px. Native flow
+uses crisp opaque paper. Disclosure text uses opacity and movement without blur. Native flow
 disclosures expand over 220ms where supported, and their authored markup is
 never re-parented: a closed panel keeps the browser's own hidden semantics, so
 its contents never take the keyboard. Link arrows move 2px on hover
-or focus. Ordinary controls have a small press response; artwork surfaces do
+or focus. The open four-dot menu has a one-pixel asymmetric spread. Lab preview
+hover/focus darkens its existing metadata (cobalt for Audbhida, graphite for Memory)
+without moving the artwork. The Sanskrit footnote uses a 3px opacity reveal. Ordinary controls have a small press response; artwork surfaces do
 not. Resting text and navigation stay sharp, without sibling dimming.
 
 Ordinary documents opt into native cross-document transitions: a stable nav
@@ -202,8 +204,8 @@ retain ordinary navigation and disclosures. No scroll reveals or new continuous
 animation loops are introduced.
 
 The moonwater retains its original artwork, cooler palette, proportions and
-name reveal. One still CSS light field spans 116% of its width, with a faint
-near-white warm centre feathering into the neutral page. It needs no pointer
+name reveal. One still directional CSS light field spans 140% of its width, with neutral
+falloff toward a white shoulder; no grounding shadow is added. It needs no pointer
 input or animation, including on touch screens and in reduced motion.
 
 This pass does not change music, sound consent, artwork geometry, shaders,

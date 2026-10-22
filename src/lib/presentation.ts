@@ -52,7 +52,6 @@ export function bindMeaningReveal(button: HTMLButtonElement): void {
     const style = getComputedStyle(panel);
     const height = panel.hidden ? 0 : panel.getBoundingClientRect().height;
     const opacity = panel.hidden ? '0' : style.opacity;
-    const filter = panel.hidden ? 'blur(1px)' : style.filter;
     previous?.cancel();
     motion = undefined;
     button.setAttribute('aria-expanded', String(open));
@@ -61,8 +60,8 @@ export function bindMeaningReveal(button: HTMLButtonElement): void {
     panel.hidden = false;
     const fullHeight = panel.scrollHeight;
     const next = panel.animate([
-      { height: `${height}px`, opacity, filter, transform: open ? 'translateY(4px)' : 'none', overflow: 'clip' },
-      { height: `${open ? fullHeight : 0}px`, opacity: open ? '1' : '0', filter: open ? 'blur(0px)' : 'blur(1px)', transform: open ? 'none' : 'translateY(4px)', overflow: 'clip' },
+      { height: `${height}px`, opacity, transform: open ? 'translateY(3px)' : 'none', overflow: 'clip' },
+      { height: `${open ? fullHeight : 0}px`, opacity: open ? '1' : '0', transform: open ? 'none' : 'translateY(3px)', overflow: 'clip' },
     ], { duration: open ? 180 : 140, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' });
     motion = next;
     void next.finished.then(() => {

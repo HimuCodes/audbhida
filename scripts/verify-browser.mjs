@@ -74,9 +74,11 @@ try {
   const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');
   assert.equal(await meaning.getAttribute('aria-expanded'),'true');
   assert.equal(await page.locator('#water-gloss').textContent(),'one whose rays are cool like snow.');
-  await page.keyboard.press('Space');assert.ok(await page.locator('#water-gloss').isHidden());
+  await page.keyboard.press('Space');await page.locator('#water-gloss').waitFor({state:'hidden'});assert.ok(await page.locator('#water-gloss').isHidden());
   const heart=page.locator('.heart');await heart.focus();await page.keyboard.press('Enter');
   assert.equal(await heart.getAttribute('aria-pressed'),'true');
+  // The pressed colour settles over the shared 140ms transition.
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.heart')).color==='rgb(210, 69, 63)');
   assert.equal(await heart.evaluate(button=>getComputedStyle(button).color),'rgb(210, 69, 63)');
   await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)');
@@ -103,6 +105,7 @@ try {
   const portal=page.locator('[data-audbhida-portal]');await portal.scrollIntoViewIfNeeded();await page.waitForSelector('[data-portal-ready]');await portal.focus();
   const original=await portal.evaluate(source=>{
     window.smokeCanvas=source.querySelector('canvas');
+    window.smokeBackground=[...document.body.children].filter(element=>element instanceof HTMLElement).map(element=>({element,inert:element.inert}));
     return {scroll:scrollY,title:document.title,seed:source.dataset.seed};
   });
   await portal.press('Enter');await page.waitForSelector('[data-audbhida][data-stage="open"]');
@@ -114,10 +117,11 @@ try {
   await instrument.locator('canvas').focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
   assert.match(await instrument.locator('[data-status]').textContent(),/Planted/,'keyboard input plants in the garden');
   await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+  await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen&&document.querySelector('[data-audbhida]')?.hidden!==false);
   assert.equal(await page.title(),original.title);
   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-original.scroll)<3,'Audbhida restores scroll');
   assert.ok(await portal.evaluate(source=>source===document.activeElement),'Audbhida restores focus');
-  assert.equal(await page.locator('[inert]').count(),0,'Audbhida restores the background');
+  assert.ok(await page.evaluate(()=>window.smokeBackground.every(({element,inert})=>element.inert===inert)),'Audbhida restores the original background inert states');
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});

@@ -86,6 +86,8 @@ try{
     const tune=direct.locator('[data-audbhida-tune]');
     check(`${viewport.width}px Tune starts closed`,!await tune.evaluate(element=>element.open));
     await tune.locator(':scope > summary').focus();await direct.keyboard.press('Enter');
+    // The panel reveals itself; its contents become focusable with it.
+    await direct.waitForFunction(()=>document.querySelector('.garden-advanced > summary')?.checkVisibility({contentVisibilityAuto:true}));
     const layout=await tune.evaluate(element=>{
       const panel=element.querySelector(':scope > div'),advanced=element.querySelector('.garden-advanced');
       const density=element.querySelector('[data-setting=density]'),label=density.closest('label');
@@ -96,6 +98,13 @@ try{
     });
     check(`${viewport.width}px Tune keeps music readable and advanced controls folded`,layout.open&&!layout.advancedOpen&&layout.densityVisible&&layout.labelFont>=13&&layout.height<=layout.viewport*.6+1&&!layout.overflow,layout);
     await tune.locator('.garden-advanced > summary').focus();await direct.keyboard.press('Enter');
+    // The advanced disclosure reveals its controls over 220ms.
+    await direct.waitForFunction(()=>getComputedStyle(document.querySelector('.garden-advanced'),'::details-content').contentVisibility==='visible');
+    await tune.locator('[data-entropy]').waitFor({state:'visible',timeout:4000});
+    check(`${viewport.width}px advanced growth remains keyboard accessible`,await tune.locator('[data-entropy]').isVisible()&&await tune.locator('[data-reset]').isVisible());
+    // The advanced disclosure reveals its controls over 220ms.
+    await direct.waitForFunction(()=>getComputedStyle(document.querySelector('.garden-advanced'),'::details-content').contentVisibility==='visible');
+    await tune.locator('[data-entropy]').waitFor({state:'visible',timeout:4000});
     check(`${viewport.width}px advanced growth remains keyboard accessible`,await tune.locator('[data-entropy]').isVisible()&&await tune.locator('[data-reset]').isVisible());
     await tune.locator('.garden-advanced > summary').press('Enter');
     await tune.locator(':scope > summary').press('Enter');

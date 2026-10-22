@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
-const origin='http://127.0.0.1:4382';let browser;
+const origin=(process.env.PREVIEW_URL||'http://127.0.0.1:4382').replace(/\/$/,'');let browser;
 const homeSections=['home-intro','transmissions','home-lab','writing-interruption','home-made','home-drawer','about-fragment'];
 async function verifyHomeOrder(page){
   assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements=>elements.map(element=>element.className)),homeSections,'rendered homepage keeps its editorial section order');
@@ -23,7 +23,7 @@ async function verifyHomeOrder(page){
   else assert.ok(closing.list.top-closing.label.bottom>=20,'mobile Drawer stacks the file list below its label');
 }
 await mkdir('.verification/v096',{recursive:true});
-const server=spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4382'],{stdio:'ignore'});
+const server=process.env.PREVIEW_URL?undefined:spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4382'],{stdio:'ignore'});
 try{
   for(let i=0;i<60;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(resolve=>setTimeout(resolve,200));}
   browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader'],...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
@@ -31,11 +31,14 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',error=>errors.push(error.message));const audioRequests=[];page.on('request',request=>{if(/\.(mp3|wav)(?:[?#]|$)/.test(request.url()))audioRequests.push(request.url());});
   await page.goto(origin);await verifyHomeOrder(page);
   await page.locator('.continue').focus();await page.keyboard.press('Enter');assert.equal(new URL(page.url()).hash,'#transmissions','keyboard continuation reaches Transmissions');
-  const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');assert.equal(await meaning.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#water-gloss').textContent(),'one whose rays are cool like snow.');await page.keyboard.press('Space');assert.ok(await page.locator('#water-gloss').isHidden());
+  const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');assert.equal(await meaning.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#water-gloss').textContent(),'one whose rays are cool like snow.');await page.keyboard.press('Space');await page.locator('#water-gloss').waitFor({state:'hidden'});assert.ok(await page.locator('#water-gloss').isHidden());
   assert.ok(!/hima\s*\(snow\)|anshu\s*\(ray\)|Fara Yan/.test(await page.locator('.hero-water-study').textContent()),'hero keeps the meaning without decomposition or visible reference');
   assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)','the wordmark dot uses signal blue');
   const textLink=page.locator('.text-link').first();await textLink.hover();assert.deepEqual(await textLink.evaluate(link=>({decoration:getComputedStyle(link).textDecorationLine,border:getComputedStyle(link).borderBottomStyle})),{decoration:'none',border:'solid'},'text-link hover draws one border and no second underline');await textLink.focus();assert.notEqual(await textLink.evaluate(link=>getComputedStyle(link).outlineStyle),'none','links keep a visible keyboard focus');
-  const heart=page.locator('.heart');await heart.focus();await page.keyboard.press('Enter');assert.equal(await heart.getAttribute('aria-pressed'),'true');assert.equal(await heart.evaluate(button=>getComputedStyle(button).color),'rgb(210, 69, 63)');await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'false');
+  const heart=page.locator('.heart');await heart.focus();await page.keyboard.press('Enter');assert.equal(await heart.getAttribute('aria-pressed'),'true');
+  // The pressed colour settles over the shared 140ms transition.
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.heart')).color==='rgb(210, 69, 63)');
+  assert.equal(await heart.evaluate(button=>getComputedStyle(button).color),'rgb(210, 69, 63)');await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'false');
   await page.goto(origin+'/sound/');await page.waitForSelector('.player-ready');
   assert.deepEqual(await page.locator('.release h2').allTextContents(),['Me and the fantabulous emancipation of one J','avasab'],'release titles keep their supplied casing');
   assert.deepEqual(await page.locator('.release-heading>a').evaluateAll(links=>links.map(link=>link.href)),['https://soundcloud.com/himumusic/sets/j','https://soundcloud.com/himumusic/sets/avasab'],'release links retain their destinations');
@@ -107,7 +110,10 @@ try{
   await lost.waitForSelector('[data-memory-study][data-ready="1"]');assert.ok(await lost.locator('[data-memory-still]').isHidden(),'restoration rebuilds the live renderer');await lost.close();
   const noGL=await browser.newPage();await noGL.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args);};});
   await noGL.goto(origin+'/lab/memory-study/');await noGL.waitForSelector('[data-memory-study][data-ready="0"]');assert.ok(await noGL.locator('[data-memory-still]').isVisible(),'unavailable WebGL2 retains the print');await noGL.close();
-  const touch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});touch.on('pageerror',error=>errors.push(error.message));await touch.goto(origin);await touch.locator('[data-water-meaning]').tap();assert.ok(await touch.locator('#water-gloss').isVisible(),'the name meaning opens by touch');await touch.locator('[data-water-meaning]').tap();assert.ok(await touch.locator('#water-gloss').isHidden());await touch.locator('.heart').tap();assert.equal(await touch.locator('.heart').getAttribute('aria-pressed'),'true','the footer heart works by touch');await touch.goto(origin+'/lab/memory-study/');await touch.waitForSelector('[data-memory-study][data-ready="1"]');assert.equal(await touch.locator('[data-memory-study] canvas').evaluate(canvas=>canvas.getAttribute('tabindex')),null,'the still field takes no focus');
+  const touch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});touch.on('pageerror',error=>errors.push(error.message));await touch.goto(origin);await touch.locator('[data-water-meaning]').tap();
+  // The meaning reveals itself over its own short transition.
+  await touch.locator('#water-gloss').waitFor({state:'visible',timeout:4000});
+  assert.ok(await touch.locator('#water-gloss').isVisible(),'the name meaning opens by touch');await touch.locator('[data-water-meaning]').tap();await touch.locator('#water-gloss').waitFor({state:'hidden'});assert.ok(await touch.locator('#water-gloss').isHidden());await touch.locator('.heart').tap();assert.equal(await touch.locator('.heart').getAttribute('aria-pressed'),'true','the footer heart works by touch');await touch.goto(origin+'/lab/memory-study/');await touch.waitForSelector('[data-memory-study][data-ready="1"]');assert.equal(await touch.locator('[data-memory-study] canvas').evaluate(canvas=>canvas.getAttribute('tabindex')),null,'the still field takes no focus');
   await touch.goto(origin+'/lab/');const previewStill=touch.locator('[data-memory-study][data-preview="true"] [data-memory-still]');const previewCanvas=touch.locator('[data-memory-study][data-preview="true"] canvas');assert.ok(await previewStill.isVisible(),'linked memory preview keeps its still visible');assert.ok(await previewCanvas.isHidden(),'linked memory preview does not mount a canvas');await previewStill.scrollIntoViewIfNeeded();const pb=await previewStill.boundingBox(),beforeScroll=await touch.evaluate(()=>scrollY),pan=await touch.context().newCDPSession(touch);await pan.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pb.x+pb.width/2,y:pb.y+pb.height/2}]});for(let i=1;i<=5;i++){await pan.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:pb.x+pb.width/2,y:pb.y+pb.height/2+i*20}]});await touch.waitForTimeout(25);}await pan.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.waitForTimeout(150);assert.ok(await touch.evaluate(()=>scrollY)<beforeScroll,'linked memory preview preserves ordinary touch scrolling');await pan.detach();await touch.close();
   assert.deepEqual(errors,[]);console.log('PASS: waveform playback/seek/ownership, hidden-tab stop, no prefetch, native fallback, Drawer deep links, Memory Study motion/stills/fallbacks/touch and eight responsive widths.');
-}finally{await browser?.close();server.kill();}
+}finally{await browser?.close();server?.kill();}

@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
-const origin='http://127.0.0.1:4346';
-const server=spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4346'],{stdio:'ignore'});
+const origin=(process.env.PREVIEW_URL||'http://127.0.0.1:4346').replace(/\/$/,'');
+const server=process.env.PREVIEW_URL?undefined:spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4346'],{stdio:'ignore'});
 let browser;await mkdir('.verification/v096',{recursive:true});
 const instrument='[data-audbhida] [data-instrument]';
 const opened=page=>page.waitForSelector('[data-audbhida][data-stage="open"]');
+// Back changes the URL before the return animation has restored focus/Canvas.
+const returned=async(page,url)=>{await page.waitForURL(url);await page.waitForFunction(()=>!document.body.dataset.audbhidaOpen&&document.querySelector('[data-audbhida]')?.hidden!==false);};
 try{
   for(let i=0;i<60;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(resolve=>setTimeout(resolve,250));}
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
@@ -80,22 +82,22 @@ try{
     await page.locator('[data-audbhida-tune]>summary').click();
     if(name==='desktop'){const download=page.waitForEvent('download');await root.locator('[data-export]').click();const print=await download;assert.ok(print.suggestedFilename().endsWith('.png'));await print.saveAs('.verification/v096/artwork.png');assert.equal((await readFile('.verification/v096/artwork.png')).subarray(1,4).toString(),'PNG');}
     const dock=await page.locator('[data-audbhida-tune]>summary').boundingBox();
-    await page.locator('.audbhida-about>summary').click();await page.waitForTimeout(30);
+    await page.locator('.audbhida-about>summary').click();await page.waitForFunction(()=>!document.querySelector('[data-audbhida-tune]').open);
     assert.equal(await page.locator('[data-audbhida-tune]').getAttribute('open'),null,'one popup at a time');
     assert.equal(await page.locator('[data-info-seed]').textContent(),seed);
     if(name==='desktop'){await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copiedURL=value}}));await page.locator('[data-copy-seeded]').click();assert.equal(await page.evaluate(()=>window.copiedURL),page.url());}
-    await page.locator('[data-audbhida-tune]>summary').click();await page.waitForTimeout(30);
+    await page.locator('[data-audbhida-tune]>summary').click();await page.waitForFunction(()=>!document.querySelector('.audbhida-about').open);
     assert.equal(await page.locator('.audbhida-about').getAttribute('open'),null);
     assert.deepEqual(await page.locator('[data-audbhida-tune]>summary').boundingBox(),dock,'Tune dock stays fixed while open');
     await page.locator('[data-audbhida-tune]>summary').click();
-    await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+    await page.keyboard.press('Escape');await returned(page,origin+'/');
     assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<3);
     assert.ok(await source.evaluate(element=>document.activeElement===element));
     assert.ok(await page.evaluate(()=>window.portalCanvas===document.querySelector('[data-audbhida-portal] canvas')));
     for(const exit of['x','Back','Escape']){
       await source.click();await opened(page);
       if(exit==='x')await page.locator('[data-audbhida-exit]').click();else if(exit==='Back')await page.goBack();else await page.keyboard.press('Escape');
-      await page.waitForURL(origin+'/');assert.equal(await source.locator('[data-instrument]').getAttribute('data-mounts'),'1');
+      await returned(page,origin+'/');assert.equal(await source.locator('[data-instrument]').getAttribute('data-mounts'),'1');
     }
     // The title's own deadline runs from the entry, not from the click, so the
     // check waits for the state and then measures the app's real deadline
@@ -116,10 +118,10 @@ try{
     await page.keyboard.press('ArrowRight');await page.waitForTimeout(250);
     assert.ok(!await page.locator('.audbhida-hint').isVisible(),'keyboard input dismisses gesture guidance');
     if(name==='reduced'){const frames=Number(await root.getAttribute('data-render-count'));await page.waitForTimeout(500);assert.ok(Number(await root.getAttribute('data-render-count'))-frames<15);}
-    await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+    await page.keyboard.press('Escape');await returned(page,origin+'/');
     const listeners=await page.evaluate(()=>window.globalListeners());
-    for(let i=0;i<4;i++){await source.click();await opened(page);await page.keyboard.press('Escape');await page.waitForURL(origin+'/');assert.equal(await page.evaluate(()=>window.globalListeners()),listeners);assert.equal(await page.evaluate(()=>window.contextGestures.length),1);}
-    await source.click();if(name==='reduced')await opened(page);else await page.waitForSelector('[data-audbhida][data-stage="entering"]');await page.keyboard.press('Escape');await page.waitForURL(origin+'/');
+    for(let i=0;i<4;i++){await source.click();await opened(page);await page.keyboard.press('Escape');await returned(page,origin+'/');assert.equal(await page.evaluate(()=>window.globalListeners()),listeners);assert.equal(await page.evaluate(()=>window.contextGestures.length),1);}
+    await source.click();if(name==='reduced')await opened(page);else await page.waitForSelector('[data-audbhida][data-stage="entering"]');await page.keyboard.press('Escape');await returned(page,origin+'/');
     assert.ok(!await page.evaluate(()=>Boolean(document.body.dataset.audbhidaOpen)));
     await page.close();
   }
@@ -132,9 +134,9 @@ try{
     assert.ok(await text.locator(instrument).evaluate(root=>[...root.querySelectorAll('label[for]')].every(label=>document.querySelectorAll(`[id="${label.htmlFor}"]`).length===1&&root.contains(document.getElementById(label.htmlFor)))),'plain entry labels target unique controls');
     assert.equal(await text.locator(instrument).evaluate(root=>root.getAnimations().length),0);
     if(exit==='Escape')await text.keyboard.press('Escape');else if(exit==='x')await text.locator('[data-audbhida-exit]').click();else await text.goBack();
-    await text.waitForURL(origin+'/about/');assert.ok(Math.abs(await text.evaluate(()=>scrollY)-scroll)<3);assert.ok(await link.evaluate(element=>document.activeElement===element));
+    await returned(text,origin+'/about/');assert.ok(Math.abs(await text.evaluate(()=>scrollY)-scroll)<3);assert.ok(await link.evaluate(element=>document.activeElement===element));
   }
-  await text.goForward();await opened(text);await text.keyboard.press('Escape');await text.waitForURL(origin+'/about/');await text.close();
+  await text.goForward();await opened(text);await text.keyboard.press('Escape');await returned(text,origin+'/about/');await text.close();
   // Authored specimens reset seed/settings; ordinary Home/Lab keep the evolved controller.
   for(const route of['/','/lab/','/sound/']){
     const page=await browser.newPage();page.on('pageerror',error=>errors.push(error.message));await page.goto(origin+route);
@@ -146,7 +148,7 @@ try{
     for(let attempt=0;attempt<3;attempt++){await root.locator('[data-new]').click();if(await root.getAttribute('data-seed')!==canonical.seed)break;}assert.notEqual(await root.getAttribute('data-seed'),canonical.seed);
     await root.locator('.garden-advanced > summary').click();
     await root.locator('[data-entropy]').fill('20');await root.locator('[data-setting=density]').fill('1');await root.locator('[data-setting=mutation]').fill('4');await root.locator('[data-setting=memory]').fill('1');await root.locator('[data-layer=body]').click();await root.locator('[data-hold]').click();await root.locator('[data-pause]').click();
-    const evolved=await snapshot(root);await page.keyboard.press('Escape');await page.waitForURL(origin+route);
+    const evolved=await snapshot(root);await page.keyboard.press('Escape');await returned(page,origin+route);
     const fixed=route==='/sound/';assert.deepEqual(await snapshot(portal.locator('[data-instrument]')),fixed?canonical:evolved,`${route} restores the intended seed/settings policy`);
     assert.equal(await page.evaluate(()=>window.specimenCanvas===document.querySelector('[data-audbhida-portal] canvas')),!fixed);
     portalRestorations.push({route,fixed,originalSeed:canonical.seed,changedSeed:evolved.seed,restored:await snapshot(portal.locator('[data-instrument]'))});
@@ -156,9 +158,9 @@ try{
       assert.equal(await root.getAttribute('data-seed'),evolved.seed,'Forward respects the mutated seeded history entry');assert.equal(await root.locator('[data-setting=density]').inputValue(),'1');
       assert.equal(await portal.getAttribute('data-seed'),'73F2','Forward leaves the authored source canonical');
       assert.ok(await root.evaluate(element=>[...element.querySelectorAll('label[for]')].every(label=>document.querySelectorAll(`[id="${label.htmlFor}"]`).length===1)));
-      await page.locator('[data-audbhida-exit]').click();await page.waitForURL(origin+route);
+      await page.locator('[data-audbhida-exit]').click();await returned(page,origin+route);
     }
-    await portal.evaluate(element=>window.returnedCanvas=element.querySelector('canvas'));await portal.click();await opened(page);assert.deepEqual(await snapshot(root),fixed?canonical:evolved,'re-entry preserves the same distinction');await page.goBack();await page.waitForURL(origin+route);assert.ok(await page.evaluate(()=>window.returnedCanvas===document.querySelector('[data-audbhida-portal] canvas')),'an unchanged visit keeps its Canvas');await page.close();
+    await portal.evaluate(element=>window.returnedCanvas=element.querySelector('canvas'));await portal.click();await opened(page);assert.deepEqual(await snapshot(root),fixed?canonical:evolved,'re-entry preserves the same distinction');await page.goBack();await returned(page,origin+route);assert.ok(await page.evaluate(()=>window.returnedCanvas===document.querySelector('[data-audbhida-portal] canvas')),'an unchanged visit keeps its Canvas');await page.close();
   }
   // Public seed canonicalization replaces, rather than adding, history entries.
   const seeds=[];
@@ -173,7 +175,10 @@ try{
   }
   assert.ok(new Set(seeds).size>1,'ordinary visits are not a universal fixed seed');
   const fixed=await browser.newPage();await fixed.goto(origin+'/sound/');assert.equal(await fixed.locator('[data-audbhida-portal]').getAttribute('data-seed'),'73F2');await fixed.close();
-  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(origin+'/about/');assert.equal(await plain.locator('.about-more').getAttribute('open'),null);await plain.locator('.about-more summary').click();assert.ok(await plain.getByText(/Himanshu is what's on paper/).isVisible());
+  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(origin+'/about/');assert.equal(await plain.locator('.about-more').getAttribute('open'),null);await plain.locator('.about-more summary').click();
+  // The native disclosure reveals its content over 220ms.
+  await plain.getByText(/Himanshu is what's on paper/).waitFor({state:'visible',timeout:4000});
+  assert.ok(await plain.getByText(/Himanshu is what's on paper/).isVisible());
   await plain.goto(origin+'/made/ginti/');assert.equal(await plain.locator('h1').textContent(),'Ginti / गिनती');await plain.goto(origin+'/signal/');assert.ok(await plain.locator('[data-audbhida] h1').isVisible());assert.ok(await plain.getByText(/A still of a signal garden/).isVisible());await plain.close();
   assert.deepEqual(errors,[]);await writeFile('.verification/v096/experience.json',JSON.stringify({status:'pass',freshSeeds:seeds,audioHandoffs,portalRestorations,errors},null,2));console.log('PASS: audio during frozen FLIP, fixed versus evolved portals, Canvas/garden continuity, trusted sound, seeds, panels, interruption, repeated entry, plain links, history, mobile, reduced motion, no-JS identity.');
-}finally{await browser?.close();server.kill();}
+}finally{await browser?.close();server?.kill();}

@@ -29,7 +29,7 @@ try {
   // regardless of CPU speed or a slow browser runner.
   for(const exit of ['Escape','Back']) {
     const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
-    await page.addInitScript(()=>{const animate=Element.prototype.animate;Element.prototype.animate=function(...args){const animation=animate.apply(this,args);if(this.classList.contains('memory-overlay-frame'))animation.pause();return animation;};});
+    await page.addInitScript(()=>{const animate=Element.prototype.animate;Element.prototype.animate=function(...args){const animation=animate.apply(this,args);if(this.classList.contains('memory-overlay-frame')&&args[1]?.duration===650)animation.pause();return animation;};});
     const original=await prepare(page);await page.locator(preview).click();await page.waitForSelector(overlay);
     if(exit==='Escape')await page.keyboard.press('Escape');else await page.goBack();
     await restored(page,original);await page.waitForTimeout(750);
@@ -64,7 +64,7 @@ try {
   }
   const prior=await browser.newPage({reducedMotion:'reduce'}),priorState=await prepare(prior);
   await prior.evaluate(()=>{document.querySelector('.site-footer').inert=true;document.title='';document.body.dataset.memoryOpen='retained';});
-  Object.assign(priorState,{title:'',inert:1,bodyState:'retained'});
+  Object.assign(priorState,{title:'',inert:priorState.inert+1,bodyState:'retained'});
   await prior.locator(preview).click();await prior.waitForSelector(`${overlay}[data-stage="open"]`);await prior.keyboard.press('Escape');await restored(prior,priorState);
   console.log('PASS prior inert state, empty title and body attribute are preserved');await prior.close();
   }
@@ -149,13 +149,13 @@ try {
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
-  const origin='http://127.0.0.1:4392',dev=process.argv.includes('--dev');
-  const server=spawn(process.execPath,['node_modules/astro/astro.js',dev?'dev':'preview','--host','127.0.0.1','--port','4392'],{stdio:['ignore','pipe','pipe']});
-  let log='',browser;for(const stream of [server.stdout,server.stderr])stream.on('data',chunk=>{log=(log+chunk).slice(-4000);});
+  const origin=(process.env.PREVIEW_URL||'http://127.0.0.1:4392').replace(/\/$/,''),dev=process.argv.includes('--dev');
+  const server=process.env.PREVIEW_URL?undefined:spawn(process.execPath,['node_modules/astro/astro.js',dev?'dev':'preview','--host','127.0.0.1','--port','4392'],{stdio:['ignore','pipe','pipe']});
+  let log='',browser;for(const stream of [server?.stdout,server?.stderr].filter(Boolean))stream.on('data',chunk=>{log=(log+chunk).slice(-4000);});
   try {
-    let ready=false;for(let i=0;i<120;i++){try{if((await fetch(origin,{signal:AbortSignal.timeout(1000)})).ok){ready=true;break;}}catch{}if(server.exitCode!==null)break;await new Promise(resolve=>setTimeout(resolve,250));}
+    let ready=false;for(let i=0;i<120;i++){try{if((await fetch(origin,{signal:AbortSignal.timeout(1000)})).ok){ready=true;break;}}catch{}if(server&&server.exitCode!==null)break;await new Promise(resolve=>setTimeout(resolve,250));}
     assert.ok(ready,`Memory expansion server started.\n${log}`);
     browser=await chromium.launch({headless:true,ignoreDefaultArgs:['--disable-back-forward-cache'],args:['--enable-unsafe-swiftshader'],...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
     await verifyMemoryExpansion(browser,origin,{full:true});
-  } finally {await browser?.close();server.kill();}
+  } finally {await browser?.close();server?.kill();}
 }

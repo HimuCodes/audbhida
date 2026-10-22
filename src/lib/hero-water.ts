@@ -1,6 +1,6 @@
 import type {WaterSurface} from './hero-water-renderer';
 
-export function mountHeroWater(root:HTMLButtonElement){
+export function mountHeroWater(root:HTMLButtonElement):(()=>void)|undefined{
   const canvas=root.querySelector<HTMLCanvasElement>('canvas'),still=root.querySelector<HTMLImageElement>('img');
   if(!canvas||!still)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(max-width:760px)');
@@ -8,6 +8,7 @@ export function mountHeroWater(root:HTMLButtonElement){
   let surface:WaterSurface|null=null,loading:Promise<void>|undefined;
   let visible=false,immersive=false,disposed=false,lost=false;
   let raf=0,last=0,painted=0,time=0,ordinal=0;
+  let observeFrame=0,observeFrame2=0;
   let targetX=0,targetY=0,lightX=0,lightY=0;
   const allowed=()=>visible&&!document.hidden&&!immersive&&!disposed;
   const stop=()=>{cancelAnimationFrame(raf);raf=0;last=0;};
@@ -27,7 +28,10 @@ export function mountHeroWater(root:HTMLButtonElement){
     if(!loading&&!lost)loading=import('./hero-water-renderer').then(({createWaterSurface})=>{
       if(!allowed()){loading=undefined;return;}
       surface=createWaterSurface(canvas);if(!surface){root.disabled=true;return;}
-      surface.render(reduced.matches?0:time);canvas.hidden=false;still.hidden=true;root.dataset.waterReady='true';sync();
+      // Keep the first live frame continuous with the current light, including
+      // an activation made while the renderer was still loading.
+      if(reduced.matches){lightX=targetX;lightY=targetY;}
+      surface.render(reduced.matches?0:time,lightX,lightY);canvas.hidden=false;still.hidden=true;root.dataset.waterReady='true';sync();
     }).catch(()=>{root.disabled=true;});
     return loading;
   };
@@ -45,7 +49,7 @@ export function mountHeroWater(root:HTMLButtonElement){
     if(visible&&!surface&&!reduced.matches)void load();else sync();
   });
   // Let the photograph-free canonical print and page text paint before initializing the GPU.
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!disposed)observer.observe(root);}));
+  observeFrame=requestAnimationFrame(()=>{observeFrame2=requestAnimationFrame(()=>{if(!disposed)observer.observe(root);});});
   root.disabled=false;
   root.addEventListener('pointermove',event=>{if(event.pointerType==='mouse'&&!reduced.matches){const p=locate(event);aim(p.x,p.y);}},options);
   root.addEventListener('pointerdown',event=>{if(event.isPrimary&&event.button===0){const p=locate(event);aim(p.x,p.y);}},options);
@@ -57,6 +61,12 @@ export function mountHeroWater(root:HTMLButtonElement){
   const resize=new ResizeObserver(()=>{if(surface){surface.resize();if(allowed())surface.render(reduced.matches?0:time,lightX,lightY);}});resize.observe(root);
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();stop();surface=null;loading=undefined;lost=true;canvas.hidden=true;still.hidden=false;delete root.dataset.waterReady;},options);
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;if(allowed())void load();},options);
-  window.addEventListener('pagehide',event=>{stop();if(!event.persisted){disposed=true;observer.disconnect();resize.disconnect();listeners.abort();surface?.dispose();}},options);
+  const dispose=()=>{
+    if(disposed)return;
+    disposed=true;stop();cancelAnimationFrame(observeFrame);cancelAnimationFrame(observeFrame2);
+    observer.disconnect();resize.disconnect();listeners.abort();surface?.dispose();surface=null;
+  };
+  window.addEventListener('pagehide',event=>{stop();if(!event.persisted)dispose();},options);
   window.addEventListener('pageshow',event=>{if(event.persisted)sync();},options);
+  return dispose;
 }

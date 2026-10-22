@@ -7,7 +7,7 @@ const projectRoot = path.dirname(url.fileURLToPath(import.meta.url));
 // outside this root; font packages must stay servable from wherever it really lives.
 const sharedNodeModules = realpathSync(new URL('./node_modules', import.meta.url));
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://hey.himu.me',
+  site: process.env.SITE_URL ?? 'https://himu.me',
   output: 'static',
   devToolbar: { enabled: false },
   vite: {

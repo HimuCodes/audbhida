@@ -8,14 +8,28 @@ const {preview = false} = Astro.props;
 </div>
 {!preview && <p class="meta memory-caption">grass, passing shade, afternoon light</p>}
 <script>
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) {
-      observer.unobserve(entry.target);
-      import('../../lib/memory-study').then(({mountMemoryStudy}) => mountMemoryStudy(entry.target as HTMLElement));
-    }
-  }, {rootMargin: '120px'});
-  // Previews stay stills so a shelf specimen never competes with the page's live canvas.
-  document.querySelectorAll<HTMLElement>('[data-memory-study]:not([data-preview="true"])').forEach(root => observer.observe(root));
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  onPageLoad(()=>{
+    let disposed=false;
+    const cleanups=new Map<HTMLElement,()=>void>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        const root=entry.target as HTMLElement;
+        observer.unobserve(root);
+        void import('../../lib/memory-study').then(({mountMemoryStudy})=>{
+          if(disposed)return;
+          const dispose=mountMemoryStudy(root);
+          if(dispose)cleanups.set(root,dispose);
+        });
+      }
+    }, {rootMargin: '120px'});
+    // Previews stay stills so a shelf specimen never competes with the page's live canvas.
+    document.querySelectorAll<HTMLElement>('[data-memory-study]:not([data-preview="true"])').forEach(root => observer.observe(root));
+    return ()=>{
+      disposed=true;observer.disconnect();
+      cleanups.forEach(dispose=>dispose());cleanups.clear();
+    };
+  });
 </script>
 <style>
   .memory-study{position:relative;isolation:isolate;width:100%;max-width:850px;aspect-ratio:1000/746;margin-inline:auto}

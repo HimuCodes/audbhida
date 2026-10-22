@@ -10,28 +10,36 @@
 </div>
 <script>
   import { trackingOutput } from '../../lib/artifacts';
-  document.querySelectorAll<HTMLElement>('[data-tracker]').forEach(root => {
-    root.classList.add('js-ready');
-    const field = root.querySelector<HTMLElement>('.tracking-field')!;
-    const target = root.querySelector<HTMLButtonElement>('.target')!;
-    target.disabled = false;
-    let x = 72, y = 35, dragging = false;
-    const move = (nx: number, ny: number) => {
-      x = Math.max(6, Math.min(94, nx)); y = Math.max(8, Math.min(92, ny));
-      target.style.left = `${x}%`; target.style.top = `${y}%`;
-      root.querySelector('[data-coordinates]')!.textContent = `x ${x >= 50 ? '+' : '−'}${Math.abs(Math.round(x - 50)).toString().padStart(2,'0')} / y ${y >= 50 ? '+' : '−'}${Math.abs(Math.round(y - 50)).toString().padStart(2,'0')}`;
-      root.querySelector('[data-output]')!.textContent = `PLC → ${trackingOutput(x, y)}`;
-    };
-    const pointer = (event: PointerEvent) => { const box = field.getBoundingClientRect(); move((event.clientX-box.left)/box.width*100,(event.clientY-box.top)/box.height*100); };
-    field.addEventListener('pointerdown', event => { dragging = true; field.setPointerCapture(event.pointerId); pointer(event); target.focus({preventScroll:true}); });
-    field.addEventListener('pointermove', event => { if (dragging) pointer(event); });
-    field.addEventListener('pointerup', () => { dragging = false; });
-    field.addEventListener('pointercancel', () => { dragging = false; });
-    target.addEventListener('keydown', event => {
-      const directions: Record<string,[number,number]> = { ArrowLeft: [-3,0], ArrowRight: [3,0], ArrowUp: [0,-3], ArrowDown: [0,3] };
-      if (directions[event.key]) { event.preventDefault(); const [dx,dy] = directions[event.key]; move(x+dx,y+dy); }
-      if (event.key==='Home') { event.preventDefault(); move(50,50); }
+  import { onPageLoad } from '../../lib/page-lifecycle';
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-tracker]').forEach(root => {
+      root.classList.add('js-ready');
+      const field = root.querySelector<HTMLElement>('.tracking-field')!;
+      const target = root.querySelector<HTMLButtonElement>('.target')!;
+      target.disabled = false;
+      let x = 72, y = 35, dragging = false;
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const options = {signal:lifetime.signal};
+      const move = (nx: number, ny: number) => {
+        x = Math.max(6, Math.min(94, nx)); y = Math.max(8, Math.min(92, ny));
+        target.style.left = `${x}%`; target.style.top = `${y}%`;
+        root.querySelector('[data-coordinates]')!.textContent = `x ${x >= 50 ? '+' : '−'}${Math.abs(Math.round(x - 50)).toString().padStart(2,'0')} / y ${y >= 50 ? '+' : '−'}${Math.abs(Math.round(y - 50)).toString().padStart(2,'0')}`;
+        root.querySelector('[data-output]')!.textContent = `PLC → ${trackingOutput(x, y)}`;
+      };
+      const pointer = (event: PointerEvent) => { const box = field.getBoundingClientRect(); move((event.clientX-box.left)/box.width*100,(event.clientY-box.top)/box.height*100); };
+      field.addEventListener('pointerdown', event => { dragging = true; field.setPointerCapture(event.pointerId); pointer(event); target.focus({preventScroll:true}); }, options);
+      field.addEventListener('pointermove', event => { if (dragging) pointer(event); }, options);
+      field.addEventListener('pointerup', () => { dragging = false; }, options);
+      field.addEventListener('pointercancel', () => { dragging = false; }, options);
+      target.addEventListener('keydown', event => {
+        const directions: Record<string,[number,number]> = { ArrowLeft: [-3,0], ArrowRight: [3,0], ArrowUp: [0,-3], ArrowDown: [0,3] };
+        if (directions[event.key]) { event.preventDefault(); const [dx,dy] = directions[event.key]; move(x+dx,y+dy); }
+        if (event.key==='Home') { event.preventDefault(); move(50,50); }
+      }, options);
     });
+    return () => lifetimes.forEach(lifetime => lifetime.abort());
   });
 </script>
 <style>

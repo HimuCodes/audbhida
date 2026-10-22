@@ -1,0 +1,96 @@
+/* Feathered viewport-edge focus; the page itself is never filtered. */
+:root { --ambient-blur: .5px; }
+.viewport-focus {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  transition: opacity var(--fast) var(--ease-out);
+}
+
+@supports selector(body:has(:focus-visible)) and ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and ((mask-image: linear-gradient(to bottom, #000, transparent)) or (-webkit-mask-image: linear-gradient(to bottom, #000, transparent))) {
+  .viewport-focus {
+    display: block;
+  }
+
+  .viewport-focus::before,
+  .viewport-focus::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    background: color-mix(in srgb, var(--paper) 7%, transparent);
+    -webkit-backdrop-filter: blur(var(--viewport-blur));
+    backdrop-filter: blur(var(--viewport-blur));
+    pointer-events: none;
+  }
+
+  .viewport-focus::before {
+    top: 0;
+    height: var(--viewport-focus-top);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .82) 16%, rgba(0, 0, 0, .48) 42%, rgba(0, 0, 0, .14) 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .82) 16%, rgba(0, 0, 0, .48) 42%, rgba(0, 0, 0, .14) 72%, transparent 100%);
+  }
+
+  .viewport-focus::after {
+    bottom: 0;
+    height: var(--viewport-focus-bottom);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .78) 16%, rgba(0, 0, 0, .42) 42%, rgba(0, 0, 0, .12) 72%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .78) 16%, rgba(0, 0, 0, .42) 42%, rgba(0, 0, 0, .12) 72%, transparent 100%);
+  }
+}
+
+body:has(:focus-visible) .viewport-focus {
+  opacity: 0;
+  transition-duration: 0ms;
+}
+
+@media (hover: hover) {
+  body:has(.specimen-frame:hover, .hero-water:hover, .photo-frame a:hover) .viewport-focus {
+    opacity: 0;
+  }
+}
+
+body[data-audbhida-open] .viewport-focus,
+body[data-memory-open] .viewport-focus {
+  display: none;
+}
+
+/* The page stays sharp; only small, non-text visual material softens nearby. */
+[data-focus-adjacent] [data-focus-ambient][data-focus-safe]:not(:hover):not(:focus-within) :is(.audbhida-portal, .memory-study, img) {
+  filter: blur(var(--ambient-blur));
+}
+
+/* Utility navigation is isolated from the page content without touching nav. */
+body[data-utility-open] main:not(:focus-within) {
+  filter: blur(var(--ambient-blur));
+}
+
+html[data-page-transition] [data-focus-ambient] :is(.audbhida-portal, .memory-study, img),
+body:is([data-audbhida-open], [data-memory-open], [data-utility-open]) [data-focus-ambient] :is(.audbhida-portal, .memory-study, img) {
+  filter: none !important;
+}
+
+html[data-page-transition] main,
+body[data-audbhida-open] main,
+body[data-memory-open] main {
+  filter: none !important;
+}
+
+/* Pause viewport atmosphere during a route swap and while a menu is foregrounded. */
+html[data-page-transition] .viewport-focus,
+body[data-utility-open] .viewport-focus {
+  opacity: 0;
+  transition-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more) {
+  .viewport-focus { display: none; }
+  [data-focus-adjacent] [data-focus-ambient][data-focus-safe]:not(:hover):not(:focus-within) :is(.audbhida-portal, .memory-study, img) {
+    filter: none;
+  }
+
+  body[data-utility-open] main:not(:focus-within) {
+    filter: none;
+  }
+}

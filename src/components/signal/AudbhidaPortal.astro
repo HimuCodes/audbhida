@@ -9,8 +9,14 @@ const{seed,workbench=false}=Astro.props;
 </div>
 <script>
   import {publicSeed} from '../../lib/signal/public-seed';
-  const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);void(async()=>{const root=entry.target as HTMLElement,{mountPortal}=await import('../../lib/signal/preview');const factory=root.dataset.workbench==='true'?(await import('../../lib/signal/audbhida-visual')).createAudbhidaArtwork:undefined;mountPortal(root,factory);})().catch(()=>{/* Keep the real fallback link when Canvas is unavailable. */});}},{rootMargin:'120px'});
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  onPageLoad(()=>{
+  let disposed=false;
+  const portals:import('../../lib/signal/preview').Portal[]=[];
+  const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);void(async()=>{const root=entry.target as HTMLElement,{mountPortal}=await import('../../lib/signal/preview');const factory=root.dataset.workbench==='true'?(await import('../../lib/signal/audbhida-visual')).createAudbhidaArtwork:undefined;if(!disposed)portals.push(mountPortal(root,factory));})().catch(()=>{/* Keep the real fallback link when Canvas is unavailable. */});}},{rootMargin:'120px'});
   document.querySelectorAll<HTMLElement>('[data-audbhida-portal]').forEach(root=>{root.dataset.seed=publicSeed(root.dataset.fixedSeed??null);root.querySelector<HTMLAnchorElement>('[data-portal-fallback]')!.href=`/signal/?seed=${root.dataset.seed}${root.dataset.workbench==='true'?'&view=workbench':''}`;observer.observe(root);});
+  return ()=>{disposed=true;observer.disconnect();portals.forEach(portal=>portal.dispose());};
+  });
 </script>
 <style is:global>
   .audbhida-portal{height:clamp(260px,28vw,340px);position:relative;background:var(--paper-2);cursor:pointer;isolation:isolate;overflow:hidden}.audbhida-portal [data-instrument]{height:100%;padding:0;border:0}.audbhida-portal [data-instrument]>.field{height:100%;min-height:0}.audbhida-portal [data-instrument]>:not(.field){display:none!important}.audbhida-portal canvas{pointer-events:none}.audbhida-portal .field-caption{display:none}.portal-fallback{position:absolute;inset:0}.audbhida-portal:focus-visible{outline:2px solid var(--signal);outline-offset:5px}.audbhida-portal .static-print svg{width:100%;height:100%}@media(max-width:650px){.audbhida-portal{height:310px}}

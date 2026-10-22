@@ -12,13 +12,20 @@ const count = countText(sample);
 </div>
 <script>
   import { countText } from '../../lib/artifacts';
-  document.querySelectorAll<HTMLElement>('[data-ginti]').forEach(root => {
-    root.classList.add('js-ready');
-    const input = root.querySelector('textarea')!;
-    input.addEventListener('input', () => {
-      const counts = countText(input.value);
-      for (const key of ['words', 'lines', 'characters'] as const) root.querySelector(`[data-count=${key}]`)!.textContent = String(counts[key]);
+  import { onPageLoad } from '../../lib/page-lifecycle';
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-ginti]').forEach(root => {
+      root.classList.add('js-ready');
+      const input = root.querySelector('textarea')!;
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      input.addEventListener('input', () => {
+        const counts = countText(input.value);
+        for (const key of ['words', 'lines', 'characters'] as const) root.querySelector(`[data-count=${key}]`)!.textContent = String(counts[key]);
+      }, {signal:lifetime.signal});
     });
+    return () => lifetimes.forEach(lifetime => lifetime.abort());
   });
 </script>
 <style>

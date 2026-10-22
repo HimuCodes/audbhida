@@ -137,7 +137,7 @@ test('a capped guided pulse keeps its quota until three later shoots succeed',()
 test('attachment diagnostics catch corrupt graph and organ links while accepting ghost offsets',()=>{
   const model=createInkGarden('73F2');
   assert.equal(model.statistics().attachmentError,0);
-  const root=model.garden.nodes[0],child=model.garden.nodes[1];
+  const child=model.garden.nodes[1];
   child.parent=null;assert.ok(model.statistics().attachmentError>0);child.parent=0;
   child.parent=undefined as unknown as number;assert.ok(model.statistics().attachmentError>0);child.parent=0;
   child.parent=99;assert.ok(model.statistics().attachmentError>0);child.parent=0;

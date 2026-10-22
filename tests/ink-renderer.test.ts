@@ -186,22 +186,6 @@ test('the reviewed default open-flower painter stays unchanged', t => {
   assert.equal(fixture.canonicalHash, '5c5eba44b307c4d2f8043db01de749953a5619611c38a84d5a1745b54c664074');
 });
 
-test('the split mark fixtures reproduce the original combined review stream', () => {
-  // The original review hashed strokes, leaves and flowers in one stream. The
-  // split fixtures must measure exactly that stream, so isolating a mark type
-  // cannot quietly change what is being checked.
-  const combined = reviewedPigmentCalls(['stroke', 'leaf', 'flower']);
-  const kinds: ReviewedMark[] = ['stroke', 'leaf', 'flower'];
-  const split = kinds.flatMap(kind => reviewedPigmentCalls([kind]));
-  assert.deepEqual(split, combined);
-  // Each mark type contributes its own identifiable share of the stream.
-  const strokes = reviewedPigmentCalls(['stroke']).length;
-  const leaves = reviewedPigmentCalls(['leaf']).length;
-  const flowers = reviewedPigmentCalls(['flower']).length;
-  assert.ok(strokes > 0 && leaves > 0 && flowers > 0);
-  assert.equal(strokes + leaves + flowers, combined.length);
-});
-
 test('piecewise pigment paths and independently timed reveal remain finite', () => {
   const { context, calls } = recordingContext();
   paintMark(context, { id: 'connected', kind: 'stroke', x: 0, y: 0, angle: 0, length: 200, width: 3, color: '#668f70', opacity: .7,

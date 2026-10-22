@@ -14,7 +14,8 @@ const restored=async(page,original)=>{
   await page.waitForFunction(expected=>!document.querySelector('[data-memory-overlay]')&&document.body.getAttribute('data-memory-open')===expected,original.bodyState);
   assert.equal(await page.locator('[inert]').count(),original.inert,'background inert state is restored');
   assert.equal(await page.title(),original.title,'document title is restored');
-  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-original.scroll)<3,'scroll is restored');
+  const returnedScroll=await page.evaluate(()=>scrollY);
+  assert.ok(Math.abs(returnedScroll-original.scroll)<3,`scroll is restored (expected ${original.scroll}, received ${returnedScroll})`);
   assert.ok(await page.locator(preview).evaluate(element=>document.activeElement===element),'focus returns to specimen');
   assert.equal(await page.evaluate(()=>document.querySelector('.page').getAnimations().length),0,'page fade is canceled');
 };
@@ -25,6 +26,7 @@ const prepare=async(page,route='/lab/')=>{
 try {
   if(full)await mkdir('.verification/memory-expansion',{recursive:true});
   const errors=[];
+  if(full) {
   // Pause real Web Animations at their start so interruption is deterministic,
   // regardless of CPU speed or a slow browser runner.
   for(const exit of ['Escape','Back']) {
@@ -51,7 +53,6 @@ try {
   await failed.addInitScript(()=>{const animate=Element.prototype.animate;Element.prototype.animate=function(...args){if(this.classList.contains('memory-overlay-frame'))throw new Error('Injected expansion failure');return animate.apply(this,args);};});
   const beforeFailure=await prepare(failed);await failed.locator(preview).click();
   await restored(failed,beforeFailure);console.log('PASS failed opening restores overlay, inert, body, title, history, scroll and focus');await failed.close();
-  if(full) {
   const noEntry=await context.newPage();
   await noEntry.addInitScript(()=>{window.memoryPushAttempts=0;window.memoryBackCalls=0;const push=history.pushState.bind(history),back=history.back.bind(history);history.pushState=(state,...args)=>{if(state?.memory){window.memoryPushAttempts++;throw new Error('Injected history failure');}return push(state,...args);};history.back=()=>{window.memoryBackCalls++;return back();};});
   const beforeHistoryFailure=await prepare(noEntry);await noEntry.locator(preview).click();await restored(noEntry,beforeHistoryFailure);

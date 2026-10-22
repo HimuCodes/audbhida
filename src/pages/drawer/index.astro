@@ -9,9 +9,9 @@ const objectId = (title:string) => title.replace(/\.[^.]+$/, '').replace(/[^a-z\
 <Base title="drawer / himu" description="Photographs, whole sounds, code, and a few things kept along the way.">
   <header class="inner-header"><p class="eyebrow">i kept this</p><h1>drawer/</h1><p>Photographs, sounds, and a few things from underneath the finished work.</p></header>
   <div class="files">
-    {scraps.map((item,index) => <details id={objectId(item.data.title)} open={index===0}><summary><span>{item.data.title}</span><span class="meta">{item.data.date}</span></summary><p>{item.data.description}</p>{item.data.kind === 'image' ? <img src={item.data.href} alt={item.data.alt} loading="lazy" decoding="async" width="620"/> : item.data.kind === 'audio' ? <WaveformPlayer title={item.data.title} src={item.data.href} compact/> : null}<a class="text-link" href={item.data.href}>{item.data.kind==='file'?'open file':item.data.kind==='audio'?'open sound':'open image'} <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a></details>)}
+    {scraps.map((item,index) => <details id={objectId(item.data.title)} open={index===0}><summary><span>{item.data.title}</span><span class="meta">{item.data.date}</span></summary><p>{item.data.description}</p>{item.data.kind === 'image' ? <img src={item.data.href} alt={item.data.alt} loading="lazy" decoding="async" width="620"/> : item.data.kind === 'audio' ? <WaveformPlayer title={item.data.title} src={item.data.href} compact/> : null}<a class="text-link" href={item.data.href}>{item.data.kind==='file'?'open file':item.data.kind==='audio'?'open sound':'open image'}</a></details>)}
     <h2 class="meta">earlier versions</h2>
-    {versions.map(item => <details id={objectId(item.data.title)}><summary><span>{item.data.title}</span><span class="meta">{item.data.date}</span></summary><p>{item.data.description}</p><a class="text-link" href={item.data.href}>open file <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a></details>)}
+    {versions.map(item => <details id={objectId(item.data.title)}><summary><span>{item.data.title}</span><span class="meta">{item.data.date}</span></summary><p>{item.data.description}</p><a class="text-link" href={item.data.href}>open file</a></details>)}
   </div>
 </Base>
 <script>

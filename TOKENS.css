@@ -1,18 +1,22 @@
 :root {
   /* Surface */
-  --paper: #ffffff;
-  --paper-2: #f6f6f6;
+  --paper: #fbfbfb;
+  --paper-2: #f2f2f2;
+  --surface: #ffffff;
+  --floating-surface: color-mix(in srgb, var(--surface) 94%, transparent);
   --ink: #171714;
   --ink-soft: #5f5d56;
-  --soft: #737168;
-  --hairline: color-mix(in srgb, var(--ink) 13%, transparent);
+  --soft: #707070;
+  --hairline: color-mix(in srgb, var(--ink) 10%, transparent);
+  --surface-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 3%, transparent), 0 16px 40px color-mix(in srgb, var(--ink) 5%, transparent);
+  --edge-tone: color-mix(in srgb, var(--ink) 1%, transparent);
 
   /* Signal accents — never use all at full strength together */
   --signal: #315bd6;
   --mint: #a8c4ad;
   --rose: #c6a4a6;
   --amber: #b58a4a;
-  --heart: #d2453f;
+  --heart: #d85b8b;
 
   /* Typography */
   --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -50,6 +54,7 @@
   :root[data-auto-theme="true"] {
     --paper: #11110f;
     --paper-2: #181815;
+    --surface: #20201c;
     --ink: #ece9df;
     --ink-soft: #9f9b90;
     --soft: #a6a296;

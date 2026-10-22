@@ -77,9 +77,17 @@ try {
   await page.keyboard.press('Space');assert.ok(await page.locator('#water-gloss').isHidden());
   const heart=page.locator('.heart');await heart.focus();await page.keyboard.press('Enter');
   assert.equal(await heart.getAttribute('aria-pressed'),'true');
-  assert.equal(await heart.evaluate(button=>getComputedStyle(button).color),'rgb(210, 69, 63)');
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.heart')).color==='rgb(216, 91, 139)');
   await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)');
+  assert.match(await page.locator('[data-ist-clock]').textContent(),/^IST · \d{2}:\d{2}$/,'footer shows compact IST time');
+  assert.equal(await page.locator('.site-footer a[href="https://himu.me"]').count(),0,'footer has one home mark');
+  assert.deepEqual(await page.locator('.site-footer a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/'],'footer keeps only its compact home link');
+  const utility=page.locator('.utility>summary');await utility.focus();await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  assert.ok(await page.locator('.utility-menu a').first().evaluate(link=>link===document.activeElement),'menu links are immediately reachable by keyboard');
+  await page.keyboard.press('Escape');
+  assert.ok(await utility.evaluate(summary=>summary===document.activeElement&&!summary.parentElement.open),'Escape closes utility menu and returns focus');
   const link=page.locator('.text-link').first();await link.hover();
   assert.deepEqual(await link.evaluate(a=>({decoration:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderBottomStyle})),{decoration:'none',border:'solid'},'text links have one underline treatment');
 

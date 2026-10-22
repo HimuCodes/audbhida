@@ -1,6 +1,7 @@
-// Keep only the entries you want to share. This copy comes from the supplied wireframe.
+// A manually curated snapshot of current work and interests.
 export const now = [
-  ['learning', 'embedded rust'],
-  ['making', 'small generative loops'],
-  ['thinking', 'mystery might be a feature'],
+  ['working', 'Network operations at StarTech Networks'],
+  ['learning', 'Generative art, sound, and systems that grow from simple rules'],
+  ['making', 'Modular synthesis, one patch at a time'],
+  ['thinking', 'When does a system start to feel alive?'],
 ];

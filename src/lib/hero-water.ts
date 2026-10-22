@@ -27,7 +27,10 @@ export function mountHeroWater(root:HTMLButtonElement){
     if(!loading&&!lost)loading=import('./hero-water-renderer').then(({createWaterSurface})=>{
       if(!allowed()){loading=undefined;return;}
       surface=createWaterSurface(canvas);if(!surface){root.disabled=true;return;}
-      surface.render(reduced.matches?0:time);canvas.hidden=false;still.hidden=true;root.dataset.waterReady='true';sync();
+      // Keep the first live frame continuous with the current light, including
+      // an activation made while the renderer was still loading.
+      if(reduced.matches){lightX=targetX;lightY=targetY;}
+      surface.render(reduced.matches?0:time,lightX,lightY);canvas.hidden=false;still.hidden=true;root.dataset.waterReady='true';sync();
     }).catch(()=>{root.disabled=true;});
     return loading;
   };

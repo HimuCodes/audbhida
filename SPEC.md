@@ -74,7 +74,8 @@ the zones immediately; artwork hover also clears them. Reduced motion, high
 contrast preferences and immersive entry remove them. Unsupported CSS keeps
 the page clear. There is no section-filter system or scroll JavaScript.
 The utility menu uses one faint shadow, text/underline feedback and directional
-arrows; Lab specimens retain stable activation frames with fine corner ticks.
+arrows only on its external Links entry; Lab specimens have unframed previews
+with stable activation frames and visible keyboard focus.
 See [viewport-focus verification](docs/verification/viewport-focus.md).
 
 At Himu's request on 21 October 2026, the hero replaces the glyph signature

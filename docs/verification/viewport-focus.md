@@ -10,9 +10,9 @@ visually inspected the result.
 
 | Files | Change |
 | --- | --- |
-| `src/components/base/ViewportFocus.astro`, `src/layouts/Base.astro` | Homepage-only, CSS-only fixed top and bottom backdrop masks. No new framework, client script, scroll polling or observer. Add internal arrows to the existing utility links. |
+| `src/components/base/ViewportFocus.astro`, `src/layouts/Base.astro` | Homepage-only, CSS-only fixed top and bottom backdrop masks. No new framework, client script, scroll polling or observer. Only the utility menu's external Links entry retains an arrow. |
 | `TOKENS.css` | 6px desktop / 3px mobile blur; bounded zone heights; replace the layered shadow with one 3%-ink shadow. |
-| `src/styles/global.css` | Remove the old horizontal margin fog and specimen shadow; keep nav above edge zones; lighter utility text/underline feedback and two opposite specimen corner ticks. |
+| `src/styles/global.css`, `src/pages/lab/index.astro` | Remove the old horizontal margin fog, specimen shadow and framing lines; keep nav above edge zones and lighter utility text/underline feedback. |
 | `src/pages/index.astro` | Internal Drawer arrows now use → and the shared animation, replacing their local diagonal transform. |
 | `src/pages/{404,about/index,lab/rhythm,made/index,made/[id],notes/index,notes/[id],sound/index}.astro` | Wrap existing navigation arrows in the same shared classes, including inline-block/transition on external arrows. Destinations, body copy and back-arrow meaning remain intact. |
 | `scripts/verify-browser.mjs` | Four small assertions inside the existing smoke: passive/accessible backdrop, unfiltered main, immediate keyboard clarity and reduced-motion removal. No new test files or CI steps. |
@@ -35,13 +35,14 @@ separate menu-open main-content blur or scroll-driven section blur.
 The menu keeps its four dots, native disclosure, destinations, Escape/focus
 return, immediate Tab access, 44px targets and opacity/3px opening/closing
 motion. Resting labels use soft graphite; hover/focus adds ink and a fine
-underline. Internal → and external ↗ arrows align at the trailing edge. The
+underline. Drawer and About have plain labels; only external Links keeps ↗. The
 single shadow is `0 8px 24px` at 3% ink; its 8px backdrop blur affects only the
 surface behind crisp menu text. Solid grey row fills are gone.
 
 Specimens retain the previous 2px artwork lift inside a stationary activation
-frame. The ambient layer keeps its existing 0.5px blur without a shadow. Two
-opposite pairs of 10px, 1px hairlines appear on hover/focus. Existing botanical
+frame. The ambient layer keeps its existing 0.5px blur without a shadow.
+The separator rules, corner ticks and portal instrument borders are removed
+from the Home/Lab specimens; visible keyboard outlines remain. Existing botanical
 and sound instrumentation stays in its current context. Shared arrow travel
 remains 2px in the corresponding direction over 140ms, including focus, with
 reduced-motion transitions disabled.
@@ -66,10 +67,10 @@ focus assertions, immediate menu Tab/Escape, content integrity, opt-in/selected
 audio loading, same-Canvas Audbhida return and Memory's core lifecycle. All
 102 unit tests and generated output checks passed (31 pages, 541 local links).
 
-The final required gate was **28.40s locally**, with installed dependencies
-and Edge: static/type/unit/build/output **17.87s**, production browser/audio
-smoke **10.53s**. Build process wall time was **4.61s** (Astro's internal build
-timer: **2.97s**). No required checks or meaningful tests were removed; the
+The final required gate was **28.33s locally**, with installed dependencies
+and Edge: static/type/unit/build/output **17.88s**, production browser/audio
+smoke **10.45s**. Build process wall time was **4.39s** (Astro's internal build
+timer: **2.91s**). No required checks or meaningful tests were removed; the
 existing two-command CI gate and manual diagnostics remain unchanged. These
 are local observations, excluding installation, upload and publication; no
 hosted deployment timing is claimed.

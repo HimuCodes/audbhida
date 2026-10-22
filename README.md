@@ -1,6 +1,6 @@
 # himu.me / staging at hey.himu.me
 
-Version 0.9.5. An Astro personal site with project-specific interfaces, notes,
+Version 0.9.6. An Astro personal site with project-specific interfaces, notes,
 a small archive, and Audbhida / औद्भिद: a seeded audiovisual artwork whose
 musical events feed a persistent branching structure.
 
@@ -26,7 +26,7 @@ See [source map](docs/SOURCE_MAP.md),
 [content inventory](docs/CONTENT_INVENTORY.md), [route migration inventory](docs/ROUTE_MIGRATION.md),
 and [content schema reference](docs/CONTENT_SCHEMAS.md). Repeated public identity
 and homepage links live in `src/data/identity.ts` and `src/data/links.ts`;
-the manually curated `src/data/now.ts` remains unchanged.
+the manually curated `src/data/now.ts` supplies the homepage's “lately” entries.
 
 Supplied originals live in Git-ignored `local-sources/writing/`, outside the web
 root and content collections. Their filenames, relative folders, and bytes are
@@ -54,8 +54,12 @@ pnpm dev
 pnpm verify
 ```
 
-`verify` runs Astro check, the Node test suite, a production build, and static
-page/link/metadata verification. CI runs this command and the browser checks.
+`verify` runs Astro/type validation, the Node test suite, a production build,
+and static content/link/metadata integrity. It prints each stage's duration.
+Unit tests run alongside type validation; the build waits for both. Required CI
+then runs one production browser smoke, including trusted consent and bounded
+selected loading with held responses. The manual `optional diagnostics` workflow retains the exhaustive
+experience/UI matrices, audio renders, ink checks, Memory physics and hero optics.
 
 ```sh
 pnpm exec playwright install chromium
@@ -66,10 +70,10 @@ pnpm test:audio
 ```
 
 The default browser check starts `astro preview` against the production build.
-It covers navigation, real built assets, consent across pages, global mute,
-manual Drawer playback, keyboard planting, pause, growth, exports, mobile,
-reduced motion, and no-JS pages. It also checks all twelve poems against their
-exact published text, mobile project pages, and the five tracks' opt-in playback.
+It covers homepage structure, built assets, menu/heart/clock, opt-in recording
+playback, single audio ownership, keyboard planting, Audbhida entry/return,
+Memory's mobile/history lifecycle, reduced motion and no-JS pages. Failure
+injection and the larger Memory matrix stay in `pnpm test:experience`.
 Static checks verify media hashes, undated RSS, private-link exclusions, the
 homepage structure, unchanged core music/growth sources, and deliberate v0.9.5
 changes against retained v0.8.3/v0.9 fixtures. `test:browser:dev` is available for development.
@@ -83,18 +87,46 @@ decode every full source, check long playback, and render three 48-second
 compositions through the real Web Audio graph. Separate recording and pluck
 stems report levels and coverage without imposing a relative mix balance. Checks
 retain absolute silence, peak, finite-render and sustained-playback guards. They
-also save listening previews and a multi-seed growth sheet. CI runs the browser, experience and two audio
-checks, and each temporary server shuts down on completion.
+also save listening previews and a multi-seed growth sheet. The full loading
+matrix and offline renders are manual diagnostics; the production smoke keeps
+consent and immediate, bounded loading blocking.
+Each temporary server shuts down on completion.
 
 On Windows, `powershell -File scripts/local.ps1 -Action verify` also works with
 the Codex bundled Node runtime if the active nvm shim is unavailable.
 
+## Publishing Markdown
+
+Notes live in `src/content/notes/`. Only `title` is required; `date` and
+`description` are optional. `kind` defaults to `fragment`; supported kinds are
+`fragment`, `note`, `essay` and `poem`. For example, `a-small-observation.md`:
+
+```md
+---
+title: A small observation
+kind: note
+---
+Write the note here.
+```
+
+Astro generates `/notes/a-small-observation/` from the filename during the
+build. The Notes index, sitemap and RSS feed come from the same collection.
+Omit an unknown date rather than inventing one; poems retain their original
+text and line breaks.
+
+Homepage transmissions live in `src/content/transmissions/`. Each Markdown
+file requires `date` (an ISO date string), `href` and `label` in frontmatter,
+with the fragment as its body. Existing schemas, routes and metadata apply;
+there is no CMS. New Markdown files become public only after a successful
+build **and deployment**.
+
 ## Sound and material
 
-Sound starts off for a fresh browser tab. Enable it once at the top of any
-page; the setting carries across navigation in that tab. The visible instrument
-then plays automatically. The same global control mutes everything. A browser
-that blocks restoration displays one global resume action.
+Sound starts off for a fresh browser tab. Recording Play or Audbhida entry is
+an explicit sound gesture; consent carries across navigation within that tab.
+Direct Audbhida entry stays silent until its local sound control or M enables
+sound. One source owns playback, hidden tabs stop it, and ordinary pages have
+no global sound control.
 Sound tracks and Drawer recordings wait for an intentional Play action. The
 five legacy tracks keep their filenames and original bytes; `preload="none"`
 avoids fetching them before playback. Covers and track mappings come from the
@@ -132,7 +164,8 @@ key adjustment are also deterministic.
 
 ## Publish
 
-GitHub Actions runs the full verification suite on every push and pull request.
+GitHub Actions runs required static checks and production browser/audio smoke on
+pull requests and pushes to `main`. Optional diagnostics run manually.
 A successful push to `main` uploads the verified `dist` directory and deploys
 it to GitHub Pages at `https://hey.himu.me`. Feature branches do not publish.
 The repository's Pages source must be GitHub Actions, with `hey.himu.me` as its
@@ -143,7 +176,7 @@ The homepage/Drawer photograph is supplied material. There are no invented
 notebook scans, project photographs, recording dates, or personal backstories.
 Additional personal scraps can be added as Markdown entries in `src/content/drawer`.
 
-Inter and IBM Plex Mono are bundled locally. A 3,476-byte Noto Sans Devanagari
+Inter and IBM Plex Mono are bundled locally. A 4,692-byte Noto Sans Devanagari
 subset supplies the two approved names; provenance is in `src/data/font-sources.json`. Their licenses are in
 `public/licenses`. `pnpm social` regenerates the 1200×630 social image from the
 same Signal event stream. Set `SITE_URL` at build time for a different canonical
@@ -151,12 +184,13 @@ origin; the default is `https://hey.himu.me`.
 
 ## Entering Audbhida
 
-Follow the Home specimen, trace or /signal/ link. The object expands into the
-artwork; Escape, × and Back return to the same place. Sound uses the existing
-one-per-tab consent. Touch, hold and drag, or Arrow keys / Enter; Shift+Enter
-adds a texture. Tune keeps the full instrument controls out of the first state.
-Reduced motion uses discrete semantic updates. The native About disclosure and
-static Signal specimen remain usable without JavaScript.
+Activate a Home/Lab portal or the Sound workbench to expand the same Canvas
+and garden into Audbhida. Escape, × and Back return to the same place. Entry
+is a trusted sound gesture; direct `/signal/` stays silent until enabled.
+Touch, hold and drag, or Arrow keys / Enter; Shift+Enter adds a texture. Tune
+keeps the full controls out of the first state. Reduced motion uses discrete
+semantic updates. Artwork prints and ordinary navigation remain available
+without JavaScript.
 
 Run pnpm capture:audbhida for reproducible Home/About/entry/initial/10-second/
 60-second/Tune/mobile/reduced-motion captures and desktop/mobile frame profiles.

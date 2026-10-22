@@ -44,8 +44,8 @@ raw copies in public/build output; Vite denies development-server access to
 ## Site
 
 Keep the balance of 60% quiet personal internet, 25% project-specific
-interfaces, and 15% concentrated generative interaction. Use a crisp white
-page (#ffffff), a very subtle neutral secondary surface (#f6f6f6), graphite
+interfaces, and 15% concentrated generative interaction. Use a neutral off-white
+page (#fbfbfb), white floating surfaces, a neutral secondary surface (#f2f2f2), graphite
 and softer hairlines. Audbhida alone paints
 living ink on its own warm paper — the blue-spring palette with graphite,
 cobalt, moss and blush pigments — and its colours stay inside the artwork. Main
@@ -59,9 +59,11 @@ Study are its two primary specimens, with matching captions, preview
 proportions and the same shared expansion. The brand is a lowercase `himu`
 wordmark whose final dot carries `--signal`; a compact `h.` marks the footer.
 The footer carries one line, "life is just dreams turning into entropy", with a
-small heart beside it: the heart is a real button, it turns red when pressed,
+small heart beside it: the heart is a real button, it turns pink when pressed,
 it exposes its state with `aria-pressed`, and it keeps no count and no
-tracking. Links use one treatment. `.text-link` keeps its subtle bottom border
+tracking. A compact minute-updated IST clock completes the footer metadata;
+About, RSS, the year and the redundant external home link are omitted.
+Links use one treatment. `.text-link` keeps its subtle bottom border
 and darkens that border on hover, without also taking the global underline;
 every other link takes a single underline on hover.
 At Himu's request on 21 October 2026, the hero replaces the glyph signature
@@ -81,7 +83,10 @@ no-WebGL fallback. Reduced motion keeps that print until activation, then
 renders one lighting state per activation. The GPU initializes after the
 first page paint. Ordinary touch scrolling remains native. The hero carries
 no visible third-party reference; the attribution stays in this document and
-in the research notes. See [hero verification](docs/verification/hero-water.md).
+in the research notes. The desktop study is 370×259px, stepping down to 220×154px
+at 1050px and 210×147px (capped at 66% of its column) at 760px. A small mask
+feathers only its outer edges; its image and live renderer stay sharp.
+See [hero verification](docs/verification/hero-water.md).
 Home has exactly one Audbhida entry, a silent live Canvas
 in its Lab section. The full controls belong at `/signal`. Navigation and useful content work without
 JavaScript.
@@ -300,10 +305,12 @@ static silent fallback. No continuous rendering runs. Metadata is available
 in the inspect list, rather than live-announcing every note. The rhythm study
 is silent and changes only on input.
 
-Automatic CI has three blocking checks: `pnpm verify` (types, unit tests,
-production build and static integrity), `pnpm test:browser` (essential shipping
-behavior), and `pnpm test:audio:loading` (trusted enable, selected loading,
-late mute, fallback and bounded decoding). The browser smoke shares one
+Automatic CI has two blocking commands: `pnpm verify` (concurrent type/unit
+validation, followed by production build and static integrity) and
+`pnpm test:browser` (essential shipping behavior, trusted enable and bounded
+selected loading with held responses). The full audio-loading matrix (late
+mute, fallback and decoded-bank eviction) remains in manual diagnostics.
+The browser smoke shares one
 production server and Chromium instance across desktop/mobile, no-JS content,
 homepage layout, players, Audbhida entry/exit and the core Memory lifecycle.
 Memory's persisted pagehide/pageshow callbacks are exercised deterministically;
@@ -331,8 +338,8 @@ Sound, Notes, Drawer, About and Signal at desktop/mobile sizes in ignored
 `pnpm capture:audbhida` records the phase-specific review material.
 
 GitHub Actions publishes the verified `dist` artifact to GitHub Pages only on
-successful pushes to `main`. The deployment job depends on every build, audio,
-and browser check passing. The Pages custom domain is `hey.himu.me`.
+successful pushes to `main`. The deployment job depends on all required static,
+browser and audio-smoke checks passing. The Pages custom domain is `hey.himu.me`.
 
 ## Audbhida experience / v0.9.6
 

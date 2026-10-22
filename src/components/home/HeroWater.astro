@@ -11,15 +11,9 @@
 </div>
 <script>
   import {mountHeroWater} from '../../lib/hero-water';
+  import {bindMeaningReveal} from '../../lib/presentation';
   document.querySelectorAll<HTMLButtonElement>('[data-hero-water]').forEach(mountHeroWater);
-  document.querySelectorAll<HTMLButtonElement>('[data-water-meaning]').forEach(button=>{
-    const panel=document.getElementById(button.getAttribute('aria-controls')||'');
-    button.addEventListener('click',()=>{
-      const open=button.getAttribute('aria-expanded')==='true';
-      button.setAttribute('aria-expanded',String(!open));
-      if(panel)panel.hidden=open;
-    });
-  });
+  document.querySelectorAll<HTMLButtonElement>('[data-water-meaning]').forEach(bindMeaningReveal);
 </script>
 <style>
   .hero-water-study{justify-self:center;width:340px;max-width:calc(100% + 80px)}

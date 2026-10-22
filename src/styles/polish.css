@@ -1,0 +1,172 @@
+/* Small state changes share timing without animating ordinary reading. */
+.text-link {
+  transition: border-color var(--fast) var(--ease-out), color var(--fast) var(--ease-out);
+}
+.link-arrow {
+  display: inline-block;
+  transition: transform var(--fast) var(--ease-out);
+}
+.text-link:hover .link-arrow,
+.text-link:focus-visible .link-arrow {
+  transform: translateX(2px);
+}
+.nav-links > a,
+.utility > summary,
+.heart,
+.quiet-button,
+.player-play {
+  transition: color var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out), transform var(--fast) var(--ease-out);
+}
+/* Ordinary controls answer a press; artwork surfaces and sliders stay still. */
+.utility > summary:active,
+.heart:active,
+.quiet-button:active,
+.player-play:active {
+  transform: scale(.98);
+}
+
+/* Native details remain fully usable without enhancement or new CSS support. */
+.utility::details-content {
+  transition: content-visibility var(--motion-menu-out) allow-discrete;
+}
+.utility[open]::details-content {
+  transition-duration: var(--motion-menu-in);
+}
+.utility .utility-menu {
+  opacity: 0;
+  transform: translateY(-4px);
+  filter: blur(var(--focus-softness));
+  background: var(--paper);
+  transition: opacity var(--motion-menu-out) var(--ease-out), transform var(--motion-menu-out) var(--ease-out), filter var(--motion-menu-out) var(--ease-out);
+}
+.utility[open] .utility-menu {
+  opacity: 1;
+  transform: translateY(0);
+  filter: none;
+  transition-duration: var(--motion-menu-in);
+}
+@starting-style {
+  .utility[open] .utility-menu {
+    opacity: 0;
+    transform: translateY(-4px);
+    filter: blur(var(--focus-softness));
+  }
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .utility .utility-menu {
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: blur(var(--focus-softness));
+    -webkit-backdrop-filter: blur(var(--focus-softness));
+  }
+}
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  :where(.files details, .about-more, .tune, .event-details, .garden-advanced) {
+    interpolate-size: allow-keywords;
+  }
+  :where(.files details, .about-more, .tune, .event-details, .garden-advanced)::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    transition: block-size var(--motion-disclosure) var(--ease-out), opacity var(--motion-disclosure) var(--ease-out), content-visibility var(--motion-disclosure) allow-discrete;
+  }
+  :where(.files details, .about-more, .tune, .event-details, .garden-advanced)[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+}
+
+/* Only ordinary documents opt into native navigation transitions in Base. */
+#main { view-transition-name: page-main; }
+.site-nav { view-transition-name: site-nav; }
+::view-transition-group(root),
+::view-transition-group(site-nav),
+::view-transition-group(page-main) { animation: none; }
+::view-transition-old(root),
+::view-transition-old(site-nav) { animation: none; opacity: 0; }
+::view-transition-new(root),
+::view-transition-new(site-nav) { animation: none; }
+::view-transition-old(page-main) {
+  animation: page-settle-out var(--motion-page) var(--ease-out) both;
+}
+::view-transition-new(page-main) {
+  animation: page-settle-in var(--motion-page) var(--ease-out) both;
+}
+@keyframes page-settle-out {
+  from { opacity: 1; filter: blur(0); }
+  to { opacity: 0; filter: blur(var(--focus-softness)); }
+}
+@keyframes page-settle-in {
+  from { opacity: 0; filter: blur(var(--focus-softness)); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+/* Shallow, masked edges stay outside the page and never take pointer input. */
+.viewport-softness {
+  display: none;
+  position: fixed;
+  inset-inline: 0;
+  height: 56px;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease-out);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .viewport-softness {
+    display: block;
+    backdrop-filter: blur(var(--edge-softness));
+    -webkit-backdrop-filter: blur(var(--edge-softness));
+  }
+}
+.viewport-softness[data-edge-visible=true] { opacity: 1; }
+.viewport-softness-top {
+  top: 0;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+}
+.viewport-softness-bottom {
+  bottom: 0;
+  mask-image: linear-gradient(to top, #000, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+}
+body[data-audbhida-open] .viewport-softness,
+body[data-memory-open] .viewport-softness,
+body:has(:focus-visible) .viewport-softness {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The Memory frame moves independently; its resting chrome follows afterward. */
+.memory-overlay > :not(.memory-overlay-frame) {
+  transition: opacity 140ms var(--ease-out);
+}
+.memory-overlay[data-stage=entering],
+.memory-overlay[data-stage=exiting] { background: transparent; }
+.memory-overlay[data-stage=entering] > :not(.memory-overlay-frame),
+.memory-overlay[data-stage=exiting] > :not(.memory-overlay-frame) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .viewport-softness { height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewport-softness { display: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    filter: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .viewport-softness { display: none; }
+  .utility .utility-menu {
+    background: Canvas;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
+  }
+}

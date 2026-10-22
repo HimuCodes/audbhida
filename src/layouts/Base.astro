@@ -7,14 +7,16 @@ const { title = identity.title, description = identity.description } = Astro.pro
 const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site);
 const social = new URL('/social.png', Astro.site);
+const pageTransitions = !/^\/(?:signal(?:\/|$)|lab\/memory-study(?:\/|$))/.test(pathname);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page-transitions={pageTransitions ? "enabled" : "disabled"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#fbfbfb" />
+    {pageTransitions && <style is:inline>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="canonical" href={canonical.href} />
     <meta property="og:type" content="website" />
@@ -50,7 +52,10 @@ const social = new URL('/social.png', Astro.site);
         <p class="footer-thought">life is just dreams turning into entropy<button class="heart" type="button" aria-pressed="false" aria-label="Love this site"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3 4.2 12.6a4.6 4.6 0 0 1 6.5-6.5l1.3 1.3 1.3-1.3a4.6 4.6 0 0 1 6.5 6.5Z"/></svg></button></p>
       </footer>
     </div>
+    {pageTransitions && <><div class="viewport-softness viewport-softness-top" data-viewport-edge="top" data-edge-visible="false" aria-hidden="true"></div><div class="viewport-softness viewport-softness-bottom" data-viewport-edge="bottom" data-edge-visible="false" aria-hidden="true"></div></>}
     <script>
+      import { initPresentation } from '../lib/presentation';
+      initPresentation();
       import { restoreSound } from '../lib/signal/session';
       import { bindSoundControl } from '../lib/signal/sound-control';
       import { installAudbhida } from '../lib/signal/entry';

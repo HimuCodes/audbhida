@@ -17,24 +17,31 @@ const pattern = rhythm(16, 5);
 </section>
 <script>
   import { rhythm } from '../../lib/rhythm';
-  document.querySelectorAll<HTMLElement>('[data-rhythm]').forEach(root => {
-    const get = (name: string) => root.querySelector<HTMLInputElement>(`[data-rhythm-setting=${name}]`)!;
-    const controls = ['steps', 'pulses', 'rotation'].map(get);
-    const update = () => {
-      const steps = Number(get('steps').value);
-      get('pulses').max = String(steps); get('rotation').max = String(steps - 1);
-      const pulses = Number(get('pulses').value), rotation = Number(get('rotation').value), pattern = rhythm(steps, pulses, rotation);
-      const group = root.querySelector('[data-dots]')!; group.replaceChildren();
-      pattern.forEach((hit, i) => {
-        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        for (const [key, value] of Object.entries({ cx: 200 + Math.sin(i * Math.PI * 2 / steps) * 100, cy: 140 - Math.cos(i * Math.PI * 2 / steps) * 100, r: hit ? 5 : 2, fill: 'currentColor', opacity: hit ? 1 : .25 })) dot.setAttribute(key, String(value));
-        group.append(dot);
-      });
-      root.querySelector('[data-rhythm-svg]')!.setAttribute('aria-label', `${pulses} pulses distributed over ${steps} steps, rotated ${rotation}`);
-      root.querySelector('[data-rhythm-pattern]')!.textContent = pattern.map(hit => hit ? '×' : '·').join(' ');
-      for (const name of ['steps', 'pulses', 'rotation']) root.querySelector(`[data-rhythm-value=${name}]`)!.textContent = get(name).value;
-    };
-    controls.forEach(input => { input.disabled = false; input.addEventListener('input', update); });
+  import { onPageLoad } from '../../lib/page-lifecycle';
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-rhythm]').forEach(root => {
+      const get = (name: string) => root.querySelector<HTMLInputElement>(`[data-rhythm-setting=${name}]`)!;
+      const controls = ['steps', 'pulses', 'rotation'].map(get);
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const update = () => {
+        const steps = Number(get('steps').value);
+        get('pulses').max = String(steps); get('rotation').max = String(steps - 1);
+        const pulses = Number(get('pulses').value), rotation = Number(get('rotation').value), pattern = rhythm(steps, pulses, rotation);
+        const group = root.querySelector('[data-dots]')!; group.replaceChildren();
+        pattern.forEach((hit, i) => {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          for (const [key, value] of Object.entries({ cx: 200 + Math.sin(i * Math.PI * 2 / steps) * 100, cy: 140 - Math.cos(i * Math.PI * 2 / steps) * 100, r: hit ? 5 : 2, fill: 'currentColor', opacity: hit ? 1 : .25 })) dot.setAttribute(key, String(value));
+          group.append(dot);
+        });
+        root.querySelector('[data-rhythm-svg]')!.setAttribute('aria-label', `${pulses} pulses distributed over ${steps} steps, rotated ${rotation}`);
+        root.querySelector('[data-rhythm-pattern]')!.textContent = pattern.map(hit => hit ? '×' : '·').join(' ');
+        for (const name of ['steps', 'pulses', 'rotation']) root.querySelector(`[data-rhythm-value=${name}]`)!.textContent = get(name).value;
+      };
+      controls.forEach(input => { input.disabled = false; input.addEventListener('input', update, {signal:lifetime.signal}); });
+    });
+    return () => lifetimes.forEach(lifetime => lifetime.abort());
   });
 </script>
 <style>

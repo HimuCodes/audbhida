@@ -2,14 +2,21 @@
 import '../styles/global.css';
 import { identity } from '../data/identity';
 import ViewportFocus from '../components/base/ViewportFocus.astro';
+import BrandMark from '../components/base/BrandMark.astro';
+import { ClientRouter } from 'astro:transitions';
+import '../styles/page-navigation.css';
 interface Props { title?: string; description?: string; }
 const { title = identity.title, description = identity.description } = Astro.props;
 const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site);
 const social = new URL('/social.png', Astro.site);
+const pageMotion = {
+  old: { name: 'page-leave', duration: '200ms', easing: 'ease-out', fillMode: 'both' as const },
+  new: { name: 'page-arrive', duration: '380ms', easing: 'cubic-bezier(.2,.75,.25,1)', fillMode: 'both' as const },
+};
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,21 +40,29 @@ const social = new URL('/social.png', Astro.site);
     {pathname === '/404' && <meta name="robots" content="noindex"/>}
     <title>{title}</title>
     <link rel="alternate" type="application/rss+xml" title={`${identity.name} / notes`} href="/rss.xml" />
+    <script is:inline>
+      // Register before the deferred router: immersive history keeps this DOM.
+      window.addEventListener('popstate', event => {
+        const visit = new CustomEvent('himu:history', {cancelable:true, detail:event.state});
+        if (!document.dispatchEvent(visit)) event.stopImmediatePropagation();
+      });
+    </script>
+    <ClientRouter fallback="swap"/>
   </head>
   <body>
     <a class="skip" href="#main">skip to content</a>
     <div class="page">
       {pathname === '/' && <ViewportFocus/>}
       <nav class="site-nav" aria-label="Main navigation">
-        <a class="brand" href="/">{identity.name}<span class="brand-dot" aria-hidden="true">.</span></a>
+        <a class="brand" href="/" aria-label="himu home"><BrandMark/></a>
         <div class="nav-links">
           {['made', 'notes', 'sound', 'lab'].map(page => <a href={`/${page}/`} aria-current={pathname.startsWith(`/${page}`) ? 'page' : undefined}>{page}</a>)}
           <details class="utility"><summary aria-label="More places" aria-current={/^\/(drawer|about)\//.test(pathname)?"page":undefined}><svg viewBox="0 0 20 20" aria-hidden="true">{[[6,6],[14,6],[6,14],[14,14]].map(([cx,cy])=><circle cx={cx} cy={cy} r="1.6" fill="currentColor"/>)}</svg></summary><div class="utility-menu"><a href="/drawer/">drawer</a><a href="/about/">about</a><a href="https://links.himu.me">links <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a></div></details>
         </div>
       </nav>
-      <main id="main"><slot /></main>
+      <main id="main" transition:name="page-content" transition:animate={{forwards:pageMotion,backwards:pageMotion}}><slot /></main>
       <footer class="site-footer">
-        <div class="row"><a class="brand brand-compact" href="/" aria-label="himu home"><span aria-hidden="true">h</span><span class="brand-dot" aria-hidden="true">.</span></a><span class="mono footer-clock" data-ist-clock aria-label="India Standard Time">IST<span data-ist-time></span></span></div>
+        <div class="row"><a class="brand brand-compact" href="/" aria-label="himu home"><BrandMark/></a><span class="mono footer-clock" data-ist-clock aria-label="India Standard Time">IST<span data-ist-time></span></span></div>
         <p class="footer-thought">life is just dreams turning into entropy<button class="heart" type="button" aria-pressed="false" aria-label="Love this site"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3 4.2 12.6a4.6 4.6 0 0 1 6.5-6.5l1.3 1.3 1.3-1.3a4.6 4.6 0 0 1 6.5 6.5Z"/></svg></button></p>
       </footer>
     </div>
@@ -56,27 +71,58 @@ const social = new URL('/social.png', Astro.site);
       import { bindSoundControl } from '../lib/signal/sound-control';
       import { installAudbhida } from '../lib/signal/entry';
       import { installFooterClock } from '../lib/footer-clock';
-      installFooterClock();
-      document.querySelectorAll<HTMLElement>('[data-sound-toggle]').forEach(bindSoundControl);
-      document.querySelectorAll<HTMLButtonElement>('.heart').forEach(button => {
-        button.addEventListener('click', () => { button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
-      });
-      // The Memory Study leaves the page with the same choreography as Audbhida.
-      if (document.querySelector('[data-memory-preview]')) {
-        const memory = await import('../lib/memory/expansion');
-        memory.installMemoryStudyExpansion();
-        const warm = () => void memory.prefetchMemoryStudy();
-        if ('requestIdleCallback' in window) requestIdleCallback(warm); else setTimeout(warm, 1200);
-        document.querySelectorAll<HTMLElement>('[data-memory-preview]').forEach(preview => {
-          preview.addEventListener('pointerenter', warm, { once: true });
-          preview.addEventListener('focus', warm, { once: true });
-        });
-      }
+      import { onPageLoad } from '../lib/page-lifecycle';
+      import { installPageFocus } from '../lib/page-focus';
+      import { installMemoryStudyExpansion, prefetchMemoryStudy } from '../lib/memory/expansion';
+      installPageFocus();
       restoreSound(false);
       installAudbhida();
+      installMemoryStudyExpansion();
+      let navigation = 0;
+      document.addEventListener('astro:before-preparation', event => {
+        const visit = ++navigation;
+        document.documentElement.dataset.pageTransition = '';
+        event.signal.addEventListener('abort', () => {
+          if (visit === navigation) delete document.documentElement.dataset.pageTransition;
+        }, {once:true});
+        document.querySelectorAll<HTMLDetailsElement>('.utility').forEach(menu => menu.open = false);
+        delete document.body.dataset.utilityOpen;
+      });
+      document.addEventListener('astro:before-swap', event => {
+        const visit = navigation;
+        event.newDocument.documentElement.dataset.pageTransition = '';
+        const finish = () => {
+          if (visit === navigation) delete document.documentElement.dataset.pageTransition;
+        };
+        void event.viewTransition.finished.then(finish, finish);
+      });
+      onPageLoad(() => {
+      const lifetime = new AbortController(), options = {signal:lifetime.signal};
+      const disposeClock = installFooterClock();
+      const soundControls: (()=>void)[] = [];
+      document.querySelectorAll<HTMLElement>('[data-sound-toggle]').forEach(button => soundControls.push(bindSoundControl(button)));
+      document.querySelectorAll<HTMLButtonElement>('.heart').forEach(button => {
+        button.addEventListener('click', () => { button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }, options);
+      });
+      // The Memory Study leaves the page with the same choreography as Audbhida.
+      let idle: number | undefined, timer: ReturnType<typeof setTimeout> | undefined;
+      if (document.querySelector('[data-memory-preview]')) {
+        const warm = () => prefetchMemoryStudy();
+        if ('requestIdleCallback' in window) idle = requestIdleCallback(warm); else timer = setTimeout(warm, 1200);
+        document.querySelectorAll<HTMLElement>('[data-memory-preview]').forEach(preview => {
+          preview.addEventListener('pointerenter', warm, { once: true, ...options });
+          preview.addEventListener('focus', warm, { once: true, ...options });
+        });
+      }
+      // Files retain normal browser viewing/downloading, including same-origin media.
+      document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
+        if (link.hasAttribute('download') || /\.(?:pdf|xml|png|jpe?g|webp|svg|mp3|wav|zip|txt|json)(?:[?#]|$)/i.test(link.href)) link.dataset.astroReload = '';
+      });
       document.querySelectorAll<HTMLDetailsElement>('.utility').forEach(menu => {
-        document.addEventListener('click', event => { if (!event.defaultPrevented && !document.body.dataset.audbhidaOpen && !menu.contains(event.target as Node)) menu.open = false; });
-        document.addEventListener('keydown', event => { if (!event.defaultPrevented && !document.body.dataset.audbhidaOpen && event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
+        document.addEventListener('click', event => { if (!event.defaultPrevented && !document.body.dataset.audbhidaOpen && !menu.contains(event.target as Node)) menu.open = false; }, options);
+        document.addEventListener('keydown', event => { if (!event.defaultPrevented && !document.body.dataset.audbhidaOpen && event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); } }, options);
+      });
+      return () => { lifetime.abort(); disposeClock?.(); soundControls.forEach(dispose=>dispose()); if(idle!==undefined)cancelIdleCallback(idle); clearTimeout(timer); };
       });
     </script>
   </body>

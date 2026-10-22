@@ -1,5 +1,5 @@
 /** One quiet tab-local clock. Pause while hidden; resume after BFCache restore. */
-export function installFooterClock(): void {
+export function installFooterClock(): (() => void) | undefined {
   const root = document.querySelector<HTMLElement>('[data-ist-clock]');
   const time = root?.querySelector<HTMLElement>('[data-ist-time]');
   if (!root || !time) return;
@@ -25,4 +25,5 @@ export function installFooterClock(): void {
   }, options);
   window.addEventListener('pageshow', update, options);
   update();
+  return () => { stop(); lifetime.abort(); };
 }

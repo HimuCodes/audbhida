@@ -1,0 +1,17 @@
+{
+  "note": "Lifecycle-only adaptations for Astro ClientRouter. Historical fixtures and all musical source hashes remain unchanged.",
+  "sources": {
+    "src/lib/signal/runtime.ts": {
+      "sha256": "0fbd31a65001c25bb6a6ae2c2d1143c5b31692709170388e26ba1702b753f591",
+      "reason": "Preserve the existing controller and Canvas across BFCache pagehide/pageshow: suspend a persisted page and reactivate it when restored; dispose only when leaving the document permanently. Astro route swaps still dispose explicitly. Musical events, generator, scheduling, renderer, controls and composition fingerprints are unchanged."
+    },
+    "src/components/signal/Instrument.astro": {
+      "sha256": "1052fa864667b3b62625e53bf3c051672919745a3fb725497f33c2b2ade8190e",
+      "reason": "Mount each visited page's existing workbench on astro:page-load, disconnect its lazy observer before swap, cancel late mounts and dispose its controllers. Existing markup, controls, score rendering and musical source modules are preserved."
+    },
+    "src/components/signal/Trace.astro": {
+      "sha256": "1f358580c8fb232f7e0fb7bf023116f9ff5382e938c4a054ee343c64d086a981",
+      "reason": "Mount Trace for each visited page and release its observer, animation frame, event listeners and sound subscription before Astro swaps the document. Its path, timing, sound permission checks and user interactions are preserved."
+    }
+  }
+}

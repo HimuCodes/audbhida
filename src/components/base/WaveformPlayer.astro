@@ -15,7 +15,11 @@ const time=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.floor(seco
   <audio controls data-sound-clip data-track preload="none" src={src} aria-label={`Play ${title}`}>Your browser can <a href={src}>open this recording</a>.</audio>
   <p class="meta player-status" role="status" data-player-status></p>
 </div>
-<script>import {mountPlayers} from '../../lib/players';mountPlayers();</script>
+<script>
+  import {mountPlayers} from '../../lib/players';
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  onPageLoad(()=>mountPlayers());
+</script>
 <style>
   .track{padding:20px 0;border-top:1px solid var(--hairline)}.player-heading{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:12px}.track h3{font:400 1rem var(--font-sans);letter-spacing:-.015em;margin:0}.player-heading>.meta{font-size:10px;white-space:nowrap;margin-left:auto}.player-interface{display:flex;align-items:center;gap:14px}.player-play{padding:10px;border:0;width:44px;height:44px;flex-shrink:0}.player-play svg{width:24px;height:24px;display:block}.pause-mark{display:none}[data-playing=true] .play-mark{display:none}[data-playing=true] .pause-mark{display:block}.player-play:hover{color:var(--signal)}.player-seek{position:relative;flex:1;min-width:0;height:44px;display:flex;align-items:center}.player-seek svg{width:100%;height:38px;overflow:visible}.player-seek rect{fill:var(--ink);opacity:.24}.player-seek rect[data-played]{fill:var(--signal);opacity:.8}.player-seek input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;margin:0}.player-seek:has(input:focus-visible){outline:2px solid var(--signal);outline-offset:4px}.player-status{font-size:10px;margin:4px 0 0}.player-status:empty{display:none}.player-ready audio{display:none}.track audio{width:100%;max-width:430px}.compact{max-width:620px;padding:12px 0;border:0;margin-bottom:18px}.compact .player-heading{margin-bottom:0}.compact .player-seek svg{height:28px}[data-playing=true] [data-head]{animation:player-breath 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes player-breath{50%{scale:1 .93}}@media(prefers-reduced-motion:reduce){[data-playing=true] [data-head]{animation:none}}
 </style>

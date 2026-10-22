@@ -3,7 +3,7 @@
 import {playExpansion, restoreVisitor} from '../transition.ts';
 
 const destination = '/lab/memory-study/';
-type Origin = { source: HTMLElement; scroll: number; title: string };
+type Origin = { source: HTMLElement; scroll: number; title: string; url: string };
 type Visit = Origin & {
   id: number;
   lifetime: AbortController;
@@ -64,7 +64,7 @@ function close(back = false): void {
 
 async function open(source: HTMLElement, replay?: number): Promise<void> {
   if (active || returning) return;
-  const origin = replay === undefined ? { source, scroll: scrollY, title: document.title } : origins.get(replay);
+  const origin = replay === undefined ? { source, scroll: scrollY, title: document.title, url: location.href } : origins.get(replay);
   if (!origin) return;
   const visit: Visit = {
     ...origin, id: replay ?? ++serial, lifetime: new AbortController(), animations: [], inert: [],
@@ -148,7 +148,7 @@ export function installMemoryStudyExpansion(): void {
     if (!source) return;
     event.preventDefault();
     void open(source);
-  });
+  }, { capture: true });
   document.addEventListener('keydown', event => {
     if (!active) return;
     if (event.key === 'Escape') { event.preventDefault(); close(true); return; }
@@ -164,7 +164,13 @@ export function installMemoryStudyExpansion(): void {
       event.preventDefault(); first.focus();
     }
   }, { capture: true });
-  window.addEventListener('popstate', () => {
+  document.addEventListener('himu:history', event => {
+    const origin = active ?? (returning ? [...origins.values()].find(origin => origin.source.isConnected && origin.url === location.href) : undefined);
+    const replay = origins.get(history.state?.memory);
+    // These history entries keep the current page and its existing Canvas.
+    // Consume them before Astro's ordinary route traversal listener.
+    if (replay?.source.isConnected || (origin?.source.isConnected && origin.url === location.href)) event.preventDefault();
+    else return;
     returning = false;
     const id = history.state?.memory;
     if (active && active.id !== id) close();
@@ -173,6 +179,7 @@ export function installMemoryStudyExpansion(): void {
       if (origin?.source.isConnected) void open(origin.source, id);
     }
   });
+  document.addEventListener('astro:before-swap', () => { returning = false; close(); origins.clear(); }, {capture:true});
   // BFCache keeps this document and its history entry together. The renderer
   // pauses on pagehide and resumes on pageshow; keep the owned dialog intact.
   window.addEventListener('pagehide', event => { if (!event.persisted) { returning = false; close(); } });

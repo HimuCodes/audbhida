@@ -11,14 +11,23 @@
 </div>
 <script>
   import {mountHeroWater} from '../../lib/hero-water';
-  document.querySelectorAll<HTMLButtonElement>('[data-hero-water]').forEach(mountHeroWater);
-  document.querySelectorAll<HTMLButtonElement>('[data-water-meaning]').forEach(button=>{
-    const panel=document.getElementById(button.getAttribute('aria-controls')||'');
-    button.addEventListener('click',()=>{
-      const open=button.getAttribute('aria-expanded')==='true';
-      button.setAttribute('aria-expanded',String(!open));
-      if(panel)panel.hidden=open;
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  onPageLoad(()=>{
+    const cleanups:(()=>void)[]=[];
+    document.querySelectorAll<HTMLButtonElement>('[data-hero-water]').forEach(button=>{
+      const dispose=mountHeroWater(button);
+      if(dispose)cleanups.push(dispose);
     });
+    const lifetime=new AbortController();
+    document.querySelectorAll<HTMLButtonElement>('[data-water-meaning]').forEach(button=>{
+      const panel=document.getElementById(button.getAttribute('aria-controls')||'');
+      button.addEventListener('click',()=>{
+        const open=button.getAttribute('aria-expanded')==='true';
+        button.setAttribute('aria-expanded',String(!open));
+        if(panel)panel.hidden=open;
+      },{signal:lifetime.signal});
+    });
+    return ()=>{lifetime.abort();cleanups.forEach(dispose=>dispose());};
   });
 </script>
 <style>

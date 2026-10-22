@@ -15,8 +15,22 @@ const objectId = (title:string) => title.replace(/\.[^.]+$/, '').replace(/[^a-z\
   </div>
 </Base>
 <script>
-  const reveal=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}if(!id)return;const item=document.getElementById(id);if(item instanceof HTMLDetailsElement){item.open=true;requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));}};
-  reveal();window.addEventListener('hashchange',reveal);
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  onPageLoad(()=>{
+    const lifetime=new AbortController(),options={signal:lifetime.signal};
+    let frame=0;
+    const reveal=()=>{
+      let id;try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
+      if(!id)return;
+      const item=document.getElementById(id);
+      if(item instanceof HTMLDetailsElement){
+        item.open=true;cancelAnimationFrame(frame);
+        frame=requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
+      }
+    };
+    reveal();window.addEventListener('hashchange',reveal,options);
+    return ()=>{lifetime.abort();cancelAnimationFrame(frame);};
+  });
 </script>
 <style>
   .files{max-width:900px;font:13px/1.8 var(--font-mono)}.files details{padding:22px 0;border-top:1px solid var(--hairline)}.files summary{display:flex;justify-content:space-between;gap:25px;list-style:none;overflow-wrap:anywhere}.files summary{min-height:44px;align-items:center;transition:color var(--fast)}.files summary:is(:hover,:focus-visible){color:var(--signal)}.files summary::-webkit-details-marker{display:none}.files summary>span:first-child::before{content:'+ ';color:var(--ink-soft)}.files details[open] summary>span:first-child::before{content:'− '}.files p{max-width:600px;color:var(--ink-soft);font-family:var(--font-sans);font-size:.95rem;margin:22px 0;line-height:1.6}.files img{display:block;max-width:100%;height:auto;margin-bottom:20px}.files audio{display:block;max-width:100%;margin-bottom:20px}.files a{font-size:.75rem}.files h2{margin:70px 0 20px}@media(max-width:650px){.files summary{font-size:.75rem}.files summary>.meta{display:none}}

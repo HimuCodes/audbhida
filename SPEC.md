@@ -56,15 +56,16 @@ substantial projects with their own interfaces, and a writing interruption.
 Home runs Hero, Transmissions, Lab, the writing interruption, Made, Drawer,
 then About. The hero's onward link targets Transmissions. Audbhida and the Memory
 Study are its two primary specimens, with matching captions, preview
-proportions and the same shared expansion. The brand is a lowercase `himu`
-wordmark whose final dot carries `--signal`; a compact `h.` marks the footer.
+proportions and the same shared expansion. The header and footer share the `h.`
+outline from [Himu's Links favicon](https://links.himu.me/assets/favicon.svg),
+with graphite lettering and a dot carrying `--signal`.
 The footer carries one line, "life is just dreams turning into entropy", with a
 small heart beside it: the heart is a real button, it turns pink when pressed,
 it exposes its state with `aria-pressed`, and it keeps no count and no
 tracking. A compact minute-updated IST clock completes the footer metadata;
 About, RSS, the year and the redundant external home link are omitted.
 Links use one treatment. `.text-link` keeps its subtle bottom border
-and darkens that border on hover, without also taking the global underline;
+and reveals its ink underline from the left on hover or keyboard focus;
 every other link takes a single underline on hover.
 
 The homepage adds two fixed, masked viewport-edge backdrop zones: 6px blur in
@@ -72,11 +73,31 @@ The homepage adds two fixed, masked viewport-edge backdrop zones: 6px blur in
 feather into a clear center. Navigation sits above them. Keyboard focus clears
 the zones immediately; artwork hover also clears them. Reduced motion, high
 contrast preferences and immersive entry remove them. Unsupported CSS keeps
-the page clear. There is no section-filter system or scroll JavaScript.
+the page clear. Homepage section focus uses IntersectionObserver at 45% of
+viewport height. Only adjacent visible photographic/specimen material can
+soften by 0.5px, and only when entirely inside the clear central band; text,
+Notes and poems stay crisp. Hover and keyboard focus clear the material.
+Opening the utility menu instead isolates main content by 0.5px, clearing
+section and viewport focus so the filters cannot stack. Focus inside main,
+reduced motion and increased contrast keep main content clear. No scroll
+polling or per-section entrance animation is added.
 The utility menu uses one faint shadow, text/underline feedback and directional
 arrows only on its external Links entry; Lab specimens have unframed previews
 with stable activation frames and visible keyboard focus.
 See [viewport-focus verification](docs/verification/viewport-focus.md).
+
+Ordinary internal navigation uses Astro's ClientRouter with a main-content
+View Transition (200ms outgoing, 380ms incoming opacity and small vertical
+movement). Navigation and the canvas stay still; reduced motion is immediate,
+and browsers without View Transitions use Astro's plain swap fallback. The
+edge treatment pauses until the transition finishes. Native anchors, route
+scroll-to-top and Back/Forward restoration retain Astro's behavior. External
+links and file/media/download links use the browser normally. Audbhida and
+Memory keep their separate expansion and same-Canvas history; their owned
+history entries are consumed before ordinary route traversal. Page mounts
+initialize on `astro:page-load` and dispose resources before swap. Shared
+sound consent remains tab-local and playback remains opt-in. See the
+[final depth/navigation verification](docs/verification/depth-navigation.md).
 
 At Himu's request on 21 October 2026, the hero replaces the glyph signature
 with actual procedural water following [Fara Yan's Sparkles](https://farayan.me/sparkles).

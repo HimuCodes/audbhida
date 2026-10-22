@@ -1,19 +1,2 @@
-<!-- Narrow optical zones; the page itself is never filtered. -->
+<!-- Passive optical zones at the viewport edges. -->
 <div class="viewport-focus" data-viewport-focus aria-hidden="true"></div>
-
-<style is:global>
-  .viewport-focus{display:none;position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity var(--fast) var(--ease-out)}
-  @supports selector(body:has(:focus-visible)) and ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .viewport-focus{display:block}
-    .viewport-focus::before,.viewport-focus::after{content:'';position:absolute;inset-inline:0;height:var(--viewport-focus-height);background:color-mix(in srgb,var(--paper) 24%,transparent);-webkit-backdrop-filter:blur(var(--viewport-blur));backdrop-filter:blur(var(--viewport-blur));pointer-events:none}
-    .viewport-focus::before{top:0;-webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.6) 40%,transparent);mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.6) 40%,transparent)}
-    .viewport-focus::after{bottom:0;-webkit-mask-image:linear-gradient(to top,#000,rgba(0,0,0,.6) 40%,transparent);mask-image:linear-gradient(to top,#000,rgba(0,0,0,.6) 40%,transparent)}
-  }
-  /* Keyboard focus clears the zones immediately, including native no-JS controls. */
-  body:has(:focus-visible) .viewport-focus{opacity:0;transition-duration:0ms}
-  @media(hover:hover){
-    body:has(.specimen-frame:hover,.hero-water:hover,.photo-frame a:hover) .viewport-focus{opacity:0}
-  }
-  body[data-audbhida-open] .viewport-focus,body[data-memory-open] .viewport-focus{display:none}
-  @media(prefers-reduced-motion:reduce),(prefers-contrast:more){.viewport-focus{display:none}}
-</style>

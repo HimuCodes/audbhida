@@ -304,7 +304,12 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
   }, { signal: lifetime.signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else { followSound(); resume(); updateButtons(); } }, { signal: lifetime.signal });
   reduced.addEventListener('change', () => { if (reduced.matches && !state.audioEnabled) suspend(); else resume(); startVisual(); }, { signal: lifetime.signal });
-  window.addEventListener('pagehide', () => controller.dispose(), { signal: lifetime.signal });
+  let resumeAfterPageShow = false;
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) { resumeAfterPageShow = active; controller.suspend(); }
+    else controller.dispose();
+  }, { signal: lifetime.signal });
+  window.addEventListener('pageshow', event => { if (event.persisted && resumeAfterPageShow) controller.activate(); }, { signal: lifetime.signal });
   if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
   if (active) clock.start();
   if (reduced.matches) {

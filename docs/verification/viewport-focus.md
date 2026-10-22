@@ -1,5 +1,8 @@
 # Viewport focus and lighter interfaces
 
+Historical verification of the initial edge treatment. The later coordinated
+focus and ClientRouter pass is recorded in [depth-navigation.md](depth-navigation.md).
+
 Continues `polish/mainline` from `2f22c3f`, checked against the matching remote
 before editing. The original experimental checkout and its four untracked
 paths remain untouched. Three Luna subagents handled menu/tokens, ordinary

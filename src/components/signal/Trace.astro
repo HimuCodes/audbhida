@@ -6,8 +6,10 @@
 </div>
 <script>
   import { subscribeSound, soundState } from '../../lib/signal/session';
-  const root = document.querySelector<HTMLElement>('[data-trace]');
-  if (root) {
+  import { onPageLoad } from '../../lib/page-lifecycle';
+  onPageLoad(() => {
+    const cleanups: (() => void)[] = [];
+    document.querySelectorAll<HTMLElement>('[data-trace]').forEach(root => {
     const svg = root.querySelector('svg')!;
     const wire = root.querySelector<SVGPathElement>('[data-wire]')!;
     const pulse = root.querySelector<SVGCircleElement>('[data-pulse]')!;
@@ -25,7 +27,8 @@
     const easeInCubic = (p: number) => p * p * p;
     const tri = (p: number) => p < .5 ? 2 * p : 2 - 2 * p;
     let amp = 0, start = -1, dragging = false, dragId = -1;
-    let visible = true, frame = 0;
+    let visible = true, frame = 0, disposed = false;
+    const lifetime = new AbortController(), options = {signal:lifetime.signal};
     let autoPlayed = false;
     const pathFor = (k: number) => `M2 56 C72 56 95 ${(56 - 31 * k).toFixed(2)} 126 56 S182 ${(56 + 30 * k).toFixed(2)} 258 56`;
     const rest = () => { wire.setAttribute('d', pathFor(0)); pulse.setAttribute('r', String(R0)); };
@@ -46,7 +49,7 @@
       draw(t);
       frame = requestAnimationFrame(tick);
     };
-    const kick = () => { if (reduced.matches || frame || !visible || document.hidden) return; frame = requestAnimationFrame(tick); };
+    const kick = () => { if (disposed || reduced.matches || frame || !visible || document.hidden) return; frame = requestAnimationFrame(tick); };
     const pluckVisual = (k = 1) => {
       if (reduced.matches) return;
       amp = Math.max(.35, Math.min(PEAK, k));
@@ -57,27 +60,28 @@
       pluckVisual(k);
       try {
         const { playTrace } = await import('../../lib/signal/runtime');
+        if (disposed) return;
         await playTrace('73F2');
-        caption.textContent = 'signal 73f2 / one gentle event';
-      } catch { caption.textContent = 'sound could not start'; }
+        if (!disposed) caption.textContent = 'signal 73f2 / one gentle event';
+      } catch { if (!disposed) caption.textContent = 'sound could not start'; }
     };
     pluckBtn.addEventListener('click', () => {
       if (!soundState().enabled) { pluckVisual(.7); caption.textContent = 'signal 73f2 / silent pluck — enable sound above'; return; }
       void ping();
-    });
+    }, options);
     svg.addEventListener('pointerdown', (event) => {
       if (dragging) return;
       dragging = true; dragId = event.pointerId; start = -1; amp = 0;
       try { svg.setPointerCapture(event.pointerId); } catch { /* pointer already released */ }
       kick();
-    });
+    }, options);
     svg.addEventListener('pointermove', (event) => {
       if (!dragging || event.pointerId !== dragId) return;
       const box = svg.getBoundingClientRect();
       const dy = ((event.clientY - box.top) / box.height) * 110 - 56;
       amp = Math.max(0, Math.min(1, Math.abs(dy) / 30));
       wire.setAttribute('d', pathFor(amp));
-    });
+    }, options);
     const release = (event: PointerEvent) => {
       if (event.pointerId !== dragId) return;
       dragging = false; dragId = -1;
@@ -85,20 +89,24 @@
       amp = 0; start = -1; rest();
       if (soundState().enabled) void ping(k); else pluckVisual(k);
     };
-    svg.addEventListener('pointerup', release);
-    svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; amp = 0; start = -1; rest(); });
+    svg.addEventListener('pointerup', release, options);
+    svg.addEventListener('pointercancel', () => { dragging = false; dragId = -1; amp = 0; start = -1; rest(); }, options);
     const stopLoop = () => { if (frame) { cancelAnimationFrame(frame); frame = 0; } };
-    const autoPluck = () => { if (visible && !autoPlayed && soundState().enabled && !document.hidden) { autoPlayed = true; void ping(.55); } };
-    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; if (visible) { kick(); autoPluck(); } else stopLoop(); }).observe(root);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (visible) kick(); });
-    reduced.addEventListener?.('change', () => { amp = 0; start = -1; stopLoop(); rest(); });
-    subscribeSound(({enabled}) => {
+    const autoPluck = () => { if (!disposed && visible && !autoPlayed && soundState().enabled && !document.hidden) { autoPlayed = true; void ping(.55); } };
+    const observer = new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; if (visible) { kick(); autoPluck(); } else stopLoop(); });
+    observer.observe(root);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (visible) kick(); }, options);
+    reduced.addEventListener?.('change', () => { amp = 0; start = -1; stopLoop(); rest(); }, options);
+    const unsubscribe = subscribeSound(({enabled}) => {
       stateText.textContent = enabled ? 'signal 73f2 · sound on' : 'signal 73f2 · muted';
       caption.textContent = enabled ? 'signal 73f2 / pluck to hear' : 'signal 73f2 / sound off';
       autoPluck();
     });
     rest();
-  }
+    cleanups.push(() => { disposed = true; stopLoop(); observer.disconnect(); lifetime.abort(); unsubscribe(); });
+    });
+    return () => cleanups.forEach(cleanup => cleanup());
+  });
 </script>
 <style>
   .trace{width:260px;align-self:end;padding-bottom:55px}.trace svg{display:block;width:100%;height:110px;overflow:visible;touch-action:pan-y;cursor:grab}.trace svg:active{cursor:grabbing}.trace .state{font:12px var(--font-mono);fill:var(--soft)}.trace .meta{font-size:.65rem}.trace .cluster{gap:24px}.trace button{font-size:.65rem}@media(max-width:760px){.trace{width:100%;max-width:300px;padding:0;margin:35px 0 0 auto}}

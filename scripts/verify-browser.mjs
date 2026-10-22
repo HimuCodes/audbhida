@@ -72,8 +72,9 @@ try {
   const focusBackdrop=page.locator('[data-viewport-focus]');
   assert.equal(await focusBackdrop.count(),1,'homepage has one viewport focus backdrop');
   assert.deepEqual(await focusBackdrop.evaluate(element=>({hidden:element.getAttribute('aria-hidden'),pointerEvents:getComputedStyle(element).pointerEvents,opacity:getComputedStyle(element).opacity,mainFilter:getComputedStyle(document.querySelector('#main')).filter})),{hidden:'true',pointerEvents:'none',opacity:'1',mainFilter:'none'},'desktop focus backdrop is hidden from assistive tech, passive and does not filter page content');
-  await page.locator('.continue').focus();await page.keyboard.press('Enter');
+  await page.locator('.continue').focus();
   assert.equal(await focusBackdrop.evaluate(element=>getComputedStyle(element).opacity),'0','keyboard focus immediately clears the homepage backdrop');
+  await page.keyboard.press('Enter');
   assert.equal(new URL(page.url()).hash,'#transmissions');
   const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');
   assert.equal(await meaning.getAttribute('aria-expanded'),'true');
@@ -95,7 +96,20 @@ try {
   const link=page.locator('.text-link').first();await link.hover();
   assert.deepEqual(await link.evaluate(a=>({decoration:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderBottomStyle})),{decoration:'none',border:'solid'},'text links have one underline treatment');
 
-  await page.goto(origin+'/sound/');await page.waitForSelector('.player-ready');
+  await page.locator('.site-nav a[href="/made/"]').click();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry a[href="/made/ginti/"]');
+  await page.locator('.list-entry a[href="/made/ginti/"]').click();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
+  assert.equal(await page.locator('[data-ginti] textarea').count(),1,'Ginti mounts after client navigation');
+  await page.goBack();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry a[href="/made/ginti/"]');
+  await page.goForward();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
+  assert.equal(await page.locator('[data-ginti] textarea').count(),1,'Ginti survives browser Forward');
+  await page.locator('.site-nav .brand').click();await page.waitForURL(origin+'/');
+  await page.locator('[data-water-meaning]').click();
+  assert.equal(await page.locator('[data-water-meaning]').getAttribute('aria-expanded'),'true','homepage hero controls rebind after client navigation');
+  const routeMenu=page.locator('.utility>summary');await routeMenu.click();
+  await page.locator('.utility-menu a[href="/drawer/"]').click();await page.waitForURL('**/drawer/');
+  assert.ok(await page.locator('h1').isVisible(),'utility menu navigates to Drawer');
+
+  await page.locator('.site-nav a[href="/sound/"]').click();await page.waitForURL('**/sound/');await page.waitForSelector('.player-ready');
   assert.deepEqual(await page.locator('.release h2').allTextContents(),['Me and the fantabulous emancipation of one J','avasab']);
   assert.deepEqual(await page.locator('.release-heading>a').evaluateAll(links=>links.map(link=>link.href)),['https://soundcloud.com/himumusic/sets/j','https://soundcloud.com/himumusic/sets/avasab']);
   assert.equal(await page.locator('.catalog>a').getAttribute('href'),'https://soundcloud.com/himumusic/tracks');
@@ -107,6 +121,7 @@ try {
   assert.ok(await first.locator('audio').evaluate(audio=>audio.paused),'only one player is audible');
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
   assert.ok(await second.locator('audio').evaluate(audio=>audio.paused),'hidden tabs stop playback');
+  await page.locator('.utility>summary').click();await page.locator('.utility-menu a[href="/drawer/"]').click();await page.waitForURL('**/drawer/');
   await page.goto(origin+'/drawer/#afters');
   assert.notEqual(await page.locator('#afters').getAttribute('open'),null,'Drawer deep links open their object');
   assert.ok(await page.locator('#afters audio').evaluate(audio=>audio.paused),'Drawer does not autoplay');
@@ -139,6 +154,10 @@ try {
   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-original.scroll)<3,'Audbhida restores scroll');
   assert.ok(await portal.evaluate(source=>source===document.activeElement),'Audbhida restores focus');
   assert.equal(await page.locator('[inert]').count(),0,'Audbhida restores the background');
+  await page.goForward();await page.waitForSelector('[data-audbhida][data-stage="open"]');
+  assert.ok(await page.locator('[data-audbhida] [data-instrument] canvas').evaluate(canvas=>canvas===window.smokeCanvas),'Audbhida browser Forward restores its original Canvas');
+  await page.goBack();await page.waitForURL(origin+'/');
+  assert.ok(await portal.evaluate(source=>source===document.activeElement),'Audbhida browser Back restores the source focus');
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});

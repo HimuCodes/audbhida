@@ -34,6 +34,8 @@ export interface InstrumentController {
   activate(): void;
   suspend(): void;
   dispose(): void;
+  /** True once the controller has been torn down; it can never draw again. */
+  readonly disposed: boolean;
   dispatch(event: SignalEvent, remember?: boolean): void;
   /** Play an already-visualized entry event without feeding growth twice. */
   audition(event: SignalEvent): void;
@@ -302,9 +304,14 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     if (!active) { suspend(); state.audioEnabled = false; releaseSound(stopAudio); }
     else { followSound(); resume(); }
   }, { signal: lifetime.signal });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else { followSound(); resume(); updateButtons(); } }, { signal: lifetime.signal });
+  // A hidden tab pauses the instrument; returning resumes the same organism.
+  let resumeActive=false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { resumeActive=active; suspend(); }
+    else { if (resumeActive) { active=true; visible=true; } followSound(); resume(); updateButtons(); }
+  }, { signal: lifetime.signal });
   reduced.addEventListener('change', () => { if (reduced.matches && !state.audioEnabled) suspend(); else resume(); startVisual(); }, { signal: lifetime.signal });
-  window.addEventListener('pagehide', () => controller.dispose(), { signal: lifetime.signal });
+  window.addEventListener('pagehide', event => { if (!event.persisted) controller.dispose(); }, { signal: lifetime.signal });
   if (options.artwork?.ownsTopology) options.artwork.prefeed?.(clock.events, event => (event.step - 64) * clock.stepDuration, state);
   if (active) clock.start();
   if (reduced.matches) {
@@ -317,6 +324,7 @@ export function mountInstrument(root: HTMLElement, options: { managed?: boolean;
     get state() { return state; }, get garden() { return garden; }, get time() { return age(); },
     get aimPoint() { return {x:65+aim.step/63*850,y:Math.max(35,Math.min(445,280-(aim.midi-72)*8))}; },
     activate() { if (disposed) return; active = visible = true; root.dataset.active = 'true'; followSound(); resume(); updateButtons(); },
+    get disposed() { return disposed; },
     suspend() { root.dispatchEvent(new Event('signal:suspend')); active = visible = false; root.dataset.active = 'false'; suspend(); if (options.managed && state.audioEnabled) audio.selectSamples([]); state.audioEnabled = false;unsubscribeSamples?.();unsubscribeSamples=undefined; releaseSound(stopAudio); updateButtons(); },
     dispose() { if (disposed) return; controller.suspend(); disposed = true; lifetime.abort(); resize.disconnect(); intersection.disconnect(); unsubscribeSound(); options.artwork?.dispose?.(); mounted.delete(root); },
     dispatch(event, remember = false) {

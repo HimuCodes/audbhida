@@ -5,8 +5,8 @@
   "note": "Only these deliberate v0.9.6 changes override historical source hashes. v0.9.5 and v0.8.3 fixtures remain unchanged. Composition fingerprints and core music source hashes remain strict.",
   "sources": {
     "src/lib/signal/runtime.ts": {
-      "sha256": "9b7e057efe6e01a583ed96dbd3e6fa92a5bd15654da030a81b38aa2ce0622841",
-      "reason": "Owned living-ink topology receives performed-occurrence identity, prepares the same historical seed phrase in normal/reduced motion and on reset, checks Canvas capability before hiding the real poster, and retains native PNG export/resource disposal. The managed garden now publishes its keyboard aim point and reports planting in the live status region, and the global shortcut layer no longer intercepts Enter while the Canvas holds focus. Sound workbench graph, SVG fallback, musical events and audio scheduling remain unchanged."
+      "sha256": "6ed4c9550a3b6f1a616bcdc4731d7c15c87697a3ee2f38b203872e7c1946f3cf",
+      "reason": "Owned living-ink topology receives performed-occurrence identity, prepares the same historical seed phrase in normal/reduced motion and on reset, checks Canvas capability before hiding the real poster, and retains native PNG export/resource disposal. The managed garden now publishes its keyboard aim point and reports planting in the live status region, and the global shortcut layer no longer intercepts Enter while the Canvas holds focus. The presentation pass additionally keeps one organism across a cached page and a returning tab instead of disposing it on every pagehide, and lets a caller ask whether a controller has been torn down. Sound workbench graph, SVG fallback, musical events and audio scheduling remain unchanged."
     },
     "src/lib/signal/session.ts": {
       "sha256": "79e341d313c24ac72d114a6e677b1de9916990326aea0f6efc81ce0b242f1015",

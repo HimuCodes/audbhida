@@ -109,6 +109,13 @@ try {
 
   await page.goto(origin);
   const portal=page.locator('[data-audbhida-portal]');await portal.scrollIntoViewIfNeeded();await page.waitForSelector('[data-portal-ready]');await portal.focus();
+  let releaseSamples;
+  const sampleResponses = new Promise(resolve => { releaseSamples=resolve; }), heldSamples=[];
+  await page.route('**/audio/oddity/*.mp3',async route=>{
+    heldSamples.push(route.request().url());
+    await sampleResponses;
+    await route.continue().catch(()=>{});
+  });
   const original=await portal.evaluate(source=>{
     window.smokeCanvas=source.querySelector('canvas');
     return {scroll:scrollY,title:document.title,seed:source.dataset.seed};
@@ -119,6 +126,8 @@ try {
   assert.equal(await instrument.getAttribute('data-seed'),original.seed,'portal keeps its seed');
   assert.ok(await page.evaluate(()=>window.smokeAudioGestures.length===1&&window.smokeAudioGestures.every(Boolean)),'audio unlock occurs in a trusted gesture');
   await page.waitForFunction(()=>document.querySelector('[data-sound-toggle]')?.getAttribute('aria-pressed')==='true');
+  assert.ok(heldSamples.length>0&&heldSamples.length<=4,'sound enables while the bounded selected recordings are still loading');
+  releaseSamples();await page.unroute('**/audio/oddity/*.mp3');
   await instrument.locator('canvas').focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
   assert.match(await instrument.locator('[data-status]').textContent(),/Planted/,'keyboard input plants in the garden');
   await page.keyboard.press('Escape');await page.waitForURL(origin+'/');

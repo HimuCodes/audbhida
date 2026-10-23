@@ -11,7 +11,8 @@ const { title = identity.title, description = identity.description } = Astro.pro
 const pathname = Astro.url.pathname;
 const lensEnabled = !/^\/(?:signal|experiments)(?:\/|$)/.test(pathname) && !/^\/lab\/memory-study\/?$/.test(pathname);
 const canonical = new URL(pathname, Astro.site);
-const social = new URL('/social.png', Astro.site);
+const social = new URL('/social.png?v=2', Astro.site);
+const socialAlt = 'hey, I’m himu. life is just dreams turning into entropy. A typographic calling card with a cobalt dot.';
 const pageMotion = {
   old: { name: 'page-leave', duration: '200ms', easing: 'ease-out', fillMode: 'both' as const },
   new: { name: 'page-arrive', duration: '380ms', easing: 'cubic-bezier(.2,.75,.25,1)', fillMode: 'both' as const },
@@ -32,13 +33,15 @@ const pageMotion = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={social.href} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Himu: systems, words, a little noise. A branching signal drawing." />
+    <meta property="og:image:alt" content={socialAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={social.href} />
+    <meta name="twitter:image:alt" content={socialAlt} />
     {pathname === '/404' && <meta name="robots" content="noindex"/>}
     <title>{title}</title>
     <link rel="alternate" type="application/rss+xml" title={`${identity.name} / notes`} href="/rss.xml" />

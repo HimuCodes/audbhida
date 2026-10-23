@@ -51,6 +51,7 @@ export const soundSchema = z.union([
 
 // Keep Drawer small and permissive; an image still needs a meaningful alt.
 export const drawerSchema = z.object({
+  descriptor: text.optional(),
   title: text,
   date: date.optional(),
   href: text,

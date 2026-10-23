@@ -195,3 +195,9 @@ without JavaScript.
 Run pnpm capture:audbhida for reproducible Home/About/entry/initial/10-second/
 60-second/Tune/mobile/reduced-motion captures and desktop/mobile frame profiles.
 See docs/verification/v0.9.5.md for the review record and known limits.
+
+## Refinement editorial follow-up
+
+Himu authorized using existing published material on 23 October 2026. The featured excerpt uses the first four exact lines of Familiar Ghost and is configured in src/data/editorial.ts; change the poem there when desired. Public email is tiwari.himanshu@proton.me. The lately date is manually authored and must change only after review.
+
+Project evidence remains incomplete: add approved CableScope hardware/dashboard images with hardware-versus-simulation captions, Nirvanagni photographs, and source-backed contribution/status/limitations. No substitute images or claims have been invented. Participant usability testing and exact deployed-commit provenance also remain pending.

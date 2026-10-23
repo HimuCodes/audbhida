@@ -82,6 +82,17 @@ resizes their filtered surfaces. The resting masks and blur radii stay unchanged
 No section autofocus, utility-page blur, content transforms or scroll hijack
 are part of this system. Navigation remains above the lens.
 
+Ordinary pages add short, display-timed easing for conservative mouse-wheel
+detents on fine-pointer devices (100/120px multiples or integer line steps).
+The response starts immediately and settles within 240ms after the last input;
+line-mode distances use the body line height. Fine/ambiguous pixel gestures,
+touch, keyboard, controls, nested scroll areas and modifier gestures stay native.
+Reduced motion disables the wheel listener. Navigation, focus, history, resizing,
+hidden tabs and immersive entry cancel pending movement without moving content
+back. The controller has no frame loop at rest, no content transforms, no new
+dependency and no effect on standalone immersive/experimental routes. Hardware
+detection is deliberately conservative: WheelEvent does not identify devices.
+
 Keyboard focus, utility menus, page transitions and immersive entry clear the
 lens. Hidden tabs cancel its animation; route/hash/history/resize changes
 reset velocity. Reduced motion retains static focus geometry. Increased

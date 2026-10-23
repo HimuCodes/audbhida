@@ -75,8 +75,10 @@ const pageMotion = {
       import { installFooterClock } from '../lib/footer-clock';
       import { onPageLoad } from '../lib/page-lifecycle';
       import { installViewportLens } from '../lib/viewport-lens';
+      import { installWheelEasing } from '../lib/wheel-easing';
       import { installMemoryStudyExpansion, prefetchMemoryStudy } from '../lib/memory/expansion';
       installViewportLens();
+      installWheelEasing();
       restoreSound(false);
       installAudbhida();
       installMemoryStudyExpansion();

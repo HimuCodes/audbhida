@@ -28,7 +28,8 @@
     "test:cinematic": "node scripts/verify-cinematic.mjs",
     "test:mobile-nav": "node scripts/verify-mobile-navigation.mjs",
     "test:projects": "node scripts/verify-project-artifacts.mjs",
-    "audit:performance": "node scripts/audit-site-performance.mjs"
+    "audit:performance": "node scripts/audit-site-performance.mjs",
+    "test:wheel": "node scripts/verify-wheel-easing.mjs"
   },
   "engines": {
     "node": ">=24.19.0 <25"

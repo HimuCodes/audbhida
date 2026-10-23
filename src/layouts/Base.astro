@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/paper-grain.css';
 import { identity } from '../data/identity';
 import ViewportFocus from '../components/base/ViewportFocus.astro';
 import BrandMark from '../components/base/BrandMark.astro';
@@ -8,6 +9,7 @@ import '../styles/page-navigation.css';
 interface Props { title?: string; description?: string; }
 const { title = identity.title, description = identity.description } = Astro.props;
 const pathname = Astro.url.pathname;
+const lensEnabled = !/^\/(?:signal|experiments)(?:\/|$)/.test(pathname) && !/^\/lab\/memory-study\/?$/.test(pathname);
 const canonical = new URL(pathname, Astro.site);
 const social = new URL('/social.png', Astro.site);
 const pageMotion = {
@@ -49,10 +51,10 @@ const pageMotion = {
     </script>
     <ClientRouter fallback="swap"/>
   </head>
-  <body>
+  <body data-optics={lensEnabled ? '' : undefined}>
     <a class="skip" href="#main">skip to content</a>
+    {lensEnabled && <ViewportFocus/>}
     <div class="page">
-      {pathname === '/' && <ViewportFocus/>}
       <nav class="site-nav" aria-label="Main navigation">
         <a class="brand" href="/" aria-label="himu home"><BrandMark/></a>
         <div class="nav-links">
@@ -72,9 +74,9 @@ const pageMotion = {
       import { installAudbhida } from '../lib/signal/entry';
       import { installFooterClock } from '../lib/footer-clock';
       import { onPageLoad } from '../lib/page-lifecycle';
-      import { installPageFocus } from '../lib/page-focus';
+      import { installViewportLens } from '../lib/viewport-lens';
       import { installMemoryStudyExpansion, prefetchMemoryStudy } from '../lib/memory/expansion';
-      installPageFocus();
+      installViewportLens();
       restoreSound(false);
       installAudbhida();
       installMemoryStudyExpansion();

@@ -3,6 +3,7 @@ title: CableScope
 year: 2026
 description: A reflected pulse, a cable fault, and a small machine that helps make sense of both.
 status: final-year project
+artifact: reflectometer
 type: system
 tags: [embedded, signals, edge inference]
 ---
@@ -12,23 +13,17 @@ CableScope is an edge-deployed Time Domain Reflectometry system for turning that
 
 ## From the wire to the screen
 
-```text
-reflected cable waveform
-          ↓
-STM32F303RE · Rust / Embassy
-ADC acquisition · UART
-          ↓
-Go gateway
-serial → HTTP / WebSocket
-          ↓
-FastAPI / PyTorch
-signal processing · inference
-          ↓
-Next.js dashboard
-waveform · fault · distance
-
-deployed on Raspberry Pi 5
-```
+<figure class="project-flow">
+<figcaption>From a reflected pulse to an inspectable result</figcaption>
+<ol>
+<li><div><strong>Cable waveform</strong><small>The reflected pulse carries clues about a fault.</small></div></li>
+<li><div><strong>STM32F303RE</strong><small>Rust / Embassy · ADC acquisition · UART</small></div></li>
+<li><div><strong>Go gateway</strong><small>Serial → HTTP / WebSocket · scan history in SQLite</small></div></li>
+<li><div><strong>FastAPI / PyTorch</strong><small>Signal processing and inference</small></div></li>
+<li><div><strong>Next.js dashboard</strong><small>Waveform · fault classification · distance estimate</small></div></li>
+</ol>
+<p class="flow-note">The gateway, processing service and dashboard run on Raspberry Pi 5; the STM32 handles acquisition.</p>
+</figure>
 
 The Go gateway connects the serial stream to the other services and keeps scan history in SQLite. The Python service handles waveform processing and the model. The dashboard puts the trace beside the classification, estimated distance, and earlier scans so the output can be inspected rather than taken on trust.
 

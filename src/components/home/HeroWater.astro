@@ -1,10 +1,10 @@
 ---
 // The print is a frame from the actual renderer, not a water texture.
+import MediaHalo from '../media/MediaHalo.astro';
 ---
 <div class="hero-water-study">
 <button class="hero-water" type="button" aria-label="Move the moonlight across the water" title="Touch the light" data-hero-water disabled>
-  <img src="/images/hero-water.webp" width="616" height="431" alt="" aria-hidden="true" data-water-still loading="eager" decoding="async"/>
-  <canvas hidden aria-hidden="true"></canvas>
+  <MediaHalo class="hero-water-halo" src="/images/hero-water.webp"><img src="/images/hero-water.webp" width="616" height="431" alt="" aria-hidden="true" data-water-still loading="eager" decoding="async"/><canvas hidden aria-hidden="true"></canvas></MediaHalo>
 </button>
 <p class="water-name"><button class="water-meaning" type="button" aria-expanded="false" aria-controls="water-gloss" aria-label="Himanshu — what the name means" title="what the name means" data-water-meaning><span lang="sa">हिमांशु</span></button></p>
 <p class="water-gloss" id="water-gloss" hidden>one whose rays are cool like snow.</p>
@@ -32,11 +32,12 @@
 </script>
 <style>
   .hero-water-study{justify-self:center;width:370px;max-width:calc(100% + 110px)}
-  .hero-water{position:relative;display:block;width:100%;aspect-ratio:616/431;min-height:0;padding:0;border:0;border-radius:0;background:none;isolation:isolate;overflow:hidden;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+  .hero-water{position:relative;display:block;width:100%;aspect-ratio:616/431;min-height:0;padding:0;border:0;border-radius:0;background:none;isolation:isolate;overflow:visible;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
   .hero-water:hover{border:0}
   .hero-water:disabled{opacity:1;cursor:default}
   .hero-water:focus-visible{outline:1px solid var(--signal);outline-offset:5px}
-  .hero-water img,.hero-water canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+  .hero-water :global(.hero-water-halo){position:absolute;inset:0;width:100%;height:100%}
+  .hero-water :global([data-water-still]),.hero-water :global(canvas){position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
   .water-name{display:block;margin:9px 3px 0;text-align:right;font:10.5px/1.55 var(--font-mono);color:var(--soft)}
   .water-meaning{position:relative;display:inline-block;min-height:0;padding:5px 1px;border:0;border-bottom:1px dotted var(--hairline);border-radius:2px;background:none;font:inherit;color:var(--ink)}
   .water-meaning::after{content:'';position:absolute;inset:-7px -3px}

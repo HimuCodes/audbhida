@@ -164,7 +164,7 @@ try{
   const seeds=[];
   for(const input of['','','','','?seed=73F2','?seed=A19C','?seed=a19c','?seed=bad!']){
     const direct=await browser.newPage();direct.on('pageerror',error=>errors.push(error.message));let audio=0;direct.on('request',r=>{if(/\.(mp3|wav)(?:[?#]|$)/.test(r.url()))audio++;});
-    await direct.addInitScript(()=>{window.seedReplaces=0;window.seedPushes=0;const replace=history.replaceState.bind(history),push=history.pushState.bind(history);history.replaceState=(...args)=>{window.seedReplaces++;return replace(...args);};history.pushState=(...args)=>{window.seedPushes++;return push(...args);};});
+    await direct.addInitScript(()=>{window.seedReplaces=0;window.seedPushes=0;const replace=history.replaceState.bind(history),push=history.pushState.bind(history);history.replaceState=(...args)=>{if(args[2] && new URL(args[2],location.href).searchParams.has("seed"))window.seedReplaces++;return replace(...args);};history.pushState=(...args)=>{window.seedPushes++;return push(...args);};});
     await direct.goto(origin+'/signal/'+input);await opened(direct);
     const selected=new URL(direct.url()).searchParams.get('seed');assert.match(selected,/^[0-9A-F]{4}$/);
     if(/73F2|A19C|a19c/.test(input))assert.equal(selected,input.slice(6).toUpperCase());else{assert.equal(await direct.evaluate(()=>window.seedReplaces),1);if(!input)seeds.push(selected);}

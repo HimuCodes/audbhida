@@ -1,2 +1,8 @@
-<!-- Passive optical zones at the viewport edges. -->
-<div class="viewport-focus" data-viewport-focus aria-hidden="true"></div>
+---
+import '../../styles/viewport-lens.css';
+---
+<div class="viewport-focus" data-viewport-focus aria-hidden="true">
+  {['top', 'bottom'].map(edge => ['outer', 'middle', 'inner'].map(depth =>
+    <span class="viewport-lens-strip" data-edge={edge} data-depth={depth}></span>
+  ))}
+</div>

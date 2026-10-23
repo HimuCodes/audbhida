@@ -1,0 +1,24 @@
+<section class="radio-layers artifact" aria-label="LoRaPwn research layers">
+  <div class="layer-intro"><span class="mono">below the abstraction</span><p>Open a layer to see what the work involved.</p></div>
+  <details open><summary><span class="layer-index" aria-hidden="true">01</span><span>LoRa physical layer</span><span class="layer-marker" aria-hidden="true">+</span></summary><div class="layer-copy"><p>Direct access to the radio’s physical-layer behavior, rather than only the vendor stack’s application interface.</p><p class="mono">radio / LoRa PHY</p></div></details>
+  <details><summary><span class="layer-index" aria-hidden="true">02</span><span>Firmware and drivers</span><span class="layer-marker" aria-hidden="true">+</span></summary><div class="layer-copy"><p>Low-level Rust and C++, a custom hardware abstraction layer, and bare-metal drivers.</p><p class="mono">Rust · C++ · custom HAL</p></div></details>
+  <details><summary><span class="layer-index" aria-hidden="true">03</span><span>Research questions</span><span class="layer-marker" aria-hidden="true">+</span></summary><div class="layer-copy"><p>LoRaWAN auditing and anomaly detection, alongside cryptography for constrained hardware, including ChaCha20-Poly1305.</p><p class="mono">auditing / constrained cryptography</p></div></details>
+  <p class="layer-caption meta">A map of the research layers, rather than a live radio or protocol simulator.</p>
+</section>
+<style>
+  .radio-layers{max-width:650px;border-left:1px solid var(--ink-soft);padding-left:24px}
+  .layer-intro>.mono{color:var(--ink-soft)}
+  .layer-intro p{font-size:.95rem;color:var(--ink-soft);margin:14px 0 30px}
+  details{border-top:1px solid var(--hairline)}
+  summary{display:grid;grid-template-columns:28px 1fr 20px;gap:14px;align-items:center;min-height:64px;list-style:none;font-size:1rem;line-height:1.5;padding:10px 0}
+  summary::-webkit-details-marker{display:none}
+  .layer-index,.layer-marker{font:11px var(--font-mono);color:var(--ink-soft)}
+  .layer-marker{text-align:right}
+  details[open] .layer-marker{font-size:0}
+  details[open] .layer-marker::after{content:'−';font-size:12px}
+  .layer-copy{padding:0 22px 24px 42px;max-width:560px}
+  .layer-copy p{font-size:.95rem;line-height:1.7;margin:0 0 16px}
+  .layer-copy .mono{font-size:11px;color:var(--ink-soft);overflow-wrap:anywhere}
+  .layer-caption{line-height:1.8;margin:26px 0 0;max-width:520px}
+  @media(max-width:430px){.radio-layers{padding-left:14px}.layer-copy{padding-left:0}summary{gap:8px}}
+</style>

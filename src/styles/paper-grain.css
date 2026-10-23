@@ -1,0 +1,15 @@
+/* Background texture only: the negative layer never covers text or imagery. */
+body[data-optics] { isolation:isolate; }
+body[data-optics]::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:url('/images/paper-noise.svg') repeat;
+  opacity:.005;
+  pointer-events:none;
+}
+body:is([data-audbhida-open],[data-memory-open])::before { display:none; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  body[data-optics]::before { display:none; }
+}

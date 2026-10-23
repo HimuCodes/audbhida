@@ -393,7 +393,8 @@ they do not prescribe a relative recording/Pulse level.
 The default social preview is a 1200×630 PNG calling card: bundled Inter and
 IBM Plex Mono, graphite type, a cobalt dot and the current himu.me domain.
 A quiet 30px annotation reads “life is just dreams turning into entropy” beneath
-the large name. No greeting or navigation labels appear on the card.
+the large name. A small “hey, I’m” introduces the name; navigation labels
+are omitted. Three small canonical glyphs (pulse, echo, bloom) sit in the footer.
 `scripts/social/default.svg` is its source; `pnpm social` exports the committed
 `public/social.png` using a generation-time browser. Open Graph and Twitter
 share this PNG and descriptive alt text. Its versioned URL refreshes the former

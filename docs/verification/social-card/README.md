@@ -3,8 +3,9 @@
 The default is a restrained calling card. Large Inter lettering reads `himu.`
 with the existing cobalt dot. A quiet 30px line below reads exactly
 `life is just dreams turning into entropy`. The small himu.me remains in the
-corner; the greeting and navigation labels are omitted. No artwork is assigned
-to pages yet.
+corner. A small “hey, I’m” introduces the large name; navigation labels
+are omitted. Three small canonical signal glyphs (pulse, echo, bloom) sit in the
+footer. No artwork is assigned to pages yet.
 
 ## Before
 
@@ -14,7 +15,7 @@ to pages yet.
 
 ![Calling card](../../../public/social.png)
 
-The actual crawler resource is `public/social.png`: 1200×630, 20,031 bytes.
+The actual crawler resource is `public/social.png`: 1200×630, 21,971 bytes.
 Open Graph and Twitter reference the same `/social.png?v=2` resource, with
 matching descriptive alt text and explicit PNG/dimension metadata. The new URL
 provides a fresh image-cache key; existing platform previews may still require
@@ -35,10 +36,12 @@ is on a separate local branch and is excluded from this change.
 ## Validation
 
 - Inspected the full-size rendered card: one large name, exact entropy sentence
-  in 30px type, current domain, no greeting/navigation labels, and bundled fonts.
+  in 30px type, small “hey, I’m”, current domain, no navigation labels, and bundled fonts.
 - Two consecutive generations produced identical PNG hashes on this host.
 - `pnpm verify` passed: 102 tests, zero Astro errors/warnings, 31 pages/619 links.
-- After the final entropy-copy correction, reran the full verification gate.
+- After the entropy-copy correction, reran the full verification gate; after
+  restoring the small greeting and canonical footer glyphs, rebuilt and reran
+  generated-output checks.
 - Built-output checks cover PNG signature/dimensions, shared versioned OG/Twitter
   URLs, PNG metadata and absence of the retired branching alt description.
 - Local HTTP check: image URL returns 200, image/png, and a valid 1200×630 PNG.

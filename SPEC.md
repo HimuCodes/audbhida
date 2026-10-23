@@ -390,6 +390,14 @@ audio/renderer work without blocking every content or styling change.
 Full audio diagnostics reject silent expected stems, unsafe peaks, non-finite
 rendering and prematurely cut playback. RMS and coverage remain diagnostic;
 they do not prescribe a relative recording/Pulse level.
+The default social preview is a 1200×630 PNG calling card: bundled Inter and
+IBM Plex Mono, graphite type, a cobalt dot and the current himu.me domain.
+`scripts/social/default.svg` is its source; `pnpm social` exports the committed
+`public/social.png` using a generation-time browser. Open Graph and Twitter
+share this PNG and descriptive alt text. Its versioned URL refreshes the former
+branching-image preview. It adds no runtime renderer or client JavaScript.
+Per-page artwork previews are deferred.
+
 Canonical/Open Graph metadata, a generated social image, sitemap, and robots
 output are part of the static build.
 

@@ -29,6 +29,15 @@ for(const file of files.filter(file=>!file.endsWith(path.sep+'404.html'))){
   if(!canonical||!sitemap.includes(`<loc>${canonical[1]}</loc>`))throw new Error(`Page absent from sitemap: ${file}`);
 }
 for(const asset of ['social.png','robots.txt','audio/oddity/sources.json'])if(!existsSync(path.join(base,asset)))throw new Error(`Missing release asset: ${asset}`);
+const socialPng=readFileSync(path.join(base,'social.png'));
+if(socialPng.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||socialPng.readUInt32BE(16)!==1200||socialPng.readUInt32BE(20)!==630)throw new Error('Social preview must be a 1200x630 PNG');
+for(const file of files){
+  const html=readFileSync(file,'utf8');
+  for(const tag of ['property="og:image:type" content="image/png"','property="og:image:width" content="1200"','property="og:image:height" content="630"','name="twitter:image:alt"'])if(!html.includes(tag))throw new Error(`Missing social image metadata ${tag} in ${file}`);
+  const og=html.match(/property="og:image" content="([^"]+)"/)?.[1], twitter=html.match(/name="twitter:image" content="([^"]+)"/)?.[1];
+  if(!og||og!==twitter||new URL(og).pathname!=='/social.png'||new URL(og).searchParams.get('v')!=='2')throw new Error(`Invalid shared PNG preview in ${file}`);
+  if(html.includes('A branching signal drawing.'))throw new Error(`Stale social image description in ${file}`);
+}
 const sounds=JSON.parse(readFileSync(path.join(base,'audio/oddity/sources.json'),'utf8')).samples;
 if(sounds.length!==10)throw new Error('The Oddity palette must contain ten whole sounds');
 const sampleBytes=sounds.reduce((sum,sample)=>sum+statSync(path.join(base,sample.file)).size,0);

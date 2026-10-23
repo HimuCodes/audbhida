@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">himu / systems, words, a little noise</title>
+  <desc id="description">A quiet typographic calling card: himu with a cobalt dot, on the site's light background.</desc>
+  <style>
+    @font-face { font-family: SocialInter; src: url(data:font/woff2;base64,{{INTER_FONT}}) format('woff2'); font-weight: 100 900; }
+    @font-face { font-family: SocialMono; src: url(data:font/woff2;base64,{{MONO_FONT}}) format('woff2'); font-weight: 400; }
+    text { fill: #171714; font-family: SocialInter, sans-serif; }
+    .mono { font-family: SocialMono, monospace; font-size: 17px; letter-spacing: -.3px; }
+  </style>
+  <rect width="1200" height="630" fill="#fbfbfb"/>
+  <text class="mono" x="1136" y="75" text-anchor="end" style="fill:#5f5d56">himu.me</text>
+  <text x="56" y="290" font-size="178" font-weight="600" letter-spacing="-13">himu<tspan fill="#315bd6" style="fill:#315bd6">.</tspan></text>
+  <text x="64" y="400" font-size="51" letter-spacing="-2.1"><tspan x="64">systems, words,</tspan><tspan x="64" dy="57">a little noise.</tspan></text>
+  <text class="mono" x="64" y="584" style="font-size:15px;fill:#5f5d56">made / notes / sound / lab</text>
+</svg>

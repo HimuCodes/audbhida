@@ -1,3 +1,4 @@
+import { createFeedback } from './feedback.ts';
 import { createInkGarden } from './model.ts';
 import { createInkGardenRenderer } from './garden-renderer.ts';
 import { inkProjection } from './projection.ts';
@@ -10,6 +11,9 @@ import type { InstrumentArtwork } from '../runtime.ts';
  * graph is shared by pigment, spatial gestures, and travelling glyphs. */
 export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArtwork {
   const painting = document.createElement('canvas');
+  const feedback=createFeedback();
+  const clearFeedback=()=>feedback.clearMarks();
+  root.addEventListener('signal:suspend',clearFeedback);
   let model: ReturnType<typeof createInkGarden> | undefined;
   let renderer: ReturnType<typeof createInkGardenRenderer> | undefined;
   let disposed = false, currentSeed = seed, frames = 0, lastAt = 0, lastReduced = false;
@@ -21,12 +25,12 @@ export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArt
   const updateBudget = () => { const limits = budget(); model?.setBudget(limits.cap, limits.glyphCap); };
   const feed = (event: SignalEvent, at: number, state: SignalState, occurrenceId?: string) => {
     if (disposed || !model) return;
-    updateBudget(); if (model.feed(event, at, state, occurrenceId)) acceptedAt = Math.max(acceptedAt, at);
+    updateBudget(); if (model.feed(event, at, state, occurrenceId)) { acceptedAt = Math.max(acceptedAt, at); feedback.accept(event,at,model.garden.nodes.at(-1)!,compact()); }
   };
   return {
     ownsTopology: true, fps: 30,
     reset(next) {
-      renderer?.dispose(); currentSeed = next; disposed = false;
+      feedback.clear(); renderer?.dispose(); currentSeed = next; disposed = false;
       model = createInkGarden(next, budget());
       renderer = createInkGardenRenderer(painting, model);
       frames = 0; lastAt = 0; acceptedAt = 0; lastReduced = false; cpu.length = 0;
@@ -45,7 +49,7 @@ export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArt
       const sorted = cpu.slice().sort((a, b) => a - b);
       const material = renderer?.statistics();
       return {
-        seed: currentSeed, scene: 'living-ink', frames, at: lastAt, reduced: lastReduced,
+        feedback:feedback.inspect(), seed: currentSeed, scene: 'living-ink', frames, at: lastAt, reduced: lastReduced,
         projection: compact() ? 'mobile' : 'desktop', segments: model ? model.garden.nodes.length - 1 : 0,
         inkStats: model ? { ...model.statistics(lastAt), committedMarkCount: material?.marks ?? 0,
           canvasWidth: painting.width, canvasHeight: painting.height } : undefined,
@@ -78,6 +82,12 @@ export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArt
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
       ctx.fillStyle = blueSpring.paper; ctx.fillRect(0, 0, width, height);
       ctx.drawImage(painting, view.left, view.top, view.width, view.height);
+      for(const mark of feedback.visible(presentationAt,reduced)){
+        const point=view.point(mark),progress=reduced?0:Math.max(0,(presentationAt-mark.at)/.35);
+        ctx.globalAlpha=reduced?1:1-progress;ctx.strokeStyle=blueSpring.blue;ctx.lineWidth=2*Math.max(.6,scale);
+        ctx.beginPath();ctx.arc(point.x,point.y,(mark.visitor?9:6)*Math.max(.6,scale)*(1+progress),0,Math.PI*2);ctx.stroke();
+        ctx.globalAlpha=1;
+      }
       if (aim) {
         const point = view.point({ x: 65 + aim.step / 63 * 850, y: 280 - (aim.midi - 72) * 8 });
         ctx.strokeStyle = blueSpring.blue; ctx.lineWidth = 1.5 * Math.max(.6, scale);
@@ -97,7 +107,7 @@ export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArt
       return { x: Math.max(0, Math.min(1000, point.x)), y: Math.max(0, Math.min(500, point.y)) };
     },
     dispose() {
-      disposed = true; renderer?.dispose(); renderer = undefined; model = undefined;
+      disposed = true; root.removeEventListener('signal:suspend',clearFeedback); feedback.clear(); renderer?.dispose(); renderer = undefined; model = undefined;
       painting.width = painting.height = 0; cpu.length = 0;
       if (lastCanvas) { lastCanvas.width = lastCanvas.height = 0; lastCanvas = undefined; }
     },

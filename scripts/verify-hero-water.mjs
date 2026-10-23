@@ -19,7 +19,7 @@ try{
     WebGL2RenderingContext.prototype.texImage2D=function(...args){if(this.canvas.closest('[data-hero-water]')&&args.some(value=>value instanceof HTMLImageElement))window.waterImageUploads++;return upload.apply(this,args);};
   });
   await page.goto(origin);await page.waitForSelector('[data-water-ready]');
-  const water=page.locator('[data-hero-water]'),canvas=water.locator('canvas'),image=water.locator('img');
+  const water=page.locator('[data-hero-water]'),canvas=water.locator('canvas'),image=water.locator('[data-water-still]');
   const frame=()=>canvas.evaluate(c=>c.toDataURL());
   const before=await frame();await page.waitForTimeout(250);assert.notEqual(await frame(),before,'actual water geometry moves');
   assert.equal(await page.evaluate(()=>window.waterImageUploads),0,'no photograph or print is uploaded to the renderer');

@@ -1,0 +1,65 @@
+/* No mask/filter/opacity on this ancestor: strips sample the actual page. */
+.viewport-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  --lens-top-shift: 0px;
+  --lens-bottom-shift: 0px;
+}
+.viewport-lens-strip {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  --lens-density: 1%;
+  background: color-mix(in srgb, var(--paper) var(--lens-density), transparent);
+  -webkit-backdrop-filter: blur(var(--lens-blur)) brightness(.99) contrast(.99);
+  backdrop-filter: blur(var(--lens-blur)) brightness(.99) contrast(.99);
+  -webkit-mask-image: linear-gradient(var(--lens-direction), #000, #0009 35%, #0003 70%, transparent);
+  mask-image: linear-gradient(var(--lens-direction), #000, #0009 35%, #0003 70%, transparent);
+}
+.viewport-lens-strip[data-edge=top] {
+  top: 0;
+  --lens-direction: to bottom;
+  height: max(0px, calc(var(--lens-extent) + var(--lens-top-shift)));
+}
+.viewport-lens-strip[data-edge=bottom] {
+  bottom: 0;
+  --lens-direction: to top;
+  height: max(0px, calc(var(--lens-extent) - var(--lens-bottom-shift)));
+}
+.viewport-lens-strip[data-depth=outer] { --lens-blur: .7px; }
+.viewport-lens-strip[data-depth=middle] { --lens-blur: 2px; }
+.viewport-lens-strip[data-depth=inner] { --lens-blur: 5px; --lens-density: 2%; }
+[data-edge=top][data-depth=outer] { --lens-extent: 12svh; }
+[data-edge=top][data-depth=middle] { --lens-extent: 7svh; }
+[data-edge=top][data-depth=inner] { --lens-extent: 2.5svh; }
+[data-edge=bottom][data-depth=outer] { --lens-extent: 18svh; }
+[data-edge=bottom][data-depth=middle] { --lens-extent: 9svh; }
+[data-edge=bottom][data-depth=inner] { --lens-extent: 3svh; }
+body:has(:focus-visible, .utility[open]) .viewport-focus,
+html[data-page-transition] .viewport-focus,
+body:is([data-audbhida-open], [data-memory-open]) .viewport-focus { visibility: hidden; }
+@media(max-width:650px) {
+  .viewport-lens-strip[data-depth=outer] { --lens-blur: .4px; }
+  .viewport-lens-strip[data-depth=middle] { --lens-blur: 1.2px; }
+  .viewport-lens-strip[data-depth=inner] { --lens-blur: 3px; }
+  [data-edge=top][data-depth=outer] { --lens-extent: 9svh; }
+  [data-edge=top][data-depth=middle] { --lens-extent: 5svh; }
+  [data-edge=top][data-depth=inner] { --lens-extent: 2svh; }
+  [data-edge=bottom][data-depth=outer] { --lens-extent: 13svh; }
+  [data-edge=bottom][data-depth=middle] { --lens-extent: 7svh; }
+  [data-edge=bottom][data-depth=inner] { --lens-extent: 2svh; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .viewport-focus { --lens-top-shift: 0px !important; --lens-bottom-shift: 0px !important; }
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
+  .viewport-focus { display:none; }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .viewport-focus { display:none; }
+}
+@supports not ((mask-image:linear-gradient(#000,transparent)) or (-webkit-mask-image:linear-gradient(#000,transparent))) {
+  .viewport-focus { display:none; }
+}

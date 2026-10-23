@@ -1,7 +1,7 @@
 import type {WaterSurface} from './hero-water-renderer';
 
 export function mountHeroWater(root:HTMLButtonElement):(()=>void)|undefined{
-  const canvas=root.querySelector<HTMLCanvasElement>('canvas'),still=root.querySelector<HTMLImageElement>('img');
+  const canvas=root.querySelector<HTMLCanvasElement>('canvas'),still=root.querySelector<HTMLImageElement>('[data-water-still]');
   if(!canvas||!still)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(max-width:760px)');
   const listeners=new AbortController(),options={signal:listeners.signal};

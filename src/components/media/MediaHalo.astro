@@ -1,0 +1,20 @@
+---
+interface Props { src: string; class?: string; }
+const { src, class: className } = Astro.props;
+const filterId = 'halo-' + [...src].reduce((hash, c) => (Math.imul(hash, 31) + c.charCodeAt(0)) >>> 0, 0).toString(16);
+---
+<span class:list={['media-halo', className]}>
+  <svg class="media-halo__filters" aria-hidden="true" focusable="false">
+    <defs><filter id={filterId} x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8 3"/></filter></defs>
+  </svg>
+  <img class="media-halo__copy" src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" style={`filter:url(#${filterId});width:100%;height:100%;margin:0`}/>
+  <slot />
+</span>
+<style is:global>
+  .media-halo{position:relative;display:block;width:100%;isolation:isolate}
+  .media-halo__filters{position:absolute;width:0;height:0;overflow:hidden}
+  .media-halo > .media-halo__copy{position:absolute;z-index:-1;inset:0;object-fit:fill;opacity:.03;transform:scale(1.01);pointer-events:none;user-select:none}
+  @media(max-width:650px){.media-halo > .media-halo__copy{opacity:.015;transform:scale(1.005)}}
+  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.media-halo > .media-halo__copy{display:none}}
+  body:is([data-audbhida-open],[data-memory-open]) .media-halo__copy{display:none}
+</style>

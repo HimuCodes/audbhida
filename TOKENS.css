@@ -9,9 +9,6 @@
   --soft: #707070;
   --hairline: color-mix(in srgb, var(--ink) 10%, transparent);
   --surface-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 3%, transparent);
-  --viewport-blur: 6px;
-  --viewport-focus-top: clamp(80px, 11svh, 120px);
-  --viewport-focus-bottom: clamp(130px, 17svh, 180px);
 
   /* Signal accents — never use all at full strength together */
   --signal: #315bd6;
@@ -67,9 +64,6 @@
 @media (max-width: 760px) {
   :root {
     --section-gap: clamp(58px, 8vh, 96px);
-    --viewport-blur: 3px;
-    --viewport-focus-top: clamp(36px, 6svh, 50px);
-    --viewport-focus-bottom: clamp(52px, 9svh, 68px);
   }
 }
 

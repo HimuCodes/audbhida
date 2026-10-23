@@ -26,3 +26,13 @@ a:is(:hover,:focus-visible) .arrow-down{transform:translateY(2px)}
 .heart{flex-shrink:0}
 @keyframes heart-press{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
 @media(max-width:380px){.footer-clock{font-size:10px}}
+
+/* Reading and navigation roles. Artwork keeps its own optical treatment. */
+.prose pre,.prose pre code,.prose pre span{color:var(--ink)!important;background:transparent!important}
+.prose pre{background:var(--paper-2)!important;border:1px solid var(--hairline);padding:1.25rem;max-width:100%;overflow-x:auto;font-size:14px}
+.text-link{font-size:14px;color:var(--ink);border-bottom-color:var(--ink-soft)}
+.specimen>.text-link,.project .text-link{font-size:16px}
+.footer-links{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}
+.footer-links a,.nav-links>a{min-height:44px;display:inline-flex;align-items:center}
+.footer-links a{font-size:14px;text-decoration-color:currentColor}
+.utility-menu a{font-size:14px}

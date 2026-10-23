@@ -1,3 +1,5 @@
+> Refinement phase 1 (23 October 2026): ordinary page text stays sharp; viewport focus/blur is retired. Main links use 14–16px text, footer exposes About/GitHub/RSS, and code diagrams use graphite on secondary paper. Tracker is explicitly a browser control demo. This supersedes older focus-effect descriptions below.
+
 # himu.me — current specification (staging: hey.himu.me)
 
 Immersive Audbhida and its shared portals follow the

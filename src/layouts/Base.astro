@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { identity } from '../data/identity';
-import ViewportFocus from '../components/base/ViewportFocus.astro';
+
 import BrandMark from '../components/base/BrandMark.astro';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/page-navigation.css';
@@ -52,7 +52,7 @@ const pageMotion = {
   <body>
     <a class="skip" href="#main">skip to content</a>
     <div class="page">
-      {pathname === '/' && <ViewportFocus/>}
+
       <nav class="site-nav" aria-label="Main navigation">
         <a class="brand" href="/" aria-label="himu home"><BrandMark/></a>
         <div class="nav-links">
@@ -63,6 +63,7 @@ const pageMotion = {
       <main id="main" transition:name="page-content" transition:animate={{forwards:pageMotion,backwards:pageMotion}}><slot /></main>
       <footer class="site-footer">
         <div class="row"><a class="brand brand-compact" href="/" aria-label="himu home"><BrandMark/></a><span class="mono footer-clock" data-ist-clock aria-label="India Standard Time">IST<span data-ist-time></span></span></div>
+        <nav class="footer-links" aria-label="Footer"><a href="/about/">about</a><a href="https://github.com/HimuCodes">github</a><a href="/rss.xml">rss</a></nav>
         <p class="footer-thought">life is just dreams turning into entropy<button class="heart" type="button" aria-pressed="false" aria-label="Love this site"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3 4.2 12.6a4.6 4.6 0 0 1 6.5-6.5l1.3 1.3 1.3-1.3a4.6 4.6 0 0 1 6.5 6.5Z"/></svg></button></p>
       </footer>
     </div>
@@ -72,9 +73,9 @@ const pageMotion = {
       import { installAudbhida } from '../lib/signal/entry';
       import { installFooterClock } from '../lib/footer-clock';
       import { onPageLoad } from '../lib/page-lifecycle';
-      import { installPageFocus } from '../lib/page-focus';
+
       import { installMemoryStudyExpansion, prefetchMemoryStudy } from '../lib/memory/expansion';
-      installPageFocus();
+
       restoreSound(false);
       installAudbhida();
       installMemoryStudyExpansion();

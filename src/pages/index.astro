@@ -14,27 +14,27 @@ const nirvanagni = projects.find(project => project.id === 'nirvanagni')!;
 const ginti = projects.find(project => project.id === 'ginti')!;
 ---
 <Base>
-  <header class="home-intro" data-focus-region>
+  <header class="home-intro">
     <div class="intro-copy"><p class="eyebrow">{identity.greeting}</p><h1>I build systems,<br/>write things down,<br/>and make a little noise.</h1><div class="lately"><h2 class="eyebrow">lately</h2><dl>{now.map(([label,value]) => <div><dt class="meta">{label}</dt><dd>{value}</dd></div>)}</dl></div></div>
     <HeroWater/><a class="continue meta" href="#transmissions">a little further <span class="link-arrow arrow-down" aria-hidden="true">↓</span></a>
   </header>
-  <section class="transmissions" id="transmissions" aria-labelledby="transmissions-title" data-focus-region>
+  <section class="transmissions" id="transmissions" aria-labelledby="transmissions-title">
     <h2 class="eyebrow" id="transmissions-title">transmissions</h2>
     {await Promise.all(transmissions.map(async entry => { const {Content} = await render(entry); return <article class="transmission"><Content/><a class="text-link meta" href={entry.data.href}>{entry.data.label}</a></article>; }))}
-    <figure class="photo-frame" data-focus-ambient><a href="/drawer/#himu-bench"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
+    <figure class="photo-frame"><a href="/drawer/#himu-bench"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
   </section>
-  <section class="home-lab" id="lab" aria-labelledby="lab-title" data-focus-region>
+  <section class="home-lab" id="lab" aria-labelledby="lab-title">
     <div class="row"><h2 class="eyebrow" id="lab-title">from the lab</h2><a class="text-link meta" href="/lab/">two experiments</a></div>
     <div class="lab-shelf">
       <article class="specimen">
-        <div class="specimen-frame" data-focus-ambient><AudbhidaPortal/></div>
+        <div class="specimen-frame"><AudbhidaPortal/></div>
         <p class="meta">01 / signal garden</p>
         <h2><a href="/signal/">Audbhida</a> <span lang="sa">औद्भिद</span></h2>
         <p class="project-description">A living-ink garden that grows from the music it hears.</p>
         <a class="text-link meta" href="/signal/">enter the garden <span class="link-arrow" aria-hidden="true">→</span></a>
       </article>
       <article class="specimen">
-        <button class="specimen-frame specimen-button" type="button" data-memory-preview data-focus-ambient aria-label="Open the Memory Study"><MemoryStudy preview/></button>
+        <button class="specimen-frame specimen-button" type="button" data-memory-preview aria-label="Open the Memory Study"><MemoryStudy preview/></button>
         <p class="meta">02 / memory study</p>
         <h2><a href="/lab/memory-study/">Memory Study</a></h2>
         <p class="project-description">Pencil grass under afternoon light, with leaf shadows passing across it.</p>
@@ -42,14 +42,14 @@ const ginti = projects.find(project => project.id === 'ginti')!;
       </article>
     </div>
   </section>
-  <aside class="writing-interruption" aria-label="A writing fragment" data-focus-region><p>Maybe the internet became less interesting when every place started behaving like a product.</p><a class="text-link meta" href="/notes/mystery/">a little mystery</a></aside>
-  <section class="home-made" aria-label="Things I’ve been making" data-focus-region>
+  <aside class="writing-interruption" aria-label="A writing fragment"><p>Maybe the internet became less interesting when every place started behaving like a product.</p><a class="text-link meta" href="/notes/mystery/">a little mystery</a></aside>
+  <section class="home-made" aria-label="Things I’ve been making">
     <article class="project project-fire"><div><p class="meta">{nirvanagni.data.year} / vision · controls · plc</p><h2><a href="/made/nirvanagni/">Nirvanagni</a></h2><p class="project-description">{nirvanagni.data.description}</p><a class="text-link meta" href="/made/nirvanagni/">follow the control loop</a></div><Tracker/></article>
     <article class="project project-ginti"><Ginti/><div><p class="meta">{ginti.data.year} / go · cli</p><h2><a href="/made/ginti/">Ginti</a></h2><p class="project-description">{ginti.data.description}</p><a class="text-link meta" href="/made/ginti/">a file in, a few numbers out</a></div></article>
     <a class="text-link meta" href="/made/">made / the project index</a>
   </section>
-  <section class="home-drawer" aria-labelledby="drawer-title" data-focus-region><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/#himu-bench">himu-bench.jpg</a><a href="/drawer/#afters">afters.mp3</a><a href="/drawer/#grain-freeze">grain-freeze.mp3</a></div></section>
-  <section class="about-fragment" data-focus-region><p class="eyebrow">on the other end of this</p><h2>{identity.greeting}</h2><p>{identity.introduction}</p><p>{identity.interests}</p><a class="text-link meta" href="/about/">a little more</a></section>
+  <section class="home-drawer" aria-labelledby="drawer-title"><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/#himu-bench">himu-bench.jpg</a><a href="/drawer/#afters">afters.mp3</a><a href="/drawer/#grain-freeze">grain-freeze.mp3</a></div></section>
+  <section class="about-fragment"><p class="eyebrow">on the other end of this</p><h2>{identity.greeting}</h2><p>{identity.introduction}</p><p>{identity.interests}</p><a class="text-link meta" href="/about/">a little more</a></section>
 </Base>
 <style>
   .home-intro{position:relative;min-height:62vh;display:grid;grid-template-columns:minmax(0,700px) 260px;gap:clamp(24px,8vw,110px);align-items:center;padding:44px 0 74px}.intro-copy>.eyebrow{margin-bottom:28px}.home-intro h1{font-size:clamp(42px,6vw,78px);line-height:.98;letter-spacing:-.055em;margin-bottom:38px}.lately h2{margin-bottom:14px}.lately dl{margin:0;max-width:440px}.lately dl>div{display:grid;grid-template-columns:95px 1fr;gap:8px 18px;margin:6px 0;font-size:.875rem}.lately dd{margin:0}.continue{position:absolute;bottom:8px;right:0;font-size:.7rem}

@@ -15,14 +15,13 @@ const ginti = projects.find(project => project.id === 'ginti')!;
 ---
 <Base>
   <header class="home-intro">
-    <div class="intro-copy"><p class="eyebrow">{identity.greeting}</p><h1>I build systems,<br/>write things down,<br/>and make a little noise.</h1><div class="lately"><h2 class="eyebrow">lately</h2><dl>{now.map(([label,value]) => <div><dt class="meta">{label}</dt><dd>{value}</dd></div>)}</dl></div></div>
-    <HeroWater/><a class="continue meta" href="#transmissions">a little further <span class="link-arrow arrow-down" aria-hidden="true">↓</span></a>
+    <div class="intro-copy"><p class="eyebrow">{identity.greeting}</p><h1>I build systems,<br/>write things down,<br/>and make a little noise.</h1></div>
+    <HeroWater/>
+    <div class="lately"><h2 class="eyebrow">lately</h2><dl>{now.filter(([label]) => label !== 'thinking').map(([label,value]) => <div><dt class="meta">{label}</dt><dd>{value}</dd></div>)}</dl>
+      <aside class="current-note" id="transmissions" aria-label="Current note">{await Promise.all(transmissions.slice(0,1).map(async entry => { const {Content} = await render(entry); return <div><Content/><a class="text-link" href={entry.data.href}>{entry.data.label}</a></div>; }))}</aside>
+    </div>
+    <a class="continue text-link" href="#lab">a little further ↓</a>
   </header>
-  <section class="transmissions" id="transmissions" aria-labelledby="transmissions-title">
-    <h2 class="eyebrow" id="transmissions-title">transmissions</h2>
-    {await Promise.all(transmissions.map(async entry => { const {Content} = await render(entry); return <article class="transmission"><Content/><a class="text-link meta" href={entry.data.href}>{entry.data.label}</a></article>; }))}
-    <figure class="photo-frame"><a href="/drawer/#himu-bench"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
-  </section>
   <section class="home-lab" id="lab" aria-labelledby="lab-title">
     <div class="row"><h2 class="eyebrow" id="lab-title">from the lab</h2><a class="text-link meta" href="/lab/">two experiments</a></div>
     <div class="lab-shelf">
@@ -42,14 +41,13 @@ const ginti = projects.find(project => project.id === 'ginti')!;
       </article>
     </div>
   </section>
-  <aside class="writing-interruption" aria-label="A writing fragment"><p>Maybe the internet became less interesting when every place started behaving like a product.</p><a class="text-link meta" href="/notes/mystery/">a little mystery</a></aside>
+    <figure class="photo-frame"><a href="/drawer/#himu-bench"><img src="/himu-bench.jpg" alt="Himu sitting on a metal bench, holding a fallen pink flower, with flowering bushes behind him" width="680" height="510" loading="lazy" decoding="async"/></a><figcaption class="meta">a bench in front of the oleander wall</figcaption></figure>
   <section class="home-made" aria-label="Things I’ve been making">
     <article class="project project-fire"><div><p class="meta">{nirvanagni.data.year} / vision · controls · plc</p><h2><a href="/made/nirvanagni/">Nirvanagni</a></h2><p class="project-description">{nirvanagni.data.description}</p><a class="text-link meta" href="/made/nirvanagni/">follow the control loop</a></div><Tracker/></article>
     <article class="project project-ginti"><Ginti/><div><p class="meta">{ginti.data.year} / go · cli</p><h2><a href="/made/ginti/">Ginti</a></h2><p class="project-description">{ginti.data.description}</p><a class="text-link meta" href="/made/ginti/">a file in, a few numbers out</a></div></article>
     <a class="text-link meta" href="/made/">made / the project index</a>
   </section>
-  <section class="home-drawer" aria-labelledby="drawer-title"><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/#himu-bench">himu-bench.jpg</a><a href="/drawer/#afters">afters.mp3</a><a href="/drawer/#grain-freeze">grain-freeze.mp3</a></div></section>
-  <section class="about-fragment"><p class="eyebrow">on the other end of this</p><h2>{identity.greeting}</h2><p>{identity.introduction}</p><p>{identity.interests}</p><a class="text-link meta" href="/about/">a little more</a></section>
+  <section class="home-drawer" aria-labelledby="drawer-title"><div><h2 id="drawer-title">drawer/</h2><p class="meta">things I kept</p></div><div class="drawer-list mono"><a href="/drawer/#startup">startup.rs</a><a href="/drawer/#afters">afters.mp3</a><a href="/drawer/#photo-01">photo-01.jpg</a></div></section>
 </Base>
 <style>
   .home-intro{position:relative;min-height:62vh;display:grid;grid-template-columns:minmax(0,700px) 260px;gap:clamp(24px,8vw,110px);align-items:center;padding:44px 0 74px}.intro-copy>.eyebrow{margin-bottom:28px}.home-intro h1{font-size:clamp(42px,6vw,78px);line-height:.98;letter-spacing:-.055em;margin-bottom:38px}.lately h2{margin-bottom:14px}.lately dl{margin:0;max-width:440px}.lately dl>div{display:grid;grid-template-columns:95px 1fr;gap:8px 18px;margin:6px 0;font-size:.875rem}.lately dd{margin:0}.continue{position:absolute;bottom:8px;right:0;font-size:.7rem}
@@ -61,4 +59,14 @@ const ginti = projects.find(project => project.id === 'ginti')!;
   .home-drawer{display:grid;grid-template-columns:1fr 2fr;gap:40px;max-width:950px;margin:var(--section-gap) auto}.home-drawer h2{font-size:1.7rem;margin:0}.drawer-list{display:grid;align-content:start;gap:14px;min-width:0;font-size:15px;line-height:2}.drawer-list a{display:flex;justify-content:space-between;overflow-wrap:anywhere;gap:20px}.drawer-list a:is(:hover,:focus-visible){color:var(--signal)}
   .about-fragment{max-width:620px;margin:0 auto}.about-fragment h2{font-size:2rem}.about-fragment>p:not(.eyebrow){font-size:1.1rem;line-height:1.7}
   @media(max-width:760px){.home-intro{min-height:0;grid-template-columns:1fr;padding:36px 0 64px}.lab-shelf{grid-template-columns:1fr;gap:44px}.project{grid-template-columns:1fr;gap:28px;padding:48px 0}.home-intro h1{margin-bottom:30px}.home-drawer{grid-template-columns:1fr;gap:25px}.drawer-list{font-size:.8rem}}
+
+  .home-intro{min-height:0;grid-template-columns:minmax(0,1fr) minmax(220px,370px);gap:24px 60px;padding:36px 0 24px;align-items:start}
+  .home-intro h1{font-size:56px;line-height:1.08;letter-spacing:-.045em;margin:0}
+  .home-intro :global(.hero-water-study){grid-column:2;grid-row:1 / 3;width:100%;max-width:100%;align-self:center}
+  .lately{grid-column:1}.lately h2{margin:0 0 16px}.lately dl{margin:0}.lately dl>div{display:grid;grid-template-columns:76px 1fr;gap:12px;margin:8px 0;font-size:14px}.lately dd{margin:0}
+  .current-note{margin-top:24px;font-size:14px;max-width:440px;color:var(--ink-soft)}.current-note :global(p){margin-bottom:12px}
+  .continue{position:static;justify-self:start;font-size:14px}
+  .home-lab,.home-made,.home-drawer{margin-top:80px}.photo-frame{margin:80px auto 0;max-width:570px}
+  .project-ginti{padding:32px 0;gap:32px}.project-ginti h2{font-size:26px;margin:12px 0}.project-ginti .project-description{font-size:17px}
+  @media(max-width:760px){.home-intro{display:flex;flex-direction:column;gap:24px;padding-top:24px}.home-intro h1{font-size:clamp(36px,10vw,40px)}.home-intro :global(.hero-water-study){width:190px;max-width:60%;align-self:flex-end;margin:0}.lately{width:100%}.home-lab,.home-made,.home-drawer{margin-top:56px}.photo-frame{margin-top:56px}.home-lab>.row{margin-bottom:24px}.specimen{padding-top:0}.lab-shelf{gap:32px}}
 </style>

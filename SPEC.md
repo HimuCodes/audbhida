@@ -68,25 +68,46 @@ Links use one treatment. `.text-link` keeps its subtle bottom border
 and reveals its ink underline from the left on hover or keyboard focus;
 every other link takes a single underline on hover.
 
-The homepage adds two fixed, masked viewport-edge backdrop zones: 6px maximum
-blur in separate top `clamp(80px, 11svh, 120px)` and bottom
-`clamp(130px, 17svh, 180px)` bands on desktop; 3px in top 36–50px and bottom
-52–68px bands on mobile. Multi-stop masks fade gradually into a clear center,
-with a 7% paper wash. Navigation sits above them. Keyboard focus clears
-the zones immediately; artwork hover also clears them. Reduced motion, high
-contrast preferences and immersive entry remove them. Unsupported CSS keeps
-the page clear. Homepage section focus uses IntersectionObserver at 45% of
-viewport height. Only adjacent visible photographic/specimen material can
-soften by 0.5px, and only when entirely inside the clear central band; text,
-Notes and poems stay crisp. Hover and keyboard focus clear the material.
-Opening the utility menu instead isolates main content by 0.5px, clearing
-section and viewport focus so the filters cannot stack. Focus inside main,
-reduced motion and increased contrast keep main content clear. No scroll
-polling or per-section entrance animation is added.
-The utility menu uses one faint shadow, text/underline feedback and directional
-arrows only on its external Links entry; Lab specimens have unframed previews
-with stable activation frames and visible keyboard focus.
-See [viewport-focus verification](docs/verification/viewport-focus.md).
+Ordinary pages use a shared six-strip viewport lens: three genuine backdrop
+blur radii at each edge, with no filtered surface over the central reading field.
+Desktop top extents are 12/7/2.5svh and bottom extents 18/9/3svh, with
+0.7/2/5px radii. Mobile uses 9/5/2svh above and 13/7/2svh below,
+with 0.4/1.2/3px radii. Feathered masks and 1–2% paper density keep the
+strongest softness at the physical edge. Native scrolling drives signed,
+time-smoothed boundary shifts capped at 6px desktop and 3px mobile. The
+leading boundary receives three times the opposite boundary's shift;
+motion settles in approximately 600ms and the animation loop stops at rest.
+No section autofocus, utility-page blur, content transforms or scroll hijack
+are part of this system. Navigation remains above the lens.
+
+Keyboard focus, utility menus, page transitions and immersive entry clear the
+lens. Hidden tabs cancel its animation; route/hash/history/resize changes
+reset velocity. Reduced motion retains static focus geometry. Increased
+contrast, forced colors and supported reduced-transparency preferences remove
+the lens, background grain and photographic halo. Unsupported backdrop/mask CSS
+keeps the page clear; no JavaScript still provides static optics and native links.
+Signal, standalone Memory and experiment routes have no lens. Both immersive
+Memory and Audbhida suspend it using their existing lifecycle.
+
+Only the bench photograph (Home and Drawer) and HeroWater have an opt-in
+photographic halo: an inaccessible same-source copy at 3% opacity, 1.01 scale,
+and 8px horizontal / 3px vertical softness. Mobile halves its opacity.
+HeroWater uses its canonical still for the spill; the live renderer remains
+unchanged. A tiny static monochrome background tile at 0.5% opacity sits behind
+content, never over text. No additional renderer or image processing runs.
+See [cinematic verification](docs/verification/cinematic-depth.md).
+
+Notes names thoughts, fragments and poems in its introduction, links quietly
+to /notes/#poems, and derives the section count from published entries.
+The previous/next poem links use the same compareNotes order as the index
+and never wrap. Poem bodies remain exact. Made uses one primary project order
+for its index and contextual previous/next links; side quests stay separate.
+Sound's listen anchor targets releases and never starts audio.
+Drawer keeps native disclosures with 44px summary/action targets, distinguishes
+opening an audio file from playing it, and stores disclosure IDs on their
+own browser history entry alongside Astro's scroll state. Traversal restores
+disclosures before the router restores scroll; new visits keep the authored
+default. No manual global scroll restoration is installed.
 
 Ordinary internal navigation uses Astro's ClientRouter with a main-content
 View Transition (200ms outgoing, 380ms incoming opacity and small vertical

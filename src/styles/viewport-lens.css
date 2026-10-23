@@ -6,6 +6,7 @@
   pointer-events: none;
   --lens-top-shift: 0px;
   --lens-bottom-shift: 0px;
+  --lens-overscan: 6px;
 }
 .viewport-lens-strip {
   position: absolute;
@@ -15,18 +16,20 @@
   background: color-mix(in srgb, var(--paper) var(--lens-density), transparent);
   -webkit-backdrop-filter: blur(var(--lens-blur)) brightness(.99) contrast(.99);
   backdrop-filter: blur(var(--lens-blur)) brightness(.99) contrast(.99);
-  -webkit-mask-image: linear-gradient(var(--lens-direction), #000, #0009 35%, #0003 70%, transparent);
-  mask-image: linear-gradient(var(--lens-direction), #000, #0009 35%, #0003 70%, transparent);
+  -webkit-mask-image: linear-gradient(var(--lens-direction), #000 var(--lens-overscan), #0009 calc(var(--lens-overscan) + var(--lens-extent) * .35), #0003 calc(var(--lens-overscan) + var(--lens-extent) * .7), transparent);
+  mask-image: linear-gradient(var(--lens-direction), #000 var(--lens-overscan), #0009 calc(var(--lens-overscan) + var(--lens-extent) * .35), #0003 calc(var(--lens-overscan) + var(--lens-extent) * .7), transparent);
 }
 .viewport-lens-strip[data-edge=top] {
-  top: 0;
+  top: calc(0px - var(--lens-overscan));
   --lens-direction: to bottom;
-  height: max(0px, calc(var(--lens-extent) + var(--lens-top-shift)));
+  height: calc(var(--lens-extent) + var(--lens-overscan));
+  transform: translateY(var(--lens-top-shift));
 }
 .viewport-lens-strip[data-edge=bottom] {
-  bottom: 0;
+  bottom: calc(0px - var(--lens-overscan));
   --lens-direction: to top;
-  height: max(0px, calc(var(--lens-extent) - var(--lens-bottom-shift)));
+  height: calc(var(--lens-extent) + var(--lens-overscan));
+  transform: translateY(var(--lens-bottom-shift));
 }
 .viewport-lens-strip[data-depth=outer] { --lens-blur: .7px; }
 .viewport-lens-strip[data-depth=middle] { --lens-blur: 2px; }
@@ -41,6 +44,7 @@ body:has(:focus-visible, .utility[open]) .viewport-focus,
 html[data-page-transition] .viewport-focus,
 body:is([data-audbhida-open], [data-memory-open]) .viewport-focus { visibility: hidden; }
 @media(max-width:650px) {
+  .viewport-focus { --lens-overscan: 3px; }
   .viewport-lens-strip[data-depth=outer] { --lens-blur: .4px; }
   .viewport-lens-strip[data-depth=middle] { --lens-blur: 1.2px; }
   .viewport-lens-strip[data-depth=inner] { --lens-blur: 3px; }

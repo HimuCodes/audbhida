@@ -77,6 +77,8 @@ strongest softness at the physical edge. Native scrolling drives signed,
 time-smoothed boundary shifts capped at 6px desktop and 3px mobile. The
 leading boundary receives three times the opposite boundary's shift;
 motion settles in approximately 600ms and the animation loop stops at rest.
+Fixed-size, overscanned strips translate within those bounds; scrolling never
+resizes their filtered surfaces. The resting masks and blur radii stay unchanged.
 No section autofocus, utility-page blur, content transforms or scroll hijack
 are part of this system. Navigation remains above the lens.
 
@@ -226,7 +228,11 @@ About and Drawer mark that menu active; the primary navbar words stay unchanged.
 
 Project artifact names are registered in `src/data/artifacts.ts`, with a
 matching component in `src/components/artifacts/registry.ts`. Content schema
-validation rejects unregistered artifacts.
+validation rejects unregistered artifacts. CableScope adds an explicitly idealised
+SVG reflection study which updates only on input. LoRaPwn's research layers and
+Slipper Zero's capture formats use native disclosures and no client JavaScript.
+CableScope and Nirvanagni architecture flows use authored semantic HTML, with
+readable graphite labels; plain-text code fallbacks also retain foreground contrast.
 
 ## Shared sound consent
 

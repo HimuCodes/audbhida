@@ -26,7 +26,9 @@
     "test:ink": "node scripts/verify-ink.mjs",
     "test:dev-watch": "node scripts/verify-dev-watch.mjs",
     "test:cinematic": "node scripts/verify-cinematic.mjs",
-    "test:mobile-nav": "node scripts/verify-mobile-navigation.mjs"
+    "test:mobile-nav": "node scripts/verify-mobile-navigation.mjs",
+    "test:projects": "node scripts/verify-project-artifacts.mjs",
+    "audit:performance": "node scripts/audit-site-performance.mjs"
   },
   "engines": {
     "node": ">=24.19.0 <25"

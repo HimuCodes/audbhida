@@ -114,3 +114,10 @@ keyboard focus/Escape, collection boundaries, Back, plain links and no-JS.
 Run `pnpm test:mobile-nav`. Before/after captures are in
 `.verification/mobile-navigation/`, including `after-menu-320.png` and
 `after-dimensions-of-love.png`.
+
+## Project studies and compositor follow-up
+
+The subsequent [project/performance review](cinematic-projects/README.md) contains
+committed before/after screenshots, the three-run comparison with deployed main,
+a raw DevTools trace and the mobile scrolling correction. It supersedes earlier
+scroll timing observations for the final fixed-size lens implementation.

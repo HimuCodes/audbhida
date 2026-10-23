@@ -1,0 +1,1698 @@
+{
+  "browser": "155.0.4283.62",
+  "conditions": {
+    "runs": 3,
+    "desktop": "1440x900, unthrottled",
+    "mobile": "390x844, 4x CPU, 100ms latency, 1.6Mbps down, 750kbps up",
+    "cache": "disabled; fresh browser context for every load",
+    "baseline": "021529071bb129cc9ac31e718604010d54441f28; built locally",
+    "notes": "Lab measurements, not field Core Web Vitals or Lighthouse scores. Event durations below the observer threshold may be absent.",
+    "payload": "Separate fresh-context snapshots include the document and every .js module response, including module preloads. Encoded body bytes exclude response headers."
+  },
+  "summary": [
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "lcp": 248,
+      "cls": 0.02833031607001243,
+      "jsBytes": 20919,
+      "totalBytes": 541809,
+      "loadBlockingMs": 66,
+      "interactionMax": 24,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "lcp": 276,
+      "cls": 0.02840977463375557,
+      "jsBytes": 20944,
+      "totalBytes": 542436,
+      "loadBlockingMs": 69,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "baseline",
+      "lcp": 136,
+      "cls": 0.0003670923554848251,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "loadBlockingMs": 0,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "candidate",
+      "lcp": 160,
+      "cls": 0.0065077941643357775,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "loadBlockingMs": 8,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "lcp": 128,
+      "cls": 0.0003670923554848251,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "loadBlockingMs": 11,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "lcp": 176,
+      "cls": 0.0003670923554848251,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "loadBlockingMs": 38,
+      "interactionMax": 48,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "lcp": 1164,
+      "cls": 0,
+      "jsBytes": 20919,
+      "totalBytes": 307267,
+      "loadBlockingMs": 363,
+      "interactionMax": 144,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "lcp": 1288,
+      "cls": 0,
+      "jsBytes": 20944,
+      "totalBytes": 307894,
+      "loadBlockingMs": 195,
+      "interactionMax": 144,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "baseline",
+      "lcp": 752,
+      "cls": 0,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "loadBlockingMs": 104,
+      "interactionMax": 160,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "candidate",
+      "lcp": 804,
+      "cls": 0,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "loadBlockingMs": 115,
+      "interactionMax": 168,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "lcp": 716,
+      "cls": 0,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "loadBlockingMs": 99,
+      "interactionMax": 128,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "lcp": 916,
+      "cls": 0,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "loadBlockingMs": 123,
+      "interactionMax": 112,
+      "audioRequests": 0
+    }
+  ],
+  "scrolling": [
+    {
+      "variant": "baseline",
+      "route": "/notes/",
+      "frames": 212,
+      "p50": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "tasks": []
+    },
+    {
+      "variant": "baseline",
+      "route": "/",
+      "frames": 211,
+      "p50": 16.699999999999818,
+      "p95": 16.799999999999272,
+      "tasks": []
+    },
+    {
+      "variant": "candidate",
+      "route": "/notes/",
+      "frames": 212,
+      "p50": 16.699999999999818,
+      "p95": 16.799999999999727,
+      "tasks": []
+    },
+    {
+      "variant": "candidate",
+      "route": "/",
+      "frames": 211,
+      "p50": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "tasks": []
+    }
+  ],
+  "results": [
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 684,
+      "cls": 0.02831849966376243,
+      "longTasks": [
+        184,
+        59,
+        53,
+        412
+      ],
+      "interactions": [],
+      "fcp": 684,
+      "dcl": 327.5,
+      "jsBytes": 20919,
+      "totalBytes": 541809,
+      "requests": 26,
+      "audioRequests": 0,
+      "interactionMax": null
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 508,
+      "cls": 0.02840977463375557,
+      "longTasks": [
+        94
+      ],
+      "interactions": [],
+      "fcp": 508,
+      "dcl": 327,
+      "jsBytes": 20944,
+      "totalBytes": 542436,
+      "requests": 27,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 276,
+      "cls": 0.02839795822750557,
+      "longTasks": [
+        137
+      ],
+      "interactions": [],
+      "fcp": 276,
+      "dcl": 308.1000000014901,
+      "jsBytes": 20944,
+      "totalBytes": 542436,
+      "requests": 27,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 248,
+      "cls": 0.02833031607001243,
+      "longTasks": [],
+      "interactions": [],
+      "fcp": 248,
+      "dcl": 300.09999999403954,
+      "jsBytes": 20919,
+      "totalBytes": 541809,
+      "requests": 26,
+      "audioRequests": 0,
+      "interactionMax": 24
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 240,
+      "cls": 0.02831849966376243,
+      "longTasks": [
+        116
+      ],
+      "interactions": [],
+      "fcp": 240,
+      "dcl": 266.5,
+      "jsBytes": 20919,
+      "totalBytes": 541809,
+      "requests": 26,
+      "audioRequests": 0,
+      "interactionMax": 24
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 252,
+      "cls": 0.02839795822750557,
+      "longTasks": [
+        119
+      ],
+      "interactions": [],
+      "fcp": 252,
+      "dcl": 276.70000000298023,
+      "jsBytes": 20944,
+      "totalBytes": 542436,
+      "requests": 27,
+      "audioRequests": 0,
+      "interactionMax": 24
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 136,
+      "cls": 0.0003670923554848251,
+      "longTasks": [],
+      "interactions": [],
+      "fcp": 136,
+      "dcl": 149,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 160,
+      "cls": 0.006507488737381045,
+      "longTasks": [
+        58
+      ],
+      "interactions": [],
+      "fcp": 160,
+      "dcl": 123.89999999850988,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "requests": 10,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 132,
+      "cls": 0.0065077941643357775,
+      "longTasks": [],
+      "interactions": [],
+      "fcp": 132,
+      "dcl": 133.79999999701977,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "requests": 10,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 112,
+      "cls": 0.0003670923554848251,
+      "longTasks": [],
+      "interactions": [],
+      "fcp": 112,
+      "dcl": 150,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 136,
+      "cls": 0.0003670923554848251,
+      "longTasks": [
+        57
+      ],
+      "interactions": [],
+      "fcp": 136,
+      "dcl": 126.40000000596046,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 160,
+      "cls": 0.006507488737381045,
+      "longTasks": [
+        59,
+        50
+      ],
+      "interactions": [],
+      "fcp": 160,
+      "dcl": 136.90000000596046,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "requests": 10,
+      "audioRequests": 0,
+      "interactionMax": 24
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 128,
+      "cls": 0.0003670923554848251,
+      "longTasks": [
+        61
+      ],
+      "interactions": [],
+      "fcp": 128,
+      "dcl": 126.39999999850988,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 176,
+      "cls": 0.0003670923554848251,
+      "longTasks": [
+        73,
+        65
+      ],
+      "interactions": [],
+      "fcp": 176,
+      "dcl": 152,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "requests": 12,
+      "audioRequests": 0,
+      "interactionMax": 48
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 236,
+      "cls": 0.0003670923554848251,
+      "longTasks": [
+        121,
+        53
+      ],
+      "interactions": [],
+      "fcp": 236,
+      "dcl": 273.79999999701977,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "requests": 12,
+      "audioRequests": 0,
+      "interactionMax": 32
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 148,
+      "cls": 0.0003670923554848251,
+      "longTasks": [
+        67
+      ],
+      "interactions": [],
+      "fcp": 148,
+      "dcl": 168.70000000298023,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 116,
+      "cls": 0.0003670923554848251,
+      "longTasks": [],
+      "interactions": [],
+      "fcp": 116,
+      "dcl": 126.10000000149012,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 172,
+      "cls": 0.0003670923554848251,
+      "longTasks": [
+        73,
+        61
+      ],
+      "interactions": [],
+      "fcp": 172,
+      "dcl": 152.5,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "requests": 12,
+      "audioRequests": 0,
+      "interactionMax": 48
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 1188,
+      "cls": 0,
+      "longTasks": [
+        274,
+        158,
+        78
+      ],
+      "interactions": [],
+      "fcp": 1188,
+      "dcl": 1835.1000000014901,
+      "jsBytes": 20919,
+      "totalBytes": 307267,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 120
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 1288,
+      "cls": 0,
+      "longTasks": [
+        431,
+        168,
+        72
+      ],
+      "interactions": [],
+      "fcp": 1288,
+      "dcl": 2071.10000000149,
+      "jsBytes": 20944,
+      "totalBytes": 307894,
+      "requests": 26,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 1356,
+      "cls": 0,
+      "longTasks": [
+        104,
+        167,
+        74
+      ],
+      "interactions": [],
+      "fcp": 1356,
+      "dcl": 1971.8999999985099,
+      "jsBytes": 20944,
+      "totalBytes": 307894,
+      "requests": 26,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 1164,
+      "cls": 0,
+      "longTasks": [
+        281,
+        160,
+        72
+      ],
+      "interactions": [],
+      "fcp": 1164,
+      "dcl": 1830.1000000014901,
+      "jsBytes": 20919,
+      "totalBytes": 307267,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 144
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 1136,
+      "cls": 0,
+      "longTasks": [
+        282,
+        166,
+        74
+      ],
+      "interactions": [],
+      "fcp": 1136,
+      "dcl": 1818.1000000014901,
+      "jsBytes": 20919,
+      "totalBytes": 307267,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 1216,
+      "cls": 0,
+      "longTasks": [
+        98,
+        166,
+        73
+      ],
+      "interactions": [],
+      "fcp": 1216,
+      "dcl": 1776.5,
+      "jsBytes": 20944,
+      "totalBytes": 307894,
+      "requests": 26,
+      "audioRequests": 0,
+      "interactionMax": 144
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 736,
+      "cls": 0,
+      "longTasks": [
+        140
+      ],
+      "interactions": [],
+      "fcp": 736,
+      "dcl": 1093.7999999970198,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 144
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 816,
+      "cls": 0,
+      "longTasks": [
+        165
+      ],
+      "interactions": [],
+      "fcp": 816,
+      "dcl": 1150.6000000014901,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "requests": 10,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 804,
+      "cls": 0,
+      "longTasks": [
+        163
+      ],
+      "interactions": [],
+      "fcp": 804,
+      "dcl": 1160.7000000029802,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "requests": 10,
+      "audioRequests": 0,
+      "interactionMax": 168
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 752,
+      "cls": 0,
+      "longTasks": [
+        163
+      ],
+      "interactions": [],
+      "fcp": 752,
+      "dcl": 1099.3999999985099,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 160
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 892,
+      "cls": 0,
+      "longTasks": [
+        154
+      ],
+      "interactions": [],
+      "fcp": 892,
+      "dcl": 1308.1000000014901,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 772,
+      "cls": 0,
+      "longTasks": [
+        53,
+        169
+      ],
+      "interactions": [],
+      "fcp": 772,
+      "dcl": 1118.6000000014901,
+      "jsBytes": 11795,
+      "totalBytes": 80394,
+      "requests": 10,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 716,
+      "cls": 0,
+      "longTasks": [
+        271
+      ],
+      "interactions": [],
+      "fcp": 716,
+      "dcl": 888.8999999985099,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 916,
+      "cls": 0,
+      "longTasks": [
+        169
+      ],
+      "interactions": [],
+      "fcp": 916,
+      "dcl": 1296.2999999970198,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "requests": 12,
+      "audioRequests": 0,
+      "interactionMax": 88
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 904,
+      "cls": 0,
+      "longTasks": [
+        173
+      ],
+      "interactions": [],
+      "fcp": 904,
+      "dcl": 1276.8999999985099,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "requests": 12,
+      "audioRequests": 0,
+      "interactionMax": 96
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 708,
+      "cls": 0,
+      "longTasks": [
+        149
+      ],
+      "interactions": [],
+      "fcp": 708,
+      "dcl": 1063.0999999940395,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 724,
+      "cls": 0,
+      "longTasks": [
+        142
+      ],
+      "interactions": [],
+      "fcp": 724,
+      "dcl": 1051.6999999955297,
+      "jsBytes": 11776,
+      "totalBytes": 79139,
+      "requests": 9,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 956,
+      "cls": 0,
+      "longTasks": [
+        173
+      ],
+      "interactions": [],
+      "fcp": 956,
+      "dcl": 1392.9000000059605,
+      "jsBytes": 12360,
+      "totalBytes": 82739,
+      "requests": 12,
+      "audioRequests": 0,
+      "interactionMax": 112
+    }
+  ],
+  "payloadChecks": [
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "documentBytes": 8885,
+      "jsBytes": 20919,
+      "totalBytes": 550694,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/HeroWater.astro_astro_type_script_index_0_lang.DirDLkMk.js",
+          "bytes": 1493,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Instrument.astro_astro_type_script_index_0_lang.BEenw3NA.js",
+          "bytes": 870,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/AudbhidaPortal.astro_astro_type_script_index_0_lang.Cwqxzm3_.js",
+          "bytes": 796,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/MemoryStudy.astro_astro_type_script_index_0_lang.D5P4cqEr.js",
+          "bytes": 762,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Tracker.astro_astro_type_script_index_0_lang.K2wCcOqK.js",
+          "bytes": 745,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Ginti.astro_astro_type_script_index_0_lang.ZjcIF8tP.js",
+          "bytes": 479,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/artifacts.DyLQw2dH.js",
+          "bytes": 298,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/public-seed.DTAjHzpO.js",
+          "bytes": 295,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/hero-water-renderer.BHjgpnD_.js",
+          "bytes": 3013,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/prng.CD1Zuyeh.js",
+          "bytes": 392,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "baseline",
+      "documentBytes": 3525,
+      "jsBytes": 11776,
+      "totalBytes": 82664,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "documentBytes": 4781,
+      "jsBytes": 11776,
+      "totalBytes": 83920,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/made/lorapwn/",
+      "variant": "baseline",
+      "documentBytes": 4585,
+      "jsBytes": 11776,
+      "totalBytes": 83724,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/made/slipper-zero/",
+      "variant": "baseline",
+      "documentBytes": 4671,
+      "jsBytes": 11776,
+      "totalBytes": 83810,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "documentBytes": 8684,
+      "jsBytes": 20944,
+      "totalBytes": 551120,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/HeroWater.astro_astro_type_script_index_0_lang.Bk_8gnDQ.js",
+          "bytes": 1499,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Instrument.astro_astro_type_script_index_0_lang.BEenw3NA.js",
+          "bytes": 870,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/MemoryStudy.astro_astro_type_script_index_0_lang.D5P4cqEr.js",
+          "bytes": 762,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/AudbhidaPortal.astro_astro_type_script_index_0_lang.Cwqxzm3_.js",
+          "bytes": 796,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Tracker.astro_astro_type_script_index_0_lang.K2wCcOqK.js",
+          "bytes": 745,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Ginti.astro_astro_type_script_index_0_lang.ZjcIF8tP.js",
+          "bytes": 479,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/artifacts.DyLQw2dH.js",
+          "bytes": 298,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/public-seed.DTAjHzpO.js",
+          "bytes": 295,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/hero-water-renderer.BHjgpnD_.js",
+          "bytes": 3013,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/prng.CD1Zuyeh.js",
+          "bytes": 392,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/notes/",
+      "variant": "candidate",
+      "documentBytes": 3078,
+      "jsBytes": 11795,
+      "totalBytes": 83472,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "documentBytes": 4986,
+      "jsBytes": 12360,
+      "totalBytes": 87725,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Reflectometer.astro_astro_type_script_index_0_lang.DLgkb6XB.js",
+          "bytes": 565,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/made/lorapwn/",
+      "variant": "candidate",
+      "documentBytes": 4547,
+      "jsBytes": 11795,
+      "totalBytes": 86721,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "route": "/made/slipper-zero/",
+      "variant": "candidate",
+      "documentBytes": 4862,
+      "jsBytes": 11795,
+      "totalBytes": 87036,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "documentBytes": 8885,
+      "jsBytes": 20919,
+      "totalBytes": 316152,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/HeroWater.astro_astro_type_script_index_0_lang.DirDLkMk.js",
+          "bytes": 1493,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Instrument.astro_astro_type_script_index_0_lang.BEenw3NA.js",
+          "bytes": 870,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/AudbhidaPortal.astro_astro_type_script_index_0_lang.Cwqxzm3_.js",
+          "bytes": 796,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/MemoryStudy.astro_astro_type_script_index_0_lang.D5P4cqEr.js",
+          "bytes": 762,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Tracker.astro_astro_type_script_index_0_lang.K2wCcOqK.js",
+          "bytes": 745,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Ginti.astro_astro_type_script_index_0_lang.ZjcIF8tP.js",
+          "bytes": 479,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/artifacts.DyLQw2dH.js",
+          "bytes": 298,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/public-seed.DTAjHzpO.js",
+          "bytes": 295,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/hero-water-renderer.BHjgpnD_.js",
+          "bytes": 3013,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/prng.CD1Zuyeh.js",
+          "bytes": 392,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "baseline",
+      "documentBytes": 3525,
+      "jsBytes": 11776,
+      "totalBytes": 82664,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "documentBytes": 4781,
+      "jsBytes": 11776,
+      "totalBytes": 83920,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.gRS2DW1G.js",
+          "bytes": 4975,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "documentBytes": 8684,
+      "jsBytes": 20944,
+      "totalBytes": 316578,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/HeroWater.astro_astro_type_script_index_0_lang.Bk_8gnDQ.js",
+          "bytes": 1499,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Instrument.astro_astro_type_script_index_0_lang.BEenw3NA.js",
+          "bytes": 870,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/AudbhidaPortal.astro_astro_type_script_index_0_lang.Cwqxzm3_.js",
+          "bytes": 796,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/MemoryStudy.astro_astro_type_script_index_0_lang.D5P4cqEr.js",
+          "bytes": 762,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Tracker.astro_astro_type_script_index_0_lang.K2wCcOqK.js",
+          "bytes": 745,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Ginti.astro_astro_type_script_index_0_lang.ZjcIF8tP.js",
+          "bytes": 479,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/public-seed.DTAjHzpO.js",
+          "bytes": 295,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/artifacts.DyLQw2dH.js",
+          "bytes": 298,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/hero-water-renderer.BHjgpnD_.js",
+          "bytes": 3013,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/prng.CD1Zuyeh.js",
+          "bytes": 392,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "/notes/",
+      "variant": "candidate",
+      "documentBytes": 3078,
+      "jsBytes": 11795,
+      "totalBytes": 83472,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "documentBytes": 4986,
+      "jsBytes": 12360,
+      "totalBytes": 87725,
+      "scripts": [
+        {
+          "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js",
+          "bytes": 5280,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Reflectometer.astro_astro_type_script_index_0_lang.DLgkb6XB.js",
+          "bytes": 565,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/Base.astro_astro_type_script_index_0_lang.DFgTw4l5.js",
+          "bytes": 4994,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/page-lifecycle.DEZmhpZv.js",
+          "bytes": 175,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/session.EjDaYu7s.js",
+          "bytes": 696,
+          "initiator": "script"
+        },
+        {
+          "path": "/_astro/preload-helper.BlTxHScW.js",
+          "bytes": 650,
+          "initiator": "script"
+        }
+      ]
+    }
+  ],
+  "mobileScrolling": {
+    "conditions": "390x844, 4x CPU, no network throttle during scroll",
+    "results": [
+      {
+        "variant": "baseline",
+        "route": "/notes/",
+        "frames": 212,
+        "p95": 16.800000000000182,
+        "tasks": []
+      },
+      {
+        "variant": "baseline",
+        "route": "/",
+        "frames": 197,
+        "p95": 16.800000000000182,
+        "tasks": [
+          173
+        ]
+      },
+      {
+        "variant": "candidate",
+        "route": "/notes/",
+        "frames": 212,
+        "p95": 16.800000000000182,
+        "tasks": []
+      },
+      {
+        "variant": "candidate",
+        "route": "/",
+        "frames": 130,
+        "p95": 49.899999999999636,
+        "tasks": [
+          234,
+          60
+        ]
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@ try {
   const poems = await page.locator('.poem-entry a').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),title:a.textContent.trim()})));
   assert.equal(await page.locator('#poems-title').textContent(), 'poems / '+String(poems.length).padStart(2,'0'));
   assert.equal(await page.locator('.viewport-lens-strip').count(),6);
-  const bands = await page.locator('.viewport-lens-strip').evaluateAll(strips=>strips.map(el=>({edge:el.dataset.edge,depth:el.dataset.depth,h:el.getBoundingClientRect().height,filter:getComputedStyle(el).backdropFilter})));
+  const bands = await page.locator('.viewport-lens-strip').evaluateAll(strips=>strips.map(el=>({edge:el.dataset.edge,depth:el.dataset.depth,h:Math.min(innerHeight,el.getBoundingClientRect().bottom)-Math.max(0,el.getBoundingClientRect().top),filter:getComputedStyle(el).backdropFilter})));
   assert.equal(bands.find(b=>b.edge==='top'&&b.depth==='outer').h,108);
   assert.equal(bands.find(b=>b.edge==='bottom'&&b.depth==='outer').h,162);
   assert.ok(bands.every(b=>b.filter.includes('blur(')));

@@ -1,0 +1,61 @@
+---
+const examples = {
+  open: { label:'open end', reflection:'M 190 88 L 199 88 L 203 37 L 213 37 L 219 88 L 300 88', description:'An open end returns a pulse with the same polarity.' },
+  short: { label:'shorted end', reflection:'M 190 88 L 199 88 L 203 139 L 213 139 L 219 88 L 300 88', description:'A shorted end returns a pulse with the opposite polarity.' },
+  resistance: { label:'higher resistance', reflection:'M 190 88 L 199 88 L 203 66 L 213 66 L 219 88 L 300 88', description:'A higher-resistance termination returns a smaller positive reflection.' },
+  matched: { label:'matched end', reflection:'M 190 88 L 300 88', description:'An ideally matched end produces no returning reflection.' },
+};
+---
+<figure class="reflectometer artifact" data-reflectometer>
+  <div class="trace-heading"><span class="mono">pulse / return</span><label class="mono">cable end <select data-termination disabled>{Object.entries(examples).map(([value, example])=><option value={value}>{example.label}</option>)}</select></label></div>
+  <svg viewBox="0 0 320 176" role="img" aria-label="An outgoing pulse and a positive reflection from an open cable end" data-trace-view>
+    <path d="M 20 88 H 300 M 65 20 V 156 M 207 20 V 156" class="trace-guides"/>
+    <path d="M 20 88 L 56 88 L 60 37 L 70 37 L 76 88 L 190 88" class="trace-launch"/>
+    <path d={examples.open.reflection} class="trace-return" data-reflection/>
+  </svg>
+  <div class="trace-axis mono" aria-hidden="true"><span>launch</span><span>return</span><span>time →</span></div>
+  <p class="trace-description" data-trace-description aria-live="polite">{examples.open.description}</p>
+  <figcaption class="meta">An idealised reflection study, not a measured scan or model prediction. <span class="fallback-only">Enable JavaScript to change the termination.</span></figcaption>
+</figure>
+<script>
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  const returns:Record<string,{path:string;description:string;label:string}>={
+    open:{path:'M 190 88 L 199 88 L 203 37 L 213 37 L 219 88 L 300 88',description:'An open end returns a pulse with the same polarity.',label:'A positive reflection from an open cable end'},
+    short:{path:'M 190 88 L 199 88 L 203 139 L 213 139 L 219 88 L 300 88',description:'A shorted end returns a pulse with the opposite polarity.',label:'A negative reflection from a shorted cable end'},
+    resistance:{path:'M 190 88 L 199 88 L 203 66 L 213 66 L 219 88 L 300 88',description:'A higher-resistance termination returns a smaller positive reflection.',label:'A smaller positive reflection from a higher-resistance termination'},
+    matched:{path:'M 190 88 L 300 88',description:'An ideally matched end produces no returning reflection.',label:'A flat return trace from a matched cable end'},
+  };
+  onPageLoad(()=>{
+    const lifetime=new AbortController();
+    document.querySelectorAll<HTMLElement>('[data-reflectometer]').forEach(root=>{
+      root.classList.add('js-ready');
+      const select=root.querySelector<HTMLSelectElement>('[data-termination]')!;
+      select.disabled=false;
+      select.addEventListener('change',()=>{
+        const example=returns[select.value];
+        if(!example)return;
+        root.querySelector('[data-reflection]')!.setAttribute('d',example.path);
+        root.querySelector('[data-trace-description]')!.textContent=example.description;
+        root.querySelector('[data-trace-view]')!.setAttribute('aria-label',example.label);
+      },{signal:lifetime.signal});
+    });
+    return ()=>lifetime.abort();
+  });
+</script>
+<style>
+  .reflectometer{margin:0;border-block:1px solid var(--hairline);padding:22px 0;max-width:650px}
+  .trace-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;color:var(--ink-soft)}
+  .trace-heading label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  select{min-height:44px;max-width:100%;border:1px solid var(--hairline);background:var(--paper);padding:6px 10px;font:12px var(--font-mono)}
+  svg{display:block;width:100%;max-height:300px;margin:18px 0 0;overflow:visible}
+  svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+  .trace-guides{stroke:var(--hairline);stroke-width:1;stroke-dasharray:3 5}
+  .trace-launch{stroke:var(--ink);stroke-width:1.7}
+  .trace-return{stroke:var(--signal);stroke-width:1.7}
+  .trace-axis{display:grid;grid-template-columns:1fr 1fr auto;color:var(--ink-soft);padding-inline:12% 6%}
+  .trace-axis span:nth-child(2){text-align:center}
+  .trace-description{font-size:.95rem;line-height:1.6;margin:24px 0 10px;min-height:3.2em}
+  figcaption{max-width:550px;line-height:1.8}
+  @media(max-width:430px){.trace-heading{align-items:flex-start;flex-direction:column;gap:8px}.trace-heading label{justify-content:space-between;width:100%}.trace-axis{font-size:10px}.trace-description{min-height:4.8em}}
+  @media(forced-colors:active){.trace-launch,.trace-return{stroke:CanvasText}}
+</style>

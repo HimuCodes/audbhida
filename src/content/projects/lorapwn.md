@@ -3,6 +3,7 @@ title: LoRaPwn
 year: 2025
 description: Going below the vendor radio stack to study LoRaWAN security.
 status: research fellowship
+artifact: radio
 type: research
 tags: [radio, embedded, security]
 ---
@@ -16,13 +17,6 @@ Low-level Rust and C++ work, custom HAL and bare-metal drivers, and direct acces
 
 The research also involved cryptography for constrained hardware, including ChaCha20-Poly1305 work, and anomaly detection in the radio/network context.
 
-```text
-radio / LoRa PHY
-      ↓ direct access
-custom drivers + auditing
-      ↓
-constrained cryptography
-```
 
 ## What came out of it
 

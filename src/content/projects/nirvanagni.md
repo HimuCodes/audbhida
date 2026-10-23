@@ -12,17 +12,16 @@ A camera locates the fire. Its position becomes information a machine can act on
 
 ## Closing the loop
 
-```text
-camera frames
-      ↓
-GStreamer → YOLO / Hailo
-      ↓
-fire coordinates → target grid
-      ↓
-Modbus TCP → Delta PLC
-      ↓
-movement / pump / relays
-```
+<figure class="project-flow">
+<figcaption>Light → information → motion</figcaption>
+<ol>
+<li><div><strong>Camera frames</strong><small>The video input</small></div></li>
+<li><div><strong>GStreamer → YOLO / Hailo</strong><small>Video processing and fire detection on the Raspberry Pi / Hailo AI Kit</small></div></li>
+<li><div><strong>Fire coordinates → target grid</strong><small>Map the detected position to control directions.</small></div></li>
+<li><div><strong>Modbus TCP → Delta PLC</strong><small>Send the control information to the industrial controller.</small></div></li>
+<li><div><strong>Movement / pump / relays</strong><small>PLC outputs become physical actuation.</small></div></li>
+</ol>
+</figure>
 
 The Raspberry Pi and Hailo AI Kit handled the video and detection side. Target coordinates were mapped into grid/control logic and sent to the Delta PLC over Modbus TCP. The PLC controlled movement and pump actuation through its outputs and relays.
 

@@ -1,4 +1,7 @@
 import Ginti from './Ginti.astro';
 import Tracker from './Tracker.astro';
+import Reflectometer from './Reflectometer.astro';
+import RadioLayers from './RadioLayers.astro';
+import CaptureFormats from './CaptureFormats.astro';
 import type { ArtifactName } from '../../data/artifacts';
-export const artifactComponents = { terminal: Ginti, tracker: Tracker } satisfies Record<ArtifactName, typeof Ginti>;
+export const artifactComponents = { terminal: Ginti, tracker: Tracker, reflectometer: Reflectometer, radio: RadioLayers, capture: CaptureFormats } satisfies Record<ArtifactName, typeof Ginti>;

@@ -3,6 +3,7 @@ title: Slipper Zero
 year: 2024
 description: An ESP32 prototype for studying the Wi-Fi packets around us.
 status: research prototype
+artifact: capture
 type: research
 tags: [esp32, wireless, security]
 doi: 10.1109/GCWOT63882.2024.10805625

@@ -11,8 +11,8 @@ const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site);
 const social = new URL('/social.png', Astro.site);
 const pageMotion = {
-  old: { name: 'page-leave', duration: '200ms', easing: 'ease-out', fillMode: 'both' as const },
-  new: { name: 'page-arrive', duration: '380ms', easing: 'cubic-bezier(.2,.75,.25,1)', fillMode: 'both' as const },
+  old: { name: 'page-leave', duration: '220ms', easing: 'cubic-bezier(.4,0,.6,1)', fillMode: 'both' as const },
+  new: { name: 'page-arrive', duration: '420ms', easing: 'cubic-bezier(.2,.75,.25,1)', fillMode: 'both' as const },
 };
 ---
 <!doctype html>

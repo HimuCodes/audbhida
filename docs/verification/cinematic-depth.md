@@ -95,3 +95,22 @@ downloaded Chromium could not be launched on this host (`spawn UNKNOWN`).
 Safari, Firefox and physical mobile GPU performance have not been verified.
 Their CSS fallbacks are present; final aesthetic approval remains a human review.
 No infrastructure, domain, merge or production publication changes are included.
+
+## Mobile navigation refinement
+
+The header keeps made / notes / sound / lab visible while giving every link a
+44px minimum width and height. Gaps shrink at the narrowest supported width so
+these hit areas remain separate. The utility menu keeps its existing position.
+
+Poem/project footer navigation shares one compact row on mobile, with short
+previous/next labels and the collection link in the middle. Full destination
+titles remain visible on desktop and in accessible names. Only one section
+divider remains; full-width link borders and the stacked mobile layout are gone.
+The legacy #poems-title anchor receives scroll clearance, and a long Slipper
+Zero DOI wraps instead of widening the 320px page. Optics are unchanged.
+
+Validation: full static gate, six-width mobile-navigation browser checks,
+keyboard focus/Escape, collection boundaries, Back, plain links and no-JS.
+Run `pnpm test:mobile-nav`. Before/after captures are in
+`.verification/mobile-navigation/`, including `after-menu-320.png` and
+`after-dimensions-of-love.png`.

@@ -26,3 +26,7 @@ a:is(:hover,:focus-visible) .arrow-down{transform:translateY(2px)}
 .heart{flex-shrink:0}
 @keyframes heart-press{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
 @media(max-width:380px){.footer-clock{font-size:10px}}
+
+/* Keep the four primary doors visible, with separate mobile touch targets. */
+@media(max-width:650px){.nav-links{gap:8px;flex-shrink:0}.nav-links>a{min-width:44px;justify-content:center;flex-shrink:0}.nav-links>.utility{flex-shrink:0}}
+@media(max-width:359px){.nav-links{gap:4px}}

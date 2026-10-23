@@ -102,6 +102,11 @@ to /notes/#poems, and derives the section count from published entries.
 The previous/next poem links use the same compareNotes order as the index
 and never wrap. Poem bodies remain exact. Made uses one primary project order
 for its index and contextual previous/next links; side quests stay separate.
+On mobile, contextual navigation is a single quiet previous / collection / next
+row with 44px minimum tap targets; full adjacent titles remain on desktop and
+in accessible names. Header links also have separate 44px minimum touch targets
+without hiding the four primary doors. Legacy poetry anchors land in the clear
+reading field, and long project links can wrap on narrow screens.
 Sound's listen anchor targets releases and never starts audio.
 Drawer keeps native disclosures with 44px summary/action targets, distinguishes
 opening an audio file from playing it, and stores disclosure IDs on their

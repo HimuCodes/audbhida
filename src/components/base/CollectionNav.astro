@@ -1,0 +1,59 @@
+---
+interface Destination { href: string; title: string; }
+interface Props {
+  kind: 'poem' | 'project';
+  label: string;
+  class?: string;
+  index: { href: string; label: string };
+  previous?: Destination;
+  next?: Destination;
+}
+const { kind, label, class: className, index, previous, next } = Astro.props;
+---
+<nav class:list={['collection-nav', className]} aria-label={label}>
+  <span class="collection-nav__previous">
+    {previous && <a href={previous.href} aria-label={`Previous ${kind}: ${previous.title}`}>
+      <span class="collection-nav__long" aria-hidden="true">← {previous.title}</span>
+      <span class="collection-nav__short" aria-hidden="true">← previous</span>
+    </a>}
+  </span>
+  <a class="collection-nav__index" href={index.href}>{index.label}</a>
+  <span class="collection-nav__next">
+    {next && <a href={next.href} aria-label={`Next ${kind}: ${next.title}`}>
+      <span class="collection-nav__long" aria-hidden="true">{next.title} →</span>
+      <span class="collection-nav__short" aria-hidden="true">next →</span>
+    </a>}
+  </span>
+</nav>
+<style>
+  .collection-nav {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:start;
+    gap:24px;
+    max-width:850px;
+    margin-top:70px;
+    padding-top:12px;
+    border-top:1px solid var(--hairline);
+    font:12px/1.6 var(--font-mono);
+    color:var(--soft);
+  }
+  .collection-nav a {
+    display:inline-flex;
+    align-items:center;
+    min-width:44px;
+    min-height:44px;
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  .collection-nav a:hover {color:var(--ink)}
+  .collection-nav__index {justify-self:center}
+  .collection-nav__next {text-align:right}
+  .collection-nav__next a {justify-content:flex-end}
+  .collection-nav__short {display:none}
+  @media(max-width:650px) {
+    .collection-nav {gap:8px;margin-top:48px;padding-top:8px}
+    .collection-nav__long {display:none}
+    .collection-nav__short {display:inline;white-space:nowrap}
+  }
+</style>

@@ -12,7 +12,7 @@ const pathname = Astro.url.pathname;
 const lensEnabled = !/^\/(?:signal|experiments)(?:\/|$)/.test(pathname) && !/^\/lab\/memory-study\/?$/.test(pathname);
 const canonical = new URL(pathname, Astro.site);
 const social = new URL('/social.png?v=2', Astro.site);
-const socialAlt = 'himu. Systems, words, a little noise. A typographic calling card with a blue dot.';
+const socialAlt = 'himu. life is just dreams turning into entropy. A typographic calling card with a cobalt dot.';
 const pageMotion = {
   old: { name: 'page-leave', duration: '200ms', easing: 'ease-out', fillMode: 'both' as const },
   new: { name: 'page-arrive', duration: '380ms', easing: 'cubic-bezier(.2,.75,.25,1)', fillMode: 'both' as const },

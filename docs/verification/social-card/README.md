@@ -1,8 +1,10 @@
 # Default calling-card social preview
 
-The default is variant C, with the redundant greeting removed. Large Inter
-lettering, graphite ink, a cobalt dot and the current himu.me address reflect the
-site's identity. No artwork is assigned to pages yet.
+The default is a restrained calling card. Large Inter lettering reads `himu.`
+with the existing cobalt dot. A quiet 30px line below reads exactly
+`life is just dreams turning into entropy`. The small himu.me remains in the
+corner; the greeting and navigation labels are omitted. No artwork is assigned
+to pages yet.
 
 ## Before
 
@@ -12,7 +14,7 @@ site's identity. No artwork is assigned to pages yet.
 
 ![Calling card](../../../public/social.png)
 
-The actual crawler resource is `public/social.png`: 1200×630, 28,321 bytes.
+The actual crawler resource is `public/social.png`: 1200×630, 20,031 bytes.
 Open Graph and Twitter reference the same `/social.png?v=2` resource, with
 matching descriptive alt text and explicit PNG/dimension metadata. The new URL
 provides a fresh image-cache key; existing platform previews may still require
@@ -32,11 +34,11 @@ is on a separate local branch and is excluded from this change.
 
 ## Validation
 
-- Inspected the full-size rendered card; greeting removed, current domain,
-  typography loaded from the site's bundled fonts.
+- Inspected the full-size rendered card: one large name, exact entropy sentence
+  in 30px type, current domain, no greeting/navigation labels, and bundled fonts.
 - Two consecutive generations produced identical PNG hashes on this host.
 - `pnpm verify` passed: 102 tests, zero Astro errors/warnings, 31 pages/619 links.
-- After the greeting correction, rebuilt and reran generated-output checks.
+- After the final entropy-copy correction, reran the full verification gate.
 - Built-output checks cover PNG signature/dimensions, shared versioned OG/Twitter
   URLs, PNG metadata and absence of the retired branching alt description.
 - Local HTTP check: image URL returns 200, image/png, and a valid 1200×630 PNG.

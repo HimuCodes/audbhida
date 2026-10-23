@@ -7,6 +7,21 @@ import type { SignalEvent } from './generator.ts';
 
 export function bindGestures(root:HTMLElement,engine:InstrumentController){
   const canvas=root.querySelector('canvas')!,life=new AbortController(),options={signal:life.signal};
+  const shell=root.closest<HTMLElement>('[data-audbhida]')!;
+  const hint=shell.querySelector<HTMLElement>('.audbhida-hint')!;
+  let learned=false;
+  try{learned=sessionStorage.getItem('himu:plant-learned')==='yes';}catch{}
+  shell.dataset.hint=learned?'hidden':'visible';
+  hint.replaceChildren(document.createTextNode('Tap to plant a note. '));
+  const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='quiet-button';dismiss.textContent='dismiss';
+  dismiss.addEventListener('click',()=>{shell.dataset.hint='hidden';},{signal:life.signal});hint.append(dismiss);
+  const teach=(hold=false)=>{
+    if(hold){learned=true;shell.dataset.hint='hidden';try{sessionStorage.setItem('himu:plant-learned','yes');}catch{}return;}
+    if(learned)return;
+    hint.firstChild!.textContent='Hold to sustain a note. ';shell.dataset.hint='visible';
+  };
+  canvas.addEventListener('keydown',()=>{if(!learned&&hint.firstChild)hint.firstChild.textContent='Enter plants; hold Enter to sustain. ';},options);
+  root.querySelector('[data-help]')?.addEventListener('click',()=>{shell.dataset.hint='visible';hint.firstChild!.textContent='Tap to plant; hold to sustain. Arrow keys aim; Enter plants. ';},options);
   let sequence=0,pointer=-1,held=false,moving=false,lastMove=0,lastTap=-Infinity,keyboardPress=false;
   let start={x:0,y:0},point={x:65,y:280};
   let holdTimer:ReturnType<typeof setTimeout>|undefined,repeatTimer:ReturnType<typeof setInterval>|undefined;
@@ -19,6 +34,7 @@ export function bindGestures(root:HTMLElement,engine:InstrumentController){
     const midi=pitches.sort((a,b)=>Math.abs(a-raw)-Math.abs(b-raw))[0];
     const event:SignalEvent={id,step:Math.max(0,Math.min(63,Math.round((point.x-65)/850*63))),layer:kind==='hold'?'body':kind==='noise'?'air':'pulse',midi,
       duration:kind==='hold'?1.6:kind==='noise'?.65:.55,velocity:kind==='hold'?.14:kind==='noise'?.18:.48,pan:Math.max(-.7,Math.min(.7,point.x/1000-.5)),entropy:state.entropy,bend:r()-.5,offsets:Array.from({length:18},()=>r()-.5),anchor:{...point},intent:kind,gesture:phase,plant:remember};
+    if(phase!=='end')teach(kind==='hold');
     if(kind==='hold')event.notes=composition.chords[Math.floor(engine.time/(60/state.bpm*4))%composition.bars].notes.slice(0,2);
     root.closest<HTMLElement>('[data-audbhida]')!.dataset.touched='true';engine.dispatch(event,remember);
   };

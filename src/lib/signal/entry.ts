@@ -1,4 +1,4 @@
-import {enableSound} from './session.ts';
+import {disableSound} from './session.ts';
 import {onPageLoad} from '../page-lifecycle';
 let installed=false;
 export function installAudbhida(){
@@ -6,7 +6,7 @@ export function installAudbhida(){
   let pending:AbortController|undefined;
   const activate=(source:HTMLElement,url:URL,event?:MouseEvent)=>{
     if(pending)return;const token=new AbortController();pending=token;
-    void enableSound();
+    disableSound();
     void(async()=>{
       const portalElement=source.closest<HTMLElement>('[data-audbhida-portal]');
       const workbench=portalElement?.dataset.workbench==='true';

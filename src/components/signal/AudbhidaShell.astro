@@ -8,7 +8,7 @@ import Instrument from './Instrument.astro';
   <p class="audbhida-hint"><span class="pointer-hint">tap to plant · hold to sustain · drag to steer</span><span class="touch-hint">tap to plant · hold to sustain · drag to steer</span></p>
   <div class="audbhida-tools">
     <details class="audbhida-about"><summary aria-label="About Audbhida"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V5"/><path d="M12 14.2C8.8 13.8 6.6 11.8 6.6 9c3.4 0 5.4 2 5.4 5.2Z"/><path d="M12 10.4c3.2-.4 5.4-2.4 5.4-5.2-3.4 0-5.4 2-5.4 5.2Z"/></svg><span>info</span></summary><div><h2>Audbhida / <span lang="sa">औद्भिद</span></h2><p>springing forth · sprouting · breaking through</p><p>A name I've kept around for a while — a song, a handle, and now this.</p><p>Music feeds a synthetic organism.<br/>Repetition teaches it how to grow.<br/>Mutation changes what it becomes.</p><p class="meta">Auralis, 2024 → Audbhida, 2026</p><p class="info-seed mono">seed <span data-info-seed></span><button class="quiet-button" data-copy-seeded>copy URL</button></p></div></details>
-    <span data-sound-slot><button class="quiet-button" data-sound-toggle aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 9H7L11 5V19L7 15H3Z"/><path class="sound-wave" d="M15 8C18 10 18 14 15 16M18 5C23 9 23 15 18 19"/><path class="sound-muted" d="M16 9L22 15M22 9L16 15"/></svg><span data-sound-label>sound</span></button></span>
+    <span data-sound-slot><button class="quiet-button" data-sound-toggle aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 9H7L11 5V19L7 15H3Z"/><path class="sound-wave" d="M15 8C18 10 18 14 15 16M18 5C23 9 23 15 18 19"/><path class="sound-muted" d="M16 9L22 15M22 9L16 15"/></svg><span data-sound-label>sound off</span></button></span>
   </div>
   <noscript><p class="audbhida-fallback">A still of a signal garden. Enable JavaScript to play; sound stays optional.</p></noscript>
 </section>
@@ -42,4 +42,12 @@ import Instrument from './Instrument.astro';
   @media(max-width:650px){.audbhida-tune:has(.garden-advanced)>div{width:calc(100vw - 32px);padding:16px;max-height:56svh}.audbhida-tune:has(.garden-advanced) .tune-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.audbhida-about>summary>span{opacity:1;bottom:40px}.audbhida-hint{font-size:10px;max-width:calc(100vw - 36px);white-space:normal;text-align:center}}
   @media(pointer:coarse){.audbhida-tune>summary>span,.audbhida-about>summary>span{opacity:1;bottom:40px}}
   @media(prefers-reduced-motion:reduce){.audbhida-title,.audbhida-hint{transition:none}}
+
+.audbhida [data-sound-label],.audbhida-tune>summary>span,.audbhida-about>summary>span{opacity:1;bottom:46px;font-size:12px}
+.audbhida [data-sound-toggle]{width:80px}.audbhida-tools{right:92px}
+.audbhida-hint{font-size:13px;bottom:76px;pointer-events:auto;max-width:calc(100vw - 32px);text-align:center}
+.audbhida[data-touched] .audbhida-hint{opacity:1;visibility:visible}
+.audbhida[data-hint=hidden] .audbhida-hint{opacity:0;visibility:hidden}
+.audbhida .control-explanation{font-size:13px;line-height:1.6}
+.audbhida .audbhida-tune button{min-height:44px}
 </style>

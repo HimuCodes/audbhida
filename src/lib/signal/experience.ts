@@ -1,4 +1,4 @@
-import {soundState,enableSound} from './session.ts';
+import {disableSound} from './session.ts';
 import {bindSoundControl} from './sound-control.ts';
 import {seededURL} from './public-seed.ts';
 import type {InstrumentController} from './runtime.ts';
@@ -72,10 +72,12 @@ function tune(root:HTMLElement){
     controls.insertBefore(advanced,actions);
     cluster.setAttribute('aria-label','Playback');
   }
+  const explanation=document.createElement('p');explanation.className='control-explanation';explanation.textContent='Density: how much of the rhythm plays. Mutation: how often related variations appear. Memory: how strongly familiar patterns return. Entropy: future visual growth only.';controls.append(explanation);
   panel.append(controls);root.append(panel);
 }
 async function open(source?:HTMLElement,input=new URL(location.href),fromHistory=false,portal?:Portal,pulse?:SignalEvent){
   if(opening||entered||returning)return;
+  disableSound();
   if(!source&&!shell)shell=document.querySelector<HTMLElement>('[data-audbhida][data-direct]');
   // A restored authored specimen is not the mutated organism encoded in Forward.
   if(fromHistory&&portal?.container.dataset.fixedSeed){portal=undefined;standalone?.controller.dispose();standalone?.root.remove();standalone=undefined;}
@@ -99,9 +101,9 @@ async function open(source?:HTMLElement,input=new URL(location.href),fromHistory
     document.title='Audbhida / औद्भिद / a signal garden / himu';
     for(const element of [...document.body.children])if(element instanceof HTMLElement&&element!==shell&&!['SCRIPT','STYLE'].includes(element.tagName)){inert.push({element,previous:element.inert});element.inert=true;}
     document.body.dataset.audbhidaOpen='entering';document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:true}));
-    // Audio follows the existing composition during FLIP; the backing bitmap stays frozen.
+    // Entry remains silent; the backing bitmap stays frozen during FLIP.
     instrument.setPreview(false);instrument.activate();
-    if(soundState().wanted){const current=instrument,visit=context;void enableSound().then(()=>{if(pulse&&!token.signal.aborted&&entered&&context===visit)current.audition(pulse);});}
+
     // The shared transition grows the root out of the visitor's own element.
     if(box){
       const expansion=playExpansion(root,portal!.container,reduced());

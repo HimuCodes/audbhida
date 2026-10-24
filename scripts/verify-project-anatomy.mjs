@@ -93,6 +93,21 @@ try {
   assert.ok(await stack.locator('[data-chirp].lit').count() === 1, 'chirp is lit at the PHY depth');
   const gauge = await stack.locator('[data-gauge]').evaluate((el) => el.style.transform);
   assert.match(gauge, /translateY\(248px\)/, 'depth gauge follows the selection');
+  // covers slide aside above the selection and the module emerges with depth
+  const slid = await stack.locator('[data-layer="0"]').evaluate((el) => ({
+    slid: el.classList.contains('above'),
+    faded: Number(getComputedStyle(el).opacity),
+  }));
+  assert.ok(slid.slid && slid.faded < 0.4, 'covers above the PHY selection slide aside and fade');
+  await stack.locator('[data-layer]').first().click();
+  await page.waitForTimeout(450);
+  const moduleAtApp = await stack.locator('[data-module]').evaluate((el) => Number(getComputedStyle(el).opacity));
+  assert.ok(moduleAtApp < 0.35, 'module nearly hidden at the application depth, got ' + moduleAtApp);
+  await page.keyboard.press('End');
+  await page.waitForTimeout(600);
+  const moduleAtPhy = await stack.locator('[data-module]').evaluate((el) => Number(getComputedStyle(el).opacity));
+  assert.ok(moduleAtPhy > 0.9, 'module fully revealed at the PHY depth');
+  assert.equal(await stack.locator('[data-chirp] path').evaluate((el) => el.style.strokeDashoffset), '0', 'chirp finishes its draw');
 
   // light to motion: arrows move the target, readouts and head follow
   const nlm = page.locator('[data-nlm]');

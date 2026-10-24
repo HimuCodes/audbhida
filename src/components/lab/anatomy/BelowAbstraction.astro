@@ -14,12 +14,27 @@ const faces = STACK_LAYERS.map((_, i) => {
 const gaugeTicks = STACK_LAYERS.map((_, i) => Y0 + i * PITCH - 8);
 const initial = 4; // the still shows the destination: the radio itself
 const initialLayer = STACK_LAYERS[initial];
+const initialModuleOpacity = 0.2 + 0.8 * (initial / (STACK_LAYERS.length - 1));
 ---
 <figure class="plate" data-stack role="group" aria-label="LoRaPwn — below the abstraction">
   <div class="plate-head"><span>plate 02 / lorapwn</span><span>below the abstraction · one radio</span></div>
   <div class="plate-body">
     <div class="plate-view" style="--plate-min: 460px">
-    <svg viewBox="0 0 500 402" role="radiogroup" aria-label="Abstraction depth — five covers over the radio" class="stack-view" data-stack-view>
+    <svg viewBox="0 0 500 420" role="radiogroup" aria-label="Abstraction depth — five covers over the radio" class="stack-view" data-stack-view>
+      <g data-module style={`opacity:${initialModuleOpacity}`} aria-hidden="true" class="module">
+        <path d="M 20 340 L 64 322 L 116 322 L 72 340 Z" class="face"></path>
+        <path d="M 20 340 L 72 340 L 72 386 L 20 386 Z" class="face"></path>
+        <path d="M 72 340 L 116 322 L 116 368 L 72 386 Z" class="face side"></path>
+        <path d="M 30 332 l 6 -7 l 6 7 M 40 327 l 6 -7 l 6 7" class="antenna"></path>
+        <circle cx="104" cy="332" r="2.4" class="led"></circle>
+        <text x="46" y="366" text-anchor="middle" class="module-tag">transceiver</text>
+      </g>
+      <text x="20" y="314" class="region">the radio</text>
+      <text x="292" y="344" class="region">the same chirp at every depth —
+        <tspan x="292" dy="14">revealed as the covers come off</tspan></text>
+      <g transform="translate(150 336)" data-chirp class:list={[{ lit: initial === 4 }]}>
+        <path d={chirpPath()} fill="none" pathLength="100"></path>
+      </g>
       {STACK_LAYERS.map((layer, i) => (
         <g
           class:list={['layer', { selected: i === initial }]}
@@ -35,12 +50,6 @@ const initialLayer = STACK_LAYERS[initial];
           <text x={X0 + 24} y={faces[i].y + 24} class="line">{layer.line}</text>
         </g>
       ))}
-      <text x="20" y="346" class="region">the radio</text>
-      <g transform="translate(88 328)" data-chirp class:list={[{ lit: initial === 4 }]}>
-        <path d={chirpPath()} fill="none"></path>
-      </g>
-      <text x="232" y="346" class="region">the same chirp at every depth —
-        <tspan x="232" dy="13">what changes is how much of it you control</tspan></text>
       <g aria-hidden="true">
         <line x1="456" y1="16" x2="456" y2="298" class="rail"></line>
         {gaugeTicks.map((ty, i) => (
@@ -83,6 +92,8 @@ const initialLayer = STACK_LAYERS[initial];
       const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-layer]'));
       const gauge = root.querySelector<SVGCircleElement>('[data-gauge]')!;
       const chirp = root.querySelector<SVGGElement>('[data-chirp]')!;
+      const chirpPath_ = chirp.querySelector<SVGPathElement>('path')!;
+      const module_ = root.querySelector<SVGGElement>('[data-module]')!;
       const ddCode = root.querySelector<HTMLElement>('[data-s-code]')!;
       const ddName = root.querySelector<HTMLElement>('[data-s-name]')!;
       const ddExposes = root.querySelector<HTMLElement>('[data-s-exposes]')!;
@@ -90,6 +101,7 @@ const initialLayer = STACK_LAYERS[initial];
       const ddCrypto = root.querySelector<HTMLElement>('[data-s-crypto]')!;
       const gaugeTicks = layers.map((_, i) => 40 + i * 62 - 8);
       let selected = STACK_LAYERS.length - 1;
+      let firstRender = true;
 
       const select = (index: number, focus = false) => {
         selected = Math.max(0, Math.min(STACK_LAYERS.length - 1, index));
@@ -103,6 +115,19 @@ const initialLayer = STACK_LAYERS[initial];
         });
         gauge.style.transform = `translateY(${gaugeTicks[selected] - gaugeTicks[0]}px)`;
         chirp.classList.toggle('lit', selected === STACK_LAYERS.length - 1);
+        module_.style.opacity = String(0.2 + 0.8 * (selected / (STACK_LAYERS.length - 1)));
+        // the chirp draws itself in again at every new depth (not on the authored still)
+        if (firstRender) {
+          firstRender = false;
+          chirpPath_.style.strokeDashoffset = '0';
+        } else {
+          chirpPath_.style.transition = 'none';
+          chirpPath_.style.strokeDashoffset = '100';
+          requestAnimationFrame(() => {
+            chirpPath_.style.transition = 'stroke-dashoffset 450ms var(--ease-signal)';
+            chirpPath_.style.strokeDashoffset = '0';
+          });
+        }
         const layer = STACK_LAYERS[selected];
         ddCode.textContent = `${layer.code} / 0${selected + 1}`;
         ddName.textContent = layer.name;
@@ -136,7 +161,7 @@ const initialLayer = STACK_LAYERS[initial];
 <style>
   .stack-view { max-width: 560px; }
   .layer { cursor: pointer; transition: opacity var(--medium) var(--ease-out), transform var(--medium) var(--ease-out); transform-box: fill-box; }
-  .layer.above { opacity: 0.3; transform: translateY(-12px); }
+  .layer.above { opacity: 0.28; transform: translate(-34px, -6px); }
   .layer .face { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; transition: fill var(--fast); }
   .layer .edge { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 1; transition: stroke var(--fast); }
   .layer.selected .face { fill: var(--surface); }
@@ -145,7 +170,13 @@ const initialLayer = STACK_LAYERS[initial];
   .name { font-size: 13px; fill: var(--ink); letter-spacing: 0.02em; }
   .line { font-size: 11px; fill: var(--soft); }
   .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
-  [data-chirp] path { stroke: var(--ink-soft); stroke-width: 1.1; transition: stroke var(--fast); }
+  .module { transition: opacity var(--medium) var(--ease-out); }
+  .module .face { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .module .face.side { fill: var(--surface); }
+  .module .antenna { stroke: var(--ink-soft); stroke-width: 1; fill: none; }
+  .module .led { fill: var(--signal); }
+  .module-tag { font-size: 10px; fill: var(--soft); letter-spacing: 0.04em; }
+  [data-chirp] path { stroke: var(--ink-soft); stroke-width: 1.1; stroke-dasharray: 100; transition: stroke var(--fast); }
   [data-chirp].lit path { stroke: var(--signal); }
   .rail { stroke: var(--hairline); stroke-width: 1; }
   .tick { font-size: 10px; fill: var(--soft); }

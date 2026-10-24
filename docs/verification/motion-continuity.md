@@ -205,3 +205,15 @@ remain ignored in `.verification/exit-veil/`; the before comparison uses the
 previous CSS with identical current JavaScript, not a different deployment.
 
 Exit follow-up passed: the 103-test static gate, motion input/clock/idle-load checks, hero lifecycle, ripple physics, production browser smoke, cinematic pixel/focus/accessibility checks and mobile navigation. The veil adds CSS only, with no new JavaScript, assets or dependencies.
+
+
+## Directional paper exit
+
+Himu's next review requested a matching exit for upward travel. Two mirrored
+CSS paper veils now crossfade on actual document direction: top for down, bottom
+for up. Shared passive scroll handling writes the direction attribute only when
+it changes after 6px of travel; it creates no rAF loop. The last direction stays
+at rest. Native trackpad/touch behavior, nested scrolling, fixed blur kernels,
+focus/menu/immersive clearing and route cleanup are preserved. Reduced motion
+retains the static top veil. Desktop/mobile direction, tiny reversal deadband,
+input without actual movement, reduced motion and route reset checks pass.

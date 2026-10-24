@@ -36,18 +36,25 @@
 .viewport-lens-strip[data-depth=middle] { --lens-blur: 2px; }
 .viewport-lens-strip[data-depth=inner] { --lens-blur: 5px; --lens-density: 2%; }
 /* The strongest blur is concealed by paper before reaching the physical edge. */
+.viewport-focus::before,
 .viewport-focus::after {
   content: '';
   position: absolute;
   inset: 0 0 auto;
   height: var(--lens-exit-height);
-  background: linear-gradient(to bottom,
+  --lens-fade-direction: to bottom;
+  transition: opacity var(--fast) var(--ease-out);
+  background: linear-gradient(var(--lens-fade-direction),
     var(--paper) 0 14px,
     color-mix(in srgb, var(--paper) 97%, transparent) 24%,
     color-mix(in srgb, var(--paper) 72%, transparent) 43%,
     color-mix(in srgb, var(--paper) 24%, transparent) 68%,
     transparent);
 }
+.viewport-focus::before { inset: auto 0 0; --lens-fade-direction: to top; opacity: 0; }
+.viewport-focus::after { opacity: 1; }
+html[data-scroll-direction=up] .viewport-focus::before { opacity: 1; }
+html[data-scroll-direction=up] .viewport-focus::after { opacity: 0; }
 [data-edge=top][data-depth=outer] { --lens-extent: var(--lens-exit-height); }
 [data-edge=top][data-depth=middle] { --lens-extent: calc(var(--lens-exit-height) * .62); --lens-blur: 3px; }
 [data-edge=top][data-depth=inner] { --lens-extent: calc(var(--lens-exit-height) * .32); --lens-blur: 7px; }
@@ -71,6 +78,8 @@ body:is([data-audbhida-open], [data-memory-open]) .viewport-focus { visibility: 
 }
 @media(prefers-reduced-motion:reduce) {
   .viewport-focus { --lens-top-shift: 0px !important; --lens-bottom-shift: 0px !important; }
+  .viewport-focus::before { opacity: 0 !important; }
+  .viewport-focus::after { opacity: 1 !important; }
 }
 @media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
   .viewport-focus { display:none; }

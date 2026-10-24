@@ -26,15 +26,31 @@ export function installScrollActivity(): void {
     if (!document.body.hasAttribute('data-optics')) return;
     const lifetime = new AbortController(), { signal } = lifetime;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let previous = scrollY, travel = 0;
+    const resetDirection = () => { previous = scrollY; travel = 0; delete root.dataset.scrollDirection; };
+    const updateDirection = () => {
+      const current = scrollY, delta = current - previous; previous = current;
+      if (reduced.matches || !delta) return;
+      travel = delta * travel < 0 ? delta : travel + delta;
+      // Actual document movement, with a small deadband for rounding and bounce.
+      // Only direction changes write style state; nested wheels never steer it.
+      if (Math.abs(travel) >= 6) {
+        const direction = travel > 0 ? 'down' : 'up';
+        if (root.dataset.scrollDirection !== direction) root.dataset.scrollDirection = direction;
+        travel = 0;
+      }
+    };
+    reduced.addEventListener('change', resetDirection, { signal });
     const idle = () => { clearTimeout(timer); timer = undefined; publish(false); };
     const moving = () => { clearTimeout(timer); publish(true); timer = setTimeout(idle, 140); };
-    window.addEventListener('scroll', moving, { passive: true, signal });
+    window.addEventListener('scroll', () => { updateDirection(); moving(); }, { passive: true, signal });
     window.addEventListener('wheel', event => {
       if (event.deltaY && !event.ctrlKey && !event.metaKey && !event.altKey) moving();
     }, { passive: true, signal });
     window.addEventListener('touchmove', moving, { passive: true, signal });
     for (const name of ['pointerdown', 'keydown', 'pagehide']) window.addEventListener(name, idle, { passive: true, signal });
     document.addEventListener('visibilitychange', () => { if (document.hidden) idle(); }, { signal });
-    return () => { lifetime.abort(); idle(); };
+    return () => { lifetime.abort(); idle(); resetDirection(); };
   });
 }

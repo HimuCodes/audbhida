@@ -77,9 +77,13 @@ desktop and 0.4/2/5px mobile blur. A fixed paper gradient progressively
 conceals the softened content, becoming fully opaque at the first 14px so
 exiting text leaves no smudge. The quieter bottom uses 12/6/2svh extents
 and 0.7/1.2/3px blur on desktop, 9/5/1.5svh and 0.4/1.2/2px on mobile.
-This is the existing six-strip lens plus one unfiltered CSS paper veil;
-no content filters or scroll-position opacity/blur updates are introduced.
-The boundaries remain stationary during scrolling; no optical animation loop runs.
+The six-strip lens has mirrored, unfiltered paper veils. Downward document
+travel selects the top exit; upward travel selects the bottom. Opacity crossfades
+for 320ms only when direction changes, with a 6px travel deadband. It retains the
+last direction at rest and resets on navigation. Reduced motion keeps the static
+top veil. Direction comes from actual scrolling, including touch/keyboard, rather
+than raw wheel input, so nested controls and zoom do not steer it. Blur kernels,
+masks and boundaries stay fixed; no optical animation loop or content filter runs.
 Clear mouse-wheel detents use Lenis with lerp 0.09 and wheel multiplier
 0.95, matching the inspected Oyin glide. Precision/trackpad sequences, touch,
 keyboard, nested scrolling and zoom remain native. A precision gesture keeps

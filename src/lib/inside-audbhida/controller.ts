@@ -73,7 +73,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   let disposed = false, visible = false, immersive = false, running = false;
   let soundOwner = false, soundOn = soundState().enabled;
-  let raf = 0, lastFrame = 0, fedUntil = 0;
+  let raf = 0, lastFrame = 0, fedUntil = 0, lastInk = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
   let shift: [number, number] = [0, 0], shiftTarget: [number, number] = [0, 0];
   let reelAngle = 0;
@@ -88,14 +88,44 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   /* ---------- sound (shared consent, single owner) ---------- */
 
-  const stopOurs = () => { audio.cancel(); };
+  const stopOurs = () => { audio.cancel(); cancelTicks(); };
   const releaseOurs = () => {
     if (!soundOwner) return;
     soundOwner = false;
     releaseSound(stopOurs);
     audio.cancel();
+    cancelTicks();
     root.dataset.iaAudio = 'off';
   };
+
+  // Grain stays out of the sample library, but the reader head still clicks:
+  // a tiny mechanical tick per grain mark, the machine's own voice.
+  let tickBuffer: AudioBuffer | null = null;
+  const liveTicks = new Set<AudioBufferSourceNode>();
+  function ensureTick(ctx: BaseAudioContext) {
+    if (tickBuffer) return tickBuffer;
+    const length = Math.ceil(ctx.sampleRate * .012);
+    tickBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = tickBuffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 220);
+    return tickBuffer;
+  }
+  function scheduleTick(when: number, velocity: number) {
+    if (!audio.context) return;
+    const src = audio.context.createBufferSource();
+    src.buffer = ensureTick(audio.context);
+    src.playbackRate.value = .8 + velocity * .6;
+    const gain = audio.context.createGain();
+    gain.gain.value = .05;
+    src.connect(gain).connect(audio.context.destination);
+    src.start(when);
+    src.onended = () => { liveTicks.delete(src); src.disconnect(); gain.disconnect(); };
+    liveTicks.add(src);
+  }
+  function cancelTicks() {
+    for (const src of liveTicks) { try { src.stop(); } catch { /* already ended */ } }
+    liveTicks.clear();
+  }
   /** Schedule the remaining run on the Web Audio clock, anchored to run-elapsed time. */
   function scheduleFrom(elapsedMs: number) {
     if (!soundOn || !audio.context) return;
@@ -104,8 +134,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       const entry = specimen.events[i];
       const fires = eventFiresAt(entry);
       if (fires < elapsedMs) continue;
-      if (entry.event.layer === 'grain') continue; // sample files stay in the workbench
-      audio.schedule(entry.event, now + Math.max(.02, (fires - elapsedMs) / 1000));
+      const at = now + Math.max(.02, (fires - elapsedMs) / 1000);
+      if (entry.event.layer === 'grain') { scheduleTick(at, entry.event.velocity); continue; } // samples stay in the workbench
+      audio.schedule(entry.event, at);
     }
   }
 
@@ -136,13 +167,26 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       region.addEventListener('focus', () => { note.textContent = REGION_NOTES[name] ?? ''; }, { signal });
       region.addEventListener('blur', () => { note.textContent = ''; }, { signal });
     }
-    svg.querySelector<SVGGElement>('[data-ia-region="seed"]')
-      ?.addEventListener('click', event => { event.stopPropagation(); newSeed(); }, { signal });
+    const seedRegion = svg.querySelector<SVGGElement>('[data-ia-region="seed"]');
+    if (seedRegion) bindSeedKeyboard(seedRegion);
+    svg.querySelector<SVGGElement>('[data-ia-region="seed"]')?.addEventListener('click', event => { event.stopPropagation(); newSeed(); }, { signal });
     svg.addEventListener('click', () => run(), { signal });
     const a = machineAnchors(profile);
     shift = shiftTarget = a.shiftAt(0);
     el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0]} ${shift[1]})`);
     updateDisplay();
+  }
+
+  function bindSeedKeyboard(region: SVGGElement) {
+    // The register is a real control: Enter and Space re-derive, like the bench button.
+    region.setAttribute('role', 'button');
+    region.setAttribute('aria-label', `${REGION_NOTES.seed} (Enter)`);
+    region.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      newSeed();
+    }, { signal });
   }
 
   function rebuildStage() {
@@ -311,9 +355,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       }
     }
 
-    // Ink reveal follows the same musical clock the events were fed on.
-    inkNow(Math.max(0, (elapsed - WIND_SECONDS * 1000) / 1000),
-      settleAt && elapsed > settleAt ? smooth(Math.min(1, (elapsed - settleAt) / 1600)) : 0);
+    // Ink reveal follows the same musical clock the events were fed on —
+    // redrawn at the artwork's 30 fps cap, like the seasonal painter.
+    if (!lastInk || now - lastInk >= 33) {
+      lastInk = now;
+      inkNow(Math.max(0, (elapsed - WIND_SECONDS * 1000) / 1000),
+        settleAt && elapsed > settleAt ? smooth(Math.min(1, (elapsed - settleAt) / 1600)) : 0);
+    }
 
     // The ceremony: as the final pulse lands, the bloom opens petal by petal
     // and the seed's own chord sounds beneath it — once per run.
@@ -362,7 +410,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
     travel = null; settleAt = 0; bloomDone = false; settleFired = false; reelAngle = 0;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
-    runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastFrame = 0;
+    runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastFrame = 0; lastInk = 0;
     inkNow(0);
     if (readout.state) readout.state.textContent = 'running';
     announce(`Running seed ${specimen.seed} — ${specimen.events.length} events.`);

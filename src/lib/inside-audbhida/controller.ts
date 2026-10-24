@@ -78,7 +78,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let shift: [number, number] = [0, 0], shiftTarget: [number, number] = [0, 0];
   let reelAngle = 0;
   let travel: Travel | null = null;
-  let settleAt = 0, bloomDone = false;
+  let settleAt = 0, bloomDone = false, settleFired = false;
+  let ghostInk = '';
   const timers = new Set<ReturnType<typeof setTimeout>>();
 
   const svgOf = () => stage.querySelector<SVGSVGElement>(`svg[data-profile="${profile}"]`)!;
@@ -183,7 +184,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   /** Redraw the chamber ink (and bloom) from the current garden at musical time `at`. */
   function inkNow(at: number, bloomOpen = 0) {
     const host = svgOf().querySelector<SVGGElement>('[data-ia-inkhost]');
-    if (host) host.innerHTML = renderInk(specimen, profile, chamberInk(garden, at, REVEAL_SECONDS, reduced.matches), bloomOpen);
+    if (!host) return;
+    // The previous run keeps a faint impression under the new record — the
+    // bay is a palimpsest. A new seed starts a clean sheet.
+    const ghost = ghostInk ? `<g class="ia-ghost" opacity=".22">${ghostInk}</g>` : '';
+    host.innerHTML = ghost + renderInk(specimen, profile, chamberInk(garden, at, REVEAL_SECONDS, reduced.matches), bloomOpen);
   }
 
   function setHand(id: string, cx: number, cy: number, angle: number, radius: number) {
@@ -197,6 +202,12 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   /* ---------- the run ---------- */
 
   const eventFiresAt = (entry: SpecimenEvent) => WIND_SECONDS * 1000 + entry.at * 1000;
+
+  /** Lift the current record as the ghost the next run will draw over. */
+  function captureGhost() {
+    const ink = svgOf().querySelector<SVGGElement>(`#${ns()}-ink`);
+    ghostInk = ink && garden.nodes.length > 2 ? ink.innerHTML : '';
+  }
 
   function applyEvent(entry: SpecimenEvent, atMs: number) {
     feedSpecimenEvent(garden, entry, specimenState(specimen.seed));
@@ -331,6 +342,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     running = true;
     lastTouch = performance.now();
     clearRake();
+    captureGhost();
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
     travel = null; settleAt = 0; bloomDone = false; reelAngle = 0;
@@ -390,6 +402,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     cancelRun();
     specimen = deriveSpecimen(freshSeed());
     fedUntil = 0; bloomDone = false;
+    ghostInk = ''; // a new seed starts a clean sheet
     rebuildStage();
     primeChamber();
     updateReadout();

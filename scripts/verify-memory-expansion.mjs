@@ -74,12 +74,25 @@ try {
   for(const [name,options]of views) {
     const page=await browser.newPage(options);page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(()=>{window.memoryDraws=0;window.memoryOrphanDraws=0;for(const method of ['drawArrays','drawElements']){const draw=WebGL2RenderingContext.prototype[method];WebGL2RenderingContext.prototype[method]=function(...args){if(this.canvas.closest('[data-memory-study]')){window.memoryDraws++;if(!this.canvas.isConnected)window.memoryOrphanDraws++;}return draw.apply(this,args);};}});
+    await page.addInitScript(()=>{
+      window.coveredPortalPaints=0;
+      for(const method of ['drawImage','fillRect']){
+        const original=CanvasRenderingContext2D.prototype[method];
+        CanvasRenderingContext2D.prototype[method]=function(...args){
+          if(document.body.hasAttribute('data-memory-open')&&this.canvas.closest('[data-audbhida-portal]'))window.coveredPortalPaints++;
+          return original.apply(this,args);
+        };
+      }
+    });
     const original=await prepare(page);
     await page.locator(preview).press('Enter');await page.waitForSelector(`${overlay}[data-stage="open"]`);
     assert.equal(await page.locator(overlay).count(),1,'one overlay after entry');
     assert.equal(await page.locator(`${overlay} [data-memory-about]`).count(),1,'the full study retains its detail and attribution');
     assert.notEqual(await page.evaluate(()=>sessionStorage.getItem('himu:sound')),'on','Memory does not enable sound');
     await page.waitForSelector(`${overlay} [data-memory-study][data-ready="1"]`);
+    const covered=await page.evaluate(()=>window.coveredPortalPaints);
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(()=>window.coveredPortalPaints),covered,'the covered Audbhida preview does not paint behind Memory');
     const canvas=await page.locator(`${overlay} [data-memory-scene]`).boundingBox();
     assert.ok(canvas&&canvas.width>230&&canvas.height>170,'full study has a visible rendering surface');
     assert.ok(canvas.y>=0&&canvas.y+canvas.height<=options.viewport.height,'the complete artwork fits the viewport');

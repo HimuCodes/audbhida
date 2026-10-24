@@ -21,7 +21,7 @@ try {
   const ready = async p => { await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-page-transition')); await p.waitForTimeout(180); };
   const goto = async (path,p=page,base=origin) => { await p.goto(base+path); await ready(p); };
   const lens = page.locator('[data-viewport-focus]');
-  const shifts = () => lens.evaluate(el=>({top:parseFloat(getComputedStyle(el).getPropertyValue('--lens-top-shift')),bottom:parseFloat(getComputedStyle(el).getPropertyValue('--lens-bottom-shift')),active:el.dataset.lensActive}));
+  const geometry = () => page.locator('.viewport-lens-strip').evaluateAll(strips=>strips.map(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,filter:getComputedStyle(el).backdropFilter,transform:getComputedStyle(el).transform})));
   await goto('/notes/');
   assert.match(await page.locator('.inner-header').innerText(),/Thoughts, fragments, and poems, kept before they got away\./);
   const poems = await page.locator('.poem-entry a').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),title:a.textContent.trim()})));
@@ -31,24 +31,31 @@ try {
   assert.equal(bands.find(b=>b.edge==='top'&&b.depth==='outer').h,144);
   assert.equal(bands.find(b=>b.edge==='bottom'&&b.depth==='outer').h,108);
   assert.ok(bands.every(b=>b.filter.includes('blur(')));
+  const restingGeometry=await geometry();
   await page.mouse.move(1100,450);
   await page.mouse.wheel(0,340);
   await page.waitForTimeout(60);
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.scrollDirection),'down');
-  const down = await shifts();
-  assert.equal(down.bottom,0);
-  assert.ok(Math.abs(down.top*3-down.bottom)<.01);
+  const down=await geometry();
+  assert.deepEqual(down,restingGeometry,'scrolling leaves actual blur kernels and bounds fixed');
   await page.waitForTimeout(800);
-  assert.deepEqual(await shifts(),{top:0,bottom:0,active:'false'});
   await page.mouse.wheel(0,-180); await page.waitForTimeout(60);
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.scrollDirection),'up');
-  const up = await shifts();
-  assert.equal(up.top,0);
-  assert.ok(Math.abs(up.bottom*3-up.top)<.01);
+  const up=await geometry();
+  assert.deepEqual(up,restingGeometry,'reversing changes paper opacity, not blur geometry');
   await page.waitForTimeout(800);
   assert.deepEqual(await lens.evaluate(el=>({top:getComputedStyle(el,'::after').opacity,bottom:getComputedStyle(el,'::before').opacity})),{top:'0',bottom:'1'},'upward travel selects the bottom exit');
   await page.evaluate(()=>scrollBy(0,2));await page.waitForTimeout(60);
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.scrollDirection),'up','rounding/bounce cannot flip the veil');
+  const bottomClip={x:8,y:888,width:32,height:12};
+  await page.evaluate(()=>{
+    const marker=document.createElement('div');marker.id='bottom-paper-fixture';
+    marker.style.cssText='position:fixed;left:0;bottom:0;width:80px;height:220px;background:var(--paper);z-index:21';document.body.append(marker);
+  });
+  const bottomPaper=await page.screenshot({clip:bottomClip});
+  await page.evaluate(()=>{const marker=document.getElementById('bottom-paper-fixture');marker.style.background='#171714';marker.style.zIndex='19';});
+  assert.deepEqual(await page.screenshot({clip:bottomClip}),bottomPaper,'upward exit fully conceals ink into unfiltered paper');
+  await page.evaluate(()=>document.getElementById('bottom-paper-fixture').remove());
   await page.evaluate(()=>scrollTo(0,420)); await page.waitForTimeout(850);
   const exitClip={x:8,y:0,width:32,height:12};
   const paperEdge=await page.screenshot({clip:exitClip});
@@ -71,7 +78,7 @@ try {
   await page.locator('.inner-header h1').click();
   await page.evaluate(()=>document.activeElement?.blur());
   await page.evaluate(()=>{location.hash='poems';}); await page.waitForTimeout(180);
-  assert.equal((await shifts()).active,'false');
+  assert.ok((await geometry()).every(strip=>strip.transform==='none'));
   for (let i=0;i<poems.length;i++) {
     await goto(poems[i].href);
     const nav = page.getByRole('navigation',{name:'Poem navigation'});
@@ -126,15 +133,15 @@ try {
   }
   await page.setViewportSize({width:390,height:844}); await goto('/notes/');
   await page.mouse.move(250,420); await page.mouse.wheel(0,300); await page.waitForTimeout(60);
-  assert.ok(Math.abs((await shifts()).bottom)<=3);
+  assert.ok((await geometry()).every(strip=>strip.transform==='none'));
   await page.emulateMedia({reducedMotion:'reduce'}); await page.waitForTimeout(80);
-  assert.equal((await shifts()).active,'false');
+  assert.ok((await geometry()).every(strip=>strip.transform==='none'));
   assert.notEqual(await lens.evaluate(el=>getComputedStyle(el).display),'none','reduced motion retains static optics');
   await page.emulateMedia({forcedColors:'active'});
   assert.equal(await lens.evaluate(el=>getComputedStyle(el).display),'none');
   await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'});
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
-  assert.equal((await shifts()).active,'false');
+  assert.ok((await geometry()).every(strip=>strip.transform==='none'));
   await goto('/signal/?seed=73F2'); assert.equal(await lens.count(),0);
   await goto('/lab/memory-study/'); assert.equal(await lens.count(),0);
   await page.setViewportSize({width:1440,height:900}); await goto('/');

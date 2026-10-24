@@ -99,7 +99,8 @@ or changes focus. Navigation remains above the lens.
 Keyboard focus, utility menus, page transitions and immersive entry clear the
 lens. Hidden tabs, route/hash/history/resize changes and input changes cancel wheel easing. Reduced motion retains static focus geometry. Increased
 contrast, forced colors and supported reduced-transparency preferences remove
-the lens, background grain and photographic halo. Unsupported backdrop/mask CSS
+the lens and photographic halo. The imperceptible paper-grain layer is retired
+from runtime; its original stylesheet remains in docs/archive/optics/. Unsupported backdrop/mask CSS
 keeps the page clear; no JavaScript still provides static optics and native links.
 Signal, standalone Memory and experiment routes have no lens. Both immersive
 Memory and Audbhida suspend it using their existing lifecycle.

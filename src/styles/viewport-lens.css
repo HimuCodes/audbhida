@@ -1,11 +1,10 @@
+body[data-optics] { isolation: isolate; }
 /* No mask/filter/opacity on this ancestor: strips sample the actual page. */
 .viewport-focus {
   position: fixed;
   inset: 0;
   z-index: 20;
   pointer-events: none;
-  --lens-top-shift: 0px;
-  --lens-bottom-shift: 0px;
   --lens-overscan: 6px;
   --lens-exit-height: clamp(120px, 16svh, 168px);
 }
@@ -40,6 +39,7 @@
 .viewport-focus::after {
   content: '';
   position: absolute;
+  z-index: 1;
   inset: 0 0 auto;
   height: var(--lens-exit-height);
   --lens-fade-direction: to bottom;
@@ -77,7 +77,6 @@ body:is([data-audbhida-open], [data-memory-open]) .viewport-focus { visibility: 
   [data-edge=bottom][data-depth=inner] { --lens-extent: 1.5svh; --lens-blur: 2px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .viewport-focus { --lens-top-shift: 0px !important; --lens-bottom-shift: 0px !important; }
   .viewport-focus::before { opacity: 0 !important; }
   .viewport-focus::after { opacity: 1 !important; }
 }

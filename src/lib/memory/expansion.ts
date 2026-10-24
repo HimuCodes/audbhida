@@ -17,6 +17,7 @@ type Visit = Origin & {
 let markup: string | undefined, warming: Promise<void> | undefined;
 let active: Visit | undefined, returning = false, installed = false, serial = 0;
 const origins = new Map<number, Origin>();
+const notifyVisibility = () => document.dispatchEvent(new CustomEvent('memory:visibility', { detail: document.body.hasAttribute('data-memory-open') }));
 
 async function fetchMarkup(signal?: AbortSignal): Promise<string> {
   const response = await fetch(destination, { headers: { Accept: 'text/html' }, signal });
@@ -53,6 +54,7 @@ function close(back = false): void {
   visit.inert.forEach(({ element, previous }) => { element.inert = previous; });
   if (visit.bodyState === undefined) delete document.body.dataset.memoryOpen;
   else document.body.dataset.memoryOpen = visit.bodyState;
+  notifyVisibility();
   document.title = visit.title;
   restoreVisitor(visit.source, visit.scroll);
   // Back owns the pending pop; a second activation cannot race that traversal.
@@ -122,6 +124,7 @@ async function open(source: HTMLElement, replay?: number): Promise<void> {
       }
     }
     document.body.dataset.memoryOpen = 'true';
+    notifyVisibility();
     overlay.focus({ preventScroll: true });
     const expansion = playExpansion(frame, source, matchMedia('(prefers-reduced-motion: reduce)').matches);
     visit.animations = expansion.animations;

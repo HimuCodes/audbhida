@@ -173,7 +173,7 @@ function cableD(a: [number, number, number], b: [number, number, number], bend: 
 
 /* ---------- modules ---------- */
 
-function displayModule(specimen: Specimen, L: MachineLayout, ns: string) {
+function displayModule(specimen: Specimen, L: MachineLayout, ns: string, growth: number) {
   const m = L.modules.display, z = L.case.h;
   const plate = slab(m.x, m.y, m.w, m.d, z, 5);
   const big = profileOf(L) === 'compact';
@@ -188,7 +188,7 @@ function displayModule(specimen: Specimen, L: MachineLayout, ns: string) {
     <g clip-path="url(#${ns}-screen-clip)">
       <text id="${ns}-disp-seed" x="9" y="${y1}" font-size="${fs}" letter-spacing="${spacing}" fill="${T.screenText}" ${MONO}>SEED ${specimen.seed}</text>
       <text id="${ns}-disp-event" x="9" y="${y2}" font-size="${fs}" letter-spacing="${spacing}" fill="${T.screenAccent}" ${MONO}>E-- ·-----</text>
-      <text id="${ns}-disp-growth" x="9" y="${y3}" font-size="${fs2}" letter-spacing="${spacing2}" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G000 · ${big ? '' : 'ENT '}.31</text>
+      <text id="${ns}-disp-growth" x="9" y="${y3}" font-size="${fs2}" letter-spacing="${spacing2}" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G${String(growth).padStart(3, '0')} · ${big ? '' : 'ENT '}${specimen.entropy.toFixed(2).replace(/^0/, '')}</text>
       <rect id="${ns}-caret" class="ia-caret" x="9" y="${y1 + 3}" width="6" height="2.2" fill="${T.screenAccent}"/>
     </g>`;
   // At phone scale a flat face cannot hold three readable rows. A small
@@ -533,6 +533,8 @@ export interface MachineOptions {
   ink?: ReturnType<typeof chamberInk>;
   /** 0..1 bloom openness for the static plate. */
   bloomOpen?: number;
+  /** Committed segments represented by the server-rendered ink record. */
+  growth?: number;
 }
 
 export interface MachineAnchors {
@@ -613,7 +615,7 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
     .map(([x, y]) => `<path d="${poly([[x, y, 0], [x + 14, y, 0], [x + 14, y + 14, 0], [x, y + 14, 0]])}" fill="${T.lo}" ${EDGE}/>` +
       `<path d="M${P(x + 3, y + 5, 2)}L${P(x + 11, y + 5, 2)}M${P(x + 3, y + 9, 2)}L${P(x + 11, y + 9, 2)}" stroke="${T.ink}" stroke-opacity=".12" stroke-width=".8"/>`).join('');
 
-  const display = displayModule(specimen, L, ns);
+  const display = displayModule(specimen, L, ns, options.growth ?? 0);
   const seed = seedModule(specimen, L, ns);
   const clock = L.modules.clock ? clockModule(L, ns) : '';
   const motif = L.modules.motif ? motifModule(specimen, L, ns) : '';

@@ -8,7 +8,7 @@ const canonical = seed.toUpperCase().match(/^[0-9A-F]{4}$/) ? seed.toUpperCase()
 // The server plate is the specimen paused mid-sequence — the no-JS and
 // first-paint truth of the same machine the controller will run.
 const still = staticSpecimen(canonical);
-const inkOption = { ink: chamberInk(still.garden, Infinity), bloomOpen: 0.85 };
+const inkOption = { ink: chamberInk(still.garden, Infinity), bloomOpen: 0.85, growth: still.garden.nodes.length - 1 };
 const plate = buildMachine(still.specimen, 'wide', inkOption);
 const compactPlate = buildMachine(still.specimen, 'compact', inkOption);
 const events = still.specimen.events.length;

@@ -86,6 +86,14 @@ try {
       });
       check(`${label}: display text fits without overlap`, display.fits && display.separate, JSON.stringify(display));
       if (width === 390) check(`${label}: display type at least 9px`, display.sizes.every(size => size >= 9), JSON.stringify(display.sizes));
+      if (!javaScriptEnabled) {
+        const truthful = await page.evaluate(() => {
+          const segments = /([\d]+) committed\s+segments/.exec(document.querySelector('.ia-noscript').textContent)?.[1];
+          const display = /G(\d+)/.exec(document.querySelector('[id$="-disp-growth"]').textContent)?.[1];
+          return Number(segments) > 0 && Number(display) === Number(segments);
+        });
+        check(`${label}: growth readout matches the static record`, truthful);
+      }
       await page.locator('.ia').screenshot({ path: `${OUT}/${width}-${javaScriptEnabled ? 'live' : 'static'}.png` });
       if (javaScriptEnabled) {
         await page.click('[data-ia-run]');

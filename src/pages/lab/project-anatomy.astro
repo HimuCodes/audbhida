@@ -5,6 +5,7 @@ import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro'
 import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astro';
 import LightToMotion from '../../components/lab/anatomy/LightToMotion.astro';
 import AirToCapture from '../../components/lab/anatomy/AirToCapture.astro';
+import PrivacyPi from '../../components/lab/anatomy/PrivacyPi.astro';
 ---
 <Base title="project anatomy / himu" description="One small machine per project — anatomy plates drawn from the real systems.">
   <a class="meta text-link" href="/lab/">← lab</a>
@@ -18,6 +19,7 @@ import AirToCapture from '../../components/lab/anatomy/AirToCapture.astro';
     <a href="#lorapwn">02 lorapwn</a>
     <a href="#nirvanagni">03 nirvanagni</a>
     <a href="#slipper-zero">04 slipper zero</a>
+    <a href="#privacy-pi">05 privacy pi</a>
   </nav>
 
   <section class="anatomy-entry" id="cablescope">
@@ -50,6 +52,14 @@ import AirToCapture from '../../components/lab/anatomy/AirToCapture.astro';
     <p class="entry-sentence">Traffic in the air becomes a file you can inspect.</p>
     <AirToCapture />
     <p class="entry-note">Slipper Zero is an ESP32 wireless-security research tool: observation and capture workflows on controlled networks, pcap output, and the derived handshake format built from it.</p>
+  </section>
+
+  <section class="anatomy-entry" id="privacy-pi">
+    <p class="meta">05 / privacy pi</p>
+    <h2>Route this</h2>
+    <p class="entry-sentence">One small Linux box changes the route your traffic takes.</p>
+    <PrivacyPi />
+    <p class="entry-note">Privacy Pi is a self-hosted privacy router: Pi-hole, Unbound, WireGuard, Privoxy and Tor on one box, switched between documented modes. The plate is a switchboard view of those routes, not a live network.</p>
   </section>
 
   <p class="meta closing">Plates are idealised drawings of real systems — never measured scans. More plates as they are drawn.</p>

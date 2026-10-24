@@ -20,7 +20,7 @@ try {
     await page.goto(origin + route);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
-    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]']) {
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]']) {
       const locator = page.locator(plate);
       assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
       await locator.scrollIntoViewIfNeeded();
@@ -143,6 +143,17 @@ try {
   assert.equal(await capture.locator('[data-ticks] .tick-row').count(), ticks, 'no idle capture growth');
   assert.equal(ticks, 3);
 
+  // privacy pi: mode changes reroute the packet through the active stack
+  const pi = page.locator('[data-pi]');
+  await pi.scrollIntoViewIfNeeded();
+  const routeBefore = await pi.locator('[data-route]').getAttribute('d');
+  await pi.locator('[data-mode="paranoid"]').click();
+  await page.waitForTimeout(1100);
+  assert.notEqual(await pi.locator('[data-route]').getAttribute('d'), routeBefore, 'route changes with the mode');
+  assert.ok(await pi.locator('[data-module="tor"]').evaluate((el) => el.classList.contains('active')), 'tor is active in paranoid mode');
+  assert.match(await pi.locator('[data-r-dd]').textContent(), /Tor/);
+  assert.equal(await pi.locator('[data-packet]').getAttribute('display'), 'none', 'packet hidden after the pass settles');
+
   // reduced motion: controls settle instantly
   const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   await reduced.goto(origin + route);
@@ -158,11 +169,12 @@ try {
   assert.ok(await plain.locator('[data-bench] [data-trace]').isVisible());
   assert.ok(await plain.locator('[data-stack] [data-layer]').first().isVisible());
   assert.ok(await plain.locator('[data-capture] [data-hccapx-ready]').isVisible(), 'no-JS still shows the completed observation');
+  assert.ok(await plain.locator('[data-pi] [data-module="tor"]').evaluate((el) => el.classList.contains('active')), 'no-JS still shows the fullest route');
   await plain.close();
 
   assert.deepEqual(audio, [], 'no audio is loaded');
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS: four anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
+  console.log('PASS: five anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
 } finally {
   await browser?.close();
   server.kill();

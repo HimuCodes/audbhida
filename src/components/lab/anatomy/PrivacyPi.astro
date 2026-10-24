@@ -1,0 +1,195 @@
+---
+import { PI_MODULES, PI_MODES, PI_MODE_KEYS, activeModules, routeNote, type PiMode } from '../../../lib/anatomy/privacy-pi';
+
+/** The authored still: the fullest route, before any interaction. */
+const stillMode: PiMode = 'paranoid';
+const stillActive = activeModules(stillMode);
+/** Module rail geometry (viewBox 760×250), shared with the route builder. */
+const RAIL_Y = 182;
+const moduleX = (key: string) => 300 + PI_MODULES.findIndex((m) => m.key === key) * 78 + 32;
+const routeD = (keys: string[]) => {
+  const parts = ['M 226 116', 'L 250 116', `L 250 ${RAIL_Y}`];
+  for (const key of keys) {
+    const x = moduleX(key);
+    parts.push(`L ${x} ${RAIL_Y}`, `L ${x} 194`, `L ${x} ${RAIL_Y}`);
+  }
+  parts.push('L 640 182', 'L 640 116', 'L 666 116');
+  return parts.join(' ');
+};
+---
+<figure class="plate" data-pi role="group" aria-label="Privacy Pi — route this">
+  <div class="plate-head"><span>plate 05 / privacy pi</span><span>specimen · one box, four routes</span></div>
+  <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 640px">
+    <svg viewBox="0 0 760 250" role="img" aria-label="A phone, a laptop and a tablet route through the Privacy Pi box to the internet; the active modules decide the path" data-scene>
+      <g aria-hidden="true" class="devices">
+        <rect x="34" y="52" width="20" height="34" rx="3" class="device"></rect>
+        <line x1="40" y1="80" x2="48" y2="80" class="wire"></line>
+        <rect x="28" y="112" width="34" height="24" rx="2" class="device"></rect>
+        <line x1="24" y1="142" x2="66" y2="142" class="wire"></line>
+        <rect x="30" y="170" width="30" height="24" rx="3" class="device"></rect>
+        <line x1="54" y1="69" x2="120" y2="112" class="feed"></line>
+        <line x1="62" y1="124" x2="120" y2="120" class="feed"></line>
+        <line x1="60" y1="182" x2="120" y2="128" class="feed"></line>
+      </g>
+      <g class="appliance">
+        <path d="M 120 96 L 156 82 L 226 82 L 190 96 Z" class="face"></path>
+        <path d="M 120 96 L 190 96 L 190 150 L 120 150 Z" class="face"></path>
+        <path d="M 190 96 L 226 82 L 226 136 L 190 150 Z" class="face side"></path>
+        <circle cx="134" cy="108" r="2.4" class="led"></circle>
+        <text x="155" y="126" text-anchor="middle" class="tag">PRIVACY PI</text>
+        <text x="155" y="140" text-anchor="middle" class="sub">route this</text>
+      </g>
+      <g aria-hidden="true" class="net">
+        <circle cx="688" cy="116" r="22" class="globe"></circle>
+        <ellipse cx="688" cy="116" rx="10" ry="22" class="globe"></ellipse>
+        <line x1="666" y1="116" x2="710" y2="116" class="globe"></line>
+        <text x="688" y="154" text-anchor="middle" class="sub">internet</text>
+      </g>
+      {PI_MODULES.map((m) => {
+        const active = stillActive.includes(m.key);
+        const x = 300 + PI_MODULES.findIndex((p) => p.key === m.key) * 78;
+        return (
+          <g data-module={m.key} class:list={['module', { active }]}>
+            <rect x={x} y="196" width="64" height="28" rx="2" class="module-box"></rect>
+            <text x={x + 32} y="214" text-anchor="middle" class="module-label">{m.label}</text>
+          </g>
+        );
+      })}
+      <path data-route d={routeD(stillActive)} class="route" fill="none"></path>
+      <circle data-packet r="3.2" class="packet" display="none"></circle>
+    </svg>
+    </div>
+    <div class="plate-side">
+      <div class="plate-controls" role="group" aria-label="Privacy mode">
+        {PI_MODE_KEYS.map((key) => (
+          <button type="button" data-mode={key} aria-pressed={key === 'standard' ? 'true' : 'false'} disabled>
+            {PI_MODES[key].label}
+          </button>
+        ))}
+      </div>
+      <dl class="plate-readout" data-readout aria-live="polite">
+        <dt>mode</dt><dd data-m-dd>standard</dd>
+        <dt>route</dt><dd data-r-dd>{routeNote('standard')}</dd>
+        <dt>modules</dt><dd data-n-dd>1 of 5 active</dd>
+        <dt>note</dt><dd class="soft">documented modes · no live traffic</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    One small Linux box changes the route your traffic takes. The modules are the documented stack — Pi-hole, Unbound,
+    WireGuard, Privoxy, Tor — and each mode adds another stop on the path.
+    <span class="fallback-only">Enable JavaScript to change the mode.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { PI_MODULES, PI_MODES, PI_MODE_KEYS, activeModules, routeNote, type PiMode } from '../../../lib/anatomy/privacy-pi';
+
+  const RAIL_Y = 182;
+  const moduleX = (key: string) => 300 + PI_MODULES.findIndex((m) => m.key === key) * 78 + 32;
+  const routeD = (keys: string[]) => {
+    const parts = ['M 226 116', 'L 250 116', `L 250 ${RAIL_Y}`];
+    for (const key of keys) {
+      const x = moduleX(key);
+      parts.push(`L ${x} ${RAIL_Y}`, `L ${x} 194`, `L ${x} ${RAIL_Y}`);
+    }
+    parts.push('L 640 182', 'L 640 116', 'L 666 116');
+    return parts.join(' ');
+  };
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-pi]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const route = root.querySelector<SVGPathElement>('[data-route]')!;
+      const packet = root.querySelector<SVGCircleElement>('[data-packet]')!;
+      const modules = root.querySelectorAll<SVGGElement>('[data-module]');
+      const ddMode = root.querySelector<HTMLElement>('[data-m-dd]')!;
+      const ddRoute = root.querySelector<HTMLElement>('[data-r-dd]')!;
+      const ddCount = root.querySelector<HTMLElement>('[data-n-dd]')!;
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      buttons.forEach((button) => (button.disabled = false));
+
+      let raf = 0;
+
+      const setHidden = (el: Element, hidden: boolean) => {
+        if (hidden) el.setAttribute('display', 'none');
+        else el.removeAttribute('display');
+      };
+
+      const select = (mode: PiMode) => {
+        const active = activeModules(mode);
+        modules.forEach((module) => module.classList.toggle('active', active.includes(module.getAttribute('data-module') || '')));
+        route.setAttribute('d', routeD(active));
+        ddMode.textContent = PI_MODES[mode].label;
+        ddRoute.textContent = routeNote(mode);
+        ddCount.textContent = `${active.length} of ${PI_MODULES.length} active`;
+        setHidden(packet, true);
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        if (reduced.matches) return;
+        const started = performance.now();
+        const length = route.getTotalLength();
+        const step = (now: number) => {
+          const p = Math.min(1, (now - started) / 900);
+          const point = route.getPointAtLength(p * length);
+          setHidden(packet, false);
+          packet.setAttribute('cx', String(point.x));
+          packet.setAttribute('cy', String(point.y));
+          if (p >= 1) {
+            raf = 0;
+            setHidden(packet, true);
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+          const mode = button.dataset.mode as PiMode;
+          buttons.forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'));
+          select(mode);
+        }, { signal })
+      );
+
+      const onVisibility = () => {
+        if (document.hidden && raf) {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          setHidden(packet, true);
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibility, { signal });
+
+      select('standard');
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .device { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .wire { stroke: var(--ink-soft); stroke-width: 1; }
+  .feed { stroke: var(--hairline); stroke-width: 1; }
+  .face { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .face.side { fill: var(--surface); }
+  .led { fill: var(--signal); }
+  .tag { font-size: 11px; fill: var(--ink); letter-spacing: 0.04em; }
+  .sub { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
+  .globe { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
+  .module-box { fill: var(--paper-2); stroke: var(--hairline); stroke-width: 1; transition: stroke var(--fast), fill var(--fast); }
+  .module-label { font-size: 9px; fill: var(--soft); letter-spacing: 0.06em; transition: fill var(--fast); }
+  .module.active .module-box { fill: var(--surface); stroke: var(--signal); }
+  .module.active .module-label { fill: var(--ink); }
+  .route { stroke: var(--signal); stroke-width: 1.4; stroke-linejoin: round; }
+  .packet { fill: var(--signal); }
+  @media (forced-colors: active) {
+    .route, .packet, .led { stroke: CanvasText; fill: CanvasText; }
+    .module.active .module-box { stroke: CanvasText; }
+  }
+</style>

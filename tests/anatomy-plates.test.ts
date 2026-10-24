@@ -19,6 +19,7 @@ import {
 import { STACK_LAYERS, layerPositions, nextSelection, chirpPath } from '../src/lib/anatomy/below-abstraction.ts';
 import { clampPos, gridOffset, headAngles, isHolding, plcOutput, formatOffset, FIELD } from '../src/lib/anatomy/light-to-motion.ts';
 import { PACKETS, captureState, packetAt, PCAP_CAP } from '../src/lib/anatomy/air-to-capture.ts';
+import { PI_MODULES, PI_MODES, activeModules, routeNote } from '../src/lib/anatomy/privacy-pi.ts';
 
 test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () => {
   assert.equal(TERMINATIONS.open.rho, 1);
@@ -157,4 +158,15 @@ test('packets become pcap lines and the EAPOL frame derives the handshake file',
   // ticks never exceed the pcap cap
   const many = Array.from({ length: 20 }, (_, i) => captureState(i / 20));
   assert.ok(many.every((s) => s.pcapTicks.length <= PCAP_CAP));
+});
+
+test('privacy pi modes are cumulative over the documented stack', () => {
+  assert.deepEqual(PI_MODULES.map((m) => m.label), ['DNS', 'UNBOUND', 'WIREGUARD', 'PRIV', 'TOR']);
+  assert.deepEqual(activeModules('standard'), ['dns']);
+  assert.deepEqual(activeModules('enhanced'), ['dns', 'unbound']);
+  assert.equal(activeModules('maximum').length, 4);
+  assert.ok(!activeModules('maximum').includes('tor'));
+  assert.deepEqual(activeModules('paranoid'), ['dns', 'unbound', 'wireguard', 'privoxy', 'tor']);
+  assert.match(routeNote('paranoid'), /Tor/);
+  assert.match(routeNote('enhanced'), /Unbound/);
 });

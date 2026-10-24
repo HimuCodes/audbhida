@@ -74,8 +74,11 @@ Desktop top extents are 12/7/2.5svh and bottom extents 18/9/3svh, with
 0.7/2/5px radii. Mobile uses 9/5/2svh above and 13/7/2svh below,
 with 0.4/1.2/3px radii. Feathered masks and 1–2% paper density keep the
 strongest softness at the physical edge. The boundaries remain stationary during scrolling; no optical animation loop runs.
-Conservative coarse mouse-wheel input uses brief elapsed-time easing. Trackpad,
-touch, keyboard, nested scrolling and zoom remain native. Text never transforms
+Clear mouse-wheel detents use Lenis with lerp 0.09 and wheel multiplier
+0.95, matching the inspected Oyin glide. Precision/trackpad sequences, touch,
+keyboard, nested scrolling and zoom remain native. A precision gesture keeps
+its later deltas native, including larger detent-sized values. The controller uses actual document scroll positions
+and only requests animation frames while a glide is active. Text never transforms
 or changes focus. Navigation remains above the lens.
 
 Keyboard focus, utility menus, page transitions and immersive entry clear the
@@ -134,7 +137,9 @@ surface normals and shades reflected night sky, directional moonlight, Fresnel a
 transmission. No photograph is used as its surface or lighting. A quiet
 local pointer/touch response steers the moonlight; native Enter/Space activation
 offers the same input by keyboard. The water moves slowly while visible, targeting 60 FPS desktop / 30 FPS mobile
-with 100ms elapsed-time pointer smoothing,
+with 100ms elapsed-time pointer smoothing. During page scrolling it holds its
+current bitmap and pauses scene/ripple time, resuming 140ms after the final
+scroll event; direct pointer/keyboard input releases the hold immediately. It
 pauses offscreen/on hidden tabs/in immersive Audbhida or Memory, and has no sound or
 Signal engine. A canonical render print gives the first paint, no-JS and
 no-WebGL fallback. Reduced motion keeps that print until activation, then

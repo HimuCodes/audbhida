@@ -1,4 +1,11 @@
-# Motion continuity — Stage 1
+# Motion continuity
+
+The final controller applies Oyin's Lenis curve (0.09 / 0.95) only to clear
+mouse-wheel detents. Himu's latest local review restores native precision / trackpad
+scrolling. A precision sequence keeps larger subsequent deltas native for 300ms.
+Touch, keyboard, nested scrolling, zoom and reduced-motion fallback remain native.
+The water holds its existing bitmap during page scrolling and resumes after 140ms
+of inactivity; pointer/keyboard input can release that hold immediately.
 
 Baseline: deployed main `6d3590b5f55d824cd27b0ff2536b2f04bceca22f`.
 The six masked blur strips retain their resting geometry, blur and halos;
@@ -62,3 +69,69 @@ Stage 2 verification and comparison measurements follow below.
 - Median homepage LCP was 156ms → 120ms desktop and 748ms → 764ms emulated mobile. These small three-run samples are lab observations, not field INP or proof of a loading improvement.
 
 Ignored local evidence: `.verification/motion-stage2/`, `.verification/motion-stage2-performance/`, `.verification/ripples/` and `.verification/stage2-*.log`. Hardware/browser and physical-device limitations from Stage 1 still apply.
+
+## Reference glide and subsequent input correction
+
+The public Oyin bundle inspected on 24 October 2026 initializes Lenis with
+`lerp: .09` and `wheelMultiplier: .95`, driven by GSAP's ticker. This site
+uses those scroll settings directly, without GSAP or Oyin's section animations.
+Sources: [Oyin bundle](https://www.oyin.design/assets/index-CjxIzqK1.js) and
+[Lenis](https://github.com/darkroomengineering/lenis).
+
+Lenis is dynamically imported only for fine-pointer, non-reduced-motion ordinary
+pages. Its split chunk is 18.81KB minified / 5.45KB gzip in this build; it has no
+new runtime dependencies. The frame loop runs only while gliding and is primed
+after idle so a new gesture cannot snap through elapsed wall time. Input reversal,
+keyboard/pointer/touch input, hidden tabs, navigation and immersive entry cancel
+old momentum. Actual document scroll positions preserve anchors, sticky layout
+and Astro's history/focus restoration.
+
+A 120px input measured 46px at 100ms, 98px at 350ms and settled at 114px,
+showing the intended long tail and 0.95 multiplier. The initial full-desktop revision also smoothed fine trackpad deltas; Himu
+subsequently requested native trackpads, and those deltas are now bypassed. The updated motion check verifies reversal, cancellation,
+native exceptions, repeated navigation and zero scheduled frames at rest.
+The earlier three-run per-stage reports describe the pre-Lenis versions; they
+are retained as historical measurements, not claimed as a final glide audit.
+
+Final glide verification results follow below.
+
+## Stalled-scroll diagnosis and correction
+
+A real mouse-wheel sequence at 4x CPU stress compared normal, no-blur and
+no-art variants across Hero, Lab and Notes, three runs each. Lab and Notes
+had no >33ms intervals. In the Hero sequence, disabling the blur still left
+long tasks; pausing the live artwork removed them. A second three-run isolation
+paused only the water: normal runs reached 50–83ms frame intervals, while
+water-paused runs stayed below 18ms with zero long tasks. Removing blur alone
+did not remove the stalls. These are lab diagnostics with a shared local GPU,
+not field measurements or proof that blur is free on every device.
+
+The water now holds the real existing Canvas bitmap while scroll input / page
+motion is active, preserving the paint and pausing scene/ripple time. It resumes
+140ms after the last scroll; it still targets 60/30 FPS when stationary and
+responds immediately to direct activation. Memory, music and Signal timing
+are unchanged.
+
+The diagnosis also reproduced an idle-cancellation bug: after expanding About,
+an unconditional Lenis scroll reset could clamp native scrolling to a stale
+document height and move the clicked link. Cancelling now writes scroll only
+when an actual glide is running. The disclosure/focus regression and full
+immersive entry/return checks cover that failure.
+
+WheelEvent has no reliable hardware-device identity. Detection deliberately
+prefers native behavior for ambiguous or precision input, rather than smoothing
+all desktop wheel events. Native input does not receive redundant scroll writes.
+
+After-fix measurements and verification follow below.
+
+The final wired hold/resume build repeated the same stressed wheel sequence
+three times with the blur retained: maximum intervals 16.9 / 17.2 / 17.3ms,
+zero intervals over 33ms and zero long tasks. The hero browser check verifies
+that draw calls actually stop during page motion and resume afterwards;
+keyboard/touch/ripple checks retain the direct interaction behavior.
+The static gate passes 103 tests with zero type errors. Final logs are
+`.verification/final-*.log`; isolation data remains ignored in
+`.verification/glide-isolation.json`, `.verification/water-isolation.json`
+and `.verification/water-isolation-after.json`.
+
+Final native-trackpad / scroll-priority verification: full static gate, motion, hero hold/resume, ripples, production browser smoke, cinematic/navigation, mobile navigation, full Audbhida experience and full Memory expansion/BFCache all passed.

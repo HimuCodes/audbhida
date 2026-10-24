@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import 'lenis/dist/lenis.css';
 import '../styles/paper-grain.css';
 import { identity } from '../data/identity';
 import ViewportFocus from '../components/base/ViewportFocus.astro';
@@ -79,7 +80,9 @@ const pageMotion = {
       import { installFooterClock } from '../lib/footer-clock';
       import { onPageLoad } from '../lib/page-lifecycle';
       import { installWheelEasing } from '../lib/wheel-easing';
+      import { installScrollActivity } from '../lib/motion';
       import { installMemoryStudyExpansion, prefetchMemoryStudy } from '../lib/memory/expansion';
+      installScrollActivity();
       installWheelEasing();
       restoreSound(false);
       installAudbhida();

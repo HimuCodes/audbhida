@@ -1,4 +1,4 @@
-import {approach} from './motion';
+import {approach,onScrollActivity} from './motion';
 import type {WaterSurface} from './hero-water-renderer';
 
 export function mountHeroWater(root:HTMLButtonElement):(()=>void)|undefined{
@@ -7,7 +7,7 @@ export function mountHeroWater(root:HTMLButtonElement):(()=>void)|undefined{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(max-width:760px)');
   const listeners=new AbortController(),options={signal:listeners.signal};
   let surface:WaterSurface|null=null,loading:Promise<void>|undefined;
-  let visible=false,immersive=false,memory=false,disposed=false,lost=false;
+  let visible=false,immersive=false,memory=false,scrolling=false,disposed=false,lost=false;
   let raf=0,last=0,painted=0,time=0,ordinal=0;
   let observeFrame=0,observeFrame2=0;
   let targetX=0,targetY=0,lightX=0,lightY=0;
@@ -20,7 +20,7 @@ export function mountHeroWater(root:HTMLButtonElement):(()=>void)|undefined{
     surface.disturb(u,v,reduced.matches?0:time,reduced.matches);
     if(reduced.matches)surface.render(0,targetX,targetY);
   };
-  const allowed=()=>visible&&!document.hidden&&!immersive&&!memory&&!disposed;
+  const allowed=()=>visible&&!document.hidden&&!immersive&&!memory&&!scrolling&&!disposed;
   const stop=()=>{cancelAnimationFrame(raf);raf=0;last=0;};
   const tick=(now:number)=>{
     if(!allowed()||reduced.matches){stop();return;}
@@ -89,13 +89,14 @@ export function mountHeroWater(root:HTMLButtonElement):(()=>void)|undefined{
   document.addEventListener('audbhida:visibility',event=>{immersive=(event as CustomEvent<boolean>).detail;if(allowed()&&!surface&&!reduced.matches)void load();else sync();},options);
   document.addEventListener('memory:visibility',event=>{memory=(event as CustomEvent<boolean>).detail;if(allowed()&&!surface&&!reduced.matches)void load();else sync();},options);
   reduced.addEventListener('change',()=>{if(allowed()&&!surface&&!reduced.matches)void load();else sync();},options);
+  const disposeScroll=onScrollActivity(active=>{scrolling=active;if(reduced.matches)return;if(allowed()&&!surface)void load();else sync();});
   const resize=new ResizeObserver(()=>{if(surface){surface.resize();if(allowed())surface.render(reduced.matches?0:time,lightX,lightY);}});resize.observe(root);
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();stop();surface=null;loading=undefined;lost=true;canvas.hidden=true;still.hidden=false;delete root.dataset.waterReady;},options);
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;if(allowed())void load();},options);
   const dispose=()=>{
     if(disposed)return;
     disposed=true;pending=undefined;gesture=undefined;completed=undefined;stop();cancelAnimationFrame(observeFrame);cancelAnimationFrame(observeFrame2);
-    observer.disconnect();resize.disconnect();listeners.abort();surface?.dispose();surface=null;
+    disposeScroll();observer.disconnect();resize.disconnect();listeners.abort();surface?.dispose();surface=null;
   };
   window.addEventListener('pagehide',event=>{stop();if(!event.persisted)dispose();},options);
   window.addEventListener('pageshow',event=>{if(event.persisted)sync();},options);

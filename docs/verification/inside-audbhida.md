@@ -21,8 +21,8 @@ Isolated: `src/lib/inside-audbhida/` (`model.ts` deterministic specimen
 window + composition summary, `machine.ts` synth-case parts kit and layouts,
 `controller.ts` timeline), `src/components/lab/InsideAudbhida.astro`,
 `src/pages/lab/inside-audbhida.astro`. No signal-engine, Memory, hero-water,
-navigation or scroll file is touched. v1 remains silent by design; the event
-objects are the exact `SignalEvent`s an audio renderer would schedule.
+navigation or scroll file is touched. Sound uses shared tab consent; the event
+objects are the exact `SignalEvent`s the audio renderer schedules.
 
 ## Modules and their engine truth
 
@@ -54,8 +54,9 @@ objects are the exact `SignalEvent`s an audio renderer would schedule.
 - **Sound** — the bench carries the site's shared `data-sound-toggle` (bound by
   Base, same tab consent, single owner via `claimSound`). With consent, the
   entire run is scheduled on the Web Audio clock up front through
-  `audio.schedule` — pulse, body and air from the real engine; grain stays
-  visual so sample files are never fetched here. Pause/hide cancels and
+  `audio.schedule` — pulse, body and air from the real engine; grain drives
+  a seeded 12 ms reader tick, so sample files are never fetched here. Pause/hide
+  cancels both engine voices and reader sources, and
   resume reschedules what remains; finishing, muting, or a competing owner
   releases playback. Without consent the run is silent.
 - **Idle life** — a paused machine must not move its mechanism (only
@@ -71,7 +72,8 @@ objects are the exact `SignalEvent`s an audio renderer would schedule.
 - **Bloom ceremony** — the closing flower opens petal by petal (each petal
   has its own window of the bloom's progress) over a soft halo, and with
   sound consent the seed's own tonic chord sounds beneath it once per run,
-  scheduled on the Web Audio clock at the moment the final pulse lands.
+  scheduled up front on the Web Audio clock for the closing event's arrival,
+  including reduced-motion runs.
 - **Title block** — removed in v4 at Himu's direction; the page header carries
   "If Audbhida were a music box, this would be it." and the machine's own
   dark display is the live readout.
@@ -108,9 +110,9 @@ pointers, reel spokes) moves through `discPoint()` so it stays projection-true.
   preview without controls.
 - `astro check` clean; `pnpm verify` gates pass (full node suite, build,
   verify-build: 32 pages, sitemap includes the route).
-- Geometry audit: 0 elements outside the viewBox, 0 NaN coordinates
-  (458 elements wide, 286 compact). Pixel-region metrics: ~17–18% inked with
-  the dark display as the single focal mass, accent sparse and central.
+- Earlier element counts and pixel-region percentages are superseded by the
+  raster regressions below. DOM path counts alone did not detect the opaque
+  floor covering the ink, or tape marks escaping their moving clip.
 - Idle cost: rAF frames per second identical to a baseline page — the
   controller loops only during a run. Hidden/offscreen/immersive states
   pause it; reduced motion lands discrete state changes.
@@ -119,9 +121,84 @@ pointers, reel spokes) moves through `discPoint()` so it stays projection-true.
 
 ## Known bounds
 
-- v1 audio is intentionally absent (shared-consent model untouched).
+- Sound is silent until shared consent; reader ticks are synthesized rather
+  than fetched samples. Reduced motion preserves the scheduled finale chord.
 - A large scheduling backlog fast-forwards when a frame is delayed (same
   exposure class as the instrument runtime); hidden tabs pause the run.
 - The set-point knobs are display-only by decision — entropy and memory are
   constants of the specimen, and adjusting them belongs to the /signal
   workbench.
+
+## Review fixes — 25 October 2026
+
+Implementation baseline: `ef948b8`, following `eef1ec9` (ink and projected
+tape), `f76d351` (Astro lifecycle), `021d0f6` (sound ownership and scheduling),
+and `6a7b0bd` (screen fit). Public copy now describes opt-in sound rather than
+calling the specimen silent by design.
+
+The bay floor now paints before the ink, with pins and foreground hardware
+afterward. Tape has a stationary outer clip and a projected translation along
+the cartridge's axis. Ink stroke widths no longer shrink twice through the
+garden-to-bay transform. The string and reader have stronger local contrast;
+chord posts have stems and feet. The compact screen sits in an upright housing:
+all three rows measure approximately 9.3 CSS pixels at a 390px viewport, without
+overlap or overflowing the display face. The server plate's growth count is
+derived from the same static garden as its ink.
+
+The controller mounts on each Astro page load and disposes before swaps,
+including its observer, timers and sound subscription. Pause cancels reader
+sources as well as engine voices. Revocation clears local ownership, so later
+resume/disposal cannot cancel a competing owner. Consent enabled while covered
+waits until the run is visible. A seed-addressed stream supplies the reader
+buffer, and the finale chord is scheduled up front in both motion modes.
+
+Reproduction (Node 24, installed Playwright Chromium):
+
+```powershell
+# Required static gate: equivalent to pnpm verify.
+node scripts/verify.mjs
+
+# Production browser checks; start pnpm preview --port 4331 separately.
+$env:IA_BASE = 'http://127.0.0.1:4331'
+$env:IA_DEV = $null
+node scripts/verify-inside-audbhida.mjs
+node scripts/verify-inside-audbhida-regressions.mjs
+
+# Full source-level audio probes; start pnpm dev --port 4330 separately.
+$env:IA_BASE = 'http://127.0.0.1:4330'
+$env:IA_DEV = '1'
+node scripts/verify-inside-audbhida-regressions.mjs
+```
+
+The review used bundled Node 24.22.1 because the machine's default Node shim
+could not locate its configured 24.19.0 installation. The same repository
+entry points ran directly through that executable; no dependency changes were
+needed.
+
+Results:
+
+- Required static gate: 111/111 unit tests, zero type errors, 32 built pages,
+  and output integrity/provenance checks.
+- Original specimen browser suite: 35/35 checks on the production build.
+- Regression suite: 23 production checks; 45 against Astro dev with source
+  audio probes, including normal and reduced-motion playback.
+- Repository production browser smoke: passed, including shared music consent,
+  Audbhida, Memory expansion, mobile and no-JS.
+
+The new raster checks compare one frozen SVG pose with and without its ink or
+tape. They require visible painted ink, visible tape, and zero changed pixels
+outside the fixed cartridge clip (allowing its antialiased boundary). Font-box
+checks require separate rows contained by the screen; mobile rows must reach
+9px. The no-JS count must match the annotated static record. Navigation checks
+exercise two leave/return cycles and keyboard reseeding. Audio probes wrap real
+scheduling and buffer sources, simulate hidden/covered lifecycle notifications,
+and test cancellation, deferred consent, ownership handoff and repeated seeded
+buffers. These are render/scheduling checks, not a full Anatomy 3D clearance or
+line-end audit.
+
+Local evidence (Git-ignored): `.qa/inside-audbhida-final-static-gate.log`,
+`.qa/inside-audbhida-production.log`,
+`.qa/inside-audbhida-production-regressions.log`,
+`.qa/inside-audbhida-final-regressions.log`, and
+`.qa/inside-audbhida-site-browser.log`. Desktop/mobile live and no-JS captures,
+plus 4× reader/voice/bay close-ups, are in `.qa/inside-audbhida-review/`.

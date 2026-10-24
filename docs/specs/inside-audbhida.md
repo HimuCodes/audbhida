@@ -64,6 +64,8 @@ motion. The engine and the shared consent model are consumed, never modified.
   keeps the signal blue.
 - **Display** — dark etched screen: `SEED 4C2A`, `E07 PULSE` in the accent,
   `G017 · ENT .31`, plus a blinking caret. The live readout lives here.
+  The compact case has an upright screen with shortened entropy notation
+  (`G017 · .31`); both faces clip their contents and keep rows separate.
 - **Effect strip** — room spring (2.6 s convolution), feedback loop
   (.27, damped 2100 Hz), limiter, honest entropy (.31) and memory (5)
   set-point knobs, and a VU gauge whose needle kicks with real velocities.
@@ -93,22 +95,31 @@ motion. The engine and the shared consent model are consumed, never modified.
 - **Sound.** The bench hosts the site's shared `data-sound-toggle` — the same
   tab consent, one audible owner via `claimSound`. With consent the whole
   run is scheduled on the Web Audio clock up front: pulse, body and air from
-  the real engine; grain is a 12 ms mechanical tick from the reader head
+  the real engine; grain is a seeded 12 ms mechanical tick from the reader head
   (sample files are never fetched here). Pause/hide cancels; resume
-  reschedules what remains; finishing or a competing owner releases.
-  Without consent the run is silent.
-- **Performance.** The chamber redraws at the artwork's 30 fps cap; idle cost
-  is zero beyond CSS (verified against a baseline page); element counts are
-  560 wide / 365 compact with no build-time dependency changes.
+  reschedules what remains; finishing or a competing owner releases. Ownership
+  revocation clears local ownership before another renderer takes the engine.
+  The finale chord is scheduled up front in both motion modes. Consent enabled
+  while covered is deferred until the run is visible again. Without consent
+  the run is silent.
+- **Performance.** The chamber redraws at the artwork's 30 fps cap; idle has
+  no animation-frame loop, only the eight-second raking-light timer. Element-count snapshots
+  belong to verification evidence, not the behavioral contract. There are no
+  build-time dependency changes.
 - **Accessibility.** Regions are focusable with notes; the seed register is
   a real button (Enter/Space); run completion and phase changes announce via
   a `role="status"` region; reduced motion lands events as discrete state
   changes with the bloom fully open; the no-JS page shows the server plate
-  paused mid-record with annotations and a noscript note.
+  paused mid-record with annotations and a noscript note. Its growth readout
+  reports the actual committed segments in that plate.
 - **Presentation.** Desktop is the full case with wide margins; at 650 px the
   compact portrait case keeps the conceptual path (display, seed, tape,
   voices, bay) with display text verified at ≥9 rendered pixels; page scroll
   stays native (`touch-action: pan-y`).
+- **Rendering and lifecycle.** The bay floor paints before the ink; foreground
+  hardware paints afterward. Tape moves along the projected cartridge axis
+  inside a stationary clip. Mount on `astro:page-load`, dispose before swap,
+  and release timers, observers and sound subscriptions on disposal.
 
 ## Verification
 
@@ -119,6 +130,13 @@ against `astro preview` on 127.0.0.1:4321 — run the built site first),
 (`test:ui`, `test:browser`, `test:memory`, `test:experience`). Evidence and
 the check inventory live in
 [docs/verification/inside-audbhida.md](../verification/inside-audbhida.md).
+
+`scripts/verify-inside-audbhida-regressions.mjs` adds raster checks for visible
+ink and tape containment, no-JS/mobile coverage, and repeated Astro navigation.
+With `IA_DEV=1` against Astro dev, it also observes real shared audio scheduling,
+tick cancellation, ownership handoff, deferred consent, and seeded tick buffers
+in both motion modes. Audio probes import the source singleton; omit `IA_DEV`
+when testing the production build.
 
 ## Deliberate limits
 

@@ -14,8 +14,8 @@ import { initialState, type SignalState } from '../signal/store.ts';
  * the shared composition, the composition drives the same scheduled
  * SignalEvents, and those events feed the same garden topology used by the
  * live instrument. Nothing here invents a second musical system; it only
- * slows the engine down enough to watch. Audio can later consume the exact
- * `event` objects at `at` seconds without touching this file.
+ * slows the engine down enough to watch. Audio consumes the exact `event`
+ * objects at `at` seconds without changing their musical content.
  */
 
 export const SPECIMEN_PHRASES = 2;
@@ -42,7 +42,7 @@ export interface SpecimenComposition {
 }
 
 export interface SpecimenEvent {
-  /** The untouched Audbhida event — the same object a future audio renderer schedules. */
+  /** The untouched Audbhida event — the same object the audio renderer schedules. */
   event: SignalEvent;
   index: number;
   /** Which transport window the event came from (events repeat steps across phrases). */

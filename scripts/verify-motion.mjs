@@ -12,9 +12,20 @@ try {
   await page.addInitScript(()=>{window.motionRafs=0;const request=window.requestAnimationFrame;window.requestAnimationFrame=function(callback){window.motionRafs++;return request.call(window,callback);};});
   await page.goto(origin+'/notes/');await page.waitForSelector('html.lenis');
   const wheel=options=>page.evaluate(options=>{
-    const event=new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:120,...options});
+    const {notch,...input}=options;
+    const event=new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:120,...input});
+    if(notch!==undefined)Object.defineProperty(event,'wheelDeltaY',{value:notch});
     document.querySelector('.inner-header').dispatchEvent(event);return event.defaultPrevented;
   },options);
+  for(const deltaY of[40,53.3333333333,80]){
+    assert.equal(await wheel({deltaY,notch:-120}),true,'scaled mouse-wheel pixels retain their physical notch signal');
+    await page.waitForTimeout(1100);assert.ok(Math.abs(await page.evaluate(()=>scrollY)-Math.round(deltaY*.95))<2,'scaled wheel glides to its real distance');
+    await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(50);
+  }
+  const display=await page.context().newCDPSession(page);
+  await display.send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1.5,mobile:false});
+  assert.equal(await wheel({deltaY:53.3333333333,notch:-80}),true,'display-scaled physical ticks remain mouse input');
+  await page.waitForTimeout(1100);await display.send('Emulation.clearDeviceMetricsOverride');await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(50);
   assert.equal(await wheel({}),true,'desktop wheel glides');
   await page.waitForTimeout(100);const early=await page.evaluate(()=>scrollY);
   await page.waitForTimeout(250);const tail=await page.evaluate(()=>scrollY);
@@ -26,6 +37,7 @@ try {
   assert.equal(await page.evaluate(()=>scrollY),0,'direction reversal returns without overshoot');
   for(const options of [{deltaY:120,deltaX:200},{ctrlKey:true},{metaKey:true},{shiftKey:true},{altKey:true},{deltaMode:2}])assert.equal(await wheel(options),false,'ambiguous, horizontal and modified input stays native');
   assert.equal(await wheel({deltaY:7.25}),false,'fine trackpad deltas stay native');
+  assert.equal(await wheel({deltaY:53.3333333333,notch:-120}),false,'precision gestures remain native even if a later event resembles a notch');
   assert.equal(await wheel({deltaY:120}),false,'the rest of a precision gesture stays native even at a detent-sized delta');await page.waitForTimeout(1100);
   await page.evaluate(()=>scrollTo(0,600));await page.waitForTimeout(80);
   await wheel({});await page.waitForTimeout(80);const turning=await page.evaluate(()=>scrollY);await wheel({deltaY:-120});await page.waitForTimeout(70);assert.ok(await page.evaluate(()=>scrollY)<turning,'reversal immediately follows the new direction');await page.waitForTimeout(1100);

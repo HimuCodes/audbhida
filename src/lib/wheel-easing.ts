@@ -51,8 +51,19 @@ export function installWheelEasing(): void {
             const native = () => { cancel(); return false; };
             if (event instanceof WheelEvent) {
               const amount = Math.abs(event.deltaY);
+              // Chromium exposes physical wheel ticks separately from CSS pixels.
+              // System scroll distance and display scale can make one notch 40,
+              // 53.3 or 80 CSS px; those are not evidence of a trackpad by themselves.
+              const wheel = event as WheelEvent & { wheelDeltaY?: number; wheelDelta?: number };
+              const legacy = Math.abs(wheel.wheelDeltaY || wheel.wheelDelta || 0);
+              const ratio = devicePixelRatio || 1;
+              const ticks = (value: number, tolerance: number) => {
+                const count = Math.round(value / 120);
+                return count >= 1 && Math.abs(value - count * 120) <= tolerance;
+              };
+              const physicalNotch = ticks(legacy, 1) || ticks(legacy * ratio, Math.max(1, ratio));
               const detent = event.deltaMode === 1 ? Number.isInteger(amount) && amount >= 1
-                : event.deltaMode === 0 && amount >= 100 && (amount % 100 === 0 || amount % 120 === 0);
+                : event.deltaMode === 0 && (physicalNotch || (amount >= 100 && (amount % 100 === 0 || amount % 120 === 0)));
               if (!detent || event.deltaX) nativeUntil = performance.now() + 300;
               if (performance.now() < nativeUntil) return native();
             }

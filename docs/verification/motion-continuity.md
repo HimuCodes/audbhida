@@ -135,3 +135,18 @@ The static gate passes 103 tests with zero type errors. Final logs are
 and `.verification/water-isolation-after.json`.
 
 Final native-trackpad / scroll-priority verification: full static gate, motion, hero hold/resume, ripples, production browser smoke, cinematic/navigation, mobile navigation, full Audbhida experience and full Memory expansion/BFCache all passed.
+
+## Scaled mouse-wheel recognition
+
+Local review found that accepting only 100/120 CSS-pixel multiples could reject
+a physical mouse notch when system scroll distance or display scaling changed
+the pixel delta. A browser regression first failed for 53.3px with a full
+120-unit notch. Recognition now also uses the browser's legacy notch signal,
+accepting raw or DPR-normalized full ticks with rounding tolerance.
+[Chromium's WheelEvent implementation](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/core/events/wheel_event.cc)
+exposes tick and pixel data separately. This non-standard signal supplements
+the line-mode/pixel fallback; the native precision-gesture guard still wins.
+
+Browser checks pass for 40/53.3/80px mouse steps, a 1.5x display-scaled notch,
+actual settled distances, and a precision gesture whose later event resembles
+a notch. The static gate retains 103 passing tests and zero type errors.

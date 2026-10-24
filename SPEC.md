@@ -77,7 +77,9 @@ strongest softness at the physical edge. The boundaries remain stationary during
 Clear mouse-wheel detents use Lenis with lerp 0.09 and wheel multiplier
 0.95, matching the inspected Oyin glide. Precision/trackpad sequences, touch,
 keyboard, nested scrolling and zoom remain native. A precision gesture keeps
-its later deltas native, including larger detent-sized values. The controller uses actual document scroll positions
+its later deltas native, including larger detent-sized values. Where available,
+physical notch data is normalized for display scale so a mouse is not rejected
+merely because its CSS-pixel scroll distance differs from 100/120px. The controller uses actual document scroll positions
 and only requests animation frames while a glide is active. Text never transforms
 or changes focus. Navigation remains above the lens.
 

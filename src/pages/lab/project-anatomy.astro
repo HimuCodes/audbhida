@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/anatomy-plates.css';
 import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro';
 import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astro';
+import LightToMotion from '../../components/lab/anatomy/LightToMotion.astro';
 ---
 <Base title="project anatomy / himu" description="One small machine per project — anatomy plates drawn from the real systems.">
   <a class="meta text-link" href="/lab/">← lab</a>
@@ -14,6 +15,7 @@ import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astr
   <nav class="plate-index mono" aria-label="Plate index">
     <a href="#cablescope">01 cablescope</a>
     <a href="#lorapwn">02 lorapwn</a>
+    <a href="#nirvanagni">03 nirvanagni</a>
   </nav>
 
   <section class="anatomy-entry" id="cablescope">
@@ -30,6 +32,14 @@ import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astr
     <p class="entry-sentence">Start at the vendor stack. Peel it away until you reach the radio.</p>
     <BelowAbstraction />
     <p class="entry-note">LoRaPwn is LoRaWAN security research: auditing through the vendor API, ChaCha20-Poly1305 running on the constrained device, a custom hardware abstraction layer, and physical-layer work on the transceiver underneath it all.</p>
+  </section>
+
+  <section class="anatomy-entry" id="nirvanagni">
+    <p class="meta">03 / nirvanagni</p>
+    <h2>Light → motion</h2>
+    <p class="entry-sentence">Move the fire. Watch position become coordinates, coordinates become a direction, and direction become motion.</p>
+    <LightToMotion />
+    <p class="entry-note">Nirvanagni detects fire on camera, maps it to a grid, and drives a suppression head through Modbus TCP to a Delta PLC. The plate keeps the whole chain in one view: the target, the offset it produces, and the machine that follows.</p>
   </section>
 
   <p class="meta closing">Plates are idealised drawings of real systems — never measured scans. More plates as they are drawn.</p>

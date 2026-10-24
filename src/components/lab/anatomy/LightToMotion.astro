@@ -1,0 +1,163 @@
+---
+/** Light → Motion — the Nirvanagni plate. Initial state: target at x +22 / y −15. */
+const INITIAL = { x: 77.5, y: 25 };
+---
+<figure class="plate" data-nlm role="group" aria-label="Nirvanagni — light to motion">
+  <div class="plate-head"><span>plate 03 / nirvanagni</span><span>light → coordinates → motion</span></div>
+  <div class="plate-body">
+    <div class="nlm-left">
+      <div class="nlm-top mono"><span>camera 01 / grid mapping</span><span data-vision-top>target acquired</span></div>
+      <div class="nlm-field" role="group" aria-label="Camera field — move the fire target">
+        <span class="crosshair" aria-hidden="true"></span>
+        <span class="zone" aria-hidden="true"></span>
+        <button class="nlm-target" type="button" aria-label="Fire target. Arrow keys move it; Home centres it." style={`left:${INITIAL.x}%;top:${INITIAL.y}%`}>
+          <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C16 10 23 12 22 20C21 32 2 31 2 20C2 14 8 11 8 7C12 12 14 15 14 18C18 12 12 8 12 1Z" fill="currentColor"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="plate-side">
+      <svg viewBox="0 0 220 196" role="img" aria-label="Suppression head following the target direction" data-turret>
+        <text x="16" y="20" class="region">suppression head / side + pan dial</text>
+        <line x1="30" y1="168" x2="196" y2="168" class="ground"></line>
+        <rect x="56" y="164" width="60" height="6" class="metal"></rect>
+        <path d="M 66 164 L 106 164 L 100 132 L 72 132 Z" class="metal"></path>
+        <circle cx="100" cy="126" r="4" class="pivot"></circle>
+        <g data-tilt style={`transform:rotate(${(INITIAL.y - 50) * 0.55}deg)`}>
+          <rect x="100" y="121" width="62" height="10" rx="2" class="metal"></rect>
+          <rect x="160" y="117" width="14" height="18" rx="2" class="metal dark"></rect>
+          <line x1="176" y1="126" x2="198" y2="126" class="jet"></line>
+        </g>
+        <path d="M 20 150 A 22 22 0 0 1 64 150" class="dial"></path>
+        <line x1="42" y1="150" x2="42" y2="131" data-pan-needle style={`transform:rotate(${(INITIAL.x - 50) * 0.9}deg)`} class="needle"></line>
+        <circle cx="42" cy="150" r="2.4" class="pivot"></circle>
+        <text x="100" y="186" text-anchor="middle" class="dial-label">TILT</text>
+        <text x="42" y="176" text-anchor="middle" class="dial-label">PAN</text>
+      </svg>
+      <svg viewBox="0 0 220 64" aria-hidden="true" data-rails>
+        <text x="8" y="20" class="region">x</text>
+        <line x1="24" y1="16" x2="204" y2="16" class="rail"></line>
+        <line x1="114" y1="11" x2="114" y2="21" class="rail heavy"></line>
+        <circle cx="24" cy="16" r="3.4" class="marker" data-rail-x></circle>
+        <text x="8" y="50" class="region">y</text>
+        <line x1="24" y1="46" x2="204" y2="46" class="rail"></line>
+        <line x1="114" y1="41" x2="114" y2="51" class="rail heavy"></line>
+        <circle cx="24" cy="46" r="3.4" class="marker" data-rail-y></circle>
+      </svg>
+      <dl class="plate-readout" data-readout aria-live="polite">
+        <dt>vision</dt><dd data-vision>target acquired</dd>
+        <dt>grid</dt><dd data-gdd>x +22 / y −15</dd>
+        <dt>plc</dt><dd data-pdd>PAN RIGHT + TILT UP</dd>
+        <dt>state</dt><dd data-sdd>tracking</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    Move the fire. The camera reports a grid offset, the PLC turns it into a direction, and the head follows — the
+    short follow lag here is presentation, not measured hardware latency.
+    <span class="fallback-only">Enable JavaScript to move the target.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { clampPos, gridOffset, headAngles, plcOutput, formatOffset, isHolding } from '../../../lib/anatomy/light-to-motion';
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-nlm]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const field = root.querySelector<HTMLElement>('.nlm-field')!;
+      const target = root.querySelector<HTMLButtonElement>('.nlm-target')!;
+      const tiltGroup = root.querySelector<SVGGElement>('[data-tilt]')!;
+      const needle = root.querySelector<SVGLineElement>('[data-pan-needle]')!;
+      const railX = root.querySelector<SVGCircleElement>('[data-rail-x]')!;
+      const railY = root.querySelector<SVGCircleElement>('[data-rail-y]')!;
+      const visionTop = root.querySelector<HTMLElement>('[data-vision-top]')!;
+      const ddGrid = root.querySelector<HTMLElement>('[data-gdd]')!;
+      const ddPlc = root.querySelector<HTMLElement>('[data-pdd]')!;
+      const ddState = root.querySelector<HTMLElement>('[data-sdd]')!;
+
+      let x = 77.5, y = 25, dragging = false;
+
+      const move = (nx: number, ny: number) => {
+        ({ x, y } = clampPos(nx, ny));
+        target.style.left = `${x}%`;
+        target.style.top = `${y}%`;
+        const { gx, gy } = gridOffset(x, y);
+        const { pan, tilt } = headAngles(x, y);
+        tiltGroup.style.transform = `rotate(${tilt}deg)`;
+        needle.style.transform = `rotate(${pan}deg)`;
+        railX.setAttribute('cx', String(24 + (x / 100) * 180));
+        railY.setAttribute('cx', String(24 + (y / 100) * 180));
+        ddGrid.textContent = formatOffset(gx, gy);
+        ddPlc.textContent = plcOutput(x, y);
+        const holding = isHolding(x, y);
+        ddState.textContent = holding ? 'holding' : 'tracking';
+        visionTop.textContent = holding ? 'in deadband' : 'target acquired';
+      };
+
+      const pointer = (event: PointerEvent) => {
+        const box = field.getBoundingClientRect();
+        move((event.clientX - box.left) / box.width * 100, (event.clientY - box.top) / box.height * 100);
+      };
+
+      field.addEventListener('pointerdown', (event) => {
+        dragging = true;
+        field.setPointerCapture(event.pointerId);
+        pointer(event);
+        target.focus({ preventScroll: true });
+      }, { signal });
+      field.addEventListener('pointermove', (event) => { if (dragging) pointer(event); }, { signal });
+      field.addEventListener('pointerup', () => { dragging = false; }, { signal });
+      field.addEventListener('pointercancel', () => { dragging = false; }, { signal });
+
+      target.addEventListener('keydown', (event) => {
+        const steps: Record<string, [number, number]> = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] };
+        if (steps[event.key]) {
+          event.preventDefault();
+          const [dx, dy] = steps[event.key];
+          move(x + dx, y + dy);
+        }
+        if (event.key === 'Home') {
+          event.preventDefault();
+          move(50, 50);
+        }
+      }, { signal });
+
+      move(x, y);
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .nlm-left { min-width: 0; }
+  .nlm-top { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--soft); margin-bottom: 10px; }
+  .nlm-field { position: relative; height: 264px; touch-action: none; isolation: isolate; background-image: linear-gradient(var(--hairline) 1px, transparent 1px), linear-gradient(90deg, var(--hairline) 1px, transparent 1px); background-size: 20% 25%; background-position: center; }
+  .nlm-field::after { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: 0.6; z-index: -1; }
+  .crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); }
+  .crosshair::before, .crosshair::after { content: ''; position: absolute; background: var(--ink-soft); }
+  .crosshair::before { left: 10px; top: 0; width: 1px; height: 22px; }
+  .crosshair::after { left: 0; top: 10px; width: 22px; height: 1px; }
+  .zone { position: absolute; left: 50%; top: 50%; width: 15%; height: 20%; transform: translate(-50%, -50%); border: 1px dashed var(--hairline); border-radius: 50%; }
+  .nlm-target { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 10px; border: 0; min-height: 44px; color: #93666a; cursor: grab; touch-action: none; }
+  .nlm-target:active { cursor: grabbing; }
+  .nlm-target:hover { border: 0; }
+  .nlm-target svg { width: 24px; height: 30px; }
+  .region { font-size: 8px; fill: var(--soft); letter-spacing: 0.06em; }
+  .ground { stroke: var(--hairline); stroke-width: 1; }
+  .metal { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .metal.dark { fill: var(--ink); }
+  .pivot { fill: var(--surface); stroke: var(--ink); stroke-width: 1; }
+  .jet { stroke: var(--signal); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: 0.65; }
+  .dial { fill: none; stroke: var(--hairline); stroke-width: 1; }
+  .needle { stroke: var(--signal); stroke-width: 1.6; transition: transform 160ms var(--ease-out); transform-box: fill-box; transform-origin: 50% 100%; }
+  [data-tilt] { transition: transform 160ms var(--ease-out); transform-box: fill-box; transform-origin: 0% 50%; }
+  .dial-label { font-size: 8px; fill: var(--soft); letter-spacing: 0.08em; }
+  .rail { stroke: var(--hairline); stroke-width: 1; }
+  .rail.heavy { stroke: var(--ink-soft); }
+  .marker { fill: var(--signal); }
+  @media (forced-colors: active) {
+    .needle, .jet, .marker { stroke: CanvasText; fill: CanvasText; }
+  }
+</style>

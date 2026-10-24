@@ -20,7 +20,7 @@ try {
     await page.goto(origin + route);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
-    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]', '[data-selene]']) {
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]', '[data-selene]', '[data-dirac]']) {
       const locator = page.locator(plate);
       assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
       await locator.scrollIntoViewIfNeeded();
@@ -214,6 +214,22 @@ try {
   await selene.locator('[data-step]').click();
   assert.match(await selene.locator('[data-st-dd]').textContent(), /^tokens$/, 'step at the end restarts the walkthrough');
 
+  // dirac: the mode decides what context leaves and what comes back
+  const dirac = page.locator('[data-dirac]');
+  await dirac.scrollIntoViewIfNeeded();
+  const chipsBefore = await dirac.locator('[data-c-dd]').textContent();
+  await dirac.locator('[data-mode="fix"]').click();
+  await page.waitForTimeout(450);
+  assert.notEqual(await dirac.locator('[data-c-dd]').textContent(), chipsBefore, 'context packet changes with the mode');
+  assert.match(await dirac.locator('[data-c-dd]').textContent(), /diagnostics/);
+  assert.ok(!(await dirac.locator('[data-c-dd]').textContent()).includes('symbol table'), 'fix ships a lean packet');
+  assert.match(await dirac.locator('[data-r-dd]').textContent(), /nil check/);
+  assert.ok(await dirac.locator('[data-chip="diagnostics"]').evaluate((el) => el.classList.contains('active')));
+  assert.ok(dirac.locator('[data-chip="imports"]').evaluate((el) => !el.classList.contains('active')));
+  await dirac.locator('[data-mode="explain"]').focus();
+  await page.keyboard.press('Enter');
+  assert.match(await dirac.locator('[data-m-dd]').textContent(), /^explain$/, 'keyboard switches modes');
+
   // reduced motion: controls settle instantly
   const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   await reduced.goto(origin + route);
@@ -235,7 +251,7 @@ try {
 
   assert.deepEqual(audio, [], 'no audio is loaded');
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS: eight anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
+  console.log('PASS: nine anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
 } finally {
   await browser?.close();
   server.kill();

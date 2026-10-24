@@ -23,6 +23,7 @@ import { PI_MODULES, activeModules, routeNote } from '../src/lib/anatomy/privacy
 import { SHEET_SYMBOLS, SCAN, scanState } from '../src/lib/anatomy/pid-vision.ts';
 import { STAGES, runState, layerCount, machineLine } from '../src/lib/anatomy/samsara.ts';
 import { SOURCE_LINES, TOKENS, BYTECODE, vmState, stepForward, stepBack, TOTAL_STEPS } from '../src/lib/anatomy/selene.ts';
+import { MODES, MODE_KEYS, CONTEXT_SOURCES, contextFor, responseFor } from '../src/lib/anatomy/dirac.ts';
 
 test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () => {
   assert.equal(TERMINATIONS.open.rho, 1);
@@ -230,4 +231,19 @@ test('the tiny moon vm walks the real pipeline with a consistent stack', () => {
   assert.equal(stepBack(0), 0);
   assert.equal(stepBack(4), 3);
   assert.equal(vmState(99).opIndex, 5, 'out-of-range steps clamp');
+});
+
+test('each dirac mode ships a different context packet through the same switchboard', () => {
+  assert.equal(MODE_KEYS.length, 4);
+  assert.deepEqual(MODE_KEYS, ['completion', 'explain', 'fix', 'comment']);
+  for (const mode of MODE_KEYS) {
+    const context = contextFor(mode);
+    assert.ok(context.length >= 2 && context.length <= 3, mode + ' ships a bounded packet');
+    assert.ok(context.every((c) => (CONTEXT_SOURCES as readonly string[]).includes(c)));
+  }
+  assert.notDeepEqual(contextFor('completion'), contextFor('fix'), 'modes differ in what leaves');
+  assert.ok(contextFor('fix').includes('diagnostics'));
+  assert.ok(!contextFor('comment').includes('diagnostics'));
+  assert.match(responseFor('fix'), /nil check/);
+  assert.match(responseFor('completion'), /cursor/);
 });

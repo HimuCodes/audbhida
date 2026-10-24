@@ -1,0 +1,160 @@
+---
+import { CONTEXT_SOURCES, MODES, MODE_KEYS, contextFor, type DiracMode } from '../../../lib/anatomy/dirac';
+/** The authored still: completion — the most everyday request. */
+const stillMode: DiracMode = 'completion';
+const stillContext = contextFor(stillMode);
+const chipX = (i: number) => 250 + (i % 3) * 84;
+const chipY = (i: number) => 62 + Math.floor(i / 3) * 26;
+---
+<figure class="plate" data-dirac role="group" aria-label="Dirac — between editor and model">
+  <div class="plate-head"><span>plate 09 / dirac</span><span>switchboard · editor ⇄ lsp ⇄ provider</span></div>
+  <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 620px">
+    <svg viewBox="0 0 760 250" role="img" aria-label="An editor asks through the Dirac language server; the mode decides which context reaches the provider" data-scene>
+      <text x="36" y="30" class="region">editor</text>
+      <g aria-hidden="true" class="window">
+        <rect x="36" y="44" width="150" height="96" rx="3" class="win"></rect>
+        <rect x="36" y="44" width="150" height="14" rx="3" class="win-bar"></rect>
+        <circle cx="46" cy="51" r="1.8" class="win-dot"></circle>
+        <circle cx="54" cy="51" r="1.8" class="win-dot"></circle>
+        <line x1="48" y1="74" x2="150" y2="74" class="code-line"></line>
+        <line x1="48" y1="88" x2="170" y2="88" class="code-line"></line>
+        <line x1="60" y1="102" x2="150" y2="102" class="code-line hot"></line>
+        <line x1="48" y1="116" x2="130" y2="116" class="code-line"></line>
+      </g>
+      <line x1="186" y1="92" x2="222" y2="92" class="wire" data-out-wire pathLength="100"></line>
+      <g aria-hidden="true" class="board">
+        <rect x="222" y="150" width="140" height="52" rx="2" class="pcb"></rect>
+        <text x="292" y="172" text-anchor="middle" class="board-name">DIRAC</text>
+        <text x="292" y="188" text-anchor="middle" class="board-sub">lsp · switchboard</text>
+        <line x1="234" y1="156" x2="234" y2="196" class="rail"></line>
+        <circle cx="234" cy={160 + 4 * 9} r="2.6" class="wiper" data-wiper></circle>
+      </g>
+      <text x="250" y="44" class="region">context packet</text>
+      {CONTEXT_SOURCES.map((source, i) => (
+        <g data-chip={source} class:list={['chip', { active: stillContext.includes(source) }]}>
+          <rect x={chipX(i)} y={chipY(i)} width="78" height="20" rx="2" class="chip-box"></rect>
+          <text x={chipX(i) + 39} y={chipY(i) + 14} text-anchor="middle" class="chip-label">{source}</text>
+        </g>
+      ))}
+      <line x1="362" y1="176" x2="470" y2="176" class="wire" data-leg-wire pathLength="100"></line>
+      <text x="486" y="30" class="region">provider</text>
+      <g aria-hidden="true" class="rack">
+        <rect x="486" y="44" width="110" height="96" rx="3" class="win"></rect>
+        {[0, 1, 2, 3].map((i) => (
+          <g>
+            <rect x="494" y={52 + i * 22} width="94" height="16" rx="2" class="unit"></rect>
+            <circle cx="502" cy={60 + i * 22} r="1.6" class="unit-led"></circle>
+            <line x1="510" y1={60 + i * 22} x2="560" y2={60 + i * 22} class="unit-line"></line>
+          </g>
+        ))}
+      </g>
+      <text x="640" y="64" class="region">response</text>
+      <text x="640" y="84" class="response" data-response>{MODES[stillMode].response}</text>
+    </svg>
+    </div>
+    <div class="plate-side">
+      <div class="plate-controls" role="group" aria-label="Request mode">
+        {MODE_KEYS.map((key) => (
+          <button type="button" data-mode={key} aria-pressed={key === stillMode ? 'true' : 'false'} disabled>
+            {MODES[key].label}
+          </button>
+        ))}
+      </div>
+      <dl class="plate-readout" data-readout aria-live="polite">
+        <dt>mode</dt><dd data-m-dd>{MODES[stillMode].label}</dd>
+        <dt>context</dt><dd data-c-dd>{stillContext.join(' · ')}</dd>
+        <dt>returns</dt><dd data-r-dd>{MODES[stillMode].response}</dd>
+        <dt>note</dt><dd class="soft">the server chooses · not a brain</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    The editor asks a structured question; the language server decides what context leaves and what response comes
+    back. Each mode ships a different context packet through the same switchboard.
+    <span class="fallback-only">Enable JavaScript to change the request mode.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { MODES, MODE_KEYS, contextFor, responseFor, type DiracMode } from '../../../lib/anatomy/dirac';
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-dirac]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const chips = root.querySelectorAll<SVGGElement>('[data-chip]');
+      const wiper = root.querySelector<SVGCircleElement>('[data-wiper]')!;
+      const outWire = root.querySelector<SVGLineElement>('[data-out-wire]')!;
+      const legWire = root.querySelector<SVGLineElement>('[data-leg-wire]')!;
+      const response = root.querySelector<SVGTextElement>('[data-response]')!;
+      const ddMode = root.querySelector<HTMLElement>('[data-m-dd]')!;
+      const ddContext = root.querySelector<HTMLElement>('[data-c-dd]')!;
+      const ddResponse = root.querySelector<HTMLElement>('[data-r-dd]')!;
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      buttons.forEach((button) => (button.disabled = false));
+
+      const pulse = (wire: SVGLineElement) => {
+        if (reduced.matches) return;
+        wire.style.transition = 'none';
+        wire.style.strokeDashoffset = '100';
+        requestAnimationFrame(() => {
+          wire.style.transition = 'stroke-dashoffset 320ms var(--ease-signal)';
+          wire.style.strokeDashoffset = '0';
+        });
+      };
+
+      const select = (mode: DiracMode) => {
+        const context = contextFor(mode);
+        chips.forEach((chip) => chip.classList.toggle('active', context.includes(chip.getAttribute('data-chip') as never)));
+        wiper.style.transform = `translateY(${MODE_KEYS.indexOf(mode) * 9 - 4 * 9}px)`;
+        response.textContent = responseFor(mode);
+        ddMode.textContent = MODES[mode].label;
+        ddContext.textContent = context.join(' · ');
+        ddResponse.textContent = responseFor(mode);
+        pulse(outWire);
+        pulse(legWire);
+      };
+
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+          const mode = button.dataset.mode as DiracMode;
+          buttons.forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'));
+          select(mode);
+        }, { signal })
+      );
+
+      select('completion');
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
+  .win { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .win-bar { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 1; }
+  .win-dot { fill: var(--ink-soft); }
+  .code-line { stroke: var(--hairline); stroke-width: 2; }
+  .code-line.hot { stroke: var(--signal); }
+  .wire { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 100; }
+  .pcb { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .board-name { font-size: 11px; fill: var(--ink); letter-spacing: 0.08em; }
+  .board-sub { font-size: 9px; fill: var(--soft); letter-spacing: 0.04em; }
+  .rail { stroke: var(--ink-soft); stroke-width: 1; }
+  .wiper { fill: var(--signal); transition: transform var(--medium) var(--ease-out); }
+  .chip-box { fill: var(--paper-2); stroke: var(--hairline); stroke-width: 1; transition: stroke var(--fast), fill var(--fast); }
+  .chip-label { font-size: 9px; fill: var(--soft); transition: fill var(--fast); }
+  .chip.active .chip-box { fill: var(--surface); stroke: var(--signal); }
+  .chip.active .chip-label { fill: var(--ink); }
+  .unit { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .unit-led { fill: var(--ink-soft); }
+  .unit-line { stroke: var(--hairline); stroke-width: 1.4; }
+  .response { font-size: 10px; fill: var(--ink); }
+  @media (forced-colors: active) {
+    .chip.active .chip-box { stroke: CanvasText; }
+    .wiper { fill: CanvasText; }
+  }
+</style>

@@ -9,6 +9,7 @@ import PrivacyPi from '../../components/lab/anatomy/PrivacyPi.astro';
 import ReadingDrawing from '../../components/lab/anatomy/ReadingDrawing.astro';
 import Samsara from '../../components/lab/anatomy/Samsara.astro';
 import Selene from '../../components/lab/anatomy/Selene.astro';
+import Dirac from '../../components/lab/anatomy/Dirac.astro';
 ---
 <Base title="project anatomy / himu" description="One small machine per project — anatomy plates drawn from the real systems.">
   <a class="meta text-link" href="/lab/">← lab</a>
@@ -26,6 +27,7 @@ import Selene from '../../components/lab/anatomy/Selene.astro';
     <a href="#pid-vision">06 p&amp;id vision</a>
     <a href="#samsara">07 samsara</a>
     <a href="#selene">08 selene</a>
+    <a href="#dirac">09 dirac</a>
   </nav>
 
   <section class="anatomy-entry" id="cablescope">
@@ -90,6 +92,14 @@ import Selene from '../../components/lab/anatomy/Selene.astro';
     <p class="entry-sentence">A few lines of Lua become tokens, instructions, stack changes and output.</p>
     <Selene />
     <p class="entry-note">Selene is a small Lua-targeting language runtime: a lexer, a parser, a bytecode set and a virtual machine with explicit execution state. The plate walks a two-line sample through the real pipeline, one honest step at a time.</p>
+  </section>
+
+  <section class="anatomy-entry" id="dirac">
+    <p class="meta">09 / dirac</p>
+    <h2>Between editor and model</h2>
+    <p class="entry-sentence">The editor asks a structured question; the language server decides what context leaves.</p>
+    <Dirac />
+    <p class="entry-note">Dirac is a Go language-server for AI-assisted editing: a document store, completions, hover and code actions, wired to external providers. The important mechanism is the middle — the switchboard that decides what ships, not the model at the end of the wire.</p>
   </section>
 
   <p class="meta closing">Plates are idealised drawings of real systems — never measured scans. More plates as they are drawn.</p>

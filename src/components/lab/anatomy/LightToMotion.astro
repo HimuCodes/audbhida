@@ -1,6 +1,12 @@
 ---
 /** Light → Motion — the Nirvanagni plate. Initial state: target at x +22 / y −15. */
 const INITIAL = { x: 77.5, y: 25 };
+/** Engraved ticks on the pan dial: ±42° of travel. */
+const dialTicks = [-42, -21, 0, 21, 42].map((deg) => {
+  const rad = (deg * Math.PI) / 180;
+  const sin = Math.sin(rad), cos = Math.cos(rad);
+  return { x1: 42 + 22 * sin, y1: 150 - 22 * cos, x2: 42 + 26 * sin, y2: 150 - 26 * cos };
+});
 ---
 <figure class="plate" data-nlm role="group" aria-label="Nirvanagni — light to motion">
   <div class="plate-head"><span>plate 03 / nirvanagni</span><span>light → coordinates → motion</span></div>
@@ -16,18 +22,30 @@ const INITIAL = { x: 77.5, y: 25 };
       </div>
     </div>
     <div class="plate-side">
-      <svg viewBox="0 0 220 196" role="img" aria-label="Suppression head following the target direction" data-turret>
-        <text x="16" y="20" class="region">suppression head / side + pan dial</text>
-        <line x1="30" y1="168" x2="196" y2="168" class="ground"></line>
-        <rect x="56" y="164" width="60" height="6" class="metal"></rect>
-        <path d="M 66 164 L 106 164 L 100 132 L 72 132 Z" class="metal"></path>
-        <circle cx="100" cy="126" r="4" class="pivot"></circle>
+      <svg viewBox="0 0 220 196" role="img" aria-label="Suppression monitor following the target direction" data-turret>
+        <text x="16" y="20" class="region">suppression monitor / tilt + pan</text>
+        <line x1="30" y1="170" x2="200" y2="170" class="ground"></line>
+        <rect x="46" y="164" width="80" height="6" class="metal"></rect>
+        <circle cx="56" cy="167" r="1.6" class="bolt"></circle>
+        <circle cx="116" cy="167" r="1.6" class="bolt"></circle>
+        <rect x="68" y="136" width="36" height="28" class="metal"></rect>
+        <ellipse cx="86" cy="136" rx="18" ry="4" class="metal"></ellipse>
+        <rect x="106" y="148" width="14" height="12" class="metal"></rect>
+        <path d="M 113 160 C 113 166 100 164 92 168" class="conduit"></path>
+        <circle cx="86" cy="124" r="5" class="pivot"></circle>
+        <rect x="70" y="120" width="14" height="8" rx="2" class="metal dark"></rect>
         <g data-tilt style={`transform:rotate(${(INITIAL.y - 50) * 0.55}deg)`}>
-          <rect x="100" y="121" width="62" height="10" rx="2" class="metal"></rect>
-          <rect x="160" y="117" width="14" height="18" rx="2" class="metal dark"></rect>
-          <line x1="176" y1="126" x2="198" y2="126" class="jet"></line>
+          <rect x="86" y="121" width="66" height="10" rx="2" class="metal"></rect>
+          <line x1="132" y1="121" x2="132" y2="131" class="ring"></line>
+          <line x1="142" y1="121" x2="142" y2="131" class="ring"></line>
+          <rect x="150" y="117" width="8" height="18" rx="1.5" class="metal dark"></rect>
+          <path d="M 158 120 L 170 116 L 170 136 L 158 132 Z" class="metal"></path>
+          <line x1="172" y1="126" x2="196" y2="126" class="jet"></line>
         </g>
         <path d="M 20 150 A 22 22 0 0 1 64 150" class="dial"></path>
+        {dialTicks.map((tick) => (
+          <line x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} class="dial"></line>
+        ))}
         <line x1="42" y1="150" x2="42" y2="131" data-pan-needle style={`transform:rotate(${(INITIAL.x - 50) * 0.9}deg)`} class="needle"></line>
         <circle cx="42" cy="150" r="2.4" class="pivot"></circle>
         <text x="100" y="186" text-anchor="middle" class="dial-label">TILT</text>
@@ -148,6 +166,9 @@ const INITIAL = { x: 77.5, y: 25 };
   .ground { stroke: var(--hairline); stroke-width: 1; }
   .metal { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
   .metal.dark { fill: var(--ink); }
+  .bolt { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 0.8; }
+  .conduit { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
+  .ring { stroke: var(--ink-soft); stroke-width: 1; }
   .pivot { fill: var(--surface); stroke: var(--ink); stroke-width: 1; }
   .jet { stroke: var(--signal); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: 0.65; }
   .dial { fill: none; stroke: var(--hairline); stroke-width: 1; }

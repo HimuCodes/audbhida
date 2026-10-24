@@ -176,19 +176,29 @@ function cableD(a: [number, number, number], b: [number, number, number], bend: 
 function displayModule(specimen: Specimen, L: MachineLayout, ns: string) {
   const m = L.modules.display, z = L.case.h;
   const plate = slab(m.x, m.y, m.w, m.d, z, 5);
-  const sw = m.w - 20, sd = m.d - 24;
   const big = profileOf(L) === 'compact';
-  const fs = big ? 20 : 11, fs2 = big ? 17 : 10;
-  const y1 = fs + 3, y2 = ((sd + fs) / 2 + 1).toFixed(1), y3 = sd - 3;
-  const screen = topPlate([m.x + 11, m.y + 13, z + 5], `
+  const sw = m.w - 20, sd = big ? 94 : m.d - 24;
+  const fs = big ? 20 : 10, fs2 = fs;
+  const spacing = big ? .5 : 1.6, spacing2 = big ? .5 : .8;
+  const y1 = big ? 23 : 12, y2 = big ? 54 : 28, y3 = big ? 85 : 44;
+  const content = `
     <rect width="${sw}" height="${sd}" rx="2.5" fill="${T.screen}"/>
     <rect x="1.2" y="1.2" width="${sw - 2.4}" height="${sd - 2.4}" rx="2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8"/>
-    <text id="${ns}-disp-seed" x="9" y="${y1}" font-size="${fs}" letter-spacing="1.6" fill="${T.screenText}" ${MONO}>SEED ${specimen.seed}</text>
-    <text id="${ns}-disp-event" x="9" y="${y2}" font-size="${fs}" letter-spacing="1.6" fill="${T.screenAccent}" ${MONO}>E-- ·-----</text>
-    <text id="${ns}-disp-growth" x="9" y="${y3}" font-size="${fs2}" letter-spacing="1.2" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G000 · ENT .31</text>
-    <rect id="${ns}-caret" class="ia-caret" x="9" y="${y1 + 3}" width="6" height="2.2" fill="${T.screenAccent}"/>`);
+    <clipPath id="${ns}-screen-clip"><rect width="${sw}" height="${sd}" rx="2.5"/></clipPath>
+    <g clip-path="url(#${ns}-screen-clip)">
+      <text id="${ns}-disp-seed" x="9" y="${y1}" font-size="${fs}" letter-spacing="${spacing}" fill="${T.screenText}" ${MONO}>SEED ${specimen.seed}</text>
+      <text id="${ns}-disp-event" x="9" y="${y2}" font-size="${fs}" letter-spacing="${spacing}" fill="${T.screenAccent}" ${MONO}>E-- ·-----</text>
+      <text id="${ns}-disp-growth" x="9" y="${y3}" font-size="${fs2}" letter-spacing="${spacing2}" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G000 · ${big ? '' : 'ENT '}.31</text>
+      <rect id="${ns}-caret" class="ia-caret" x="9" y="${y1 + 3}" width="6" height="2.2" fill="${T.screenAccent}"/>
+    </g>`;
+  // At phone scale a flat face cannot hold three readable rows. A small
+  // upright housing keeps the type on a real face, with its base on the plate.
+  const housing = big ? slab(m.x + 5, m.y + 24, m.w - 10, 6, z + 5, 100).all : '';
+  const screen = big
+    ? `<g data-ia-screen data-width="${sw}" data-height="${sd}" transform="matrix(${K.toFixed(4)} .5 0 1 ${px(m.x + 10, m.y + 30).toFixed(1)} ${py(m.x + 10, m.y + 30, z + 102).toFixed(1)})">${content}</g>`
+    : topPlate([m.x + 11, m.y + 13, z + 5], `<g data-ia-screen data-width="${sw}" data-height="${sd}">${content}</g>`);
   const led = `<circle id="${ns}-led" cx="${px(m.x + m.w - 7, m.y + 6).toFixed(1)}" cy="${py(m.x + m.w - 7, m.y + 6, z + 5).toFixed(1)}" r="2.6" fill="${T.accent}" opacity="0"/>`;
-  return `${plate.all}${screen}${led}${screw(m.x + 6, m.y + m.d - 7, z + 5)}`;
+  return `${plate.all}${housing}${screen}${led}${screw(m.x + 6, m.y + m.d - 7, z + 5)}`;
 }
 
 function seedModule(specimen: Specimen, L: MachineLayout, ns: string) {
@@ -663,6 +673,7 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
   const collect = (x: number, y: number, z = 0) => { xs.push(px(x, y)); ys.push(py(x, y, z)); };
   collect(c.x - 14, c.y - 20, c.h + 38); collect(c.x + c.w + 14, c.y - 20, c.h + 38);
   collect(c.x - 14, c.y + c.d + 20, -8); collect(c.x + c.w + 14, c.y + c.d + 20, -8);
+  if (profile === 'compact') collect(L.modules.display.x + 5, L.modules.display.y + 24, c.h + 105);
   const minX = Math.min(...xs) - 20, maxX = Math.max(...xs) + 20, minY = Math.min(...ys) - 20, maxY = Math.max(...ys) + 20;
   return `<svg class="ia-machine" data-profile="${profile}" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" role="img" aria-label="Inside Audbhida — a modular instrument that turns one seed into timing, tone and ink growth" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
 }

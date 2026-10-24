@@ -71,6 +71,21 @@ try {
       const p = await pixels(page);
       check(`${label}: ink visibly painted`, p.ink > 60, JSON.stringify(p));
       check(`${label}: tape contained`, p.tape > 0 && p.spill === 0, JSON.stringify(p));
+      await page.evaluate(() => document.fonts.ready);
+      const display = await page.evaluate(() => {
+        const screen = document.querySelector('[data-ia-screen]');
+        const texts = [...screen.querySelectorAll('text')];
+        const boxes = texts.map(text => text.getBBox());
+        const fits = boxes.every(b => b.x >= 0 && b.y >= 0 && b.x + b.width <= +screen.dataset.width && b.y + b.height <= +screen.dataset.height);
+        const separate = boxes.slice(1).every((b, i) => b.y >= boxes[i].y + boxes[i].height);
+        const sizes = texts.map(text => {
+          const m = text.getScreenCTM();
+          return parseFloat(getComputedStyle(text).fontSize) * Math.hypot(m.c, m.d);
+        });
+        return { fits, separate, sizes };
+      });
+      check(`${label}: display text fits without overlap`, display.fits && display.separate, JSON.stringify(display));
+      if (width === 390) check(`${label}: display type at least 9px`, display.sizes.every(size => size >= 9), JSON.stringify(display.sizes));
       await page.locator('.ia').screenshot({ path: `${OUT}/${width}-${javaScriptEnabled ? 'live' : 'static'}.png` });
       if (javaScriptEnabled) {
         await page.click('[data-ia-run]');

@@ -231,7 +231,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (eventLine) eventLine.textContent = running || last
       ? `E${pad(last?.index ?? 0, 2)} ${(last?.event.layer ?? '-----').toUpperCase()}`
       : 'E-- ·-----';
-    if (growthLine) growthLine.textContent = `G${pad(garden.nodes.length - 1, 3)} · ENT ${specimen.entropy.toFixed(2)}`;
+    if (growthLine) growthLine.textContent = `G${pad(garden.nodes.length - 1, 3)} · ${profile === 'compact' ? '' : 'ENT '}${specimen.entropy.toFixed(2).replace(/^0/, '')}`;
   }
 
   function updateReadout(entry?: SpecimenEvent) {

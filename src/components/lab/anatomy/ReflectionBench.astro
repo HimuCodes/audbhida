@@ -18,6 +18,7 @@ const initialTerm = TERMINATIONS[initial];
 <figure class="plate" data-bench role="group" aria-label="CableScope reflection bench">
   <div class="plate-head"><span>plate 01 / cablescope</span><span>reflection bench · idealised line</span></div>
   <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 640px">
     <svg viewBox="0 0 760 400" role="img" aria-label={`${initialTerm.description} Idealised trace, not measured data.`} data-scene>
       {/* — bench — */}
       <text x="36" y="42" class="region">bench / pulse → return</text>
@@ -81,6 +82,7 @@ const initialTerm = TERMINATIONS[initial];
       <text x="460" y="372" text-anchor="middle" class="tick">return</text>
       <text x="708" y="372" text-anchor="end" class="tick">time →</text>
     </svg>
+    </div>
     <div class="plate-side">
       <div class="plate-controls" role="group" aria-label="Cable end">
         {keys.map((key) => (
@@ -248,10 +250,10 @@ const initialTerm = TERMINATIONS[initial];
   });
 </script>
 <style>
-  .region { font-size: 9px; fill: var(--soft); letter-spacing: 0.06em; }
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
   .block .face { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
   .block .edge { stroke: var(--ink-soft); stroke-width: 1; }
-  .tag { font-size: 10px; fill: var(--ink); letter-spacing: 0.04em; }
+  .tag { font-size: 11px; fill: var(--ink); letter-spacing: 0.04em; }
   .cable { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.55; }
   .cable.core { opacity: 0.9; }
   .wire { stroke: var(--ink); stroke-width: 1.2; fill: none; }
@@ -264,7 +266,7 @@ const initialTerm = TERMINATIONS[initial];
   .hairline { stroke: var(--hairline); stroke-width: 1; }
   .axis { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.7; }
   .grid { stroke: var(--hairline); stroke-width: 1; stroke-dasharray: 3 5; }
-  .tick { font-size: 9px; fill: var(--soft); }
+  .tick { font-size: 10px; fill: var(--soft); }
   .tick.marker { fill: var(--signal); }
   .trace { stroke: var(--signal); stroke-width: 1.8; stroke-linejoin: round; }
   @media (forced-colors: active) {

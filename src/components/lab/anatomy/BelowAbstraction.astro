@@ -18,6 +18,7 @@ const initialLayer = STACK_LAYERS[initial];
 <figure class="plate" data-stack role="group" aria-label="LoRaPwn — below the abstraction">
   <div class="plate-head"><span>plate 02 / lorapwn</span><span>below the abstraction · one radio</span></div>
   <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 460px">
     <svg viewBox="0 0 500 402" role="radiogroup" aria-label="Abstraction depth — five covers over the radio" class="stack-view" data-stack-view>
       {STACK_LAYERS.map((layer, i) => (
         <g
@@ -51,6 +52,7 @@ const initialLayer = STACK_LAYERS[initial];
         <circle cx="456" cy={gaugeTicks[0]} r="3.2" class="gauge-dot" data-gauge></circle>
       </g>
     </svg>
+    </div>
     <div class="plate-side">
       <dl class="plate-readout" data-readout aria-live="polite">
         <dt>depth</dt><dd data-s-code>{initialLayer.code} / 05</dd>
@@ -140,13 +142,13 @@ const initialLayer = STACK_LAYERS[initial];
   .layer.selected .face { fill: var(--surface); }
   .layer.selected .edge { stroke: var(--signal); }
   .layer:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
-  .name { font-size: 12px; fill: var(--ink); letter-spacing: 0.02em; }
-  .line { font-size: 9px; fill: var(--soft); }
-  .region { font-size: 9px; fill: var(--soft); letter-spacing: 0.06em; }
+  .name { font-size: 13px; fill: var(--ink); letter-spacing: 0.02em; }
+  .line { font-size: 11px; fill: var(--soft); }
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
   [data-chirp] path { stroke: var(--ink-soft); stroke-width: 1.1; transition: stroke var(--fast); }
   [data-chirp].lit path { stroke: var(--signal); }
   .rail { stroke: var(--hairline); stroke-width: 1; }
-  .tick { font-size: 8px; fill: var(--soft); }
+  .tick { font-size: 10px; fill: var(--soft); }
   .gauge-dot { fill: var(--signal); transition: transform var(--medium) var(--ease-out); }
   .plate-side p { margin: 0; line-height: 1.7; }
   @media (forced-colors: active) {

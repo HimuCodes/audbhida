@@ -8,6 +8,7 @@ const tickY = (i: number) => 86 + i * 11;
 <figure class="plate" data-capture role="group" aria-label="Slipper Zero — air to capture">
   <div class="plate-head"><span>plate 04 / slipper zero</span><span>air → capture · synthetic traffic</span></div>
   <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 640px">
     <svg viewBox="0 0 760 322" role="img" aria-label="Wireless traffic from an access point to a client, observed by an ESP32 board and written into capture files" data-scene>
       <text x="24" y="30" class="region">air / synthetic traffic</text>
       <g aria-hidden="true" class="ap">
@@ -73,6 +74,7 @@ const tickY = (i: number) => 86 + i * 11;
         </g>
       </g>
     </svg>
+    </div>
     <div class="plate-side">
       <div class="plate-controls">
         <button type="button" data-observe>observe</button>
@@ -210,26 +212,26 @@ const tickY = (i: number) => 86 + i * 11;
   });
 </script>
 <style>
-  .region { font-size: 9px; fill: var(--soft); letter-spacing: 0.06em; }
-  .tag { font-size: 10px; fill: var(--ink); letter-spacing: 0.04em; }
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
+  .tag { font-size: 11px; fill: var(--ink); letter-spacing: 0.04em; }
   .mast { stroke: var(--ink-soft); stroke-width: 1.2; }
   .sta rect { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
   .arc { fill: none; stroke: var(--hairline); stroke-width: 1; stroke-dasharray: 3 5; }
-  .kind { font-size: 7px; fill: var(--ink-soft); letter-spacing: 0.08em; }
+  .kind { font-size: 9px; fill: var(--ink-soft); letter-spacing: 0.08em; }
   .mark { fill: var(--signal); }
   .sniff { stroke: var(--signal); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.55; }
   .wire { stroke: var(--ink-soft); stroke-width: 1; fill: none; }
   .pcb { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
   .can { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 1; }
-  .chip { font-size: 7px; fill: var(--ink-soft); letter-spacing: 0.08em; }
+  .chip { font-size: 9px; fill: var(--ink-soft); letter-spacing: 0.08em; }
   .led { fill: var(--signal); }
   .card { fill: var(--surface); stroke: var(--hairline); stroke-width: 1; }
   .card-head { fill: var(--paper-2); stroke: var(--hairline); stroke-width: 1; }
-  .file-name { font-size: 9px; fill: var(--ink); letter-spacing: 0.04em; }
-  .note { font-size: 8px; fill: var(--soft); letter-spacing: 0.04em; }
+  .file-name { font-size: 11px; fill: var(--ink); letter-spacing: 0.04em; }
+  .note { font-size: 10px; fill: var(--soft); letter-spacing: 0.04em; }
   .note.ok { fill: var(--ink); }
   .tick-mark { fill: var(--signal); opacity: 0.85; }
-  .tick-label { font-size: 7px; fill: var(--soft); }
+  .tick-label { font-size: 9px; fill: var(--soft); }
   .check-box { fill: none; stroke: var(--mint); stroke-width: 1.2; }
   .check { fill: none; stroke: var(--mint); stroke-width: 1.6; }
   .plate-side p { margin: 0; line-height: 1.7; font-size: 0.65rem; }

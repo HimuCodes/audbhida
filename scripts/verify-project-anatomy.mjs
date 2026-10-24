@@ -27,6 +27,23 @@ try {
     }
     if (width === 1440) await page.screenshot({ path: out + '/shelf-desktop.png', fullPage: true });
     if (width === 390) await page.screenshot({ path: out + '/shelf-mobile.png', fullPage: true });
+    if (width === 390) {
+      // drawings keep a readable scale: wrapped svgs hold their minimum width and no label collapses
+      for (const [plate, min] of [['[data-bench]', 600], ['[data-stack]', 430], ['[data-capture]', 600]]) {
+        const w = await page.locator(plate + ' svg').first().evaluate((el) => el.getBoundingClientRect().width);
+        assert.ok(w >= min, plate + ' svg keeps ' + min + 'px on mobile, got ' + Math.round(w));
+      }
+      const smallest = await page.evaluate(() => {
+        let min = Infinity;
+        for (const text of document.querySelectorAll('.plate svg text')) {
+          const box = text.getBoundingClientRect();
+          if (box.width === 0 && box.height === 0) continue;
+          min = Math.min(min, box.height);
+        }
+        return min;
+      });
+      assert.ok(smallest >= 6.5, 'smallest svg text on mobile is ' + smallest.toFixed(1) + 'px, needs 6.5px');
+    }
   }
 
   // reflection bench: control changes replay one causal sequence, then idle

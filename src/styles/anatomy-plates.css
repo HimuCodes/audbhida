@@ -97,6 +97,23 @@
   height: auto;
 }
 
+/* Wide technical drawings keep a readable scale on small screens via a
+   native horizontal scroll region instead of shrinking into illegibility. */
+.plate-view {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.plate-view svg {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .plate-view svg {
+    min-width: var(--plate-min, 640px);
+  }
+}
+
 .plate svg text {
   font-family: var(--font-mono);
 }

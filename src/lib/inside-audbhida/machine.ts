@@ -360,7 +360,7 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
     `<g data-ia-region="tape">${tapeStrip(specimen, L, ns)}${readerBridge(L, ns)}</g>`,
     lever(L, ns),
     `<g data-ia-region="voice">${voiceRank(specimen, L, ns)}${chB}</g>`,
-    `<g data-ia-region="bed">${bed.farWalls}${bed.floor}${bed.inkGroup}${bed.nearWalls}${roller(L)}</g>`,
+    `<g data-ia-region="bed">${bed.farWalls}${bed.floor}<g data-ia-inkhost>${bed.inkGroup}</g>${bed.nearWalls}${roller(L)}</g>`,
     routes(L, ns),
     screws,
     `<g id="${ns}-dot" opacity="0"><circle r="3" fill="${T.accent}"/><circle r="6" fill="none" stroke="${T.accent}" stroke-opacity=".35"/></g>`,

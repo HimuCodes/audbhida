@@ -315,6 +315,21 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     inkNow(Math.max(0, (elapsed - WIND_SECONDS * 1000) / 1000),
       settleAt && elapsed > settleAt ? smooth(Math.min(1, (elapsed - settleAt) / 1600)) : 0);
 
+    // The ceremony: as the final pulse lands, the bloom opens petal by petal
+    // and the seed's own chord sounds beneath it — once per run.
+    if (settleAt && !settleFired && elapsed >= settleAt) {
+      settleFired = true;
+      if (soundOwner && audio.context) {
+        const root = specimen.composition.progression[0];
+        const midi = root.root;
+        audio.schedule({
+          id: 'ia-finale', step: 0, layer: 'body', midi,
+          velocity: .4, duration: 2.8, pan: 0, entropy: specimen.entropy, bend: 0, offsets: [],
+          notes: root.intervals.slice(1).map(iv => midi + iv + 12),
+        }, audio.context.currentTime + .06);
+      }
+    }
+
     if (elapsed >= totalMs) { finishRun(); return; }
     raf = requestAnimationFrame(frame);
   }
@@ -345,7 +360,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     captureGhost();
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
-    travel = null; settleAt = 0; bloomDone = false; reelAngle = 0;
+    travel = null; settleAt = 0; bloomDone = false; settleFired = false; reelAngle = 0;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastFrame = 0;
     inkNow(0);
@@ -401,7 +416,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function newSeed() {
     cancelRun();
     specimen = deriveSpecimen(freshSeed());
-    fedUntil = 0; bloomDone = false;
+    fedUntil = 0; bloomDone = false; settleFired = false;
     ghostInk = ''; // a new seed starts a clean sheet
     rebuildStage();
     primeChamber();

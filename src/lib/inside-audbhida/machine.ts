@@ -430,11 +430,19 @@ export function renderInk(specimen: Specimen, profile: MachineProfile, ink: Retu
     const r = stream(specimen.seed, 'ia-bloom', 0), petals = 4 + Math.floor(r() * 2), radius = (17 + r() * 7) * 1.6;
     const tip = inkTip(ink);
     if (tip) {
-      const petalD = Array.from({ length: petals }, (_, i) => {
+      // Each petal opens in its own window of the bloom's progress — a
+      // staggered unfurling, not one scale. A soft halo sits underneath.
+      const petalScale = (i: number) => {
+        const t = Math.min(1, Math.max(0, (bloomOpen - i * .14) / .58));
+        return t * t * (3 - 2 * t);
+      };
+      const petalPaths = Array.from({ length: petals }, (_, i) => {
         const a = i / petals * Math.PI * 2, x = Math.cos(a) * radius, y = Math.sin(a) * radius;
-        return `M0 0C${(x * .35 - y * .3).toFixed(1)} ${(y * .35 + x * .3).toFixed(1)} ${(x - y * .25).toFixed(1)} ${(y + x * .25).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}C${(x + y * .25).toFixed(1)} ${(y - x * .25).toFixed(1)} ${(x * .35 + y * .3).toFixed(1)} ${(y * .35 - x * .3).toFixed(1)} 0 0`;
+        const d = `M0 0C${(x * .35 - y * .3).toFixed(1)} ${(y * .35 + x * .3).toFixed(1)} ${(x - y * .25).toFixed(1)} ${(y + x * .25).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}C${(x + y * .25).toFixed(1)} ${(y - x * .25).toFixed(1)} ${(x * .35 + y * .3).toFixed(1)} ${(y * .35 - x * .3).toFixed(1)} 0 0`;
+        return `<path d="${d}" transform="scale(${petalScale(i).toFixed(3)})" fill="${T.mint}" fill-opacity=".55" stroke="${T.leaf}" stroke-width=".8"/>`;
       }).join('');
-      bloom = `<g id="${ns}-bloom" transform="translate(${tip.x} ${tip.y}) scale(${bloomOpen.toFixed(3)})"><path d="${petalD}" fill="${T.mint}" fill-opacity=".55" stroke="${T.leaf}" stroke-width=".8"/></g>`;
+      const halo = `<ellipse rx="${(radius * 1.2 * bloomOpen).toFixed(1)}" ry="${(radius * .6 * bloomOpen).toFixed(1)}" fill="${T.mint}" opacity=".14"/>`;
+      bloom = `<g id="${ns}-bloom" transform="translate(${tip.x} ${tip.y})">${halo}${petalPaths}</g>`;
     }
   }
   return `<g id="${ns}-ink" transform="${m}">${strokes}${leaves}${spores}${buds}</g>${bloom}`;

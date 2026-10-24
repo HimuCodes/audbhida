@@ -57,6 +57,20 @@ objects are the exact `SignalEvent`s an audio renderer would schedule.
   visual so sample files are never fetched here. Pause/hide cancels and
   resume reschedules what remains; finishing, muting, or a competing owner
   releases playback. Without consent the run is silent.
+- **Idle life** — a paused machine must not move its mechanism (only
+  scheduled events may feed the garden), so the idle tour is light: every
+  eight seconds one module lifts as if a lamp passed over the bench
+  (raking light), pausing on interaction and stopping offscreen, hidden,
+  under immersive Audbhida, and under reduced motion. The display carries a
+  blinking caret and the power LED breathes — both honest "machine is on"
+  motion, killed by the global reduced-motion switch.
+- **Palimpsest** — running again ghosts the previous run's record at low
+  opacity under the fresh strokes; the bay accumulates a layered record the
+  way the real garden persists. A new seed starts a clean sheet.
+- **Bloom ceremony** — the closing flower opens petal by petal (each petal
+  has its own window of the bloom's progress) over a soft halo, and with
+  sound consent the seed's own tonic chord sounds beneath it once per run,
+  scheduled on the Web Audio clock at the moment the final pulse lands.
 - **Title block** — removed in v4 at Himu's direction; the page header carries
   "If Audbhida were a music box, this would be it." and the machine's own
   dark display is the live readout.

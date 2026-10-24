@@ -30,7 +30,8 @@
     "test:projects": "node scripts/verify-project-artifacts.mjs",
     "audit:performance": "node scripts/audit-site-performance.mjs",
     "test:motion": "node scripts/verify-motion.mjs",
-    "capture:motion": "node scripts/capture-motion.mjs"
+    "capture:motion": "node scripts/capture-motion.mjs",
+    "test:ripples": "node scripts/verify-water-ripples.mjs"
   },
   "engines": {
     "node": ">=24.19.0 <25"

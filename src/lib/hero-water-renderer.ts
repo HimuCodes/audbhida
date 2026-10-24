@@ -1,3 +1,4 @@
+import {projectWaterPoint} from './water-picking';
 import {random} from './signal/prng';
 
 // Water and camera follow Fara Yan's Sparkles: https://farayan.me/sparkles.
@@ -14,6 +15,8 @@ uniform float time;
 uniform vec3 sunDirection;
 uniform sampler2D noiseField;
 uniform int inspect;
+uniform vec3 ripples[3];
+uniform int rippleCount;
 
 const float waveHeight=2.7;
 const float waveScale=.08;
@@ -29,7 +32,21 @@ float noise(vec2 p){
   float d=texelFetch(noiseField,(ivec2(cell)+ivec2(1,1))&255,0).r;
   return mix(mix(a,b,f.x),mix(c,d,f.x),f.y)-.5;
 }
+float rippleHeight(vec2 p){
+  float height=0.;
+  for(int i=0;i<3;i++){
+    if(i>=rippleCount)break;
+    float age=ripples[i].z;
+    if(age<0.||age>=2.)continue;
+    float radius=length(p-ripples[i].xy),wave=radius-age*4.;
+    float envelope=exp(-wave*wave/1.4)*exp(-age*1.3)
+      *smoothstep(0.,.06,age)*(1.-smoothstep(1.5,2.,age));
+    height+=.14*cos(wave*4.)*envelope;
+  }
+  return height;
+}
 float waterHeight(vec2 p,int octaves){
+  float disturbance=rippleHeight(p);
   p*=waveScale;
   float sum=0.,frequency=1.,amplitude=1.;
   for(int i=0;i<7;i++){
@@ -37,7 +54,7 @@ float waterHeight(vec2 p,int octaves){
     sum+=noise(frequency*(p+time*.06*float(10-i)))*amplitude;
     frequency*=1.75;amplitude*=.5;p=rotation*p;
   }
-  return sum*waveHeight;
+  return sum*waveHeight+disturbance;
 }
 float intersection(vec3 ray){
   float distance=(waveHeight*1.1-eye.y)/ray.y;
@@ -108,6 +125,7 @@ void main(){
 
 export interface WaterSurface {
   render(time:number,lightX?:number,lightY?:number,inspect?:number):void;
+  disturb(u:number,v:number,time:number,still?:boolean):void;
   resize():void;
   dispose():void;
 }
@@ -136,15 +154,29 @@ export function createWaterSurface(canvas:HTMLCanvasElement):WaterSurface|null{
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
     const timeLocation=gl.getUniformLocation(program,'time'),resolutionLocation=gl.getUniformLocation(program,'resolution'),sunLocation=gl.getUniformLocation(program,'sunDirection'),inspectLocation=gl.getUniformLocation(program,'inspect');
     gl.uniform1i(gl.getUniformLocation(program,'noiseField'),0);
+    const rippleLocation=gl.getUniformLocation(program,'ripples[0]'),countLocation=gl.getUniformLocation(program,'rippleCount');
+    let disturbances:{x:number;z:number;born:number}[]=[];
+    const uniforms=new Float32Array(9);
+    const disturb=(u:number,v:number,time:number,still=false)=>{
+      const point=projectWaterPoint(noise,time,u,v,canvas.width/canvas.height);
+      if(still)disturbances=[];
+      disturbances=disturbances.filter(r=>(time-r.born)/.48<2);
+      if(disturbances.length===3)disturbances.shift();
+      disturbances.push({x:point[0],z:point[2],born:time-(still ? .22*.48 : 0)});
+    };
     const resize=()=>{
       const box=canvas.parentElement?.getBoundingClientRect(),narrow=matchMedia('(max-width:760px)').matches;
       canvas.width=narrow?288:480;canvas.height=Math.round(canvas.width*(box&&box.width>0?box.height/box.width:431/616));
       gl.viewport(0,0,canvas.width,canvas.height);
     };resize();
-    return {resize,dispose,render:(time,x=0,y=0,inspect=0)=>{
+    return {resize,dispose,disturb,render:(time,x=0,y=0,inspect=0)=>{
       const azimuth=-2.8-x*.22,elevation=.3+y*.12;
       gl.useProgram(program);gl.uniform1f(timeLocation,time);gl.uniform2f(resolutionLocation,canvas.width,canvas.height);
       gl.uniform3f(sunLocation,Math.cos(elevation)*Math.sin(azimuth),Math.sin(elevation),Math.cos(elevation)*Math.cos(azimuth));
+      disturbances=disturbances.filter(r=>(time-r.born)/.48<2);
+      uniforms.fill(0);
+      disturbances.forEach((r,i)=>{uniforms[i*3]=r.x;uniforms[i*3+1]=r.z;uniforms[i*3+2]=(time-r.born)/.48;});
+      gl.uniform3fv(rippleLocation,uniforms);gl.uniform1i(countLocation,disturbances.length);
       gl.uniform1i(inspectLocation,inspect);gl.drawArrays(gl.TRIANGLES,0,3);
     }};
   }catch(error){console.warn('Hero water unavailable:',error);dispose();return null;}

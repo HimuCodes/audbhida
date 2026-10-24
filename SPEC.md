@@ -138,13 +138,20 @@ with 100ms elapsed-time pointer smoothing,
 pauses offscreen/on hidden tabs/in immersive Audbhida or Memory, and has no sound or
 Signal engine. A canonical render print gives the first paint, no-JS and
 no-WebGL fallback. Reduced motion keeps that print until activation, then
-renders one lighting state per activation. The GPU initializes after the
+renders one static disturbed-water state per activation. The GPU initializes after the
 first page paint. Ordinary touch scrolling remains native. The hero carries
 no visible third-party reference; the attribution stays in this document and
 in the research notes. The desktop study is 370×259px, stepping down to 220×154px
 at 1050px and 210×147px (capped at 66% of its column) at 760px. A small mask
 feathers only its outer edges; its image and live renderer stay sharp.
-See [hero verification](docs/verification/hero-water.md).
+Completed clicks/taps send a small outward ripple through the same height field
+and normals as the moonwater. Camera-projected contact points, at most three
+active disturbances and a two-second decay keep it local and bounded. Dragging,
+cancelled gestures and native touch panning produce no ripple. Enter/Space makes
+a centred disturbance. Ripple time pauses with water visibility. Reduced motion
+renders one static response per activation; no audio or Signal events are involved.
+See [motion verification](docs/verification/motion-continuity.md) and
+[hero verification](docs/verification/hero-water.md).
 Home has exactly one Audbhida entry, a silent live Canvas
 in its Lab section. The full controls belong at `/signal`. Navigation and useful content work without
 JavaScript.

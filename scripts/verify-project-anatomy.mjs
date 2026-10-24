@@ -20,7 +20,7 @@ try {
     await page.goto(origin + route);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
-    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]', '[data-selene]', '[data-dirac]']) {
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]', '[data-selene]', '[data-dirac]', '[data-auralis]', '[data-micro-row]']) {
       const locator = page.locator(plate);
       assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
       await locator.scrollIntoViewIfNeeded();
@@ -230,6 +230,37 @@ try {
   await page.keyboard.press('Enter');
   assert.match(await dirac.locator('[data-m-dd]').textContent(), /^explain$/, 'keyboard switches modes');
 
+  // auralis: rules and scale restate the phrase deterministically; it stays silent
+  const auralis = page.locator('[data-auralis]');
+  await auralis.scrollIntoViewIfNeeded();
+  const notesBefore = await auralis.locator('[data-roll] .note').count();
+  await auralis.locator('[data-rule="1"]').click();
+  await page.waitForTimeout(400);
+  assert.equal(await auralis.locator('[data-ru-dd]').textContent(), 'rule 90');
+  const notesAfterRule = await auralis.locator('[data-roll] .note').count();
+  assert.ok(notesAfterRule >= 4 && notesAfterRule <= 8, 'rule 90 phrase stays 4–8 notes');
+  await auralis.locator('[data-scale="2"]').click();
+  await page.waitForTimeout(100);
+  assert.match(await auralis.locator('[data-sc-dd]').textContent(), /^E pent\. minor/);
+  assert.notEqual(await auralis.locator('[data-roll] .note').first().getAttribute('y'), undefined);
+  const phraseNow = await auralis.locator('[data-note-names]').textContent();
+  await auralis.locator('[data-generate]').click();
+  await page.waitForTimeout(500);
+  assert.equal(await auralis.locator('[data-note-names]').textContent(), phraseNow, 'same rules regenerate the same phrase');
+
+  // drawer micro-row: five static specimens, reveal on hover, captions carry the meaning
+  const microRow = page.locator('[data-micro-row]');
+  await microRow.scrollIntoViewIfNeeded();
+  assert.equal(await microRow.locator('.micro').count(), 5, 'five micro-specimens');
+  const first = microRow.locator('.micro').first();
+  const revealHidden = await first.locator('.reveal').evaluate((el) => getComputedStyle(el).opacity);
+  await first.hover();
+  await page.waitForTimeout(350);
+  const revealShown = await first.locator('.reveal').evaluate((el) => getComputedStyle(el).opacity);
+  assert.ok(Number(revealHidden) < 0.1, 'reveal starts hidden');
+  assert.ok(Number(revealShown) > 0.9, 'hover shows the extra detail');
+  assert.ok(await first.locator('figcaption').isVisible(), 'caption states the meaning in words');
+
   // reduced motion: controls settle instantly
   const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   await reduced.goto(origin + route);
@@ -247,11 +278,13 @@ try {
   assert.ok(await plain.locator('[data-capture] [data-hccapx-ready]').isVisible(), 'no-JS still shows the completed observation');
   assert.ok(await plain.locator('[data-pi] [data-module="tor"]').evaluate((el) => el.classList.contains('active')), 'no-JS still shows the fullest route');
   assert.equal(await plain.locator('[data-pid] [data-output] li').count(), 5, 'no-JS still shows the completed pass');
+  assert.equal(await plain.locator('[data-micro-row] .micro').count(), 5, 'no-JS keeps the drawer row');
+  assert.ok((await plain.locator('[data-auralis] [data-roll] .note').count()) >= 4, 'no-JS shows the generated phrase');
   await plain.close();
 
   assert.deepEqual(audio, [], 'no audio is loaded');
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS: nine anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
+  console.log('PASS: ten anatomy plates and the drawer micro-row render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
 } finally {
   await browser?.close();
   server.kill();

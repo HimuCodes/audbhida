@@ -24,6 +24,7 @@ import { SHEET_SYMBOLS, SCAN, scanState } from '../src/lib/anatomy/pid-vision.ts
 import { STAGES, runState, layerCount, machineLine } from '../src/lib/anatomy/samsara.ts';
 import { SOURCE_LINES, TOKENS, BYTECODE, vmState, stepForward, stepBack, TOTAL_STEPS } from '../src/lib/anatomy/selene.ts';
 import { MODES, MODE_KEYS, CONTEXT_SOURCES, contextFor, responseFor } from '../src/lib/anatomy/dirac.ts';
+import { SCALES, RULES, STEPS, rhythmRow, phrase, noteName } from '../src/lib/anatomy/auralis.ts';
 
 test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () => {
   assert.equal(TERMINATIONS.open.rho, 1);
@@ -246,4 +247,35 @@ test('each dirac mode ships a different context packet through the same switchbo
   assert.ok(!contextFor('comment').includes('diagnostics'));
   assert.match(responseFor('fix'), /nil check/);
   assert.match(responseFor('completion'), /cursor/);
+});
+
+test('auralis rules make deterministic phrases inside the scale, 4–8 notes', () => {
+  assert.equal(SCALES.length, 3);
+  assert.deepEqual(RULES.map((r) => r.number), [30, 90, 105]);
+  // determinism
+  for (const s of [0, 1, 2]) for (const r of [0, 1, 2]) {
+    assert.deepEqual(phrase(s, r), phrase(s, r));
+  }
+  // rules genuinely differ in rhythm
+  const rows = RULES.map((rule) => rhythmRow(rule.number).join(''));
+  assert.equal(new Set(rows).size, 3);
+  for (const s of [0, 1, 2]) for (const r of [0, 1, 2]) {
+    const p = phrase(s, r);
+    assert.ok(p.notes.length >= 4 && p.notes.length <= 8, `${s}/${r} phrase length ${p.notes.length}`);
+    assert.equal(p.rhythm.length, STEPS);
+    for (const note of p.notes) {
+      assert.ok(note.step >= 0 && note.step < STEPS);
+      assert.ok(note.degree >= 0 && note.degree < p.scale.intervals.length);
+      assert.ok(note.length >= 1 && note.length <= 4);
+      assert.match(noteName(p.scale, note), /^[A-G][♯♭]?\d$/);
+    }
+    assert.equal(new Set(p.notes.map((n) => n.step)).size, p.notes.length, 'one note per onset step');
+  }
+  // changing scale changes pitches; changing rule changes onsets
+  const ionian = phrase(0, 0), pent = phrase(2, 0);
+  assert.notEqual(
+    ionian.notes.map((n) => noteName(ionian.scale, n)).join(),
+    pent.notes.map((n) => noteName(pent.scale, n)).join()
+  );
+  assert.notEqual(phrase(0, 0).rhythm.join(), phrase(0, 2).rhythm.join());
 });

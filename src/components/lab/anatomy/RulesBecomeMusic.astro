@@ -1,0 +1,191 @@
+---
+import { SCALES, RULES, STEPS, phrase, noteName } from '../../../lib/anatomy/auralis';
+/** The authored still: the default phrase, already generated. */
+const initial = phrase(0, 0);
+const rollRows = 8;
+/** Piano-roll geometry (viewBox 760×260). */
+const roll = { x: 300, y: 56, w: 420, h: 148 };
+const cellW = roll.w / STEPS;
+const cellH = roll.h / rollRows;
+/** Rows normalise to each scale's own two-octave span so notes stay inside the roll. */
+const noteY = (degree: number, octave: number, len: number) =>
+  roll.y + roll.h - ((degree + 1 + octave * len) / (2 * len)) * roll.h;
+const laneY = (i: number) => roll.y + roll.h - ((i + 1) * roll.h) / rollRows;
+const initialNames = initial.notes.map((note) => noteName(initial.scale, note));
+---
+<figure class="plate" data-auralis role="group" aria-label="Auralis — rules become music">
+  <div class="plate-head"><span>plate 10 / auralis</span><span>rules → pattern → phrase · silent</span></div>
+  <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 620px">
+    <svg viewBox="0 0 760 260" role="img" aria-label="A key and scale choose the pitches; a cellular rule chooses the onsets; the phrase appears on a small roll" data-scene>
+      <text x="36" y="30" class="region">harmony / rules</text>
+      <g data-scale-group role="group" aria-label="Key and scale">
+        {SCALES.map((scale, i) => (
+          <g data-scale={i} class:list={['opt', { active: i === 0 }]} transform={`translate(36 ${48 + i * 30})`} role="button" tabindex={i === 0 ? 0 : -1} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Scale ${scale.root} ${scale.name}`}>
+            <rect width="180" height="24" rx="2" class="opt-box"></rect>
+            <text x="12" y="16" class="opt-txt">{scale.root} {scale.name}</text>
+          </g>
+        ))}
+      </g>
+      <g data-rule-group role="group" aria-label="Cellular rule" transform="translate(36 0)">
+        {RULES.map((rule, i) => (
+          <g data-rule={i} class:list={['opt', { active: i === 0 }]} transform={`translate(0 ${150 + i * 26})`} role="button" tabindex="-1" aria-pressed="false" aria-label={`Rhythm ${rule.label}`}>
+            <rect width="180" height="22" rx="2" class="opt-box"></rect>
+            <text x="12" y="15" class="opt-txt">{rule.label}</text>
+          </g>
+        ))}
+        <text x="0" y="138" class="region">rhythm / cellular</text>
+      </g>
+      <g transform={`translate(${roll.x} 24)`}>
+        <text x="0" y="8" class="region">phrase / roll</text>
+      </g>
+      <g>
+        {Array.from({ length: rollRows }, (_, i) => (
+          <line x1={roll.x} y1={laneY(i)} x2={roll.x + roll.w} y2={laneY(i)} class="roll-line"></line>
+        ))}
+        {Array.from({ length: STEPS + 1 }, (_, i) => (
+          <line x1={roll.x + i * cellW} y1={roll.y} x2={roll.x + i * cellW} y2={roll.y + roll.h} class:list={['roll-line', { beat: i % 4 === 0 }]}></line>
+        ))}
+        <g data-rhythm-row>
+          {initial.rhythm.map((on, i) => (
+            <rect x={roll.x + i * cellW + 1} y={roll.y + roll.h + 6} width={cellW - 2} height="6" rx="1" class:list={['rhythm-cell', { on }]}></rect>
+          ))}
+        </g>
+        <g data-roll>
+          {initial.notes.map((note) => (
+            <rect x={roll.x + note.step * cellW + 1.5} y={noteY(note.degree, note.octave, initial.scale.intervals.length) + 1.5} width={note.length * cellW - 3} height={cellH - 3} rx="2" class="note" data-note></rect>
+          ))}
+        </g>
+      </g>
+      <g transform="translate(36 236)">
+        <text x="0" y="6" class="region">notes / <tspan data-note-count>{initial.notes.length}</tspan> — <tspan data-note-names>{initialNames.join(' ')}</tspan></text>
+      </g>
+    </svg>
+    </div>
+    <div class="plate-side">
+      <div class="plate-controls">
+        <button type="button" data-generate>generate</button>
+      </div>
+      <dl class="plate-readout" data-readout aria-live="polite">
+        <dt>scale</dt><dd data-sc-dd>{initial.scale.root} {initial.scale.name}</dd>
+        <dt>rule</dt><dd data-ru-dd>{initial.ruleLabel}</dd>
+        <dt>notes</dt><dd data-n-dd>{initial.notes.length}</dd>
+        <dt>note</dt><dd class="soft">deterministic · silent — <a href="/sound/">/sound</a> holds the music</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    Rules choose a harmonic world; a cellular pattern chooses when; the phrase writes itself. Auralis is the
+    rules-bound ancestor of the garden on <a href="/signal/">/signal</a> — that one grew ears and a heartbeat.
+    <span class="fallback-only">Enable JavaScript to choose rules and generate.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { SCALES, RULES, STEPS, phrase, noteName } from '../../../lib/anatomy/auralis';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const roll = { x: 300, y: 56, w: 420, h: 148 };
+  const rollRows = 8;
+  const cellW = roll.w / STEPS;
+  const cellH = roll.h / rollRows;
+  const noteY = (degree: number, octave: number, len: number) =>
+    roll.y + roll.h - ((degree + 1 + octave * len) / (2 * len)) * roll.h;
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-auralis]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const scaleOpts = Array.from(root.querySelectorAll<SVGGElement>('[data-scale]'));
+      const ruleOpts = Array.from(root.querySelectorAll<SVGGElement>('[data-rule]'));
+      const rollGroup = root.querySelector<SVGGElement>('[data-roll]')!;
+      const rhythmRow = root.querySelector<SVGGElement>('[data-rhythm-row]')!;
+      const noteCount = root.querySelector<SVGTSpanElement>('[data-note-count]')!;
+      const noteNames = root.querySelector<SVGTSpanElement>('[data-note-names]')!;
+      const ddScale = root.querySelector<HTMLElement>('[data-sc-dd]')!;
+      const ddRule = root.querySelector<HTMLElement>('[data-ru-dd]')!;
+      const ddNotes = root.querySelector<HTMLElement>('[data-n-dd]')!;
+      const generate = root.querySelector<HTMLButtonElement>('[data-generate]')!;
+
+      let scaleIndex = 0;
+      let ruleIndex = 0;
+
+      const render = (result: ReturnType<typeof phrase>) => {
+        rhythmRow.replaceChildren(...result.rhythm.map((on, i) => {
+          const cell = document.createElementNS(SVG_NS, 'rect');
+          cell.setAttribute('x', String(roll.x + i * cellW + 1));
+          cell.setAttribute('y', String(roll.y + roll.h + 6));
+          cell.setAttribute('width', String(cellW - 2));
+          cell.setAttribute('height', '6');
+          cell.setAttribute('rx', '1');
+          cell.setAttribute('class', on ? 'rhythm-cell on' : 'rhythm-cell');
+          return cell;
+        }));
+        rollGroup.replaceChildren(...result.notes.map((note, i) => {
+          const rect = document.createElementNS(SVG_NS, 'rect');
+          rect.setAttribute('x', String(roll.x + note.step * cellW + 1.5));
+          rect.setAttribute('y', String(noteY(note.degree, note.octave, result.scale.intervals.length) + 1.5));
+          rect.setAttribute('width', String(note.length * cellW - 3));
+          rect.setAttribute('height', String(cellH - 3));
+          rect.setAttribute('rx', '2');
+          rect.setAttribute('class', 'note pop');
+          rect.style.setProperty('--i', String(i));
+          return rect;
+        }));
+        noteCount.textContent = String(result.notes.length);
+        noteNames.textContent = result.notes.map((note) => noteName(result.scale, note)).join(' ');
+        ddScale.textContent = `${result.scale.root} ${result.scale.name}`;
+        ddRule.textContent = result.ruleLabel;
+        ddNotes.textContent = String(result.notes.length);
+      };
+
+      const activate = (kind: 'scale' | 'rule', opts: SVGGElement[], index: number) => {
+        if (kind === 'scale') scaleIndex = index; else ruleIndex = index;
+        opts.forEach((other, j) => {
+          other.classList.toggle('active', j === index);
+          other.setAttribute('aria-pressed', j === index ? 'true' : 'false');
+          other.setAttribute('tabindex', j === index ? '0' : '-1');
+        });
+        render(phrase(scaleIndex, ruleIndex));
+      };
+
+      scaleOpts.forEach((opt, i) => {
+        opt.addEventListener('click', () => activate('scale', scaleOpts, i), { signal });
+        opt.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate('scale', scaleOpts, i); }
+        }, { signal });
+      });
+      ruleOpts.forEach((opt, i) => {
+        opt.addEventListener('click', () => activate('rule', ruleOpts, i), { signal });
+        opt.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate('rule', ruleOpts, i); }
+        }, { signal });
+      });
+      generate.addEventListener('click', () => render(phrase(scaleIndex, ruleIndex)), { signal });
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
+  .opt { cursor: pointer; }
+  .opt:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  .opt-box { fill: var(--paper-2); stroke: var(--hairline); stroke-width: 1; transition: stroke var(--fast), fill var(--fast); }
+  .opt-txt { font-family: var(--font-mono); font-size: 11px; fill: var(--soft); transition: fill var(--fast); }
+  .opt.active .opt-box { fill: var(--surface); stroke: var(--signal); }
+  .opt.active .opt-txt { fill: var(--ink); }
+  .roll-line { stroke: var(--hairline); stroke-width: 1; }
+  .roll-line.beat { stroke: var(--ink-soft); opacity: 0.5; }
+  .rhythm-cell { fill: var(--paper-2); }
+  .rhythm-cell.on { fill: var(--signal); }
+  .note { fill: var(--ink); opacity: 0.88; }
+  .note.pop { animation: note-in 260ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  @keyframes note-in { from { opacity: 0; } to { opacity: 0.88; } }
+  .plate-side .soft a { color: inherit; }
+  @media (forced-colors: active) {
+    .opt.active .opt-box { stroke: CanvasText; }
+    .rhythm-cell.on, .note { fill: CanvasText; }
+  }
+</style>

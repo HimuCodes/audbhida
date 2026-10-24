@@ -10,6 +10,8 @@ import ReadingDrawing from '../../components/lab/anatomy/ReadingDrawing.astro';
 import Samsara from '../../components/lab/anatomy/Samsara.astro';
 import Selene from '../../components/lab/anatomy/Selene.astro';
 import Dirac from '../../components/lab/anatomy/Dirac.astro';
+import RulesBecomeMusic from '../../components/lab/anatomy/RulesBecomeMusic.astro';
+import DrawerMicro from '../../components/lab/anatomy/DrawerMicro.astro';
 ---
 <Base title="project anatomy / himu" description="One small machine per project — anatomy plates drawn from the real systems.">
   <a class="meta text-link" href="/lab/">← lab</a>
@@ -28,6 +30,8 @@ import Dirac from '../../components/lab/anatomy/Dirac.astro';
     <a href="#samsara">07 samsara</a>
     <a href="#selene">08 selene</a>
     <a href="#dirac">09 dirac</a>
+    <a href="#auralis">10 auralis</a>
+    <a href="#drawer-row">d / drawer row</a>
   </nav>
 
   <section class="anatomy-entry" id="cablescope">
@@ -101,6 +105,16 @@ import Dirac from '../../components/lab/anatomy/Dirac.astro';
     <Dirac />
     <p class="entry-note">Dirac is a Go language-server for AI-assisted editing: a document store, completions, hover and code actions, wired to external providers. The important mechanism is the middle — the switchboard that decides what ships, not the model at the end of the wire.</p>
   </section>
+
+  <section class="anatomy-entry" id="auralis">
+    <p class="meta">10 / auralis</p>
+    <h2>Rules become music</h2>
+    <p class="entry-sentence">Rules choose a harmonic world; a cellular pattern chooses when; the phrase writes itself.</p>
+    <RulesBecomeMusic />
+    <p class="entry-note">Auralis is the rules-bound ancestor of the generative work — chord progressions, rhythm generation, patterns becoming phrases. The plate is silent and deterministic; the living continuation is the <a href="/signal/">garden</a>, and the recordings live in <a href="/sound/">/sound</a>.</p>
+  </section>
+
+  <DrawerMicro />
 
   <p class="meta closing">Plates are idealised drawings of real systems — never measured scans. More plates as they are drawn.</p>
 </Base>

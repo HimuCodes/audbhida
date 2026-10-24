@@ -4,6 +4,7 @@ import '../../styles/anatomy-plates.css';
 import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro';
 import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astro';
 import LightToMotion from '../../components/lab/anatomy/LightToMotion.astro';
+import AirToCapture from '../../components/lab/anatomy/AirToCapture.astro';
 ---
 <Base title="project anatomy / himu" description="One small machine per project — anatomy plates drawn from the real systems.">
   <a class="meta text-link" href="/lab/">← lab</a>
@@ -16,6 +17,7 @@ import LightToMotion from '../../components/lab/anatomy/LightToMotion.astro';
     <a href="#cablescope">01 cablescope</a>
     <a href="#lorapwn">02 lorapwn</a>
     <a href="#nirvanagni">03 nirvanagni</a>
+    <a href="#slipper-zero">04 slipper zero</a>
   </nav>
 
   <section class="anatomy-entry" id="cablescope">
@@ -40,6 +42,14 @@ import LightToMotion from '../../components/lab/anatomy/LightToMotion.astro';
     <p class="entry-sentence">Move the fire. Watch position become coordinates, coordinates become a direction, and direction become motion.</p>
     <LightToMotion />
     <p class="entry-note">Nirvanagni detects fire on camera, maps it to a grid, and drives a suppression head through Modbus TCP to a Delta PLC. The plate keeps the whole chain in one view: the target, the offset it produces, and the machine that follows.</p>
+  </section>
+
+  <section class="anatomy-entry" id="slipper-zero">
+    <p class="meta">04 / slipper zero</p>
+    <h2>Air → capture</h2>
+    <p class="entry-sentence">Traffic in the air becomes a file you can inspect.</p>
+    <AirToCapture />
+    <p class="entry-note">Slipper Zero is an ESP32 wireless-security research tool: observation and capture workflows on controlled networks, pcap output, and the derived handshake format built from it.</p>
   </section>
 
   <p class="meta closing">Plates are idealised drawings of real systems — never measured scans. More plates as they are drawn.</p>

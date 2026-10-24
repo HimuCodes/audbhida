@@ -19,10 +19,27 @@ const browser = await chromium.launch();
     event: document.querySelector('[id$="-disp-event"]').textContent,
   }));
   check('display shows the seed idle', /SEED 4C2A/.test(displayBefore.seed) && /E--/.test(displayBefore.event), JSON.stringify(displayBefore));
-  const annotation = await page.evaluate(() => document.querySelector('.ia-annotations') !== null);
-  check('annotation column sits beside the figure', annotation);
+  const spec = await page.evaluate(() => ({
+    panel: document.querySelector('.ia-spec') !== null,
+    head: document.querySelector('.ia-spec-head')?.textContent?.replace(/\s+/g, ' ').trim(),
+    rows: [...document.querySelectorAll('.ia-spec-rows dt')].map(dt => dt.textContent),
+    hint: document.querySelector('.ia-spec-hint') !== null,
+  }));
+  check('title block panel frames the figure', spec.panel && /fig/.test(spec.head) && spec.rows.length === 5 && spec.hint, JSON.stringify(spec.head));
+  const details = await page.evaluate(() => {
+    const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
+    return {
+      vu: svg.querySelector('[id$="-vu-needle"]') !== null,
+      sub: svg.querySelector('[id$="-sub-hand"]') !== null,
+      gears: svg.querySelectorAll('.ia-gear').length,
+      teeth: (svg.outerHTML.match(/fill="#d8d7d2"/g) || []).length,
+      handles: svg.querySelectorAll('rect[rx="4.5"]').length,
+      pins: svg.querySelectorAll('[data-ia-region="bed"] ellipse').length,
+    };
+  });
+  check('mechanical detail present (VU, sub-dial, gears, sprockets, handles)', details.vu && details.sub && details.gears === 3 && details.handles === 2 && details.pins > 4, JSON.stringify(details));
   await page.click('[data-ia-run]');
-  let dotVisible = 0, hotSeen = false, struckSeen = 0, growth = new Set(), handMoved = new Set(), displayEvent = new Set();
+  let dotVisible = 0, hotSeen = false, struckSeen = 0, growth = new Set(), handMoved = new Set(), displayEvent = new Set(), vuMoved = new Set();
   for (let i = 0; i < 150; i++) {
     const s = await page.evaluate(() => {
       const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
@@ -32,6 +49,7 @@ const browser = await chromium.launch();
         struck: svg.querySelectorAll('.ia-struck').length,
         growth: document.querySelector('[data-ia-r-growth]').textContent,
         hand: svg.querySelector('[id$="-clock-hand"]').getAttribute('x2'),
+        vu: svg.querySelector('[id$="-vu-needle"]').getAttribute('x2'),
         disp: document.querySelector('[id$="-disp-event"]').textContent,
         state: document.querySelector('[data-ia-root]').dataset.iaState,
       };
@@ -39,7 +57,7 @@ const browser = await chromium.launch();
     if (s.dot === '1') dotVisible++;
     if (s.hot > 0) hotSeen = true;
     struckSeen = Math.max(struckSeen, s.struck);
-    growth.add(s.growth); handMoved.add(s.hand); displayEvent.add(s.disp);
+    growth.add(s.growth); handMoved.add(s.hand); displayEvent.add(s.disp); vuMoved.add(s.vu);
     if (s.state !== 'running' && i > 20) break;
     await page.waitForTimeout(80);
   }
@@ -48,6 +66,7 @@ const browser = await chromium.launch();
   check('voices strike', struckSeen >= 1, `max ${struckSeen}`);
   check('growth counter climbs', growth.size > 5, `${growth.size} values`);
   check('clock hand steps', handMoved.size >= 5, `${handMoved.size} positions (events share sixteenths)`);
+  check('VU needle kicks with velocity', vuMoved.size >= 4, `${vuMoved.size} positions`);
   check('display event line updates', displayEvent.size > 8, `${displayEvent.size} lines`);
   await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 45000 });
   const fin = await page.evaluate(() => {

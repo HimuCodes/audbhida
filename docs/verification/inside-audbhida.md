@@ -44,7 +44,15 @@ objects are the exact `SignalEvent`s an audio renderer would schedule.
   read from the same run state as the bench readout.
 - **Effect strip** — room spring (2.6 s convolution), feedback loop (.27,
   damped at 2100 Hz), limiter block; entropy (.31) and memory (5) set-point
-  knobs, honest to `initialState`.
+  knobs, honest to `initialState`; a VU gauge whose needle kicks with each
+  event's actual velocity and settles back.
+- **Case hardware** — carrying handle slots, vent group, corner brackets,
+  treaded feet, sprocket teeth on the tape cartridge, pinch rollers under
+  the reader, hex nuts on the bus junctions, and registration pins with
+  printmaker's crop marks at the ink bay corners.
+- **Title block** — the page margin beside the figure is a ruled spec panel
+  (fig. number, seed, event n of N, voice, growth, state, hint), the same
+  model that moves the parts, never disagreeing with the picture.
 - **Patch cables** — six pre-patched arcs drawn with the engine's own cable
   curve; the struck voice's cable and the commit cable go hot while the pulse
   travels reader → resonator → bay (≤7-cable cap respected).
@@ -67,11 +75,13 @@ pointers, reel spokes) moves through `discPoint()` so it stays projection-true.
   per-phrase signal events, chamber cap, ink path bounds, static fallback,
   closing bloom bounds, composition summary (8 tests; 111 in the full suite).
 - `scripts/verify-inside-audbhida.mjs` (Playwright against `astro preview` on
-  127.0.0.1:4321) — 26 checks: nine-module wide case, display lines idle and
-  live, hot cables, striking voices, clock stepping, growth, bloom, keyboard
-  region focus + reseed, URL seed, reduced-motion discrete completion with
-  bloom, compact mobile machine with native scroll and tap-to-run, lab index
-  static preview without controls.
+  127.0.0.1:4321) — 28 checks: nine-module wide case, display lines idle and
+  live, title-block panel, mechanical detail (VU, sub-dial, gears, sprocket
+  teeth, handles, registration pins), hot cables, striking voices, clock and
+  VU stepping, growth, bloom, keyboard region focus + reseed with gear and
+  digit tumble, URL seed, reduced-motion discrete completion with bloom,
+  compact mobile machine with native scroll and tap-to-run, lab index static
+  preview without controls.
 - `astro check` clean; `pnpm verify` gates pass (full node suite, build,
   verify-build: 32 pages, sitemap includes the route).
 - Geometry audit: 0 elements outside the viewBox, 0 NaN coordinates

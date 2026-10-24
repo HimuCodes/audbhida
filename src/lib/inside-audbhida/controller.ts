@@ -157,9 +157,20 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     shiftTarget = a.shiftAt(entry.phrase * 64 + entry.event.step);
     updateReadout(entry);
     const svg = svgOf(), n = ns();
-    // Clock hand steps to the sixteenth within the bar.
     const landmarks = machineLandmarks(profile);
-    if (landmarks.clock) setHand('clock-hand', landmarks.clock.x, landmarks.clock.y, (entry.event.step % 16) / 16 * Math.PI * 2, 17);
+    // Clock hand steps to the sixteenth within the bar; sub-dial counts bars.
+    if (landmarks.clock) setHand('clock-hand', landmarks.clock.x, landmarks.clock.y, (entry.event.step % 16) / 16 * Math.PI * 2, 12);
+    if (landmarks.sub) setHand('sub-hand', landmarks.sub.x, landmarks.sub.y, ((entry.phrase * 4 + Math.floor(entry.event.step / 16)) % 8) / 8 * Math.PI * 2, 6);
+    // The VU needle kicks with the event's velocity, then settles by itself.
+    if (landmarks.vu) {
+      const kick = landmarks.vu.rest + entry.event.velocity * 2.1;
+      setHand('vu-needle', landmarks.vu.x, landmarks.vu.y, kick, 11);
+      const timer = setTimeout(() => {
+        setHand('vu-needle', landmarks.vu!.x, landmarks.vu!.y, landmarks.vu!.rest, 11);
+        timers.delete(timer);
+      }, 420);
+      timers.add(timer);
+    }
     // The struck voice reacts; its cable goes hot.
     const resonator = el(`${n}-res-${entry.event.layer}`);
     if (resonator) {
@@ -316,7 +327,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     updateReadout();
     readout.state.textContent = 'idle';
     announce(`New seed ${specimen.seed} — the specimen is re-derived.`);
-    // The counter digits tumble onto the new seed.
+    // The counter digits tumble onto the new seed; the idler gears turn over.
     for (let i = 0; i < 4; i++) {
       const rot = svgOf().querySelector<SVGGElement>(`#${ns()}-wheel-${i} .ia-wheel-rot`);
       const digit = parseInt(specimen.seed[i], 16);
@@ -326,6 +337,16 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       requestAnimationFrame(() => {
         rot.style.transition = '';
         rot.style.transform = `rotate(${360 + digit * 22.5}deg)`;
+      });
+    }
+    for (let i = 0; i < 3; i++) {
+      const gear = svgOf().querySelector<SVGGElement>(`#${ns()}-gear-${i}`);
+      if (!gear) continue;
+      gear.style.transition = 'none';
+      gear.style.transform = `rotate(${-50 - i * 20}deg)`;
+      requestAnimationFrame(() => {
+        gear.style.transition = '';
+        gear.style.transform = `rotate(${40 + i * 30}deg)`;
       });
     }
   }

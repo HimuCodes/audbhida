@@ -176,9 +176,9 @@ function cableD(a: [number, number, number], b: [number, number, number], bend: 
 function displayModule(specimen: Specimen, L: MachineLayout, ns: string) {
   const m = L.modules.display, z = L.case.h;
   const plate = slab(m.x, m.y, m.w, m.d, z, 5);
-  const sw = m.w - 22, sd = m.d - 26;
+  const sw = m.w - 20, sd = m.d - 24;
   const big = profileOf(L) === 'compact';
-  const fs = big ? 14 : 11, fs2 = big ? 12.5 : 10;
+  const fs = big ? 20 : 11, fs2 = big ? 17 : 10;
   const y1 = fs + 3, y2 = ((sd + fs) / 2 + 1).toFixed(1), y3 = sd - 3;
   const screen = topPlate([m.x + 11, m.y + 13, z + 5], `
     <rect width="${sw}" height="${sd}" rx="2.5" fill="${T.screen}"/>

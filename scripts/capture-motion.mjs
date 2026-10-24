@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
-import {mkdir,writeFile,copyFile} from 'node:fs/promises';
+import {mkdir,writeFile,rename} from 'node:fs/promises';
 const out=process.env.CAPTURE_OUT||'.verification/motion-stage1';
 await mkdir(out,{recursive:true});
 const servers=[spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4390'],{stdio:'ignore'}),spawn(process.execPath,['node_modules/astro/astro.js','preview','--root',process.env.AUDIT_BASELINE_ROOT||'.verification/baseline-source','--host','127.0.0.1','--port','4391'],{stdio:'ignore'})];
@@ -18,7 +18,7 @@ try{
     await page.waitForTimeout(1800);await page.mouse.move(width-30,400);
     for(const delta of[120,120,120,240,360,-240,-120]){await page.mouse.wheel(0,delta);await page.waitForTimeout(160);}
     await page.goto(`http://127.0.0.1:${port}/notes/`);await page.waitForTimeout(300);await page.mouse.wheel(0,360);await page.waitForTimeout(350);await page.screenshot({path:`${out}/${variant}-notes-${width}.png`});
-    const video=await page.video().path();await context.close();await copyFile(video,`${out}/${variant}-${width}.webm`);
+    const video=await page.video().path();await context.close();await rename(video,`${out}/${variant}-${width}.webm`);
   }
   console.log('Captured desktop/mobile baseline and candidate, water activation and scroll recordings, plus actual GPU status.');
 }finally{await browser?.close();servers.forEach(s=>s.kill());}

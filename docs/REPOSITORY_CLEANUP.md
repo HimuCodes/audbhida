@@ -108,3 +108,11 @@ status, `git count-objects -vH` and tracked `git ls-tree -r -l` sizes. The atlas
 branch purpose links are pinned to captured commits. Update its exact inventory
 before deleting or archiving anything. Private ignored originals remain local;
 public documentation records their preservation requirements, not their contents.
+
+## Completed cleanup (after the historical snapshot above)
+
+The earlier size table remains the 24 October 2026 pre-cleanup snapshot. The approved local cleanup removed 240 ignored files totaling 72,240,631 bytes (68.89 MiB): 229 generated snapshot build files (63,811,295 bytes) and 11 UUID-named WebM copies (8,429,336 bytes). All 11 retained descriptive videos were hash-verified against the removed copies. This is local ignored-output savings only; it does not reduce Git history, tracked files, deployment payload, or visitor downloads.
+
+Source snapshots, package/config/lock files, `src/`, `public/`, root `dist/`, tests, tracked evidence, and decision data remain. Two generated original-demo pages were intentionally kept. Rebuild `.verification/baseline-source/dist/` and `.verification/stage1-source/dist/` before running baseline comparisons. Motion capture scripts now use descriptive recording names to avoid opaque UUID outputs.
+
+`scripts/cleanup-verification.mjs` defaults to a no-change dry run. `--apply` requires the reviewed exact-path SHA-256/byte-count manifest; it refuses to overwrite an existing ledger, so preserve or rotate that ledger before a later cleanup batch. The approved manifest, ledger, result, and retention summary are under ignored `.verification/cleanup/`.

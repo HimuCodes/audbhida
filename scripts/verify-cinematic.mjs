@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile, copyFile } from 'node:fs/promises';
+import { mkdir, writeFile, rename } from 'node:fs/promises';
+import { resolve } from 'node:path';
 const origin = 'http://127.0.0.1:4392', baseline = 'http://127.0.0.1:4393';
 const out = '.verification/cinematic';
 await mkdir(out, {recursive:true});
@@ -195,8 +196,9 @@ try {
   await movie.screenshot({path:out+'/notes-viewport.png'});
   const videoPath=await movie.video().path();
   await videoContext.close();
-  await copyFile(videoPath,out+'/scroll-focus.webm');
-  await writeFile(out+'/recording-path.txt',videoPath);
+  const finalVideoPath=resolve(out,'scroll-focus.webm');
+  await rename(videoPath,finalVideoPath);
+  await writeFile(out+'/recording-path.txt',finalVideoPath);
 
   // Same route/scroll sequence with and without compositor strips.
   await page.setViewportSize({width:1440,height:900}); await goto('/notes/');

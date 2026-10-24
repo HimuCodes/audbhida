@@ -281,7 +281,7 @@ function tapeModule(specimen: Specimen, L: MachineLayout, ns: string) {
       ? `<path d="M${(px(p.x - t.w / 2 + 1, p.y) - 1.4).toFixed(1)} ${(py(p.x - t.w / 2 + 1, p.y, z + 5) + 2).toFixed(1)}L${(px(p.x - t.w / 2 + 1, p.y) - 1.4).toFixed(1)} ${(py(p.x - t.w / 2 + 1, p.y, z + 5) - 2).toFixed(1)}L${(px(p.x - t.w / 2 + 1, p.y) + 2.6).toFixed(1)} ${(py(p.x - t.w / 2 + 1, p.y, z + 5)).toFixed(1)}Z" fill="${T.deep}"/>`
       : `<path d="M${(px(p.x, p.y - t.d / 2 + 1) - 2).toFixed(1)} ${(py(p.x, p.y - t.d / 2 + 1, z + 5) - 1.4).toFixed(1)}L${(px(p.x, p.y - t.d / 2 + 1) + 2).toFixed(1)} ${(py(p.x, p.y - t.d / 2 + 1, z + 5) - 1.4).toFixed(1)}L${(px(p.x, p.y - t.d / 2 + 1)).toFixed(1)} ${(py(p.x, p.y - t.d / 2 + 1, z + 5) + 2.6).toFixed(1)}Z" fill="${T.deep}"/>`;
   }
-  return slab(t.x, t.y, t.w, t.d, z, 6).all + teeth + clip + `<g id="${ns}-tape" clip-path="url(#${ns}-tape-clip)">${sprockets}${marks}</g>`;
+  return slab(t.x, t.y, t.w, t.d, z, 6).all + teeth + clip + `<g clip-path="url(#${ns}-tape-clip)"><g id="${ns}-tape">${sprockets}${marks}</g></g>`;
 }
 
 function voiceModules(L: MachineLayout, ns: string) {
@@ -295,13 +295,15 @@ function voiceModules(L: MachineLayout, ns: string) {
       const x0 = left + 24, x1 = right - 24, mid = (x0 + x1) / 2;
       art = `<path d="M${P(x0, cy, z + 5)}L${P(x1, cy, z + 5)}" ${ENGRAVE} stroke-width="1.4"/>` +
         disc(x0, cy, z + 5, 3.4, T.lo, EDGE) + disc(x1, cy, z + 5, 3.4, T.lo, EDGE) +
-        `<g data-ia-string><path d="M${P(x0 + 3, cy, z + 5)}Q${P(mid, cy, z + 6.6)} ${P(x1 - 3, cy, z + 5)}" stroke="${T.ink}" stroke-opacity=".5" stroke-width="1.1" fill="none"/></g>` +
+        `<g data-ia-string><path d="M${P(x0 + 3, cy, z + 5)}Q${P(mid, cy, z + 6.6)} ${P(x1 - 3, cy, z + 5)}" stroke="${T.ink}" stroke-opacity=".7" stroke-width="1.5" fill="none"/></g>` +
         disc(right - 8, cy, z + 5, 1.6, T.accent);
     } else if (voice === 'body') {
       let posts = '';
       for (let p = 0; p < 4; p++) {
         const x = left + 32 + p * (m.w - 64) / 3;
-        posts += disc(x, cy, z + 5, 4, T.rose, `stroke="${T.ink}" stroke-opacity=".16" fill-opacity=".55"`).replace('<ellipse', '<g data-ia-post><ellipse').replace('/>', '/></g>');
+        const foot = disc(x, cy, z + 5, 4.5, T.lo, EDGE);
+        const stem = slab(x - 2, cy - 2, 4, 4, z + 5, 3).all;
+        posts += `<g data-ia-post>${foot}${stem}${disc(x, cy, z + 8, 4, T.rose, `stroke="${T.ink}" stroke-opacity=".32"`)}</g>`;
       }
       art = posts;
     } else if (voice === 'grain') {
@@ -421,7 +423,9 @@ export function renderInk(specimen: Specimen, profile: MachineProfile, ink: Retu
     ? `matrix(${(-su * K).toFixed(4)} ${(su * .5).toFixed(4)} ${(sv * K).toFixed(4)} ${(sv * .5).toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)})`
     : `matrix(${(su * K).toFixed(4)} ${(su * .5).toFixed(4)} ${(-sv * K).toFixed(4)} ${(sv * .5).toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)})`;
   const inkScale = Math.sqrt(su * sv);
-  const strokes = ink.strokes.map(s => `<path d="${s.d}" fill="none" stroke="${s.tone}" stroke-width="${Math.max(.45, parseFloat(s.width) * inkScale * 1.9).toFixed(2)}"/>`).join('');
+  // Widths are already converted to the bay's projected scale. Keep SVG from
+  // shrinking them a second time through the garden-to-bay matrix.
+  const strokes = ink.strokes.map(s => `<path d="${s.d}" fill="none" stroke="${s.tone}" vector-effect="non-scaling-stroke" stroke-width="${Math.max(.65, parseFloat(s.width) * inkScale * 1.9).toFixed(2)}"/>`).join('');
   const leaves = ink.leaves.length ? `<path d="${ink.leaves.join('')}" fill="${T.mint}" fill-opacity=".26" stroke="${T.leaf}" stroke-width=".65"/>` : '';
   const spores = ink.spores ? `<path d="${ink.spores}" fill="${T.leaf}"/>` : '';
   const buds = ink.buds ? `<path d="${ink.buds}" fill="${T.ink}"/>` : '';
@@ -537,10 +541,16 @@ export function machineAnchors(profile: MachineProfile): MachineAnchors {
   const bridge = L.bridge;
   if (vertical) {
     const stepY = (step: number) => t.y + 7 + Math.min(127, Math.max(0, step)) / 127 * (t.d - 14);
-    return { shiftAt: step => [0, +(bridge.y - stepY(step)).toFixed(1)], travelMs: L.travelMs };
+    return { shiftAt: step => {
+      const dy = bridge.y - stepY(step);
+      return [px(0, dy), py(0, dy, 0)];
+    }, travelMs: L.travelMs };
   }
   const stepX = (step: number) => t.x + 20 + Math.min(127, Math.max(0, step)) / 127 * (t.w - 40);
-  return { shiftAt: step => [+(bridge.x - stepX(step)).toFixed(1), 0], travelMs: L.travelMs };
+  return { shiftAt: step => {
+    const dx = bridge.x - stepX(step);
+    return [px(dx, 0), py(dx, 0, 0)];
+  }, travelMs: L.travelMs };
 }
 
 /** Screen-space points the controller animates (hands, pointers, reels, LED). */
@@ -610,7 +620,7 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
   const fx = L.modules.fx ? fxStrip(specimen, L, ns) : '';
   const reader = `<g id="${ns}-reader">${slab(L.bridge.x - 22, L.bridge.y - 12, 44, 24, c.h + 6, 6).all}
     ${disc(L.bridge.x - 8, L.bridge.y - 6.5, c.h + 7, 3.5, T.mid, EDGE)}${disc(L.bridge.x + 8, L.bridge.y + 6.5, c.h + 7, 3.5, T.mid, EDGE)}
-    <path d="M${P(L.bridge.x, L.bridge.y, c.h + 6)}L${P(L.bridge.x, L.bridge.y, c.h + 18)}" stroke="${T.ink}" stroke-opacity=".4" stroke-width="1.4"/>
+    <path d="M${P(L.bridge.x, L.bridge.y, c.h + 6)}L${P(L.bridge.x, L.bridge.y, c.h + 18)}" stroke="${T.ink}" stroke-opacity=".65" stroke-width="1.8"/>
     <circle id="${ns}-cursor" cx="${px(L.bridge.x, L.bridge.y).toFixed(1)}" cy="${py(L.bridge.x, L.bridge.y, c.h + 16).toFixed(1)}" r="2.4" fill="${T.accent}"/>
   </g>`;
   const roller = (() => {
@@ -639,7 +649,7 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
     `<g data-ia-region="voice">${voices}</g>`,
     form ? `<g data-ia-region="form">${form}</g>` : '',
     fx ? `<g data-ia-region="fx">${fx}</g>` : '',
-    `<g data-ia-region="bed">${bay.far}${bay.pins}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${bay.floor}${roller}${bay.near}</g>`,
+    `<g data-ia-region="bed">${bay.far}${bay.floor}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${bay.pins}${roller}${bay.near}</g>`,
     patchCables(specimen, L, ns).visible,
     railFront.all,
     handles,

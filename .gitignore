@@ -11,3 +11,4 @@ __pycache__/
 /local-sources/
 # Raw supplied profile contains private evidence; commit only docs/identity/ edition.
 /00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md
+anatomy/**/shots/

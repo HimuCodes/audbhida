@@ -180,7 +180,7 @@ Results:
 - Required static gate: 111/111 unit tests, zero type errors, 32 built pages,
   and output integrity/provenance checks.
 - Original specimen browser suite: 35/35 checks on the production build.
-- Regression suite: 23 production checks; 45 against Astro dev with source
+- Regression suite: 25 production checks; 47 against Astro dev with source
   audio probes, including normal and reduced-motion playback.
 - Repository production browser smoke: passed, including shared music consent,
   Audbhida, Memory expansion, mobile and no-JS.
@@ -190,7 +190,9 @@ tape. They require visible painted ink, visible tape, and zero changed pixels
 outside the fixed cartridge clip (allowing its antialiased boundary). Font-box
 checks require separate rows contained by the screen; mobile rows must reach
 9px. The no-JS count must match the annotated static record. Navigation checks
-exercise two leave/return cycles and keyboard reseeding. Audio probes wrap real
+exercise two leave/return cycles and keyboard reseeding. Touch checks target
+the tape (run) and register (reseed), rather than the SVG's layout-dependent
+geometric center. Audio probes wrap real
 scheduling and buffer sources, simulate hidden/covered lifecycle notifications,
 and test cancellation, deferred consent, ownership handoff and repeated seeded
 buffers. These are render/scheduling checks, not a full Anatomy 3D clearance or

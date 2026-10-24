@@ -164,7 +164,9 @@ const browser = await chromium.launch();
   check('page scroll stays native', touchAction === 'pan-y', touchAction);
   const w = await page.evaluate(() => document.querySelector('svg.ia-machine').getBoundingClientRect().width);
   check('compact machine fits viewport', w <= 390, `width ${Math.round(w)}`);
-  await page.tap('svg.ia-machine[data-profile="compact"]');
+  // The seed register intentionally reseeds. Target the tape rather than
+  // assuming the geometric center of every case layout is a run surface.
+  await page.tap('svg.ia-machine[data-profile="compact"] [data-ia-region="tape"]');
   await page.waitForTimeout(1500);
   const running = await page.evaluate(() => document.querySelector('[data-ia-root]').dataset.iaState);
   check('tap starts the run on mobile', running === 'running');

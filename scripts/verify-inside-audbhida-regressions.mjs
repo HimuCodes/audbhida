@@ -59,7 +59,8 @@ const browser = await chromium.launch();
 try {
   for (const width of [1366, 390]) {
     for (const javaScriptEnabled of [true, false]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, javaScriptEnabled });
+      const page = await browser.newPage({ viewport: { width, height: 900 }, javaScriptEnabled,
+        hasTouch: width === 390, isMobile: width === 390 });
       await page.goto(BASE + '/lab/inside-audbhida/');
       if (javaScriptEnabled) await page.waitForSelector('[data-ia-run]:enabled');
       else await page.locator('.ia-plate:not([style]) svg').first().waitFor({ state: 'attached' });
@@ -96,6 +97,15 @@ try {
       }
       await page.locator('.ia').screenshot({ path: `${OUT}/${width}-${javaScriptEnabled ? 'live' : 'static'}.png` });
       if (javaScriptEnabled) {
+        if (width === 390) {
+          await page.locator('[data-ia-region="tape"]').tap();
+          check('mobile tape tap starts playback', await page.locator('[data-ia-root]').getAttribute('data-ia-state') === 'running');
+          const seed = await page.locator('[id$="-disp-seed"]').textContent();
+          await page.locator('[data-ia-region="seed"]').tap();
+          check('mobile register tap reseeds without starting playback',
+            await page.locator('[data-ia-root]').getAttribute('data-ia-state') === 'idle'
+            && seed !== await page.locator('[id$="-disp-seed"]').textContent());
+        }
         await page.click('[data-ia-run]');
         await page.waitForTimeout(3500);
         const moving = await pixels(page);

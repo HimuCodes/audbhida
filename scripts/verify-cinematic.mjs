@@ -21,7 +21,7 @@ try {
   const ready = async p => { await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-page-transition')); await p.waitForTimeout(180); };
   const goto = async (path,p=page,base=origin) => { await p.goto(base+path); await ready(p); };
   const lens = page.locator('[data-viewport-focus]');
-  const shifts = () => lens.evaluate(el=>({top:parseFloat(el.style.getPropertyValue('--lens-top-shift')),bottom:parseFloat(el.style.getPropertyValue('--lens-bottom-shift')),active:el.dataset.lensActive}));
+  const shifts = () => lens.evaluate(el=>({top:parseFloat(getComputedStyle(el).getPropertyValue('--lens-top-shift')),bottom:parseFloat(getComputedStyle(el).getPropertyValue('--lens-bottom-shift')),active:el.dataset.lensActive}));
   await goto('/notes/');
   assert.match(await page.locator('.inner-header').innerText(),/Thoughts, fragments, and poems, kept before they got away\./);
   const poems = await page.locator('.poem-entry a').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),title:a.textContent.trim()})));
@@ -35,13 +35,13 @@ try {
   await page.mouse.wheel(0,340);
   await page.waitForTimeout(60);
   const down = await shifts();
-  assert.ok(down.bottom>0 && down.bottom<=6,JSON.stringify(down));
+  assert.equal(down.bottom,0);
   assert.ok(Math.abs(down.top*3-down.bottom)<.01);
   await page.waitForTimeout(800);
   assert.deepEqual(await shifts(),{top:0,bottom:0,active:'false'});
   await page.mouse.wheel(0,-180); await page.waitForTimeout(60);
   const up = await shifts();
-  assert.ok(up.top<0 && up.top>=-6,JSON.stringify(up));
+  assert.equal(up.top,0);
   assert.ok(Math.abs(up.bottom*3-up.top)<.01);
   await page.waitForTimeout(800);
   await page.evaluate(()=>scrollTo(0,420)); await page.waitForTimeout(850);

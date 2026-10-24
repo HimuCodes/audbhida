@@ -1,7 +1,7 @@
 ---
 import '../../styles/viewport-lens.css';
 ---
-<div class="viewport-focus" data-viewport-focus aria-hidden="true">
+<div class="viewport-focus" data-viewport-focus data-lens-active="false" aria-hidden="true">
   {['top', 'bottom'].map(edge => ['outer', 'middle', 'inner'].map(depth =>
     <span class="viewport-lens-strip" data-edge={edge} data-depth={depth}></span>
   ))}

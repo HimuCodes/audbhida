@@ -23,13 +23,13 @@
   top: calc(0px - var(--lens-overscan));
   --lens-direction: to bottom;
   height: calc(var(--lens-extent) + var(--lens-overscan));
-  transform: translateY(var(--lens-top-shift));
+
 }
 .viewport-lens-strip[data-edge=bottom] {
   bottom: calc(0px - var(--lens-overscan));
   --lens-direction: to top;
   height: calc(var(--lens-extent) + var(--lens-overscan));
-  transform: translateY(var(--lens-bottom-shift));
+
 }
 .viewport-lens-strip[data-depth=outer] { --lens-blur: .7px; }
 .viewport-lens-strip[data-depth=middle] { --lens-blur: 2px; }

@@ -73,18 +73,13 @@ blur radii at each edge, with no filtered surface over the central reading field
 Desktop top extents are 12/7/2.5svh and bottom extents 18/9/3svh, with
 0.7/2/5px radii. Mobile uses 9/5/2svh above and 13/7/2svh below,
 with 0.4/1.2/3px radii. Feathered masks and 1–2% paper density keep the
-strongest softness at the physical edge. Native scrolling drives signed,
-time-smoothed boundary shifts capped at 6px desktop and 3px mobile. The
-leading boundary receives three times the opposite boundary's shift;
-motion settles in approximately 600ms and the animation loop stops at rest.
-Fixed-size, overscanned strips translate within those bounds; scrolling never
-resizes their filtered surfaces. The resting masks and blur radii stay unchanged.
-No section autofocus, utility-page blur, content transforms or scroll hijack
-are part of this system. Navigation remains above the lens.
+strongest softness at the physical edge. The boundaries remain stationary during scrolling; no optical animation loop runs.
+Conservative coarse mouse-wheel input uses brief elapsed-time easing. Trackpad,
+touch, keyboard, nested scrolling and zoom remain native. Text never transforms
+or changes focus. Navigation remains above the lens.
 
 Keyboard focus, utility menus, page transitions and immersive entry clear the
-lens. Hidden tabs cancel its animation; route/hash/history/resize changes
-reset velocity. Reduced motion retains static focus geometry. Increased
+lens. Hidden tabs, route/hash/history/resize changes and input changes cancel wheel easing. Reduced motion retains static focus geometry. Increased
 contrast, forced colors and supported reduced-transparency preferences remove
 the lens, background grain and photographic halo. Unsupported backdrop/mask CSS
 keeps the page clear; no JavaScript still provides static optics and native links.
@@ -117,8 +112,7 @@ disclosures before the router restores scroll; new visits keep the authored
 default. No manual global scroll restoration is installed.
 
 Ordinary internal navigation uses Astro's ClientRouter with a main-content
-View Transition (200ms outgoing, 380ms incoming opacity and small vertical
-movement). Navigation and the canvas stay still; reduced motion is immediate,
+View Transition (240ms outgoing and incoming opacity only). Navigation and the canvas stay still; reduced motion is immediate,
 and browsers without View Transitions use Astro's plain swap fallback. The
 edge treatment pauses until the transition finishes. Native anchors, route
 scroll-to-top and Back/Forward restoration retain Astro's behavior. External
@@ -139,8 +133,9 @@ shown. A bounded WebGL2 island raymarches a moving fractal height field, compute
 surface normals and shades reflected night sky, directional moonlight, Fresnel and
 transmission. No photograph is used as its surface or lighting. A quiet
 local pointer/touch response steers the moonlight; native Enter/Space activation
-offers the same input by keyboard. The water moves slowly while visible,
-pauses offscreen/on hidden tabs/in immersive Audbhida, and has no sound or
+offers the same input by keyboard. The water moves slowly while visible, targeting 60 FPS desktop / 30 FPS mobile
+with 100ms elapsed-time pointer smoothing,
+pauses offscreen/on hidden tabs/in immersive Audbhida or Memory, and has no sound or
 Signal engine. A canonical render print gives the first paint, no-JS and
 no-WebGL fallback. Reduced motion keeps that print until activation, then
 renders one lighting state per activation. The GPU initializes after the

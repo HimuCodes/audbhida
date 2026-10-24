@@ -2,11 +2,11 @@ import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 
-const out='.verification/performance',baseline='http://127.0.0.1:4391',candidate='http://127.0.0.1:4390';
+const out=process.env.AUDIT_OUT||'.verification/performance',baseline='http://127.0.0.1:4391',candidate='http://127.0.0.1:4390';
 await mkdir(out,{recursive:true});
 const servers=[
   spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4390'],{stdio:'ignore'}),
-  spawn(process.execPath,['node_modules/astro/astro.js','preview','--root','.verification/baseline-source','--host','127.0.0.1','--port','4391'],{stdio:'ignore'})
+  spawn(process.execPath,['node_modules/astro/astro.js','preview','--root',process.env.AUDIT_BASELINE_ROOT||'.verification/baseline-source','--host','127.0.0.1','--port','4391'],{stdio:'ignore'})
 ];
 let browser;
 const results=[];
@@ -90,6 +90,6 @@ try{
     const runs=results.filter(r=>r.device===device&&r.route===route&&r.variant===variant);
     summary.push({device,route,variant,lcp:median(runs.map(r=>r.lcp)),cls:Math.max(...runs.map(r=>r.cls)),jsBytes:median(runs.map(r=>r.jsBytes)),totalBytes:median(runs.map(r=>r.totalBytes)),loadBlockingMs:median(runs.map(r=>r.longTasks.reduce((s,t)=>s+Math.max(0,t-50),0))),interactionMax:Math.max(0,...runs.map(r=>r.interactionMax??0)),audioRequests:Math.max(...runs.map(r=>r.audioRequests))});
   }
-  const report={browser:browser.version(),conditions:{runs:3,desktop:'1440x900, unthrottled',mobile:'390x844, 4x CPU, 100ms latency, 1.6Mbps down, 750kbps up',cache:'disabled; fresh browser context for every load',baseline:'021529071bb129cc9ac31e718604010d54441f28; built locally',notes:'Lab measurements, not field Core Web Vitals or Lighthouse scores. Event durations below the observer threshold may be absent.'},summary,scrolling,results};
+  const report={browser:browser.version(),conditions:{runs:3,desktop:'1440x900, unthrottled',mobile:'390x844, 4x CPU, 100ms latency, 1.6Mbps down, 750kbps up',cache:'disabled; fresh browser context for every load',baseline:process.env.AUDIT_BASELINE||'6d3590b5f55d824cd27b0ff2536b2f04bceca22f; built locally',notes:'Lab measurements, not field Core Web Vitals or Lighthouse scores. Event durations below the observer threshold may be absent.'},summary,scrolling,results};
   await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('SUMMARY',JSON.stringify(summary));await page.close();
 }finally{await browser?.close();servers.forEach(server=>server.kill());}

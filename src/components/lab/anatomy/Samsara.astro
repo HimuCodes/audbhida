@@ -1,0 +1,164 @@
+---
+import { STAGES, runState, layerCount, machineLine, FIRST_RUN_MS, RERUN_MS } from '../../../lib/anatomy/samsara';
+/** The authored still: the first bootstrap complete. */
+const still = runState(1, false);
+const stillLayers = layerCount(still);
+const statusText = (status: string) =>
+  status === 'installed' ? 'installed' : status === 'ok' ? 'ok — already present' : status === 'checking' ? 'checking' : status === 'working' ? 'installing' : '—';
+/** Screen lines appear one per completed stage. */
+const screenLines = STAGES.slice(0, stillLayers).map((stage) => stage.label);
+const reelY = (i: number) => 52 + i * 24;
+---
+<figure class="plate" data-samsara role="group" aria-label="Samsara — rebirth">
+  <div class="plate-head"><span>plate 07 / samsara</span><span>bootstrap reel · idempotent by design</span></div>
+  <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 620px">
+    <svg viewBox="0 0 760 252" role="img" aria-label="A bootstrap reel feeds an empty workstation; completed stages light up and the machine gains its environment" data-scene>
+      <text x="36" y="30" class="region">reel / bootstrap</text>
+      {STAGES.map((stage, i) => (
+        <g data-reel={i} class:list={['reel', { done: still.stages[i] === 'installed' }]}>
+          <rect x="36" y={reelY(i)} width="128" height="18" rx="2" class="reel-box"></rect>
+          <text x="46" y={reelY(i) + 13} class="reel-label">{stage.label}</text>
+          <line x1="164" y1={reelY(i) + 9} x2="236" y2="150" class="feed" data-feed={i}></line>
+        </g>
+      ))}
+      <g aria-hidden="true" class="machine">
+        <rect x="248" y="70" width="180" height="120" rx="4" class="frame"></rect>
+        <rect x="256" y="78" width="164" height="96" class="screen"></rect>
+        {screenLines.map((line, i) => (
+          <g data-layer={i}>
+            <circle cx="268" cy={94 + i * 12} r="1.6" class="dot"></circle>
+            <line x1="276" y1={94 + i * 12} x2={276 + Math.min(120, line.length * 7)} y2={94 + i * 12} class="screen-line"></line>
+          </g>
+        ))}
+        <rect x="272" y="198" width="132" height="14" rx="2" class="base"></rect>
+        <rect x="252" y="212" width="172" height="10" rx="2" class="desk"></rect>
+      </g>
+      <text x="338" y="244" text-anchor="middle" class="state" data-machine-line>{machineLine(still)}</text>
+      <line x1="470" y1="70" x2="470" y2="190" class="spine"></line>
+      <text x="486" y="82" class="region">stages</text>
+      {STAGES.map((_, i) => (
+        <text x="486" y={102 + i * 14} data-status={i} class="status">{statusText(still.stages[i])}</text>
+      ))}
+    </svg>
+    </div>
+    <div class="plate-side">
+      <div class="plate-controls">
+        <button type="button" data-bootstrap>bootstrap</button>
+        <button type="button" data-again disabled>run again</button>
+      </div>
+      <dl class="plate-readout" data-readout aria-live="polite">
+        <dt>runs</dt><dd data-runs>1</dd>
+        <dt>layers</dt><dd data-layers>{stillLayers} / {STAGES.length}</dd>
+        <dt>state</dt><dd data-state>environment ready</dd>
+        <dt>note</dt><dd class="soft">safe to rerun · no logs dumped</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    Start with an empty machine. Rebuild the environment. Run it again safely — the second pass checks each stage and
+    finds it present instead of reinstalling.
+    <span class="fallback-only">Enable JavaScript to run a bootstrap.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { STAGES, runState, layerCount, machineLine, FIRST_RUN_MS, RERUN_MS } from '../../../lib/anatomy/samsara';
+
+  const statusText = (status: string) =>
+    status === 'installed' ? 'installed' : status === 'ok' ? 'ok — already present' : status === 'checking' ? 'checking' : status === 'working' ? 'installing' : '—';
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-samsara]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const reels = Array.from(root.querySelectorAll<SVGGElement>('[data-reel]'));
+      const statuses = Array.from(root.querySelectorAll<SVGTextElement>('[data-status]'));
+      const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-layer]'));
+      const machineLineText = root.querySelector<SVGTextElement>('[data-machine-line]')!;
+      const ddRuns = root.querySelector<HTMLElement>('[data-runs]')!;
+      const ddLayers = root.querySelector<HTMLElement>('[data-layers]')!;
+      const ddState = root.querySelector<HTMLElement>('[data-state]')!;
+      const bootstrap = root.querySelector<HTMLButtonElement>('[data-bootstrap]')!;
+      const again = root.querySelector<HTMLButtonElement>('[data-again]')!;
+
+      let raf = 0;
+      let runs = 0;
+
+      const render = (state: ReturnType<typeof runState>) => {
+        reels.forEach((reel, i) => reel.classList.toggle('done', state.stages[i] === 'installed' || state.stages[i] === 'ok'));
+        statuses.forEach((status, i) => (status.textContent = statusText(state.stages[i])));
+        const present = layerCount(state);
+        layers.forEach((layer, i) => { if (i < present) layer.removeAttribute('display'); else layer.setAttribute('display', 'none'); });
+        machineLineText.textContent = machineLine(state);
+        ddRuns.textContent = String(state.runs);
+        ddLayers.textContent = `${present} / ${STAGES.length}`;
+        ddState.textContent = state.complete ? (state.runs >= 2 ? 'ready — idempotent' : 'environment ready') : 'building';
+      };
+
+      const finish = (state: ReturnType<typeof runState>) => {
+        raf = 0;
+        render(state);
+        bootstrap.disabled = false;
+        again.disabled = false;
+      };
+
+      const run = (rerun: boolean) => {
+        if (raf) cancelAnimationFrame(raf);
+        bootstrap.disabled = true;
+        again.disabled = true;
+        const duration = rerun ? RERUN_MS : FIRST_RUN_MS;
+        if (reduced.matches) {
+          finish(runState(1, rerun));
+          return;
+        }
+        const started = performance.now();
+        const step = (now: number) => {
+          const p = Math.min(1, (now - started) / duration);
+          const state = runState(p, rerun);
+          render(state);
+          if (p >= 1) {
+            finish(state);
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+
+      bootstrap.addEventListener('click', () => { runs = 1; run(false); }, { signal });
+      again.addEventListener('click', () => { runs = 2; run(true); }, { signal });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && raf) finish(runState(1, false));
+      }, { signal });
+
+      render(runState(1, false));
+      again.disabled = false;
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
+  .reel-box { fill: var(--paper-2); stroke: var(--hairline); stroke-width: 1; transition: stroke var(--fast); }
+  .reel-label { font-size: 10px; fill: var(--soft); transition: fill var(--fast); }
+  .reel.done .reel-box { stroke: var(--signal); }
+  .reel.done .reel-label { fill: var(--ink); }
+  .feed { stroke: var(--hairline); stroke-width: 1; }
+  .frame { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .screen { fill: var(--surface); stroke: var(--hairline); stroke-width: 1; }
+  .screen-line { stroke: var(--ink-soft); stroke-width: 1.6; }
+  .dot { fill: var(--signal); }
+  .base { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .desk { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .state { font-size: 10px; fill: var(--ink-soft); letter-spacing: 0.04em; }
+  .spine { stroke: var(--hairline); stroke-width: 1; }
+  .status { font-size: 10px; fill: var(--soft); }
+  @media (forced-colors: active) {
+    .reel.done .reel-box { stroke: CanvasText; }
+    .dot { fill: CanvasText; }
+  }
+</style>

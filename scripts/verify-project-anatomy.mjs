@@ -20,7 +20,7 @@ try {
     await page.goto(origin + route);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
-    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]']) {
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]']) {
       const locator = page.locator(plate);
       assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
       await locator.scrollIntoViewIfNeeded();
@@ -168,6 +168,23 @@ try {
   assert.equal(await pid.locator('[data-scan]').getAttribute('display'), 'none', 'scanline retires after the pass');
   assert.ok(await pid.locator('[data-symbol="p101"]').evaluate((el) => el.classList.contains('known')), 'pump carries its recognition mark');
 
+  // samsara: bootstrap fills the machine; a rerun checks instead of installing
+  const samsara = page.locator('[data-samsara]');
+  await samsara.scrollIntoViewIfNeeded();
+  await samsara.locator('[data-bootstrap]').click();
+  await page.waitForTimeout(1400);
+  const building = await samsara.locator('[data-layers]').textContent();
+  await page.waitForTimeout(1800);
+  assert.match(await samsara.locator('[data-state]').textContent(), /environment ready/);
+  assert.equal(await samsara.locator('[data-layers]').textContent(), '7 / 7');
+  assert.ok(!String(building).startsWith('7'), 'layers grew during the run, saw ' + building);
+  await samsara.locator('[data-again]').click();
+  await page.waitForTimeout(700);
+  assert.match(await samsara.locator('[data-status="2"]').textContent(), /ok — already present|checking/, 'second run checks stages');
+  await page.waitForTimeout(1200);
+  assert.match(await samsara.locator('[data-state]').textContent(), /idempotent/);
+  assert.equal(await samsara.locator('[data-runs]').textContent(), '2');
+
   // reduced motion: controls settle instantly
   const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   await reduced.goto(origin + route);
@@ -189,7 +206,7 @@ try {
 
   assert.deepEqual(audio, [], 'no audio is loaded');
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS: six anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
+  console.log('PASS: seven anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
 } finally {
   await browser?.close();
   server.kill();

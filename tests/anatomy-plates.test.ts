@@ -19,8 +19,9 @@ import {
 import { STACK_LAYERS, layerPositions, nextSelection, chirpPath } from '../src/lib/anatomy/below-abstraction.ts';
 import { clampPos, gridOffset, headAngles, isHolding, plcOutput, formatOffset, FIELD } from '../src/lib/anatomy/light-to-motion.ts';
 import { PACKETS, captureState, packetAt, PCAP_CAP } from '../src/lib/anatomy/air-to-capture.ts';
-import { PI_MODULES, PI_MODES, activeModules, routeNote } from '../src/lib/anatomy/privacy-pi.ts';
+import { PI_MODULES, activeModules, routeNote } from '../src/lib/anatomy/privacy-pi.ts';
 import { SHEET_SYMBOLS, SCAN, scanState } from '../src/lib/anatomy/pid-vision.ts';
+import { STAGES, runState, layerCount, machineLine } from '../src/lib/anatomy/samsara.ts';
 
 test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () => {
   assert.equal(TERMINATIONS.open.rho, 1);
@@ -185,4 +186,26 @@ test('the drawing scan recognises symbols in path order and reports them symboli
   assert.equal(done.done, true);
   assert.deepEqual(done.outputLines.slice(0, 2), ['T-02 / tank', 'P-101 / pump']);
   assert.ok(done.outputLines.every((line) => !/confidence|%|score/i.test(line)), 'no invented confidence numbers');
+});
+
+test('samsara installs once and only checks on the second run', () => {
+  assert.equal(STAGES.length, 7);
+  assert.equal(STAGES[0].key, 'packages');
+  assert.equal(STAGES[6].key, 'git');
+  const mid = runState(0.5, false);
+  assert.equal(mid.stages[3], 'working', 'the fourth stage is installing at half progress');
+  assert.equal(mid.stages[6], 'pending', 'later stages wait');
+  assert.equal(mid.complete, false);
+  const done = runState(1, false);
+  assert.ok(done.stages.every((s) => s === 'installed'));
+  assert.equal(layerCount(done), 7);
+  assert.equal(machineLine(done), 'environment ready');
+  const half = runState(0.5, true);
+  assert.ok(half.stages.slice(0, 3).every((s) => s === 'ok'), 'rerun reports early stages present');
+  assert.equal(half.stages[3], 'checking');
+  assert.equal(half.stages[4], 'pending');
+  const redone = runState(1, true);
+  assert.ok(redone.stages.every((s) => s === 'ok'), 'nothing reinstalls on the second run');
+  assert.equal(machineLine(redone), 'environment ready — idempotent');
+  assert.ok(!JSON.stringify(runState(0.5, true).stages).includes('installed'));
 });

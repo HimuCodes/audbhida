@@ -21,6 +21,9 @@ living-ink contract above governs immersive Audbhida.
 Version 0.9.6. This document supersedes the historical design documents in
 `docs/archive`. The site shell stays Astro, Markdown content collections,
 TypeScript, Canvas2D, and Web Audio. Use `TOKENS.css` for visual tokens.
+Shared response durations are 180ms for ordinary microinteractions, 320ms for
+medium responses, 450ms for artwork, 650ms for expansion, and 240ms for page
+fades.
 
 `HimuCodes/audbhida` will become the single canonical `himu.me` at v1;
 `hey.himu.me` is staging. `HimuCodes/himu.design` supplies legacy content and

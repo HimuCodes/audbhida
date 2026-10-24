@@ -43,7 +43,7 @@ body[data-optics] { isolation: isolate; }
   inset: 0 0 auto;
   height: var(--lens-exit-height);
   --lens-fade-direction: to bottom;
-  transition: opacity var(--fast) var(--ease-out);
+  transition: opacity var(--medium) var(--ease-out);
   background: linear-gradient(var(--lens-fade-direction),
     var(--paper) 0 14px,
     color-mix(in srgb, var(--paper) 97%, transparent) 24%,

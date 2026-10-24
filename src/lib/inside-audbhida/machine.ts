@@ -185,7 +185,8 @@ function displayModule(specimen: Specimen, L: MachineLayout, ns: string) {
     <rect x="1.2" y="1.2" width="${sw - 2.4}" height="${sd - 2.4}" rx="2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8"/>
     <text id="${ns}-disp-seed" x="9" y="${y1}" font-size="${fs}" letter-spacing="1.6" fill="${T.screenText}" ${MONO}>SEED ${specimen.seed}</text>
     <text id="${ns}-disp-event" x="9" y="${y2}" font-size="${fs}" letter-spacing="1.6" fill="${T.screenAccent}" ${MONO}>E-- ·-----</text>
-    <text id="${ns}-disp-growth" x="9" y="${y3}" font-size="${fs2}" letter-spacing="1.2" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G000 · ENT .31</text>`);
+    <text id="${ns}-disp-growth" x="9" y="${y3}" font-size="${fs2}" letter-spacing="1.2" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G000 · ENT .31</text>
+    <rect id="${ns}-caret" class="ia-caret" x="9" y="${y1 + 3}" width="6" height="2.2" fill="${T.screenAccent}"/>`);
   const led = `<circle id="${ns}-led" cx="${px(m.x + m.w - 7, m.y + 6).toFixed(1)}" cy="${py(m.x + m.w - 7, m.y + 6, z + 5).toFixed(1)}" r="2.6" fill="${T.accent}" opacity="0"/>`;
   return `${plate.all}${screen}${led}${screw(m.x + 6, m.y + m.d - 7, z + 5)}`;
 }

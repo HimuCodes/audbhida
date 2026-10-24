@@ -84,6 +84,13 @@ const segments = still.garden.nodes.length - 1;
   .ia :global(.ia-machine [data-cable].ia-hot) { stroke: var(--signal); stroke-opacity: .85; }
   .ia :global(.ia-machine [data-event]) { transition: fill var(--fast) var(--ease-out); }
   .ia :global(.ia-machine [data-event].ia-now) { fill: var(--signal); }
+  /* Idle life: raking light across the modules; power LED and caret breathe. */
+  .ia :global(.ia-machine [data-ia-region]) { transition: filter 1400ms var(--ease-out); }
+  .ia :global(.ia-machine [data-ia-region].ia-rake) { filter: brightness(1.04); }
+  .ia :global(.ia-machine .ia-caret) { animation: ia-blink 2.4s steps(2, jump-none) infinite; }
+  .ia :global(.ia-machine [id$="-led"]) { animation: ia-breathe 4.6s ease-in-out infinite; }
+  @keyframes ia-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes ia-breathe { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
   .ia :global(.ia-machine .ia-struck [data-ia-string]) { animation: ia-string-shake 480ms var(--ease-signal); transform-box: fill-box; transform-origin: center; }
   .ia :global(.ia-machine .ia-struck [data-ia-band]) { fill-opacity: .22; transition: fill-opacity 320ms var(--ease-out); }
   .ia :global(.ia-machine [data-ia-band]) { transition: fill-opacity 320ms var(--ease-out); }

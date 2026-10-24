@@ -329,6 +329,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function run() {
     if (running || disposed || !active()) return;
     running = true;
+    lastTouch = performance.now();
+    clearRake();
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
     travel = null; settleAt = 0; bloomDone = false; reelAngle = 0;
@@ -417,6 +419,29 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
   }
 
+  /* ---------- idle tour ---------- */
+
+  // A paused machine must not move its mechanism (only scheduled events may
+  // feed the garden), so the idle tour is raking light: one module at a time
+  // lifts, the way a museum lamp passes over a specimen. It pauses on
+  // interaction and resumes a few seconds after the last touch.
+  const RAKE_ORDER = ['seed', 'clock', 'motif', 'tape', 'voice', 'form', 'fx', 'bed', 'display'];
+  let rakeIndex = 0, lastTouch = 0;
+  const clearRake = () => {
+    for (const region of svgOf().querySelectorAll<SVGElement>('[data-ia-region].ia-rake')) region.classList.remove('ia-rake');
+  };
+  const rake = () => {
+    clearRake();
+    if (!active() || running || reduced.matches || performance.now() - lastTouch < 3600) return;
+    const name = RAKE_ORDER[rakeIndex++ % RAKE_ORDER.length];
+    svgOf().querySelector(`[data-ia-region="${name}"]`)?.classList.add('ia-rake');
+  };
+  const rakeTimer = setInterval(rake, 8000);
+  const touch = () => { lastTouch = performance.now(); clearRake(); };
+  for (const name of ['pointermove', 'pointerdown', 'focusin', 'keydown', 'wheel']) {
+    root.addEventListener(name, touch, { signal, passive: true });
+  }
+
   /* ---------- lifecycle ---------- */
 
   const active = () => visible && !document.hidden && !immersive && !disposed;
@@ -482,6 +507,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (disposed) return;
     disposed = true;
     cancelRun();
+    clearInterval(rakeTimer);
     lifetime.abort();
     mounted.delete(root);
   }

@@ -1,10 +1,11 @@
 # Inside Audbhida — verification
 
-Route: `/lab/inside-audbhida/` (specimen 03 in the lab index). Evidence for the
-isolated artifact that exposes the internal logic of Audbhida — seed →
-composition → events → tone → bloom — as one isometric **modular synth case**:
+Route: `/lab/inside-audbhida/` (specimen 03 in the lab index). Branch evidence
+for the isolated artifact that exposes the internal logic of Audbhida —
+seed → composition → events → tone → bloom — as one isometric **modular synth case**:
 side rails, flat modules, patch sockets with pre-patched cables, a dark
-display, an engraved nameplate, and an open ink bay.
+display, an engraved nameplate, and an open ink bay. The artifact's contract,
+module map and ownership live in [docs/specs/inside-audbhida.md](../specs/inside-audbhida.md).
 
 ## What is reused versus isolated
 

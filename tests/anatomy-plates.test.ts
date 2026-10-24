@@ -22,6 +22,7 @@ import { PACKETS, captureState, packetAt, PCAP_CAP } from '../src/lib/anatomy/ai
 import { PI_MODULES, activeModules, routeNote } from '../src/lib/anatomy/privacy-pi.ts';
 import { SHEET_SYMBOLS, SCAN, scanState } from '../src/lib/anatomy/pid-vision.ts';
 import { STAGES, runState, layerCount, machineLine } from '../src/lib/anatomy/samsara.ts';
+import { SOURCE_LINES, TOKENS, BYTECODE, vmState, stepForward, stepBack, TOTAL_STEPS } from '../src/lib/anatomy/selene.ts';
 
 test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () => {
   assert.equal(TERMINATIONS.open.rho, 1);
@@ -208,4 +209,25 @@ test('samsara installs once and only checks on the second run', () => {
   assert.ok(redone.stages.every((s) => s === 'ok'), 'nothing reinstalls on the second run');
   assert.equal(machineLine(redone), 'environment ready — idempotent');
   assert.ok(!JSON.stringify(runState(0.5, true).stages).includes('installed'));
+});
+
+test('the tiny moon vm walks the real pipeline with a consistent stack', () => {
+  assert.deepEqual(SOURCE_LINES, ['a = 2 + 3', 'print(a)']);
+  assert.deepEqual(TOKENS[0], ['a', '=', '2', '+', '3']);
+  assert.equal(TOTAL_STEPS, 8);
+  const stages = Array.from({ length: TOTAL_STEPS + 1 }, (_, i) => vmState(i).stage);
+  assert.deepEqual(stages.slice(0, 3), ['source', 'tokens', 'bytecode']);
+  assert.ok(stages.slice(3).every((s) => s === 'vm'));
+  const afterAdd = vmState(5);
+  assert.equal(afterAdd.opIndex, 2);
+  assert.deepEqual(afterAdd.stack, ['5']);
+  const final = vmState(TOTAL_STEPS);
+  assert.equal(final.done, true);
+  assert.deepEqual(final.stack, []);
+  assert.equal(final.output, '5');
+  assert.deepEqual(final.stack, BYTECODE[5].stack);
+  assert.equal(stepForward(TOTAL_STEPS), TOTAL_STEPS);
+  assert.equal(stepBack(0), 0);
+  assert.equal(stepBack(4), 3);
+  assert.equal(vmState(99).opIndex, 5, 'out-of-range steps clamp');
 });

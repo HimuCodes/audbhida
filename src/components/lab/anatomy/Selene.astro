@@ -1,0 +1,157 @@
+---
+import { SOURCE_LINES, TOKENS, BYTECODE, STAGE_NAMES, vmState, TOTAL_STEPS } from '../../../lib/anatomy/selene';
+/** The authored still: the finished execution. */
+const still = vmState(TOTAL_STEPS);
+const ORDER = STAGE_NAMES as readonly string[];
+const stageDone = (name: string) => ORDER.indexOf(still.stage) > ORDER.indexOf(name) || (still.done && still.stage === name);
+const opDone = (i: number) => still.done || still.opIndex > i;
+const stackSlot = (i: number) => 150 - i * 22;
+---
+<figure class="plate" data-selene role="group" aria-label="Selene — tiny moon VM">
+  <div class="plate-head"><span>plate 08 / selene</span><span>source → tokens → bytecode → vm</span></div>
+  <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 620px">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Lua source becomes tokens, bytecode and VM execution with a live stack" data-scene>
+      <text x="36" y="30" class="region">source</text>
+      {SOURCE_LINES.map((line, i) => (
+        <text x="36" y={54 + i * 20} class="code" data-line={i}>{line}</text>
+      ))}
+      <line x1="200" y1="40" x2="200" y2="210" class="spine"></line>
+      <text x="222" y="46" class="region">pipeline</text>
+      {STAGE_NAMES.map((name, i) => (
+        <g data-stage={name} class:list={['pstage', { active: still.stage === name, done: stageDone(name) }]}>
+          <rect x="222" y={58 + i * 40} width="150" height="26" rx="2" class="pstage-box"></rect>
+          <text x="297" y={75 + i * 40} text-anchor="middle" class="pstage-label">{name}</text>
+        </g>
+      ))}
+      <text x="396" y="46" class="region">tokens / bytecode</text>
+      <g data-token-row display="none">
+        {TOKENS.flat().map((token, i) => (
+          <g transform={`translate(${396 + (i % 5) * 44} ${58 + Math.floor(i / 5) * 26})`}>
+            <rect width="40" height="18" rx="2" class="token-box"></rect>
+            <text x="20" y="13" text-anchor="middle" class="token">{token}</text>
+          </g>
+        ))}
+      </g>
+      <g data-bytecode-row>
+        {BYTECODE.map((op, i) => (
+          <text x="396" y={62 + i * 22} class:list={['bcode', { done: opDone(i), current: still.opIndex === i }]} data-op={i}>{op.code}</text>
+        ))}
+      </g>
+      <line x1="560" y1="40" x2="560" y2="210" class="spine"></line>
+      <text x="582" y="46" class="region">stack</text>
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x="582" y={stackSlot(i) - 15} width="70" height="20" rx="2" class="stack-slot"></rect>
+          <text x="617" y={stackSlot(i) - 1} text-anchor="middle" class="stack-value" data-stack-slot={i}>{still.stack[i] ?? ''}</text>
+        </g>
+      ))}
+      <text x="582" y="186" class="region">output</text>
+      <text x="582" y="204" class="code out" data-output>{still.output}</text>
+    </svg>
+    </div>
+    <div class="plate-side">
+      <div class="plate-controls">
+        <button type="button" data-step>step</button>
+        <button type="button" data-back>back</button>
+      </div>
+      <dl class="plate-readout" data-readout aria-live="polite">
+        <dt>stage</dt><dd data-st-dd>{still.stage}</dd>
+        <dt>op</dt><dd data-op-dd>{still.opIndex >= 0 ? BYTECODE[still.opIndex].code : '—'}</dd>
+        <dt>stack</dt><dd data-sk-dd>{still.stack.length ? still.stack.join(' · ') : 'empty'}</dd>
+        <dt>note</dt><dd class="soft">fixed sample · real pipeline stages</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    A few lines of Lua become tokens, instructions, stack changes and output. Step through with the buttons or the
+    arrow keys — the walkthrough follows the real lexer → parser → bytecode → VM pipeline.
+    <span class="fallback-only">Enable JavaScript to step through the VM.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { BYTECODE, STAGE_NAMES, vmState, stepForward, stepBack, TOTAL_STEPS } from '../../../lib/anatomy/selene';
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-selene]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const stages = Array.from(root.querySelectorAll<SVGGElement>('[data-stage]'));
+      const tokenRow = root.querySelector<SVGGElement>('[data-token-row]')!;
+      const bytecodeRow = root.querySelector<SVGGElement>('[data-bytecode-row]')!;
+      const ops = Array.from(root.querySelectorAll<SVGTextElement>('[data-op]'));
+      const stackValues = Array.from(root.querySelectorAll<SVGTextElement>('[data-stack-slot]'));
+      const output = root.querySelector<SVGTextElement>('[data-output]')!;
+      const ddStage = root.querySelector<HTMLElement>('[data-st-dd]')!;
+      const ddOp = root.querySelector<HTMLElement>('[data-op-dd]')!;
+      const ddStack = root.querySelector<HTMLElement>('[data-sk-dd]')!;
+      const stepButton = root.querySelector<HTMLButtonElement>('[data-step]')!;
+      const backButton = root.querySelector<HTMLButtonElement>('[data-back]')!;
+
+      const setHidden = (el: Element, hidden: boolean) => {
+        if (hidden) el.setAttribute('display', 'none');
+        else el.removeAttribute('display');
+      };
+
+      let step = TOTAL_STEPS;
+
+      const render = () => {
+        const state = vmState(step);
+        stages.forEach((stage) => {
+          const name = stage.getAttribute('data-stage') || '';
+          const order = (STAGE_NAMES as readonly string[]).indexOf(name);
+          const current = (STAGE_NAMES as readonly string[]).indexOf(state.stage);
+          stage.classList.toggle('active', name === state.stage);
+          stage.classList.toggle('done', order < current || (state.done && name === 'vm'));
+        });
+        setHidden(tokenRow, state.stage !== 'tokens');
+        setHidden(bytecodeRow, state.stage !== 'bytecode' && state.stage !== 'vm');
+        ops.forEach((op, i) => {
+          op.classList.toggle('done', state.opIndex > i);
+          op.classList.toggle('current', state.opIndex === i);
+        });
+        stackValues.forEach((slot, i) => (slot.textContent = state.stack[i] ?? ''));
+        output.textContent = state.output;
+        ddStage.textContent = state.stage;
+        ddOp.textContent = state.opIndex >= 0 ? BYTECODE[state.opIndex].code : '—';
+        ddStack.textContent = state.stack.length ? state.stack.join(' · ') : 'empty';
+        backButton.disabled = step === 0;
+      };
+
+      const forward = () => { step = step >= TOTAL_STEPS ? 1 : stepForward(step); render(); };
+      stepButton.addEventListener('click', forward, { signal });
+      backButton.addEventListener('click', () => { step = stepBack(step); render(); }, { signal });
+      root.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') { event.preventDefault(); forward(); }
+        if (event.key === 'ArrowLeft') { event.preventDefault(); step = stepBack(step); render(); }
+      }, { signal });
+
+      render();
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
+  .code { font-size: 12px; fill: var(--ink); }
+  .code.out { fill: var(--signal); }
+  .spine { stroke: var(--hairline); stroke-width: 1; }
+  .pstage-box { fill: var(--paper-2); stroke: var(--hairline); stroke-width: 1; transition: stroke var(--fast), fill var(--fast); }
+  .pstage-label { font-size: 10px; fill: var(--soft); transition: fill var(--fast); }
+  .pstage.active .pstage-box { fill: var(--surface); stroke: var(--signal); }
+  .pstage.active .pstage-label, .pstage.done .pstage-label { fill: var(--ink); }
+  .token-box { fill: var(--surface); stroke: var(--hairline); stroke-width: 1; }
+  .token { font-size: 10px; fill: var(--ink); }
+  .bcode { font-size: 11px; fill: var(--soft); opacity: 0.55; transition: opacity var(--fast), fill var(--fast); }
+  .bcode.done { opacity: 1; fill: var(--ink-soft); }
+  .bcode.current { opacity: 1; fill: var(--signal); }
+  .stack-slot { fill: var(--paper-2); stroke: var(--hairline); stroke-width: 1; }
+  .stack-value { font-size: 12px; fill: var(--ink); }
+  @media (forced-colors: active) {
+    .pstage.active .pstage-box { stroke: CanvasText; }
+    .bcode.current { fill: CanvasText; }
+  }
+</style>

@@ -20,7 +20,7 @@ try {
     await page.goto(origin + route);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
-    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]']) {
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]', '[data-selene]']) {
       const locator = page.locator(plate);
       assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
       await locator.scrollIntoViewIfNeeded();
@@ -185,6 +185,35 @@ try {
   assert.match(await samsara.locator('[data-state]').textContent(), /idempotent/);
   assert.equal(await samsara.locator('[data-runs]').textContent(), '2');
 
+  // selene: step through the pipeline; the stack follows each op and output is 5
+  const selene = page.locator('[data-selene]');
+  await selene.scrollIntoViewIfNeeded();
+  await selene.locator('[data-step]').click();
+  assert.match(await selene.locator('[data-st-dd]').textContent(), /^tokens$/);
+  await selene.locator('[data-step]').click();
+  assert.match(await selene.locator('[data-st-dd]').textContent(), /^bytecode$/);
+  await selene.locator('[data-step]').click();
+  assert.match(await selene.locator('[data-op-dd]').textContent(), /^LOAD 2$/);
+  assert.match(await selene.locator('[data-sk-dd]').textContent(), /^2$/);
+  await selene.locator('[data-step]').click();
+  assert.match(await selene.locator('[data-sk-dd]').textContent(), /^2 · 3$/);
+  await selene.locator('[data-step]').click();
+  assert.match(await selene.locator('[data-sk-dd]').textContent(), /^5$/);
+  await selene.locator('[data-back]').click();
+  assert.match(await selene.locator('[data-sk-dd]').textContent(), /^2 · 3$/, 'back reverses one op');
+  await selene.locator('[data-step]').click();
+  selene.locator('[data-step]').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.match(await selene.locator('[data-output]').textContent(), /^5$/, 'PRINT produces the output');
+  await page.keyboard.press('ArrowLeft');
+  assert.match(await selene.locator('[data-sk-dd]').textContent(), /^5$/, 'arrow keys step back to LOAD a');
+  await selene.locator('[data-step]').click();
+  assert.match(await selene.locator('[data-output]').textContent(), /^5/, 'reached the end again');
+  await selene.locator('[data-step]').click();
+  assert.match(await selene.locator('[data-st-dd]').textContent(), /^tokens$/, 'step at the end restarts the walkthrough');
+
   // reduced motion: controls settle instantly
   const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   await reduced.goto(origin + route);
@@ -206,7 +235,7 @@ try {
 
   assert.deepEqual(audio, [], 'no audio is loaded');
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS: seven anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
+  console.log('PASS: eight anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
 } finally {
   await browser?.close();
   server.kill();

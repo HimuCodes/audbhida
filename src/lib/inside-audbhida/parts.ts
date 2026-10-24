@@ -53,3 +53,21 @@ export function transportParts(tape: TransportPlan, bridge: { x: number; y: numb
   }
   return parts;
 }
+
+export function resonatorParts(module: TransportPlan, floor: number, lift = 6): Part[] {
+  const cy = module.y + module.d / 2, left = module.x + 24, right = module.x + module.w - 24;
+  const parts: Part[] = [];
+  for (const [i, x] of [left, right].entries()) {
+    parts.push({ name: `string-foot-${i}`, kind: 'round', x, y: cy, z: floor, r: 4.5, h: 1, tone: 'lo' },
+      { name: `string-post-${i}`, kind: 'box', x: x - 2, y: cy - 2, z: floor + 1, w: 4, d: 4, h: 5.5 },
+      { name: `string-cap-${i}`, kind: 'round', x, y: cy, z: floor + 6.5, r: 3.2, h: .8, tone: 'hi' },
+      { name: `string-pin-${i}`, kind: 'round', x, y: cy, z: floor + 7.3, r: .8, h: .5 });
+  }
+  const mid = (left + right) / 2;
+  parts.push({ name: 'striker-base', kind: 'box', x: mid - 4, y: cy + 9, z: floor, w: 8, d: 7, h: 1, tone: 'lo' },
+    { name: 'striker-pillar', kind: 'box', x: mid - 2, y: cy + 11, z: floor + 1, w: 4, d: 3, h: 15, tone: 'mid' },
+    { name: 'striker-overarm', kind: 'box', x: mid - 2, y: cy - 2, z: floor + 16, w: 4, d: 16, h: 2, tone: 'hi' },
+    { name: 'striker-stem', kind: 'box', x: mid - .65, y: cy - .65, z: floor + 7.7 + lift, w: 1.3, d: 1.3, h: 8.3 - lift, tone: 'mid' },
+    { name: 'striker-tip', kind: 'box', x: mid - 1.3, y: cy - 1.3, z: floor + 7.5 + lift, w: 2.6, d: 2.6, h: .2, tone: 'lo' });
+  return parts;
+}

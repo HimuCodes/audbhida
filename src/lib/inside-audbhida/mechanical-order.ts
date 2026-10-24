@@ -33,7 +33,20 @@ export const mechanicalOrder: Record<string, Record<string, number>> = {
     "guide-bolt--1-18": 0.04,
     "guide-1": 0.04,
     "guide-bolt-1--18": 0.04,
-    "guide-bolt-1-18": 0.04
+    "guide-bolt-1-18": 0.04,
+    "string-foot-0": 0.04,
+    "string-post-0": 0.06,
+    "string-cap-0": 0.08,
+    "string-pin-0": 0.1,
+    "string-foot-1": 0.04,
+    "string-post-1": 0.06,
+    "string-cap-1": 0.08,
+    "string-pin-1": 0.1,
+    "striker-base": 0.04,
+    "striker-pillar": 0.06,
+    "striker-overarm": 0.08,
+    "striker-stem": 0.06,
+    "striker-tip": 0.04
   },
   "compact": {
     "bridge-foot--1": 0.06,
@@ -68,6 +81,19 @@ export const mechanicalOrder: Record<string, Record<string, number>> = {
     "guide-bolt--1-18": 0.04,
     "guide-1": 0.04,
     "guide-bolt-1--18": 0.04,
-    "guide-bolt-1-18": 0.04
+    "guide-bolt-1-18": 0.04,
+    "string-foot-0": 0.04,
+    "string-post-0": 0.06,
+    "string-cap-0": 0.08,
+    "string-pin-0": 0.1,
+    "string-foot-1": 0.04,
+    "string-post-1": 0.06,
+    "string-cap-1": 0.08,
+    "string-pin-1": 0.1,
+    "striker-base": 0.04,
+    "striker-pillar": 0.06,
+    "striker-overarm": 0.08,
+    "striker-stem": 0.06,
+    "striker-tip": 0.04
   }
 };

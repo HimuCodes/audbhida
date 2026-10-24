@@ -35,9 +35,23 @@ Anatomy audit records the actual kit-generated solids and their two host plates,
 and passes clearance, support, coverage and depth ordering for both profiles.
 This is an audit of the new assemblies, not a retroactive audit of the old case.
 
-## Remaining passes
+## Pass 2 — resonator
 
-2. String resonator: replace the generic shake with event-derived excitation,
-   bounded visible vibration and damping related to the real synthesis model.
+The pulse uses a schematic fundamental mode, slowed 64× for display. Velocity
+sets its bounded 3.8-world-unit maximum displacement; damping is `.996` per
+period at the event's actual MIDI frequency, matching the real buffer's loop
+coefficient. This is not a reconstruction of the seeded noise waveform or a
+new audio voice. Duration follows the real pulse voice's `max(.8, duration*2)`.
+The 25-point path stays pinned at both anchors. Reduced motion keeps it taut.
+
+Parts: the existing voice plate, two anchor feet, two posts, two caps and two
+pins; striker base, pillar, overarm, sliding stem and tip. The rod changes length
+under its housing rather than scaling or moving the entire module. The old CSS
+shake is removed. All motion follows the same scheduled pulse and paused run
+clock. The geometry audit covers six striker poses per layout and solves one
+painter order over all their overlap constraints.
+
+## Remaining pass
+
 3. Ink writer prototype: test whether a physical writing head makes the growth
-   consequence clearer, without creating a second random drawing system.
+consequence clearer, without creating a second random drawing system.

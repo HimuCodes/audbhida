@@ -1,6 +1,7 @@
 import { chamberInk, createSpecimenGarden, type Specimen } from './model.ts';
 import { stream } from '../signal/prng.ts';
-import { partSvg, transportParts, projectPart } from './parts.ts';
+import { partSvg, transportParts, resonatorParts, projectPart } from './parts.ts';
+import { stringDisplacement } from './mechanics.ts';
 import { mechanicalOrder } from './mechanical-order.ts';
 
 /**
@@ -304,10 +305,12 @@ function voiceModules(L: MachineLayout, ns: string) {
     const voice = voices[i], cy = m.y + m.d / 2, left = m.x, right = m.x + m.w;
     let art = '';
     if (voice === 'pulse') {
-      const x0 = left + 24, x1 = right - 24, mid = (x0 + x1) / 2;
-      art = `<path d="M${P(x0, cy, z + 5)}L${P(x1, cy, z + 5)}" ${ENGRAVE} stroke-width="1.4"/>` +
-        disc(x0, cy, z + 5, 3.4, T.lo, EDGE) + disc(x1, cy, z + 5, 3.4, T.lo, EDGE) +
-        `<g data-ia-string><path d="M${P(x0 + 3, cy, z + 5)}Q${P(mid, cy, z + 6.6)} ${P(x1 - 3, cy, z + 5)}" stroke="${T.ink}" stroke-opacity=".7" stroke-width="1.5" fill="none"/></g>` +
+      const order = mechanicalOrder[profileOf(L)] ?? {};
+      const hardware = resonatorParts(m, z + 5).sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0));
+      art = `<path id="${ns}-string" class="iso-line" data-ia-string d="${stringPath(profileOf(L), 0, 0)}" fill="none" stroke="${T.ink}" stroke-opacity=".8" stroke-width="1.15"/>` + hardware.map(p => {
+        const moving = p.name === 'striker-stem' || p.name === 'striker-tip';
+        return moving ? `<g id="${ns}-${p.name}">${partSvg(p)}</g>` : partSvg(p);
+      }).join('') +
         disc(right - 8, cy, z + 5, 1.6, T.accent);
     } else if (voice === 'body') {
       let posts = '';
@@ -337,6 +340,20 @@ function voiceModules(L: MachineLayout, ns: string) {
       + socket(left - 6, cy, z, ns);
   });
   return out;
+}
+
+export function stringPath(profile: MachineProfile, amplitude: number, phase: number): string {
+  const L = profile === 'wide' ? WIDE : COMPACT, m = L.modules.voices[0];
+  const x0 = m.x + 24, x1 = m.x + m.w - 24, y = m.y + m.d / 2, z = L.case.h + 12.3;
+  return Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;
+    return `${i ? 'L' : 'M'}${P(x0 + (x1 - x0) * t, y, z + stringDisplacement(t, amplitude, phase))}`;
+  }).join('');
+}
+
+export function strikerParts(profile: MachineProfile, lift: number) {
+  const L = profile === 'wide' ? WIDE : COMPACT;
+  return resonatorParts(L.modules.voices[0], L.case.h + 5, lift).filter(p => p.name === 'striker-stem' || p.name === 'striker-tip');
 }
 
 function formModule(specimen: Specimen, L: MachineLayout, ns: string) {

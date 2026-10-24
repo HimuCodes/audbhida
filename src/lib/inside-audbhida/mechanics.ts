@@ -1,5 +1,7 @@
 import type { Specimen } from './model.ts';
 import { WIND_SECONDS } from './model.ts';
+import { frequency } from '../signal/synthesis.ts';
+import type { SignalEvent } from '../signal/generator.ts';
 
 /** The transport reads the score clock, never the renderer's previous frame. */
 export function transportStep(specimen: Specimen, elapsedMs: number): number {
@@ -10,4 +12,19 @@ export function capstanAngle(distance: number, radius = 3.5): number { return di
 export function readerPressure(ageMs: number, velocity: number): number {
   if (ageMs < 0 || ageMs >= 180) return 0;
   return velocity * Math.sin(Math.PI * ageMs / 180) ** 2;
+}
+
+/** Schematic fundamental, slowed 64× to avoid visual aliasing; decay stays real-time. */
+export function stringPose(event: SignalEvent | undefined, age: number) {
+  if (!event || event.layer !== 'pulse' || age < 0 || age >= Math.max(.8, event.duration * 2)) return { amplitude: 0, phase: 0, lift: 6 };
+  const hz = frequency(event.midi);
+  return {
+    amplitude: 3.8 * event.velocity * Math.pow(.996, age * hz),
+    phase: Math.PI * 2 * hz / 64 * age,
+    lift: 6 * (1 - Math.exp(-age / .012)),
+  };
+}
+export function stringDisplacement(position: number, amplitude: number, phase: number): number {
+  if (position <= 0 || position >= 1) return 0;
+  return Math.sin(Math.PI * position) * amplitude * Math.sin(phase);
 }

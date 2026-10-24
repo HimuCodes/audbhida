@@ -1,14 +1,15 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
 import { discPoint } from './machine.ts';
 import { stream } from '../signal/prng.ts';
-import { transportStep, capstanAngle, readerPressure } from './mechanics.ts';
+import { transportStep, capstanAngle, readerPressure, stringPose } from './mechanics.ts';
+import { partSvg } from './parts.ts';
 import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
 import {
   chamberInk, createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState,
   REVEAL_SECONDS, SETTLE_SECONDS, WIND_SECONDS, type Specimen, type SpecimenEvent,
 } from './model.ts';
-import { buildMachine, machineAnchors, machineLandmarks, renderInk, type MachineProfile } from './machine.ts';
+import { buildMachine, machineAnchors, machineLandmarks, renderInk, stringPath, strikerParts, type MachineProfile } from './machine.ts';
 
 /**
  * Inside Audbhida — the instrument controller.
@@ -80,6 +81,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
   let shift: [number, number] = [0, 0];
   let readerAt = -Infinity, readerVelocity = 0;
+  let pulse: SpecimenEvent | undefined, pulseAt = 0, lastLift = 6;
   let reelAngle = 0;
   let travel: Travel | null = null;
   let settleAt = 0, bloomDone = false;
@@ -288,6 +290,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     feedSpecimenEvent(garden, entry, specimenState(specimen.seed));
     fedUntil = entry.index;
     readerAt = atMs; readerVelocity = entry.event.velocity;
+    if (entry.event.layer === 'pulse') { pulse = entry; pulseAt = atMs; }
     updateReadout(entry);
     const svg = svgOf(), n = ns();
     const landmarks = machineLandmarks(profile);
@@ -359,6 +362,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
 
     updateTransport(elapsed);
+    updateString(elapsed);
 
     // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
     const dot = el(`${ns()}-dot`);
@@ -400,6 +404,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       const entry = specimen.events[fedUntil];
       applyEvent(entry, now);
       updateTransport(now);
+      updateString(now);
       inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
     }
@@ -419,6 +424,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
     travel = null; settleAt = 0; bloomDone = false; reelAngle = 0; deferredSound = false;
     readerAt = -Infinity; readerVelocity = 0;
+    pulse = undefined; lastLift = -1;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0;
     inkNow(0);
@@ -448,6 +454,18 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       rotor.dataset.angle = String(angle);
     }
     el(`${ns()}-reader-eye`)?.setAttribute('opacity', String(.35 + .65 * readerPressure(elapsed - readerAt, readerVelocity)));
+  }
+
+  function updateString(elapsed: number) {
+    const pose = reduced.matches ? { amplitude: 0, phase: 0, lift: 6 } : stringPose(pulse?.event, (elapsed - pulseAt) / 1000);
+    el(`${ns()}-string`)?.setAttribute('d', stringPath(profile, pose.amplitude, pose.phase));
+    if (Math.abs(lastLift - pose.lift) > .04 || pose.lift === 6 && lastLift !== 6) {
+      for (const part of strikerParts(profile, pose.lift)) {
+        const host = el(`${ns()}-${part.name}`);
+        if (host) host.innerHTML = partSvg(part);
+      }
+      lastLift = pose.lift;
+    }
   }
 
   function finishRun() {

@@ -13,16 +13,21 @@ try {
       tape: document.querySelector('[id$="-tape"]').getAttribute('transform'),
       angle: Number(document.querySelector('[data-ia-capstan]').dataset.angle),
       reader: Number(document.querySelector('[id$="-reader-eye"]').getAttribute('opacity')),
+      string: document.querySelector('[data-ia-string]').getAttribute('d'),
     }));
     await page.waitForTimeout(1800);
     const a = await read();
     let lit = false;
-    for (let i = 0; i < 30; i++) { lit ||= (await read()).reader > .45; await page.waitForTimeout(25); }
+    const strings = new Set();
+    for (let i = 0; i < 30; i++) { const s = await read(); lit ||= s.reader > .45; strings.add(s.string); await page.waitForTimeout(25); }
     const b = await read();
     const xy = state => [...state.tape.matchAll(/-?[\d.]+/g)].map(m => +m[0]);
     const aa = xy(a), bb = xy(b);
     check(`${width}: capstans turn without tape slip`, Math.abs(Math.hypot(bb[0] - aa[0], bb[1] - aa[1]) - Math.abs(b.angle - a.angle) * 3.5) < .1);
     check(`${width}: reader responds to passing events`, lit);
+    check(`${width}: pulse deforms the string`, strings.size > 2);
+    const ends = d => { const n = [...d.matchAll(/-?[\d.]+/g)].map(m => +m[0]); return JSON.stringify([n[0], n[1], n.at(-2), n.at(-1)]); };
+    check(`${width}: string endpoints stay on their anchors`, new Set([...strings].map(ends)).size === 1);
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: true })));
     const paused = await read();
     await page.waitForTimeout(300);

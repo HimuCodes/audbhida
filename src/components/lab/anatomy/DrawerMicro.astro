@@ -1,0 +1,178 @@
+---
+/**
+ * Drawer micro-specimens — Tier C plates.
+ *
+ * Five kept objects from the drawer, 40–140px high, static drawings with one
+ * hover/focus reveal each. Everything the reveal shows is also stated in the
+ * caption, so nothing is hover-only. No JavaScript, no simulation.
+ */
+const ticks = Array.from({ length: 33 }, (_, i) => 104 + i * 6.2);
+const registers = [1, 0, 1, 1, 0, 0, 1, 0];
+---
+<section class="micro-row" data-micro-row aria-label="Drawer micro-specimens">
+  <div class="micro-row-head">
+    <span class="mono">the drawer row / earlier machines, kept</span>
+    <p>Small objects from the cabinet. Hover a specimen for its one extra detail — every caption says it in words too.</p>
+  </div>
+  <div class="micro-grid">
+    <figure class="micro" tabindex="0" aria-label="STM32 boot sequence before main: reset, vector table, copy data, clear bss, main. Hover shows the 101-entry vector table strip.">
+      <svg viewBox="0 0 320 118" role="img" aria-hidden="true">
+        <text x="8" y="14" class="lbl">before main()</text>
+        <g class="flow">
+          <rect x="8" y="26" width="52" height="22" rx="2" class="box"></rect>
+          <text x="34" y="40" text-anchor="middle" class="txt">RESET</text>
+          <rect x="76" y="26" width="84" height="22" rx="2" class="box"></rect>
+          <text x="118" y="40" text-anchor="middle" class="txt">VECTOR TABLE</text>
+          <rect x="178" y="26" width="58" height="22" rx="2" class="box"></rect>
+          <text x="207" y="40" text-anchor="middle" class="txt">.data</text>
+          <rect x="252" y="26" width="52" height="22" rx="2" class="box"></rect>
+          <text x="278" y="40" text-anchor="middle" class="txt">.bss</text>
+          <path d="M 60 37 h 12 m -4 -4 l 4 4 l -4 4 M 160 37 h 12 m -4 -4 l 4 4 l -4 4 M 236 37 h 12 m -4 -4 l 4 4 l -4 4" class="arrow"></path>
+          <rect x="180" y="60" width="124" height="22" rx="2" class="box end"></rect>
+          <text x="242" y="74" text-anchor="middle" class="txt end">main()</text>
+          <path d="M 278 48 v 8" class="arrow"></path>
+        </g>
+        <g class="reveal">
+          <text x="8" y="98" class="lbl dim">101 entries —</text>
+          <text x="104" y="98" class="lbl dim">a few named:</text>
+          {ticks.map((x) => <line x1={x} y1="103" x2={x} y2="112" class="vtick"></line>)}
+          <text x="104" y="98" class="lbl"></text>
+          <line x1="142" y1="100" x2="142" y2="114" class="vname"></line>
+          <text x="134" y="126" class="lbl tiny">SP</text>
+          <line x1="197" y1="100" x2="197" y2="114" class="vname"></line>
+          <text x="182" y="126" class="lbl tiny">Reset</text>
+          <line x1="234" y1="100" x2="234" y2="114" class="vname"></line>
+          <text x="222" y="126" class="lbl tiny">HardFault</text>
+        </g>
+      </svg>
+      <figcaption>Custom reset and startup on an STM32: the 101-entry vector table, then `.data` copied and `.bss` cleared — all before `main()` exists.</figcaption>
+    </figure>
+
+    <figure class="micro" tabindex="0" aria-label="Especially Safe trust chain: the ESP32 receives a certificate, checks it against the root CA, and the connection becomes trusted. Hover completes the check.">
+      <svg viewBox="0 0 320 100" role="img" aria-hidden="true">
+        <text x="8" y="14" class="lbl">trust chain</text>
+        <rect x="8" y="30" width="60" height="26" rx="2" class="box"></rect>
+        <text x="38" y="46" text-anchor="middle" class="txt">ESP32</text>
+        <rect x="244" y="30" width="68" height="26" rx="2" class="box"></rect>
+        <text x="278" y="46" text-anchor="middle" class="txt">server</text>
+        <line x1="68" y1="43" x2="244" y2="43" class="link"></line>
+        <line x1="68" y1="43" x2="244" y2="43" class="link solid"></line>
+        <path d="M 156 43 l -4 -4 m 4 4 l -4 4" class="arrow cert"></path>
+        <rect x="100" y="62" width="120" height="18" rx="2" class="box chip"></rect>
+        <text x="160" y="75" text-anchor="middle" class="txt chip-t">ROOT CA</text>
+        <path d="M 156 56 v 6 M 244 56 h -20" class="arrow"></path>
+        <text x="206" y="60" class="lbl dim tiny">certificate</text>
+        <g class="reveal">
+          <text x="286" y="22" text-anchor="middle" class="ok">✓ trusted</text>
+        </g>
+      </svg>
+      <figcaption>Especially Safe: an ESP32 on HTTPS verifies the server certificate against its root CA — the dashed link turns solid once it trusts what it hears. Wireshark-verified.</figcaption>
+    </figure>
+
+    <figure class="micro" tabindex="0" aria-label="PyModbusSim simulated register bank: control code exchanges values with coils and registers that behave like a PLC. Hover flips one coil.">
+      <svg viewBox="0 0 320 100" role="img" aria-hidden="true">
+        <text x="8" y="14" class="lbl">plc, without the plc</text>
+        <rect x="8" y="30" width="92" height="26" rx="2" class="box"></rect>
+        <text x="54" y="46" text-anchor="middle" class="txt">control code</text>
+        <path d="M 100 39 h 20 m -4 -4 l 4 4 l -4 4 M 120 47 h -20 m 4 -4 l -4 4 l 4 4" class="arrow"></path>
+        <rect x="128" y="26" width="184" height="56" rx="2" class="bank"></rect>
+        <text x="138" y="42" class="lbl dim tiny">coils</text>
+        {registers.map((on, i) => (
+          <g>
+            <rect x={142 + i * 21} y="46" width="16" height="9" rx="4.5" class:list={['coil', { on: on === 1 }]}></rect>
+            <circle cx={on ? 153.5 : 146.5} cy="50.5" r="3" class="knob"></circle>
+          </g>
+        ))}
+        <text x="138" y="72" class="lbl dim tiny">holding · 0–7</text>
+        <line x1="216" y1="68" x2="302" y2="68" class="reg"></line>
+        <line x1="230" y1="64" x2="286" y2="64" class="reg"></line>
+        <g class="reveal">
+          <circle cx="146.5" cy="50.5" r="3" class="knob ghost"></circle>
+        </g>
+      </svg>
+      <figcaption>PyModbusSim: software talks to a simulated register bank — coils answer, registers hold — while the real PLC stays on its shelf.</figcaption>
+    </figure>
+
+    <figure class="micro" tabindex="0" aria-label="terminal.shop: an SSH command line opens a small box-drawn portfolio. Hover shows the cursor waiting inside.">
+      <svg viewBox="0 0 320 96" role="img" aria-hidden="true">
+        <text x="8" y="14" class="lbl">ssh in</text>
+        <text x="8" y="34" class="cmd">$ ssh himu@…</text>
+        <rect x="8" y="44" width="304" height="42" rx="2" class="tui"></rect>
+        <text x="18" y="60" class="tui-t">himu@~$</text>
+        <text x="90" y="78" class="tui-menu">made · notes · sound · q</text>
+        <g class="reveal">
+          <rect x="84" y="52" width="8" height="11" class="cursor"></rect>
+        </g>
+      </svg>
+      <figcaption>terminal.shop: a Go + Bubble Tea + Wish experiment — the portfolio answered over SSH, one box-drawn screen at a time.</figcaption>
+    </figure>
+
+    <figure class="micro" tabindex="0" aria-label="Voice-control robot: voice becomes text becomes an assistant response; robot control stays a dashed, unimplemented branch from that code snapshot.">
+      <svg viewBox="0 0 320 100" role="img" aria-hidden="true">
+        <text x="8" y="14" class="lbl">say → decide (history)</text>
+        <rect x="8" y="30" width="52" height="22" rx="2" class="box"></rect>
+        <text x="34" y="44" text-anchor="middle" class="txt">voice</text>
+        <rect x="80" y="30" width="84" height="22" rx="2" class="box"></rect>
+        <text x="122" y="44" text-anchor="middle" class="txt">speech/text</text>
+        <rect x="184" y="30" width="96" height="22" rx="2" class="box"></rect>
+        <text x="232" y="44" text-anchor="middle" class="txt">response</text>
+        <path d="M 60 41 h 16 m -4 -4 l 4 4 l -4 4 M 164 41 h 16 m -4 -4 l 4 4 l -4 4" class="arrow"></path>
+        <path d="M 232 52 v 18 h 52" class="branch"></path>
+        <rect x="240" y="70" width="72" height="18" rx="2" class="box hollow"></rect>
+        <text x="276" y="83" text-anchor="middle" class="txt dim">robot</text>
+        <g class="reveal">
+          <text x="238" y="66" class="lbl tiny">not in snapshot</text>
+        </g>
+      </svg>
+      <figcaption>An early voice-assistant robotics study. The repository snapshot implements the voice → text → response chain; robot control is project history, dashed on purpose.</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .micro-row { margin-top: var(--section-gap); }
+  .micro-row-head .mono { color: var(--ink-soft); }
+  .micro-row-head p { max-width: 460px; color: var(--soft); font-size: .85rem; line-height: 1.6; margin: 10px 0 26px; }
+  .micro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; max-width: 1240px; }
+  .micro { margin: 0; border: 1px solid var(--hairline); background: var(--surface); padding: 12px 12px 10px; }
+  .micro:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  .micro svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .micro figcaption { font-size: .72rem; line-height: 1.6; color: var(--soft); margin-top: 8px; }
+  .lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); letter-spacing: 0.04em; }
+  .lbl.dim { fill: var(--soft); }
+  .lbl.tiny { font-size: 11px; }
+  .txt { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+  .txt.dim { fill: var(--soft); }
+  .txt.end { fill: var(--surface); }
+  .box { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .box.end { fill: var(--ink); stroke: var(--ink); }
+  .box.chip { fill: var(--surface); }
+  .box.hollow { stroke-dasharray: 4 4; fill: none; }
+  .txt.chip-t, .txt.chip-t.dim { fill: var(--ink); }
+  .arrow { stroke: var(--ink-soft); stroke-width: 1; fill: none; }
+  .bank { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
+  .coil { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 1; }
+  .coil.on { stroke: var(--signal); }
+  .knob { fill: var(--ink-soft); }
+  .knob.ghost { fill: var(--signal); opacity: 0; }
+  .reg { stroke: var(--hairline); stroke-width: 2; }
+  .vtick { stroke: var(--ink-soft); stroke-width: 1; }
+  .vname { stroke: var(--signal); stroke-width: 1; }
+  .link { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .link.solid { stroke: var(--signal); stroke-dasharray: none; stroke-dashoffset: 260; stroke-dasharray: 260; transition: stroke-dashoffset 320ms var(--ease-signal); }
+  .cmd { font-family: var(--font-mono); font-size: 12px; fill: var(--ink); }
+  .tui { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .tui-t { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+  .tui-menu { font-family: var(--font-mono); font-size: 11px; fill: var(--soft); }
+  .cursor { fill: var(--signal); }
+  .branch { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 4 4; fill: none; }
+  .ok { font-family: var(--font-mono); font-size: 12px; fill: var(--signal); }
+  .cert { stroke: var(--ink-soft); stroke-width: 1; }
+  .reveal { opacity: 0; transition: opacity var(--medium) var(--ease-out); }
+  .micro:hover .reveal, .micro:focus-visible .reveal { opacity: 1; }
+  .micro:hover .link.solid, .micro:focus-visible .link.solid { stroke-dashoffset: 0; }
+  .micro:hover .knob.ghost, .micro:focus-visible .knob.ghost { opacity: 0.9; }
+  @media (forced-colors: active) {
+    .reveal { opacity: 1; }
+    .link.solid, .cursor, .ok { stroke: CanvasText; fill: CanvasText; }
+  }
+</style>

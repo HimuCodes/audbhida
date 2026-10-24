@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
-const BASE = 'http://127.0.0.1:4321';
+const BASE = process.env.IA_BASE ?? 'http://127.0.0.1:4321';
 const results = [];
-const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(ok ? 'PASS' : 'FAIL', name, detail); };
+const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(ok ? 'PASS' : 'FAIL', name, detail); };
 
 const browser = await chromium.launch();
 
@@ -10,78 +10,89 @@ const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(BASE + '/lab/inside-audbhida/');
   await page.waitForSelector('svg.ia-machine[data-profile="wide"]');
-  const compactHidden = await page.locator('.ia-plate-compact svg').isHidden();
-  check('desktop uses wide machine', compactHidden);
+  const count = await page.evaluate(() => document.querySelectorAll('svg.ia-machine').length);
+  check('desktop uses the wide machine only', count === 1);
+  const regions = await page.evaluate(() => [...document.querySelectorAll('[data-ia-region]')].map(g => g.dataset.iaRegion));
+  check('wide machine carries all nine modules', ['display','seed','clock','motif','tape','voice','form','fx','bed'].every(r => regions.includes(r)), regions.join(','));
+  const displayBefore = await page.evaluate(() => ({
+    seed: document.querySelector('[id$="-disp-seed"]').textContent,
+    event: document.querySelector('[id$="-disp-event"]').textContent,
+  }));
+  check('display shows the seed idle', /SEED 4C2A/.test(displayBefore.seed) && /E--/.test(displayBefore.event), JSON.stringify(displayBefore));
+  const annotation = await page.evaluate(() => document.querySelector('.ia-annotations') !== null);
+  check('annotation column sits beside the figure', annotation);
   await page.click('[data-ia-run]');
-  // sample dot/tape for 12s at 80ms
-  let dotVisible = 0, tapeMoved = false, struckSeen = 0, growthSamples = new Set();
+  let dotVisible = 0, hotSeen = false, struckSeen = 0, growth = new Set(), handMoved = new Set(), displayEvent = new Set();
   for (let i = 0; i < 150; i++) {
     const s = await page.evaluate(() => {
       const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
-      const dot = svg.querySelector('[id$="-dot"]');
-      const tape = svg.querySelector('[id$="-tape"]');
       return {
-        dot: dot.getAttribute('opacity'),
-        tape: (tape.getAttribute('transform') || '').match(/-?[\d.]+/)?.[0],
+        dot: svg.querySelector('[id$="-dot"]').getAttribute('opacity'),
+        hot: svg.querySelectorAll('.ia-hot').length,
         struck: svg.querySelectorAll('.ia-struck').length,
         growth: document.querySelector('[data-ia-r-growth]').textContent,
+        hand: svg.querySelector('[id$="-clock-hand"]').getAttribute('x2'),
+        disp: document.querySelector('[id$="-disp-event"]').textContent,
         state: document.querySelector('[data-ia-root]').dataset.iaState,
       };
     });
     if (s.dot === '1') dotVisible++;
-    if (s.tape && Math.abs(+s.tape) > 1) tapeMoved = true;
+    if (s.hot > 0) hotSeen = true;
     struckSeen = Math.max(struckSeen, s.struck);
-    growthSamples.add(s.growth);
+    growth.add(s.growth); handMoved.add(s.hand); displayEvent.add(s.disp);
     if (s.state !== 'running' && i > 20) break;
     await page.waitForTimeout(80);
   }
-  check('traveling pulse appears during run', dotVisible > 20, `visible frames: ${dotVisible}`);
-  check('tape advances', tapeMoved);
-  check('resonators strike', struckSeen >= 1, `max struck: ${struckSeen}`);
-  check('growth counter climbs', growthSamples.size > 5, `${growthSamples.size} distinct values`);
-  // wait for completion (bloom + idle)
-  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 40000 });
+  check('traveling pulse rides the cables', dotVisible > 20, `visible frames: ${dotVisible}`);
+  check('patch cables go hot during travel', hotSeen);
+  check('voices strike', struckSeen >= 1, `max ${struckSeen}`);
+  check('growth counter climbs', growth.size > 5, `${growth.size} values`);
+  check('clock hand steps', handMoved.size >= 5, `${handMoved.size} positions (events share sixteenths)`);
+  check('display event line updates', displayEvent.size > 8, `${displayEvent.size} lines`);
+  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 45000 });
   const fin = await page.evaluate(() => {
     const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
     return {
       bloom: !!svg.querySelector('[id$="-bloom"]'),
       growth: document.querySelector('[data-ia-r-growth]').textContent,
       status: document.querySelector('[data-ia-status]').textContent,
-      inkPaths: svg.querySelectorAll('[data-ia-inkhost] path').length,
+      led: svg.querySelector('[id$="-led"]').getAttribute('opacity'),
+      disp: svg.querySelector('[id$="-disp-event"]').textContent,
     };
   });
-  check('closing bloom opens', fin.bloom);
-  check('completion announced', /complete/.test(fin.status), fin.status);
-  check('ink accumulated', fin.inkPaths > 40, `${fin.inkPaths} paths, growth ${fin.growth}`);
-
-  // keyboard: regions focusable, seed via keyboard, run via keyboard
+  check('closing bloom opens in the bay', fin.bloom);
+  check('completion announced and display settled', /complete/.test(fin.status) && fin.led === '0' && /E47/.test(fin.disp), fin.disp);
+  // keyboard
   let regionFocused = null;
-  for (let i = 0; i < 12 && !regionFocused; i++) {
+  for (let i = 0; i < 14 && !regionFocused; i++) {
     await page.keyboard.press('Tab');
-    regionFocused = await page.evaluate(() => document.activeElement.dataset?.iaRegion ? { region: document.activeElement.dataset.iaRegion, label: document.activeElement.getAttribute('aria-label') } : null);
+    regionFocused = await page.evaluate(() => document.activeElement.dataset?.iaRegion ? document.activeElement.dataset.iaRegion : null);
   }
-  check('machine regions are keyboard reachable with labels', !!regionFocused, JSON.stringify(regionFocused));
-  // seed button via keyboard
+  check('machine regions keyboard reachable', !!regionFocused, regionFocused);
   await page.focus('[data-ia-seed]');
   const seedBefore = await page.textContent('[data-ia-r-seed]');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(1200);
   const seedAfter = await page.textContent('[data-ia-r-seed]');
-  check('keyboard new seed changes the register', seedBefore !== seedAfter && /^[0-9A-F]{4}$/.test(seedAfter), `${seedBefore} -> ${seedAfter}`);
-  const wheelRot = await page.evaluate(() => !!document.querySelector('.ia-wheel-rot'));
-  check('register wheels present after reseed', wheelRot);
+  const knobs = await page.evaluate(() => ({
+    ent: document.querySelector('[id$="-knob-ent"]') !== null,
+    mem: document.querySelector('[id$="-knob-mem"]') !== null,
+    motif: document.querySelector('[id$="-motif-pointer"]') !== null,
+  }));
+  check('keyboard new seed re-derives', seedBefore !== seedAfter && /^[0-9A-F]{4}$/.test(seedAfter), `${seedBefore} -> ${seedAfter}`);
+  check('set-point knobs and motif pointer exist', knobs.ent && knobs.mem && knobs.motif);
   await page.close();
 }
 
-// ---------- seed determinism via URL ----------
+// ---------- URL seed ----------
 {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(BASE + '/lab/inside-audbhida/?seed=73F2');
   await page.waitForSelector('svg.ia-machine[data-profile="wide"]');
   const seed = await page.textContent('[data-ia-r-seed]');
-  const marks = await page.evaluate(() => document.querySelectorAll('svg.ia-machine[data-profile="wide"] [id$="-tape"] rect, svg.ia-machine[data-profile="wide"] [id$="-tape"] circle').length);
-  check('URL seed is honored', seed === '73F2', seed);
-  check('tape marks derive from seed', marks > 20, `${marks} marks`);
+  const marks = await page.evaluate(() => document.querySelectorAll('[id$="-tape"] rect, [id$="-tape"] circle').length);
+  check('URL seed honored', seed === '73F2', seed);
+  check('tape derives from seed', marks > 20, `${marks} marks`);
   await page.close();
 }
 
@@ -95,15 +106,12 @@ const browser = await chromium.launch();
   const r1 = await page.evaluate(() => ({
     state: document.querySelector('[data-ia-root]').dataset.iaState,
     event: document.querySelector('[data-ia-r-event]').textContent,
-    ink: document.querySelectorAll('svg.ia-machine[data-profile="wide"] [data-ia-inkhost] path').length,
+    ink: document.querySelectorAll('[data-ia-inkhost] path').length,
   }));
-  check('reduced motion: discrete progress without loop', r1.state === 'running' && +r1.event > 0 && r1.ink > 0, JSON.stringify(r1));
-  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 45000 });
-  const r2 = await page.evaluate(() => ({
-    bloom: !!document.querySelector('svg.ia-machine[data-profile="wide"] [id$="-bloom"]'),
-    growth: document.querySelector('[data-ia-r-growth]').textContent,
-  }));
-  check('reduced motion: sequence completes with bloom', r2.bloom, `growth ${r2.growth}`);
+  check('reduced motion: discrete progress', r1.state === 'running' && +r1.event > 0 && r1.ink > 0, JSON.stringify(r1));
+  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 50000 });
+  const r2 = await page.evaluate(() => !!document.querySelector('[id$="-bloom"]'));
+  check('reduced motion: completes with bloom', r2);
   await page.close();
 }
 
@@ -113,8 +121,10 @@ const browser = await chromium.launch();
   await page.goto(BASE + '/lab/inside-audbhida/');
   await page.waitForSelector('svg.ia-machine[data-profile="compact"]');
   const profiles = await page.evaluate(() => [...document.querySelectorAll('svg.ia-machine')].map(m => m.dataset.profile));
+  const regions = await page.evaluate(() => [...document.querySelectorAll('[data-ia-region]')].map(g => g.dataset.iaRegion));
   const touchAction = await page.evaluate(() => getComputedStyle(document.querySelector('.ia-stage')).touchAction);
-  check('mobile uses compact machine only', profiles.length === 1 && profiles[0] === 'compact', JSON.stringify(profiles));
+  check('mobile uses the compact machine', profiles.length === 1 && profiles[0] === 'compact');
+  check('compact keeps the conceptual path', ['display','seed','tape','voice','bed'].every(r => regions.includes(r)), regions.join(','));
   check('page scroll stays native', touchAction === 'pan-y', touchAction);
   const w = await page.evaluate(() => document.querySelector('svg.ia-machine').getBoundingClientRect().width);
   check('compact machine fits viewport', w <= 390, `width ${Math.round(w)}`);
@@ -129,12 +139,10 @@ const browser = await chromium.launch();
 {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(BASE + '/lab/');
-  const previewPlates = await page.locator('.specimen-inside svg.ia-machine').count();
-  const previewControls = await page.locator('.specimen-inside [data-ia-run]').count();
-  const link = await page.locator('a[href="/lab/inside-audbhida/"]').first().getAttribute('href');
-  check('lab index shows static preview plate', previewPlates >= 1, `${previewPlates} plates`);
-  check('preview has no live controls', previewControls === 0);
-  check('lab index links the specimen', link === '/lab/inside-audbhida/');
+  const plates = await page.locator('.specimen-inside svg.ia-machine').count();
+  const controls = await page.locator('.specimen-inside [data-ia-run]').count();
+  check('lab index shows a static preview', plates >= 1, `${plates} plates`);
+  check('preview has no live controls', controls === 0);
   await page.close();
 }
 

@@ -1,55 +1,93 @@
 # Inside Audbhida — verification
 
-Route: `/lab/inside-audbhida/` (specimen 03 in the lab index). Branch evidence
-for the isolated artifact that exposes the internal logic of Audbhida —
-seed → composition → events → tone → bloom — as one isometric machine.
+Route: `/lab/inside-audbhida/` (specimen 03 in the lab index). Evidence for the
+isolated artifact that exposes the internal logic of Audbhida — seed →
+composition → events → tone → bloom — as one isometric **modular synth case**:
+side rails, flat modules, patch sockets with pre-patched cables, a dark
+display, an engraved nameplate, and an open ink bay.
 
 ## What is reused versus isolated
 
 Reused (unmodified): `public-seed.ts` seed make/canonicalize, `initialState`,
 `generatePhrase` (the real deterministic event pipeline), `createGarden` /
 `feedGarden` / `branchCurve` (persistent growth topology), the `flowerPetals`
-geometry convention, `glyphGeometry('anchor')` root instrumentation, and the
-site lifecycle conventions (IntersectionObserver lazy mount, AbortController
+geometry convention, `glyphGeometry('anchor')` root instrumentation, the
+engine's `cable()` Bézier patch-curve math (scene-patch.ts), and the site
+lifecycle conventions (IntersectionObserver lazy mount, AbortController
 listeners, `audbhida:visibility`, reduced-motion `matchMedia`).
 
 Isolated: `src/lib/inside-audbhida/` (`model.ts` deterministic specimen
-window, `machine.ts` SVG parts kit + layouts, `controller.ts` timeline),
-`src/components/lab/InsideAudbhida.astro`, `src/pages/lab/inside-audbhida.astro`.
-No signal-engine, Memory, hero-water, navigation or scroll file is touched.
-v1 is silent by design; the event objects are the exact `SignalEvent`s an
-audio renderer would schedule, so sound can attach without rework.
+window + composition summary, `machine.ts` synth-case parts kit and layouts,
+`controller.ts` timeline), `src/components/lab/InsideAudbhida.astro`,
+`src/pages/lab/inside-audbhida.astro`. No signal-engine, Memory, hero-water,
+navigation or scroll file is touched. v1 remains silent by design; the event
+objects are the exact `SignalEvent`s an audio renderer would schedule.
+
+## Modules and their engine truth
+
+- **Seed register** — four thumbwheels with sixteen hex detents; re-derives
+  everything through the public seed rules.
+- **Clock dial** — the transport's sixteen sixteenths; the hand steps to
+  `step % 16` on every event (clock.ts's 25 ms tick / 150 ms horizon are the
+  timing source, not this drawing).
+- **Form plates** — the actual progression (major: maj7·add9·min7·sus2;
+  minor: min7·sus2·maj7·sus2) with each chord's real intervals
+  (maj7 = 0/4/7/11) as dots on a twelve-tick ruler; the sounding section lifts.
+- **Motif selector** — the A/A1–A5 family (8 rhythm cells engraved).
+- **Tape cartridge** — every event as a mark: pulse ticks scaled by velocity,
+  body chord bars, grain dots, air rules; the fixed reader head and the
+  sliding tape follow the musical grid.
+- **Voice rank** — pulse is a damped string (Karplus–Strong, damping .996),
+  body is four chord posts that light in voicing order, grain is a reel plus
+  the 2 bed / 1 melody / 1 accent material slots, air is a bandpass funnel.
+- **Display** — dark etched screen: `SEED 4C2A`, `E07 PULSE`, `G017 · ENT .31`,
+  read from the same run state as the bench readout.
+- **Effect strip** — room spring (2.6 s convolution), feedback loop (.27,
+  damped at 2100 Hz), limiter block; entropy (.31) and memory (5) set-point
+  knobs, honest to `initialState`.
+- **Patch cables** — six pre-patched arcs drawn with the engine's own cable
+  curve; the struck voice's cable and the commit cable go hot while the pulse
+  travels reader → resonator → bay (≤7-cable cap respected).
+- **Ink bay** — open recessed bay accumulating the garden topology; the
+  closing event opens a bloom from the petal primitive.
 
 ## One event, many consequences
 
 The controller feeds each event to the garden and, in the same instant,
-advances the tape target and strikes the matching resonator. Bar-maximum
-pulse notes send one visible pulse along the engraved route (bridge →
-resonator cap → ink bed) whose arrival coincides with the ink commit in the
-chamber. There are no independent per-module animations; every moving part
-reads one run clock derived from `step * 60/bpm/4 + microtiming`.
+advances the tape target, steps the clock hand, strikes the voice module and
+marks its cable hot. Bar-maximum pulse notes send the visible dot along the
+real cable curves; its bay arrival coincides with the ink commit. There are
+no independent per-module animations; every moving part reads one run clock
+derived from `step * 60/bpm/4 + microtiming`. Flat-circle rotation (hands,
+pointers, reel spokes) moves through `discPoint()` so it stays projection-true.
 
 ## Checks
 
 - `node --test tests/inside-audbhida.test.ts` — determinism, grid timing,
   per-phrase signal events, chamber cap, ink path bounds, static fallback,
-  closing bloom bounds (7 tests).
-- `scripts/verify-inside-audbhida.mjs` (Playwright, against `astro preview`
-  on 127.0.0.1:4321) — 22 checks: wide/compact profile switching, traveling
-  pulse visibility, tape advance, resonator strikes, growth counter, closing
-  bloom, completion announcement, keyboard region focus + reseed, URL seed,
-  reduced-motion discrete completion with bloom, mobile compact machine with
-  native scroll and tap-to-run, lab index static preview without controls.
-- `pnpm verify` gates pass (astro check, full node suite, build,
-  verify-build: 32 pages, sitemap includes the new route).
+  closing bloom bounds, composition summary (8 tests; 111 in the full suite).
+- `scripts/verify-inside-audbhida.mjs` (Playwright against `astro preview` on
+  127.0.0.1:4321) — 26 checks: nine-module wide case, display lines idle and
+  live, hot cables, striking voices, clock stepping, growth, bloom, keyboard
+  region focus + reseed, URL seed, reduced-motion discrete completion with
+  bloom, compact mobile machine with native scroll and tap-to-run, lab index
+  static preview without controls.
+- `astro check` clean; `pnpm verify` gates pass (full node suite, build,
+  verify-build: 32 pages, sitemap includes the route).
+- Geometry audit: 0 elements outside the viewBox, 0 NaN coordinates
+  (458 elements wide, 286 compact). Pixel-region metrics: ~17–18% inked with
+  the dark display as the single focal mass, accent sparse and central.
+- Idle cost: rAF frames per second identical to a baseline page — the
+  controller loops only during a run. Hidden/offscreen/immersive states
+  pause it; reduced motion lands discrete state changes.
 - No-JS: the server-rendered plate shows the seeded specimen mid-sequence
   with annotations and the noscript note; controls ship disabled until mount.
 
 ## Known bounds
 
 - v1 audio is intentionally absent (shared-consent model untouched).
-- The controller fast-forwards a large scheduling backlog when a frame is
-  delayed (same exposure class as the instrument runtime); hidden tabs pause
-  the run, so ordinary navigation cannot accumulate one.
-- Immersive Audbhida covers the page via the existing `audbhida:visibility`
-  protocol; the specimen suspends and resumes without losing position.
+- A large scheduling backlog fast-forwards when a frame is delayed (same
+  exposure class as the instrument runtime); hidden tabs pause the run.
+- The set-point knobs are display-only by decision — entropy and memory are
+  constants of the specimen, and adjusting them belongs to the /signal
+  workbench.

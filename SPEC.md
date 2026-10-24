@@ -80,7 +80,10 @@ keyboard, nested scrolling and zoom remain native. A precision gesture keeps
 its later deltas native, including larger detent-sized values. Where available,
 physical notch data is normalized for display scale so a mouse is not rejected
 merely because its CSS-pixel scroll distance differs from 100/120px. The controller uses actual document scroll positions
-and only requests animation frames while a glide is active. Text never transforms
+and only requests animation frames while a glide is active. The glide clock never steps backwards;
+cancellation resets momentum at the actual browser position without scroll writes.
+Cold Audbhida portal initialization waits for scroll idle, retaining its existing
+print/link and independent renderer and audio ownership. Text never transforms
 or changes focus. Navigation remains above the lens.
 
 Keyboard focus, utility menus, page transitions and immersive entry clear the

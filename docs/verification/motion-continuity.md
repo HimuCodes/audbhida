@@ -150,3 +150,33 @@ the line-mode/pixel fallback; the native precision-gesture guard still wins.
 Browser checks pass for 40/53.3/80px mouse steps, a 1.5x display-scaled notch,
 actual settled distances, and a precision gesture whose later event resembles
 a notch. The static gate retains 103 passing tests and zero type errors.
+
+
+## Downward backsteps and cold Lab initialization
+
+Local reproduction caught two controller failures. Native scrolling before its
+scroll event reached Lenis left an idle target behind the visible page; a new
+positive wheel moved from 600px back toward 114px. Cancellation now uses public
+stop/start to reset animation and target without writing or clamping scroll.
+A first rAF timestamp older than the wall-clock priming time also gave Lenis a
+negative timestep: real positive wheel input produced 3-4px upward first frames.
+The clock is now monotonic. Browser regressions cover both event-order and
+first-frame clock boundaries, alongside the existing native input guards.
+
+A 4x-CPU profile of scrolling into the Lab found a separate 99-124ms long task
+in cold Audbhida artwork initialization. Its existing lazy loader now waits for
+shared scroll idle before importing/mounting, rechecking after imports. The
+canonical preview and real link remain available; renderer, Canvas ownership,
+sound consent and Web Audio scheduling remain independent and unchanged.
+A browser regression first failed while the artwork initialized during scrolling,
+and now checks that it waits and initializes when motion settles.
+
+Nine real-wheel sequences (three each in Hero, Lab, Notes, 1440x900, 4x CPU)
+had zero backsteps and zero long tasks. First-run recording and concurrent
+verification affected two maximum intervals (50.6/66.5ms); later runs were
+17.1-17.4ms. These are rAF intervals on a shared AMD/ANGLE Direct3D11 GPU,
+not physical presentation timings or proof of smoothness on every device.
+Ignored diagnostic evidence: `.verification/backstep-stress/` contains the CPU
+profile, wheel measurements, GPU status and a hardware-accelerated recording.
+
+Backstep follow-up: the 103-test static gate, expanded motion regression, production browser smoke, cinematic checks, mobile navigation, full Audbhida experience and Memory expansion/BFCache checks passed.

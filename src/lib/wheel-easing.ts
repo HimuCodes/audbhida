@@ -20,14 +20,21 @@ export function installWheelEasing(): void {
       || Boolean(document.querySelector('.utility[open]'));
     const cancel = () => {
       const running = Boolean(frame) || engine?.isScrolling === 'smooth';
+      const displaced = engine && Math.abs(engine.animatedScroll - scrollY) > 1;
       cancelAnimationFrame(frame); frame = 0; direction = 0;
-      if (running) engine?.scrollTo(scrollY, { immediate: true, force: true });
+      // Reset momentum at the actual browser position without writing scroll.
+      // A native scroll may already be visible before its scroll event arrives;
+      // leaving the idle engine at its old position makes the next notch backstep.
+      // Public stop/start reset both animation and target without stale-height clamping.
+      if (engine && (running || displaced)) { engine.stop(); engine.start(); }
       written = scrollY;
     };
     const tick = (now: number) => {
       frame = 0;
       if (!engine || blocked() || Math.abs(scrollY - written) > 2) { cancel(); return; }
-      engine.raf(now);
+      // A newly requested frame can carry an earlier timestamp than the
+      // performance.now() used to prime it. Negative easing time backsteps.
+      engine.raf(Math.max(now, engine.time));
       written = scrollY;
       if (engine.isScrolling === 'smooth') frame = requestAnimationFrame(tick);
     };

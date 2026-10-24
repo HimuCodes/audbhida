@@ -46,10 +46,14 @@ const segments = still.garden.nodes.length - 1;
 
 {!preview && <script>
   import { mountInsideAudbhida } from '../../lib/inside-audbhida/controller';
-  for (const root of document.querySelectorAll<HTMLElement>('[data-ia-root]')) {
+  import { onPageLoad } from '../../lib/page-lifecycle';
+  onPageLoad(() => {
     // Preview plates carry no controls and stay server-static.
-    if (root.querySelector('[data-ia-run]')) mountInsideAudbhida(root);
-  }
+    const instruments = [...document.querySelectorAll<HTMLElement>('[data-ia-root]')]
+      .filter(root => root.querySelector('[data-ia-run]'))
+      .map(root => mountInsideAudbhida(root));
+    return () => instruments.forEach(instrument => instrument.dispose());
+  });
 </script>}
 
 <style>

@@ -140,7 +140,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
   }
 
-  subscribeSound(state => {
+  const unsubscribeSound = subscribeSound(state => {
     const was = soundOn;
     soundOn = state.enabled;
     if (soundOn && !was && running) {
@@ -550,10 +550,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   // The sound button follows the shared tab consent; Base binds its toggle.
   root.querySelector<HTMLButtonElement>('[data-sound-toggle]')?.removeAttribute('disabled');
 
-  new IntersectionObserver(entries => {
+  const intersection = new IntersectionObserver(entries => {
     visible = entries.some(entry => entry.isIntersecting);
     if (!visible) pauseRun(); else resumeRun();
-  }, { rootMargin: '120px' }).observe(root);
+  }, { rootMargin: '120px' });
+  intersection.observe(root);
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRun(); else resumeRun(); }, { signal });
   document.addEventListener('audbhida:visibility', (event: Event) => {
@@ -583,7 +584,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (disposed) return;
     disposed = true;
     cancelRun();
+    releaseOurs();
+    cancelTicks();
+    for (const timer of timers) clearTimeout(timer);
+    timers.clear();
     clearInterval(rakeTimer);
+    intersection.disconnect();
+    unsubscribeSound();
     lifetime.abort();
     mounted.delete(root);
   }

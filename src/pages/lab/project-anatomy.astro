@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/anatomy-plates.css';
 import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro';
+import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astro';
 ---
 <Base title="project anatomy / himu" description="One small machine per project — anatomy plates drawn from the real systems.">
   <a class="meta text-link" href="/lab/">← lab</a>
@@ -12,6 +13,7 @@ import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro'
   </header>
   <nav class="plate-index mono" aria-label="Plate index">
     <a href="#cablescope">01 cablescope</a>
+    <a href="#lorapwn">02 lorapwn</a>
   </nav>
 
   <section class="anatomy-entry" id="cablescope">
@@ -20,6 +22,14 @@ import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro'
     <p class="entry-sentence">Send a pulse down a cable. The return tells you what the end looks like, and roughly how far away it is.</p>
     <ReflectionBench />
     <p class="entry-note">CableScope is a time-domain reflectometer bench: an STM32 launches the pulse, Rust firmware and a Go gateway carry the scan out, and a Python service classifies the fault from the waveform. This plate is the idealised relationship underneath — one pulse, one look at the end of the line.</p>
+  </section>
+
+  <section class="anatomy-entry" id="lorapwn">
+    <p class="meta">02 / lorapwn</p>
+    <h2>Below the abstraction</h2>
+    <p class="entry-sentence">Start at the vendor stack. Peel it away until you reach the radio.</p>
+    <BelowAbstraction />
+    <p class="entry-note">LoRaPwn is LoRaWAN security research: auditing through the vendor API, ChaCha20-Poly1305 running on the constrained device, a custom hardware abstraction layer, and physical-layer work on the transceiver underneath it all.</p>
   </section>
 
   <p class="meta closing">Plates are idealised drawings of real systems — never measured scans. More plates as they are drawn.</p>

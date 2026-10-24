@@ -1,0 +1,155 @@
+---
+import { STACK_LAYERS, layerPositions, nextSelection, chirpPath, CRYPTO_NOTE } from '../../../lib/anatomy/below-abstraction';
+
+/** Plate faces: front edge y for each layer, then top face rises 24px back. */
+const W = 340, DX = 54, DY = 24, X0 = 20, PITCH = 62, Y0 = 40;
+const faces = STACK_LAYERS.map((_, i) => {
+  const y = Y0 + i * PITCH;
+  return {
+    y,
+    top: `M ${X0} ${y} L ${X0 + W} ${y} L ${X0 + W + DX} ${y - DY} L ${X0 + DX} ${y - DY} Z`,
+    front: `M ${X0} ${y} L ${X0 + W} ${y} L ${X0 + W} ${y + 10} L ${X0} ${y + 10} Z`,
+  };
+});
+const gaugeTicks = STACK_LAYERS.map((_, i) => Y0 + i * PITCH - 8);
+const initial = 4; // the still shows the destination: the radio itself
+const initialLayer = STACK_LAYERS[initial];
+---
+<figure class="plate" data-stack role="group" aria-label="LoRaPwn — below the abstraction">
+  <div class="plate-head"><span>plate 02 / lorapwn</span><span>below the abstraction · one radio</span></div>
+  <div class="plate-body">
+    <svg viewBox="0 0 500 402" role="radiogroup" aria-label="Abstraction depth — five covers over the radio" class="stack-view" data-stack-view>
+      {STACK_LAYERS.map((layer, i) => (
+        <g
+          class:list={['layer', { selected: i === initial }]}
+          role="radio"
+          aria-checked={i === initial ? 'true' : 'false'}
+          tabindex={i === initial ? 0 : -1}
+          aria-label={`${layer.name}. ${layer.exposes}`}
+          data-layer={i}
+        >
+          <path d={faces[i].top} class="face"></path>
+          <path d={faces[i].front} class="edge"></path>
+          <text x={X0 + 24} y={faces[i].y - 8} class="name">{layer.name}</text>
+          <text x={X0 + 24} y={faces[i].y + 24} class="line">{layer.line}</text>
+        </g>
+      ))}
+      <text x="20" y="346" class="region">the radio</text>
+      <g transform="translate(88 328)" data-chirp class:list={[{ lit: initial === 4 }]}>
+        <path d={chirpPath()} fill="none"></path>
+      </g>
+      <text x="232" y="346" class="region">the same chirp at every depth —
+        <tspan x="232" dy="13">what changes is how much of it you control</tspan></text>
+      <g aria-hidden="true">
+        <line x1="456" y1="16" x2="456" y2="298" class="rail"></line>
+        {gaugeTicks.map((ty, i) => (
+          <line x1="451" y1={ty} x2="461" y2={ty} class="rail"></line>
+        ))}
+        {STACK_LAYERS.map((layer, i) => (
+          <text x="466" y={gaugeTicks[i] + 3} class="tick">{layer.code}</text>
+        ))}
+        <circle cx="456" cy={gaugeTicks[0]} r="3.2" class="gauge-dot" data-gauge></circle>
+      </g>
+    </svg>
+    <div class="plate-side">
+      <dl class="plate-readout" data-readout aria-live="polite">
+        <dt>depth</dt><dd data-s-code>{initialLayer.code} / 05</dd>
+        <dt>layer</dt><dd data-s-name>{initialLayer.name}</dd>
+        <dt>what opens</dt><dd data-s-exposes>{initialLayer.exposes}</dd>
+        <dt>direct control</dt><dd data-s-control>{initialLayer.control}</dd>
+        <dt>reported</dt><dd class="soft" data-s-crypto hidden>{CRYPTO_NOTE}</dd>
+      </dl>
+      <p class="meta">Click a cover, or move with ↑ ↓ Home End. Selecting a depth lifts the covers above it.</p>
+    </div>
+  </div>
+  <figcaption class="meta">
+    The research became interesting where the vendor abstraction ended. The reported crypto figures come from the
+    constrained-device work and describe cryptographic operations only.
+    <span class="fallback-only">Enable JavaScript to peel the stack.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { STACK_LAYERS, layerPositions, nextSelection, CRYPTO_NOTE } from '../../../lib/anatomy/below-abstraction';
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-stack]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-layer]'));
+      const gauge = root.querySelector<SVGCircleElement>('[data-gauge]')!;
+      const chirp = root.querySelector<SVGGElement>('[data-chirp]')!;
+      const ddCode = root.querySelector<HTMLElement>('[data-s-code]')!;
+      const ddName = root.querySelector<HTMLElement>('[data-s-name]')!;
+      const ddExposes = root.querySelector<HTMLElement>('[data-s-exposes]')!;
+      const ddControl = root.querySelector<HTMLElement>('[data-s-control]')!;
+      const ddCrypto = root.querySelector<HTMLElement>('[data-s-crypto]')!;
+      const gaugeTicks = layers.map((_, i) => 40 + i * 62 - 8);
+      let selected = STACK_LAYERS.length - 1;
+
+      const select = (index: number, focus = false) => {
+        selected = Math.max(0, Math.min(STACK_LAYERS.length - 1, index));
+        const positions = layerPositions(selected);
+        layers.forEach((layer, i) => {
+          layer.classList.toggle('above', positions[i] === 'above');
+          layer.classList.toggle('selected', positions[i] === 'selected');
+          layer.classList.toggle('below', positions[i] === 'below');
+          layer.setAttribute('aria-checked', i === selected ? 'true' : 'false');
+          layer.setAttribute('tabindex', i === selected ? '0' : '-1');
+        });
+        gauge.style.transform = `translateY(${gaugeTicks[selected] - gaugeTicks[0]}px)`;
+        chirp.classList.toggle('lit', selected === STACK_LAYERS.length - 1);
+        const layer = STACK_LAYERS[selected];
+        ddCode.textContent = `${layer.code} / 0${selected + 1}`;
+        ddName.textContent = layer.name;
+        ddExposes.textContent = layer.exposes;
+        ddControl.textContent = layer.control;
+        if (layer.key === 'crypto') {
+          ddCrypto.hidden = false;
+          ddCrypto.textContent = CRYPTO_NOTE;
+        } else {
+          ddCrypto.hidden = true;
+        }
+        if (focus) layers[selected].focus();
+      };
+
+      layers.forEach((layer, i) => {
+        layer.addEventListener('click', () => select(i), { signal });
+        layer.addEventListener('keydown', (event) => {
+          const next = nextSelection(selected, event.key);
+          if (next !== selected) {
+            event.preventDefault();
+            select(next, true);
+          }
+        }, { signal });
+      });
+
+      select(selected);
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .stack-view { max-width: 560px; }
+  .layer { cursor: pointer; transition: opacity var(--medium) var(--ease-out), transform var(--medium) var(--ease-out); transform-box: fill-box; }
+  .layer.above { opacity: 0.3; transform: translateY(-12px); }
+  .layer .face { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; transition: fill var(--fast); }
+  .layer .edge { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 1; transition: stroke var(--fast); }
+  .layer.selected .face { fill: var(--surface); }
+  .layer.selected .edge { stroke: var(--signal); }
+  .layer:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+  .name { font-size: 12px; fill: var(--ink); letter-spacing: 0.02em; }
+  .line { font-size: 9px; fill: var(--soft); }
+  .region { font-size: 9px; fill: var(--soft); letter-spacing: 0.06em; }
+  [data-chirp] path { stroke: var(--ink-soft); stroke-width: 1.1; transition: stroke var(--fast); }
+  [data-chirp].lit path { stroke: var(--signal); }
+  .rail { stroke: var(--hairline); stroke-width: 1; }
+  .tick { font-size: 8px; fill: var(--soft); }
+  .gauge-dot { fill: var(--signal); transition: transform var(--medium) var(--ease-out); }
+  .plate-side p { margin: 0; line-height: 1.7; }
+  @media (forced-colors: active) {
+    .layer.selected .edge, [data-chirp].lit path, .gauge-dot { stroke: CanvasText; fill: CanvasText; }
+  }
+</style>

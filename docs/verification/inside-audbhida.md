@@ -204,3 +204,37 @@ Local evidence (Git-ignored): `.qa/inside-audbhida-final-static-gate.log`,
 `.qa/inside-audbhida-final-regressions.log`, and
 `.qa/inside-audbhida-site-browser.log`. Desktop/mobile live and no-JS captures,
 plus 4× reader/voice/bay close-ups, are in `.qa/inside-audbhida-review/`.
+
+### Zen dial reseeding — 25 October 2026
+
+Himu reported dial digits floating away after clicking the numbers, persisting
+when playback starts. A real pointer click in Zen 1.23.4b reproduced offsets
+of 125–256px. The missing condition in earlier checks was pointer hover:
+the register's brightness filter interacts with Gecko's implicit CSS
+`transform-box: fill-box` rotation pivot. Scripted DOM clicks do not hover and
+did not reproduce it.
+
+Digits now sit at a translated local SVG origin, with explicit SVG rotations;
+gears carry explicit pivot coordinates. The 900ms animation uses a bounded
+time-based loop, skips reduced motion, settles when inactive and cancels on
+rebuild/disposal. CSS bounding-box rotation is no longer involved. Zen's
+pointer-click test now keeps digit centers within approximately 0.3px of the
+dials during reseeding and after playback starts.
+
+`scripts/verify-inside-audbhida-gecko.mjs` uses native WebDriver BiDi with an
+isolated `.qa` profile and a real pointer action, sampling the rotation while
+the register remains hovered. Run against an already-started local server:
+
+```powershell
+$env:IA_BASE = 'http://127.0.0.1:4330'
+# Defaults to the installed Windows Zen binary; choose Firefox if needed:
+# $env:GECKO_BINARY = 'C:/Program Files/Mozilla Firefox/firefox.exe'
+node scripts/verify-inside-audbhida-gecko.mjs
+```
+
+The Chromium regression suite also clicks/taps a digit and samples its distance
+from the fixed dial during reseeding and playback on both layouts. Current
+source regression total: 51/51. The static gate passes all 111 unit tests,
+type validation, production build and output integrity. New evidence:
+`.qa/inside-audbhida-gecko-dials.log`, `.qa/inside-audbhida-dials-regressions.log`,
+and `.qa/inside-audbhida-dials-static.log`.

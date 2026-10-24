@@ -97,6 +97,20 @@ try {
       }
       await page.locator('.ia').screenshot({ path: `${OUT}/${width}-${javaScriptEnabled ? 'live' : 'static'}.png` });
       if (javaScriptEnabled) {
+        const digitDistance = () => page.locator('.ia-wheel-rot').evaluateAll(groups => Math.max(...groups.map(g => {
+          const digit = g.querySelector('text').getBoundingClientRect();
+          const dial = g.closest('[id*="-wheel-"]').querySelector('ellipse').getBoundingClientRect();
+          return Math.hypot(digit.x + digit.width / 2 - dial.x - dial.width / 2,
+            digit.y + digit.height / 2 - dial.y - dial.height / 2);
+        })));
+        if (width === 390) await page.locator('.ia-digit').first().tap();
+        else await page.locator('.ia-digit').first().click();
+        let farthest = 0;
+        for (const delay of [30, 150, 350, 600]) {
+          await page.waitForTimeout(delay);
+          farthest = Math.max(farthest, await digitDistance());
+        }
+        check(`${label}: digit click keeps numbers on dials through reseed`, farthest < 10, `${farthest.toFixed(2)}px`);
         if (width === 390) {
           await page.locator('[data-ia-region="tape"]').tap();
           check('mobile tape tap starts playback', await page.locator('[data-ia-root]').getAttribute('data-ia-state') === 'running');
@@ -108,6 +122,7 @@ try {
         }
         await page.click('[data-ia-run]');
         await page.waitForTimeout(3500);
+        check(`${label}: digits stay on dials during playback`, await digitDistance() < 10);
         const moving = await pixels(page);
         check(`${label}: moving tape contained`, moving.spill === 0, JSON.stringify(moving));
       }

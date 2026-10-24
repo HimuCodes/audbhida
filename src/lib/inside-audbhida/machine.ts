@@ -211,7 +211,7 @@ function seedModule(specimen: Specimen, L: MachineLayout, ns: string) {
     const cx = m.x + 17 + i * step, cy = m.y + 22;
     const ticks = Array.from({ length: 16 }, (_, t) => discTick(cx, cy, z + 5, t / 16 * Math.PI * 2, r - (t % 4 === 0 ? 4.5 : 3), r)).join('');
     wheels += `<g id="${ns}-wheel-${i}">${disc(cx, cy, z + 5, r + 3.5, T.recess, HAIR)}${disc(cx, cy, z + 5, r, T.top, EDGE)}${ticks}
-      <g class="ia-wheel-rot"><text x="${px(cx, cy).toFixed(1)}" y="${(py(cx, cy, z + 5) + r * .38).toFixed(1)}" text-anchor="middle" font-size="${(r * 1.1).toFixed(1)}" fill="${T.ink}" class="ia-digit" data-digit="${digits[i]}">${digits[i]}</text></g>
+      <g transform="translate(${px(cx, cy).toFixed(1)} ${py(cx, cy, z + 5).toFixed(1)})"><g class="ia-wheel-rot"><text x="0" y="${(r * .38).toFixed(1)}" text-anchor="middle" font-size="${(r * 1.1).toFixed(1)}" fill="${T.ink}" class="ia-digit" data-digit="${digits[i]}">${digits[i]}</text></g></g>
       <path d="M${px(cx, cy).toFixed(1)} ${(py(cx, cy, z + 5) - r * .5 - 5).toFixed(1)}V${(py(cx, cy, z + 5) - r * .5 - 2).toFixed(1)}" stroke="${T.accent}" stroke-width="1.6"/>
     </g>`;
   }
@@ -220,7 +220,7 @@ function seedModule(specimen: Specimen, L: MachineLayout, ns: string) {
   for (let i = 0; i < 3; i++) {
     const gx = m.x + 30 + i * 30, gy = m.y + m.d - 13;
     const teeth = Array.from({ length: 8 }, (_, t) => discTick(gx, gy, z + 5, t / 8 * Math.PI * 2, 3.4, 5)).join('');
-    gears += `<g class="ia-gear" id="${ns}-gear-${i}">${disc(gx, gy, z + 5, 5, T.mid, EDGE)}${teeth}${disc(gx, gy, z + 5, 1.4, T.deep)}</g>`;
+    gears += `<g class="ia-gear" id="${ns}-gear-${i}" data-pivot-x="${px(gx, gy).toFixed(1)}" data-pivot-y="${py(gx, gy, z + 5).toFixed(1)}">${disc(gx, gy, z + 5, 5, T.mid, EDGE)}${teeth}${disc(gx, gy, z + 5, 1.4, T.deep)}</g>`;
   }
   return slab(m.x, m.y, m.w, m.d, z, 5).all + wheels + gears +
     screw(m.x + 7, m.y + 7, z + 5) + screw(m.x + m.w - 7, m.y + m.d - 7, z + 5) +

@@ -75,6 +75,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let disposed = false, visible = false, immersive = false, running = false;
   let soundOwner = false, soundOn = soundState().enabled, deferredSound = false;
   let raf = 0, lastFrame = 0, fedUntil = 0, lastInk = 0;
+  let reseedRaf = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
   let shift: [number, number] = [0, 0], shiftTarget: [number, number] = [0, 0];
   let reelAngle = 0;
@@ -217,6 +218,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   }
 
   function rebuildStage() {
+    cancelAnimationFrame(reseedRaf); reseedRaf = 0;
     stage.innerHTML = buildMachine(specimen, profile);
     bindMachine();
   }
@@ -479,28 +481,34 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     updateReadout();
     if (readout.state) readout.state.textContent = 'idle';
     announce(`New seed ${specimen.seed} — the specimen is re-derived.`);
-    // The counter digits tumble onto the new seed; the idler gears turn over.
+    // Explicit SVG pivots avoid Gecko's CSS fill-box rotation shift when the
+    // hovered register has a filter. The digits live at their own local origin.
+    if (reduced.matches) return;
+    const turns: { element: SVGGElement; from: number; to: number; x: number; y: number }[] = [];
     for (let i = 0; i < 4; i++) {
       const rot = svgOf().querySelector<SVGGElement>(`#${ns()}-wheel-${i} .ia-wheel-rot`);
       const digit = parseInt(specimen.seed[i], 16);
       if (!rot) continue;
-      rot.style.transition = 'none';
-      rot.style.transform = `rotate(${digit * 22.5 - 60}deg)`;
-      requestAnimationFrame(() => {
-        rot.style.transition = '';
-        rot.style.transform = `rotate(${360 + digit * 22.5}deg)`;
-      });
+      turns.push({ element: rot, from: digit * 22.5 - 60, to: 360 + digit * 22.5, x: 0, y: 0 });
     }
     for (let i = 0; i < 3; i++) {
       const gear = svgOf().querySelector<SVGGElement>(`#${ns()}-gear-${i}`);
       if (!gear) continue;
-      gear.style.transition = 'none';
-      gear.style.transform = `rotate(${-50 - i * 20}deg)`;
-      requestAnimationFrame(() => {
-        gear.style.transition = '';
-        gear.style.transform = `rotate(${40 + i * 30}deg)`;
-      });
+      turns.push({ element: gear, from: -50 - i * 20, to: 40 + i * 30,
+        x: Number(gear.dataset.pivotX), y: Number(gear.dataset.pivotY) });
     }
+    const started = performance.now();
+    const turn = (now: number) => {
+      reseedRaf = 0;
+      if (disposed) return;
+      const progress = reduced.matches || !active() ? 1 : Math.min(1, Math.max(0, (now - started) / 900));
+      const eased = 1 - (1 - progress) ** 3;
+      for (const { element, from, to, x, y } of turns) {
+        element.setAttribute('transform', `rotate(${from + (to - from) * eased} ${x} ${y})`);
+      }
+      if (progress < 1) reseedRaf = requestAnimationFrame(turn);
+    };
+    reseedRaf = requestAnimationFrame(turn);
   }
 
   /* ---------- idle tour ---------- */
@@ -592,6 +600,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    cancelAnimationFrame(reseedRaf); reseedRaf = 0;
     cancelRun();
     releaseOurs();
     cancelTicks();

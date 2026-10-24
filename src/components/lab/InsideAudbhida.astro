@@ -83,7 +83,6 @@ const segments = still.garden.nodes.length - 1;
   .ia :global(.ia-machine [data-ia-region]) { outline: none; }
   .ia :global(.ia-machine [data-ia-region]:focus-visible) { outline: 2px solid var(--signal); outline-offset: 5px; }
   .ia :global(.ia-machine [data-ia-region="seed"]) { cursor: pointer; }
-  .ia :global(.ia-machine .ia-wheel-rot), .ia :global(.ia-machine .ia-gear) { transition: transform 900ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
   .ia :global(.ia-machine [data-cable]) { transition: stroke var(--fast) var(--ease-out), stroke-opacity var(--fast) var(--ease-out); }
   .ia :global(.ia-machine [data-cable].ia-hot) { stroke: var(--signal); stroke-opacity: .85; }
   .ia :global(.ia-machine [data-event]) { transition: fill var(--fast) var(--ease-out); }
@@ -117,7 +116,6 @@ const segments = still.garden.nodes.length - 1;
     86% { transform: translateY(.4px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ia :global(.ia-machine .ia-wheel-rot),
     .ia :global(.ia-machine [data-cable]),
     .ia :global(.ia-machine [data-ia-post] ellipse) { transition: none; }
     .ia :global(.ia-machine .ia-struck [data-ia-string]) { animation: none; }

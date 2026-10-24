@@ -102,6 +102,98 @@ try {
   await page.keyboard.press('Space');
   check('remounted seed register works by keyboard', seed !== await page.locator('[id$="-disp-seed"]').textContent());
   await page.close();
+  // Source-module probes run against Astro dev so they observe the same shared
+  // engine/session singleton as the page. They wrap real scheduling, not mocks.
+  if (process.env.IA_DEV === '1') {
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const sound = await browser.newPage({ viewport: { width: 1366, height: 900 }, reducedMotion });
+      await sound.addInitScript(() => {
+        window.audioProbe = { ticks: [], scheduled: [], cancelled: 0 };
+        const start = AudioBufferSourceNode.prototype.start;
+        const stop = AudioBufferSourceNode.prototype.stop;
+        AudioBufferSourceNode.prototype.start = function(when, ...args) {
+          if (this.buffer && Math.abs(this.buffer.duration - .012) < .0001) {
+            window.audioProbe.ticks.push({ node: this, when, stopped: false,
+              samples: Array.from(this.buffer.getChannelData(0).slice(0, 32)) });
+          }
+          return start.call(this, when, ...args);
+        };
+        AudioBufferSourceNode.prototype.stop = function(...args) {
+          const tick = window.audioProbe.ticks.find(tick => tick.node === this);
+          if (tick) tick.stopped = true;
+          return stop.apply(this, args);
+        };
+      });
+      await sound.goto(BASE + '/lab/inside-audbhida/');
+      await sound.waitForSelector('[data-ia-run]:enabled');
+      await sound.evaluate(async () => {
+        const { audio } = await import('/src/lib/signal/audio.ts');
+        const schedule = audio.schedule.bind(audio), cancel = audio.cancel.bind(audio);
+        audio.schedule = (event, when) => { window.audioProbe.scheduled.push({ id: event.id, when }); schedule(event, when); };
+        audio.cancel = (...args) => { window.audioProbe.cancelled++; cancel(...args); };
+        const { claimSound, releaseSound } = await import('/src/lib/signal/session.ts');
+        window.takeSound = () => { window.competitor = () => {}; claimSound(window.competitor); };
+        window.dropSound = () => releaseSound(window.competitor);
+      });
+      await sound.click('[data-sound-toggle]');
+      await sound.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
+      await sound.click('[data-ia-run]');
+      const initial = await sound.evaluate(() => ({
+        ticks: window.audioProbe.ticks.length,
+        samples: window.audioProbe.ticks[0]?.samples,
+        finales: window.audioProbe.scheduled.filter(e => e.id === 'ia-finale').length,
+      }));
+      check(`${reducedMotion}: grain ticks scheduled`, initial.ticks > 0);
+      check(`${reducedMotion}: finale scheduled once up front`, initial.finales === 1);
+      await sound.evaluate(() => document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: true })));
+      const paused = await sound.evaluate(() => window.audioProbe.ticks.every(tick => tick.stopped));
+      check(`${reducedMotion}: pause cancels every tick`, paused);
+      await sound.evaluate(() => document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: false })));
+      check(`${reducedMotion}: resume schedules replacement ticks`, await sound.evaluate(count =>
+        window.audioProbe.ticks.length > count, initial.ticks));
+      await sound.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      check(`${reducedMotion}: hidden tab cancels ticks`, await sound.evaluate(() => window.audioProbe.ticks.every(tick => tick.stopped)));
+      await sound.evaluate(() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+        document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: true }));
+      });
+      const beforeConsent = await sound.evaluate(async () => {
+        const { disableSound, enableSound } = await import('/src/lib/signal/session.ts');
+        disableSound();
+        const count = window.audioProbe.ticks.length;
+        await enableSound();
+        return count;
+      });
+      check(`${reducedMotion}: consent while covered defers playback`, await sound.evaluate(count => window.audioProbe.ticks.length === count, beforeConsent));
+      await sound.evaluate(() => document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: false })));
+      check(`${reducedMotion}: uncovered run uses deferred consent`, await sound.evaluate(count => window.audioProbe.ticks.length > count, beforeConsent));
+      await sound.evaluate(() => window.takeSound());
+      check(`${reducedMotion}: ownership revocation clears local owner`, await sound.locator('[data-ia-root]').getAttribute('data-ia-audio') === 'off');
+      const stolen = await sound.evaluate(() => ({ ticks: window.audioProbe.ticks.length, cancelled: window.audioProbe.cancelled }));
+      await sound.evaluate(() => {
+        document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: true }));
+        document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: false }));
+      });
+      check(`${reducedMotion}: resume respects competing owner`, await sound.evaluate(before =>
+        window.audioProbe.ticks.length === before.ticks && window.audioProbe.cancelled === before.cancelled, stolen));
+      await sound.locator('.inner-header a').click();
+      await sound.waitForURL('**/lab/');
+      check(`${reducedMotion}: disposal preserves competing audio`, await sound.evaluate(count => window.audioProbe.cancelled === count, stolen.cancelled));
+      await sound.evaluate(() => window.dropSound());
+      await sound.locator('a[href="/lab/inside-audbhida/"]').first().click();
+      await sound.waitForURL('**/lab/inside-audbhida/');
+      await sound.waitForSelector('[data-ia-run]:enabled');
+      const before = await sound.evaluate(() => window.audioProbe.ticks.length);
+      await sound.click('[data-ia-run]');
+      check(`${reducedMotion}: seeded tick repeats across mounts`, await sound.evaluate(({ before, samples }) =>
+        JSON.stringify(window.audioProbe.ticks[before]?.samples) === JSON.stringify(samples), { before, samples: initial.samples }));
+      await sound.close();
+    }
+  }
 } finally { await browser.close(); }
 console.log(`${results.filter(r => r.ok).length}/${results.length} regression checks passed`);
 process.exitCode = results.some(r => !r.ok) ? 1 : 0;

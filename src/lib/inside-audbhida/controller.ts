@@ -1,5 +1,6 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
 import { discPoint } from './machine.ts';
+import { stream } from '../signal/prng.ts';
 import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
 import {
@@ -17,8 +18,8 @@ import { buildMachine, machineAnchors, machineLandmarks, renderInk, type Machine
  * SignalEvents the audio renderer schedules. When the visitor has consented
  * to sound (the shared tab consent), the whole run is scheduled on the Web
  * Audio clock up front — what you hear and what you see come from one list.
- * Grain stays visual: real samples belong to the sound workbench and are
- * never fetched here.
+ * Grain drives a seeded mechanical reader tick; real samples belong to the
+ * sound workbench and are never fetched here.
  *
  * Nothing runs while the specimen is offscreen, hidden, covered by immersive
  * Audbhida, or when the visitor prefers reduced motion — then each event
@@ -72,13 +73,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   };
 
   let disposed = false, visible = false, immersive = false, running = false;
-  let soundOwner = false, soundOn = soundState().enabled;
+  let soundOwner = false, soundOn = soundState().enabled, deferredSound = false;
   let raf = 0, lastFrame = 0, fedUntil = 0, lastInk = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
   let shift: [number, number] = [0, 0], shiftTarget: [number, number] = [0, 0];
   let reelAngle = 0;
   let travel: Travel | null = null;
-  let settleAt = 0, bloomDone = false, settleFired = false;
+  let settleAt = 0, bloomDone = false;
   let ghostInk = '';
   const timers = new Set<ReturnType<typeof setTimeout>>();
 
@@ -88,14 +89,18 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   /* ---------- sound (shared consent, single owner) ---------- */
 
-  const stopOurs = () => { audio.cancel(); cancelTicks(); };
-  const releaseOurs = () => {
-    if (!soundOwner) return;
+  const stopOurs = () => {
+    // claimSound invokes this before handing the engine to the next owner.
+    if (soundOwner) audio.cancel();
     soundOwner = false;
-    releaseSound(stopOurs);
-    audio.cancel();
+    deferredSound = false;
     cancelTicks();
     root.dataset.iaAudio = 'off';
+  };
+  const releaseOurs = () => {
+    if (!soundOwner) return;
+    releaseSound(stopOurs);
+    stopOurs();
   };
 
   // Grain stays out of the sample library, but the reader head still clicks:
@@ -107,7 +112,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     const length = Math.ceil(ctx.sampleRate * .012);
     tickBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = tickBuffer.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 220);
+    const random = stream(specimen.seed, 'reader-tick', ctx.sampleRate);
+    for (let i = 0; i < length; i++) data[i] = (random() * 2 - 1) * Math.exp(-i / 220);
     return tickBuffer;
   }
   function scheduleTick(when: number, velocity: number) {
@@ -128,7 +134,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   }
   /** Schedule the remaining run on the Web Audio clock, anchored to run-elapsed time. */
   function scheduleFrom(elapsedMs: number) {
-    if (!soundOn || !audio.context) return;
+    if (!soundOn || !soundOwner || !active() || pausedAt || !audio.context) return;
     const now = audio.context.currentTime;
     for (let i = fedUntil; i < specimen.events.length; i++) {
       const entry = specimen.events[i];
@@ -138,18 +144,39 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       if (entry.event.layer === 'grain') { scheduleTick(at, entry.event.velocity); continue; } // samples stay in the workbench
       audio.schedule(entry.event, at);
     }
+    // Schedule the closing gesture on the audio clock too, independent of
+    // whether visuals use rAF or reduced-motion discrete landings.
+    const finale = specimen.events.find(entry => entry.finale);
+    if (finale) {
+      const fires = eventFiresAt(finale) + (finale.signal ? machineAnchors(profile).travelMs : 0);
+      if (fires >= elapsedMs) {
+        const chord = specimen.composition.progression[0];
+        audio.schedule({
+          id: 'ia-finale', step: 0, layer: 'body', midi: chord.root,
+          velocity: .4, duration: 2.8, pan: 0, entropy: specimen.entropy, bend: 0, offsets: [],
+          notes: chord.intervals.slice(1).map(iv => chord.root + iv + 12),
+        }, now + Math.max(.02, (fires - elapsedMs) / 1000));
+      }
+    }
+  }
+
+  function startSound(elapsedMs: number) {
+    if (!soundOn || !running || !active() || pausedAt) return;
+    claimSound(stopOurs);
+    soundOwner = true;
+    deferredSound = false;
+    root.dataset.iaAudio = 'on';
+    scheduleFrom(elapsedMs);
   }
 
   const unsubscribeSound = subscribeSound(state => {
     const was = soundOn;
     soundOn = state.enabled;
     if (soundOn && !was && running) {
-      claimSound(stopOurs);
-      soundOwner = true;
-      const elapsed = performance.now() - runStart - pausedTotal;
-      scheduleFrom(elapsed);
+      if (active() && !pausedAt) startSound(performance.now() - runStart - pausedTotal);
+      else deferredSound = true;
     }
-    if (!soundOn && was) releaseOurs();
+    if (!soundOn && was) { deferredSound = false; releaseOurs(); }
   });
 
   /* ---------- presentation ---------- */
@@ -363,21 +390,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
         settleAt && elapsed > settleAt ? smooth(Math.min(1, (elapsed - settleAt) / 1600)) : 0);
     }
 
-    // The ceremony: as the final pulse lands, the bloom opens petal by petal
-    // and the seed's own chord sounds beneath it — once per run.
-    if (settleAt && !settleFired && elapsed >= settleAt) {
-      settleFired = true;
-      if (soundOwner && audio.context) {
-        const root = specimen.composition.progression[0];
-        const midi = root.root;
-        audio.schedule({
-          id: 'ia-finale', step: 0, layer: 'body', midi,
-          velocity: .4, duration: 2.8, pan: 0, entropy: specimen.entropy, bend: 0, offsets: [],
-          notes: root.intervals.slice(1).map(iv => midi + iv + 12),
-        }, audio.context.currentTime + .06);
-      }
-    }
-
     if (elapsed >= totalMs) { finishRun(); return; }
     raf = requestAnimationFrame(frame);
   }
@@ -408,7 +420,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     captureGhost();
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
-    travel = null; settleAt = 0; bloomDone = false; settleFired = false; reelAngle = 0;
+    travel = null; settleAt = 0; bloomDone = false; reelAngle = 0; deferredSound = false;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastFrame = 0; lastInk = 0;
     inkNow(0);
@@ -421,12 +433,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     updateDisplay();
     // One list drives both renderers: the run is scheduled on the Web Audio
     // clock up front, and the visuals fire from the same times.
-    if (soundOn) {
-      claimSound(stopOurs);
-      soundOwner = true;
-      root.dataset.iaAudio = 'on';
-      scheduleFrom(0);
-    }
+    if (soundOn) startSound(0);
     if (reduced.matches) stepReduced();
     else raf = requestAnimationFrame(frame);
   }
@@ -464,7 +471,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function newSeed() {
     cancelRun();
     specimen = deriveSpecimen(freshSeed());
-    fedUntil = 0; bloomDone = false; settleFired = false;
+    fedUntil = 0; bloomDone = false;
+    tickBuffer = null;
     ghostInk = ''; // a new seed starts a clean sheet
     rebuildStage();
     primeChamber();
@@ -528,7 +536,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     cancelAnimationFrame(raf); raf = 0; lastFrame = 0;
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
-    audio.cancel(); // resumed runs reschedule what remains
+    if (soundOwner) audio.cancel(); // resumed runs reschedule what remains
+    cancelTicks();
   }
 
   function resumeRun() {
@@ -538,7 +547,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (soundOwner) {
       const elapsed = performance.now() - runStart - pausedTotal;
       scheduleFrom(elapsed);
-    }
+    } else if (deferredSound) startSound(performance.now() - runStart - pausedTotal);
     if (reduced.matches) stepReduced();
     else raf = requestAnimationFrame(frame);
   }

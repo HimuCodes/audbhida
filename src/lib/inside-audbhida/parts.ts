@@ -2,7 +2,7 @@ import { cylinder, slabOf, type SolidPaths } from './vendor/iso-kit.ts';
 
 /** Anatomy camera matched exactly to the specimen's existing x/y/z projection. */
 export const PART_CAMERA = { origin: [0, 0] as [number, number], scale: Math.sqrt(15 / 16), azimuth: 45, elevation: Math.atan(1 / Math.sqrt(2)) * 180 / Math.PI };
-export type Part = { name: string; x: number; y: number; z: number; h: number; tone?: 'lo' | 'mid' | 'hi'; motion?: 'roller' | 'head' } &
+export type Part = { name: string; x: number; y: number; z: number; h: number; tone?: 'lo' | 'mid' | 'hi'; motion?: 'roller' | 'head' | 'writer-v' | 'writer-u' | 'writer-tip' } &
   ({ kind: 'box'; w: number; d: number } | { kind: 'round'; r: number });
 export const projectPart = (x: number, y: number, z = 0): [number, number] => [(x - y) * Math.sqrt(3) / 2, (x + y) / 2 - z];
 export function partPaths(p: Part): SolidPaths {
@@ -69,5 +69,33 @@ export function resonatorParts(module: TransportPlan, floor: number, lift = 6): 
     { name: 'striker-overarm', kind: 'box', x: mid - 2, y: cy - 2, z: floor + 16, w: 4, d: 16, h: 2, tone: 'hi' },
     { name: 'striker-stem', kind: 'box', x: mid - .65, y: cy - .65, z: floor + 7.7 + lift, w: 1.3, d: 1.3, h: 8.3 - lift, tone: 'mid' },
     { name: 'striker-tip', kind: 'box', x: mid - 1.3, y: cy - 1.3, z: floor + 7.5 + lift, w: 2.6, d: 2.6, h: .2, tone: 'lo' });
+  return parts;
+}
+
+/** Same affine garden-to-bed placement used by the ink renderer. */
+export function writerPoint(bay: TransportPlan, vertical: boolean, point: { x: number; y: number }) {
+  const ix = bay.x + 6, iy = bay.y + 6, w = bay.w - 12, d = bay.d - 12;
+  return vertical ? { x: ix + point.y / 500 * w, y: iy + point.x / 1000 * d }
+    : { x: ix + point.x / 1000 * w, y: iy + point.y / 500 * d };
+}
+export function writerParts(bay: TransportPlan, vertical: boolean, floor: number, point = { x: 65, y: 280 }, lift = 4): Part[] {
+  const parts: Part[] = [], w = bay.w - 12, d = bay.d - 12;
+  const short = vertical ? w : d, long = vertical ? d : w;
+  const at = (u: number, v: number) => vertical ? { x: bay.x + 6 + u, y: bay.y + 6 + v } : { x: bay.x + 6 + v, y: bay.y + 6 + u };
+  const box = (name: string, u: number, v: number, ww: number, dd: number, z: number, h: number, motion?: Part['motion']) => {
+    parts.push({ name, kind: 'box', ...at(u, v), w: vertical ? ww : dd, d: vertical ? dd : ww, z, h, motion, tone: 'mid' });
+  };
+  for (const [side, u] of [[0, 3], [1, short - 3]]) {
+    for (const [end, v] of [[0, 10], [1, long - 10]]) {
+      box(`writer-foot-${side}-${end}`, u - 2, v - 3, 4, 6, floor, 1);
+      box(`writer-post-${side}-${end}`, u - 1, v - 1, 2, 2, floor + 1, 14);
+    }
+    box(`writer-rail-${side}`, u - 1, 4, 2, long - 8, floor + 15, 2);
+  }
+  const u = point.y / 500 * short, v = point.x / 1000 * long;
+  box('writer-bridge', 1, v - 1, short - 2, 2, floor + 17, 2, 'writer-v');
+  box('writer-carriage', u - 3, v - 2, 6, 4, floor + 19, 2.5, 'writer-u');
+  box('writer-stem', u - .5, v - .5, 1, 1, floor + .5 + lift, 16.5 - lift, 'writer-tip');
+  box('writer-tip', u - 1, v - 1, 2, 2, floor + .3 + lift, .2, 'writer-tip');
   return parts;
 }

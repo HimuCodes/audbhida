@@ -51,7 +51,32 @@ shake is removed. All motion follows the same scheduled pulse and paused run
 clock. The geometry audit covers six striker poses per layout and solves one
 painter order over all their overlap constraints.
 
-## Remaining pass
+## Pass 3 — commit-stamper prototype
 
-3. Ink writer prototype: test whether a physical writing head makes the growth
-consequence clearer, without creating a second random drawing system.
+A literal single pen was rejected after measuring 15–17 simultaneous growing
+strokes in the reference seeds. Instead, a small gantry visits the exact parent
+coordinates of accented pulses that add topology. The plan comes from replaying
+the same engine events into the same garden; no new random stream generates
+the head's path. It arrives at each score address, dips for 180ms, and moves to
+the next address. When the garden reaches its cap, no further stamps are added.
+It indicates selected commits; it does not claim to draw every growing branch.
+
+Parts: four feet and four posts supporting two rails; a crossbeam, carriage,
+sliding stem and tip. The frame stands on the real bay floor. The beam and
+carriage translate in the existing isometric camera; only the stem/tip geometry
+changes during a dip. Reduced motion jumps between discrete commit poses with
+the tip raised. Offscreen/hidden/covered lifecycle holds the same run clock.
+
+The prototype remains part of the specimen for visual evaluation. Its markup is
+isolated in `writerMachine`, with pure `writerPlan`/`writerPose` functions; it can
+be removed without changing events, sound, topology or transport.
+
+The audit covers a 3×3 grid across the real bed and both tip positions per
+layout, using the actual zero-thickness floor surface as the host. Together with
+the transport/resonator audit, all 48 pose/layout checks pass. One generated
+painter order satisfies each assembly's union of overlaps. Browser checks cover
+the head moving, real commit IDs, and pausing with the other mechanisms.
+
+This pass also preserves the affine transform on the palimpsest's cloned record
+and puts the bloom inside that transform, keeping old ink and the closing flower
+in the bed. Cloned IDs are removed so a ghost cannot shadow the live record.

@@ -1,5 +1,5 @@
 import type { Specimen } from './model.ts';
-import { WIND_SECONDS } from './model.ts';
+import { WIND_SECONDS, createSpecimenGarden, feedSpecimenEvent, specimenState } from './model.ts';
 import { frequency } from '../signal/synthesis.ts';
 import type { SignalEvent } from '../signal/generator.ts';
 
@@ -27,4 +27,32 @@ export function stringPose(event: SignalEvent | undefined, age: number) {
 export function stringDisplacement(position: number, amplitude: number, phase: number): number {
   if (position <= 0 || position >= 1) return 0;
   return Math.sin(Math.PI * position) * amplitude * Math.sin(phase);
+}
+
+export interface WriterCommit { index: number; at: number; x: number; y: number; }
+/** Only accented pulses that actually add topology receive a commit stamp. */
+export function writerPlan(specimen: Specimen): WriterCommit[] {
+  const garden = createSpecimenGarden(specimen), state = specimenState(specimen.seed), plan: WriterCommit[] = [];
+  for (const entry of specimen.events) {
+    const before = garden.nodes.length;
+    feedSpecimenEvent(garden, entry, state);
+    if (entry.signal && garden.nodes.length > before) {
+      const origin = garden.nodes[garden.nodes[before].parent!];
+      plan.push({ index: entry.index, at: entry.at, x: origin.x, y: origin.y });
+    }
+  }
+  return plan;
+}
+export function writerPose(plan: WriterCommit[], at: number, reduced = false) {
+  const current = plan.findLast(commit => commit.at <= at);
+  const next = plan.find(commit => commit.at > at);
+  const from = current ?? { x: 65, y: 280, at: -WIND_SECONDS, index: 0 };
+  const age = current ? (at - current.at) * 1000 : Infinity;
+  const pressure = reduced ? 0 : readerPressure(age, 1);
+  const start = from.at + (current ? .18 : 0);
+  const progress = reduced || !next ? 0 : Math.max(0, Math.min(1, (at - start) / Math.max(.001, next.at - start)));
+  const eased = progress * progress * (3 - 2 * progress);
+  return { x: from.x + ((next?.x ?? from.x) - from.x) * eased,
+    y: from.y + ((next?.y ?? from.y) - from.y) * eased,
+    lift: 4 * (1 - pressure), commit: current?.index ?? 0, pressure };
 }

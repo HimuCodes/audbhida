@@ -1,6 +1,6 @@
 import { chamberInk, createSpecimenGarden, type Specimen } from './model.ts';
 import { stream } from '../signal/prng.ts';
-import { partSvg, transportParts, resonatorParts, projectPart } from './parts.ts';
+import { partSvg, transportParts, resonatorParts, writerParts, writerPoint, projectPart } from './parts.ts';
 import { stringDisplacement } from './mechanics.ts';
 import { mechanicalOrder } from './mechanical-order.ts';
 
@@ -427,7 +427,7 @@ function inkBay(L: MachineLayout) {
   const far =
     `<path d="${poly([[x0, y0, rimZ], [x1, y0, rimZ], [x1, y0, floorZ], [x0, y0, floorZ]])}" fill="${T.lo}" ${EDGE}/>` +
     `<path d="${poly([[x1, y0, rimZ], [x1, y1, rimZ], [x1, y1, floorZ], [x1, y0, floorZ]])}" fill="${T.mid}" ${EDGE}/>`;
-  const floor = `<path d="${poly([[ix0, iy0, floorZ], [ix1, iy0, floorZ], [ix1, iy1, floorZ], [ix0, iy1, floorZ]])}" fill="${T.recess}" ${HAIR}/>` +
+  const floor = `<path data-ia-bay-floor d="${poly([[ix0, iy0, floorZ], [ix1, iy0, floorZ], [ix1, iy1, floorZ], [ix0, iy1, floorZ]])}" fill="${T.recess}" ${HAIR}/>` +
     // Printmaker's crop marks at the bed corners.
     [[ix0 + 5, iy0 + 5, 1, 1], [ix1 - 5, iy0 + 5, -1, 1], [ix0 + 5, iy1 - 5, 1, -1], [ix1 - 5, iy1 - 5, -1, -1]]
       .map(([x, y, dx, dy]) => `<path d="M${P(x, y, floorZ)}L${P(x + 7 * dx, y, floorZ)}M${P(x, y, floorZ)}L${P(x, y + 7 * dy, floorZ)}" stroke="${T.ink}" stroke-opacity=".15" stroke-width=".7"/>`).join('');
@@ -478,7 +478,27 @@ export function renderInk(specimen: Specimen, profile: MachineProfile, ink: Retu
       bloom = `<g id="${ns}-bloom" transform="translate(${tip.x} ${tip.y})">${halo}${petalPaths}</g>`;
     }
   }
-  return `<g id="${ns}-ink" transform="${m}">${strokes}${leaves}${spores}${buds}</g>${bloom}`;
+  return `<g id="${ns}-ink" transform="${m}">${strokes}${leaves}${spores}${buds}${bloom}</g>`;
+}
+
+export function writerHardware(profile: MachineProfile, lift = 4) {
+  const L = profile === 'wide' ? WIDE : COMPACT;
+  return writerParts(L.modules.bay, profile === 'wide', L.case.h - 3, { x: 65, y: 280 }, lift);
+}
+export function writerTranslation(profile: MachineProfile, point: { x: number; y: number }) {
+  const L = profile === 'wide' ? WIDE : COMPACT, vertical = profile === 'wide';
+  const base = writerPoint(L.modules.bay, vertical, { x: 65, y: 280 });
+  const next = writerPoint(L.modules.bay, vertical, point);
+  const bridge = projectPart(vertical ? 0 : next.x - base.x, vertical ? next.y - base.y : 0);
+  return { bridge, carriage: projectPart(next.x - base.x, next.y - base.y) };
+}
+function writerMachine(profile: MachineProfile): string {
+  const ns = profile === 'wide' ? 'iaw' : 'iac', order = mechanicalOrder[profile] ?? {};
+  return `<g data-ia-writer>${writerHardware(profile).sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0)).map(p => {
+    let art = partSvg(p);
+    if (p.kind === 'box' && p.name === 'writer-carriage') art += disc(p.x + p.w / 2, p.y + p.d / 2, p.z + p.h + .1, 1, T.accent, `id="${ns}-writer-eye" opacity=".25"`);
+    return `<g id="${ns}-${p.name}"${p.motion ? ` data-writer-motion="${p.motion}"` : ''}>${art}</g>`;
+  }).join('')}</g>`;
 }
 
 function inkTip(ink: ReturnType<typeof chamberInk>): { x: number; y: number } | undefined {
@@ -687,7 +707,7 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
     `<g data-ia-region="voice">${voices}</g>`,
     form ? `<g data-ia-region="form">${form}</g>` : '',
     fx ? `<g data-ia-region="fx">${fx}</g>` : '',
-    `<g data-ia-region="bed">${bay.far}${bay.floor}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${bay.pins}${roller}${bay.near}</g>`,
+    `<g data-ia-region="bed">${bay.far}${bay.floor}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${writerMachine(profile)}${bay.pins}${roller}${bay.near}</g>`,
     patchCables(specimen, L, ns).visible,
     railFront.all,
     handles,

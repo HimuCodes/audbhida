@@ -8,6 +8,8 @@ tone and ink growth. If Audbhida were a music box, this would be it.
 The artifact reuses the real engine rather than describing it: the same
 public seeds, the same `generatePhrase` event pipeline, the same persistent
 garden topology the live instrument grows. Nothing on the page is a mock.
+The [mechanical passes](inside-audbhida-mechanics.md) document the transport,
+schematic resonator and commit-stamper prototype added on 25 October.
 
 ## Ownership and boundaries
 
@@ -31,6 +33,9 @@ garden topology the live instrument grows. Nothing on the page is a mock.
   flashes the tape mark and heats the patch cables. Owns the run clock
   (`WIND_SECONDS` lead-in, musical duration, `SETTLE_SECONDS` finale),
   lifecycle (offscreen/hidden/immersive/reduced-motion), and sound.
+- `mechanics.ts`, `parts.ts`, `mechanical-order.ts` in that same directory —
+  pure score-driven poses, actual Anatomy solid geometry and audited painter
+  order. The vendored MIT core and its license are isolated in `vendor/`.
 - `src/components/lab/InsideAudbhida.astro` — the component: server plates,
   bench controls, module-inspection CSS, progressive enhancement (controls
   ship disabled; the live script mounts only full instances).
@@ -56,9 +61,11 @@ motion. The engine and the shared consent model are consumed, never modified.
 - **Motif selector** — the A/A1–A5 family with the eight rhythm cells.
 - **Tape cartridge** — every event as a velocity-scaled mark (pulse ticks,
   body chord bars, grain dots, air rules) behind sprocket teeth; the fixed
-  reader head rides pinch rollers and the tape slides beneath it.
+  reader head has supported capstans. Tape advances continuously on the musical
+  clock; capstan angle is distance/radius, and the eye responds to passing events.
 - **Voice rank** — pulse is a damped string (Karplus–Strong, damping .996)
-  that shakes when struck; body is four chord posts lighting in voicing
+  with fixed anchors and a schematic fundamental slowed 64× for display,
+  real-time damping and a retracting striker; body is four chord posts lighting in voicing
   order (rose); grain is a reel and the 2 bed / 1 melody / 1 accent material
   slots (mint); air is a bandpass funnel that flares (amber). Pulse alone
   keeps the signal blue.
@@ -74,7 +81,9 @@ motion. The engine and the shared consent model are consumed, never modified.
   travels reader → resonator → bay.
 - **Ink bay** — an open recessed tray with registration pins and crop marks,
   accumulating the garden topology as ink strokes (body warm-brown, grain
-  leaf-green, air/ink graphite).
+  leaf-green, air/ink graphite). A prototype gantry stamps the origins of
+  accented pulses that actually add topology. It does not claim to trace the
+  many simultaneously growing strokes; its plan reuses the same event replay.
 
 ## Behaviour contracts
 
@@ -123,7 +132,7 @@ motion. The engine and the shared consent model are consumed, never modified.
 
 ## Verification
 
-`node --test tests/inside-audbhida.test.ts` (8 deterministic tests; 111 in
+`node --test tests/inside-audbhida.test.ts` (8 deterministic tests; 116 in
 the full suite), `scripts/verify-inside-audbhida.mjs` (35 Playwright checks
 against `astro preview` on 127.0.0.1:4321 — run the built site first),
 `pnpm verify` gates, geometry/pixel audits, and the repo regression suites
@@ -137,6 +146,8 @@ With `IA_DEV=1` against Astro dev, it also observes real shared audio scheduling
 tick cancellation, ownership handoff, deferred consent, and seeded tick buffers
 in both motion modes. Audio probes import the source singleton; omit `IA_DEV`
 when testing the production build.
+Five mechanics unit tests, sixteen dedicated browser checks, and the scoped
+Anatomy geometry audit are described in the companion mechanical specification.
 
 ## Deliberate limits
 

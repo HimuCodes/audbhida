@@ -1,7 +1,7 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
 import { discPoint } from './machine.ts';
 import { stream } from '../signal/prng.ts';
-import { transportStep, capstanAngle, readerPressure, stringPose } from './mechanics.ts';
+import { transportStep, capstanAngle, readerPressure, stringPose, writerPlan, writerPose } from './mechanics.ts';
 import { partSvg } from './parts.ts';
 import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
@@ -9,7 +9,7 @@ import {
   chamberInk, createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState,
   REVEAL_SECONDS, SETTLE_SECONDS, WIND_SECONDS, type Specimen, type SpecimenEvent,
 } from './model.ts';
-import { buildMachine, machineAnchors, machineLandmarks, renderInk, stringPath, strikerParts, type MachineProfile } from './machine.ts';
+import { buildMachine, machineAnchors, machineLandmarks, renderInk, stringPath, strikerParts, writerHardware, writerTranslation, type MachineProfile } from './machine.ts';
 
 /**
  * Inside Audbhida — the instrument controller.
@@ -37,7 +37,7 @@ const REGION_NOTES: Record<string, string> = {
   voice: 'voice rank — pulse, body, grain, air resonators',
   form: 'form plates — the progression and its chord intervals',
   fx: 'effect strip — room, feedback and limiter on the shared path',
-  bed: 'ink bay — every event leaves a segment of growth',
+  bed: 'ink bay — the stamper visits accented pulse origins; the garden grows from the shared events',
 };
 
 interface Travel { route: SVGPathElement; total: number; strike: number; departAt: number; voice: string; }
@@ -58,6 +58,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let profile: MachineProfile = narrow.matches ? 'compact' : 'wide';
   let specimen: Specimen = deriveSpecimen(publicSeed(new URLSearchParams(location.search).get('seed') ?? root.dataset.seed ?? ''));
   let garden = createSpecimenGarden(specimen);
+  let commits = writerPlan(specimen), lastWriterLift = 4;
   const ns = () => (profile === 'wide' ? 'iaw' : 'iac');
 
   const stage = root.querySelector<HTMLElement>('[data-ia-stage]')!;
@@ -283,7 +284,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   /** Lift the current record as the ghost the next run will draw over. */
   function captureGhost() {
     const ink = svgOf().querySelector<SVGGElement>(`#${ns()}-ink`);
-    ghostInk = ink && garden.nodes.length > 2 ? ink.innerHTML : '';
+    if (!ink || garden.nodes.length <= 2) { ghostInk = ''; return; }
+    const ghost = ink.cloneNode(true) as SVGGElement;
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    ghostInk = ghost.outerHTML; // keep the garden-to-bay transform on the record
   }
 
   function applyEvent(entry: SpecimenEvent, atMs: number) {
@@ -363,6 +368,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
     updateTransport(elapsed);
     updateString(elapsed);
+    updateWriter(elapsed);
 
     // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
     const dot = el(`${ns()}-dot`);
@@ -405,6 +411,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       applyEvent(entry, now);
       updateTransport(now);
       updateString(now);
+      updateWriter(now);
       inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
     }
@@ -425,6 +432,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     travel = null; settleAt = 0; bloomDone = false; reelAngle = 0; deferredSound = false;
     readerAt = -Infinity; readerVelocity = 0;
     pulse = undefined; lastLift = -1;
+    lastWriterLift = -1;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0;
     inkNow(0);
@@ -468,6 +476,25 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
   }
 
+  function updateWriter(elapsed: number) {
+    const pose = writerPose(commits, elapsed / 1000 - WIND_SECONDS, reduced.matches);
+    const delta = writerTranslation(profile, pose);
+    for (const group of svgOf().querySelectorAll<SVGGElement>('[data-writer-motion]')) {
+      const [x, y] = group.dataset.writerMotion === 'writer-v' ? delta.bridge : delta.carriage;
+      group.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    }
+    if (Math.abs(lastWriterLift - pose.lift) > .04 || pose.lift === 4 && lastWriterLift !== 4) {
+      for (const part of writerHardware(profile, pose.lift).filter(p => p.motion === 'writer-tip')) {
+        const host = el(`${ns()}-${part.name}`);
+        if (host) host.innerHTML = partSvg(part);
+      }
+      lastWriterLift = pose.lift;
+    }
+    const writer = svgOf().querySelector<SVGGElement>('[data-ia-writer]');
+    if (writer) writer.dataset.commit = String(pose.commit);
+    el(`${ns()}-writer-eye`)?.setAttribute('opacity', String(.25 + .75 * pose.pressure));
+  }
+
   function finishRun() {
     running = false;
     cancelAnimationFrame(raf); raf = 0;
@@ -501,6 +528,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function newSeed() {
     cancelRun();
     specimen = deriveSpecimen(freshSeed());
+    commits = writerPlan(specimen); lastWriterLift = 4;
     fedUntil = 0; bloomDone = false;
     tickBuffer = null;
     ghostInk = ''; // a new seed starts a clean sheet

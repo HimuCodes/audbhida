@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deriveSpecimen, WIND_SECONDS } from '../src/lib/inside-audbhida/model.ts';
-import { transportStep, capstanAngle, readerPressure, stringPose, stringDisplacement } from '../src/lib/inside-audbhida/mechanics.ts';
+import { transportStep, capstanAngle, readerPressure, stringPose, stringDisplacement, writerPlan, writerPose } from '../src/lib/inside-audbhida/mechanics.ts';
+import { createSpecimenGarden, feedSpecimenEvent, specimenState } from '../src/lib/inside-audbhida/model.ts';
 import { PART_CAMERA, projectPart } from '../src/lib/inside-audbhida/parts.ts';
 import { iso } from '../src/lib/inside-audbhida/vendor/iso-kit.ts';
 
@@ -15,6 +16,26 @@ test('transport passes each score mark at its scheduled time and stops at the ca
       assert.ok(Math.abs(transportStep(specimen, (entry.at + WIND_SECONDS) * 1000) - expected) < 1e-8);
     }
   }
+});
+test('writer stamps are rooted in actual newly committed pulse topology and stop when capped', () => {
+  const specimen = deriveSpecimen('4C2A'), plan = writerPlan(specimen);
+  const garden = createSpecimenGarden(specimen), state = specimenState(specimen.seed);
+  for (const entry of specimen.events) {
+    const before = garden.nodes.length;
+    feedSpecimenEvent(garden, entry, state);
+    const commit = plan.find(p => p.index === entry.index);
+    if (commit) {
+      assert.ok(entry.signal && garden.nodes.length > before);
+      const origin = garden.nodes[garden.nodes[before].parent!];
+      assert.deepEqual([commit.x, commit.y, commit.at], [origin.x, origin.y, entry.at]);
+      const stamped = writerPose(plan, commit.at + .09);
+      assert.ok(Math.hypot(stamped.x - origin.x, stamped.y - origin.y) < 1e-9);
+      assert.equal(stamped.lift, 0);
+    }
+  }
+  assert.ok(plan.length > 0);
+  assert.deepEqual(writerPlan({ ...specimen, gardenCap: 1 }), []);
+  assert.equal(writerPose(plan, plan[0].at + .09, true).lift, 4);
 });
 test('the string is pinned at both ends, stronger for harder notes, and decays by .996 per period', () => {
   const event = deriveSpecimen('4C2A').events.find(e => e.event.layer === 'pulse')!.event;

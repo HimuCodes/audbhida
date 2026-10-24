@@ -238,3 +238,47 @@ source regression total: 51/51. The static gate passes all 111 unit tests,
 type validation, production build and output integrity. New evidence:
 `.qa/inside-audbhida-gecko-dials.log`, `.qa/inside-audbhida-dials-regressions.log`,
 and `.qa/inside-audbhida-dials-static.log`.
+
+## Mechanical passes — 25 October 2026
+
+Contract, ownership, physical parts and interpretation limits:
+[inside-audbhida-mechanics.md](../specs/inside-audbhida-mechanics.md).
+
+- `5a71aff`: tape driven continuously by score time, no-slip capstan indices,
+  supported reader bridge and event-fed eye.
+- `91e98fe`: pinned pulse string with velocity, pitch-derived slow motion and
+  `.996` per-period decay; a retracting striker replaces the generic CSS shake.
+- Third pass: a removable commit-stamper prototype, using actual pulse-growth
+  origins rather than pretending one pen can trace 15–17 concurrent strokes.
+  Ghost ink and blooms retain the garden-to-bed transform.
+
+Verification entry points:
+
+```powershell
+node --test tests/inside-audbhida-mechanics.test.ts
+node scripts/audit-inside-audbhida-mechanics.mjs --write
+$env:IA_BASE = 'http://127.0.0.1:4330'
+node scripts/verify-inside-audbhida-mechanics.mjs
+```
+
+The geometry audit imports the installed Anatomy kit through `ANATOMY_HOME`
+(default `~/.agents/skills/anatomy`). It records the actual runtime solids,
+checks their supports/clearance/coverage, and generates a common painter order
+over six striker poses and eighteen writer positions per layout: 48 passing
+pose/layout audits. The writer audit includes the actual zero-thickness bed
+surface; the unchanged old case is outside that assembly audit's scope.
+
+Five mechanics unit tests pass. Sixteen browser checks cover transport/roller
+coupling, event response, pinned string endpoints, stamper movement, ghost
+containment and pause/resume on both profiles. The existing 51 source regressions
+and real-pointer Zen test pass. The required static gate passes 116 unit tests,
+type validation, build and output integrity. Anatomy line-end checks report zero
+floating ends on desktop and phone, at rest and during playback; the shipping
+paper palette is retained under dark-system preference. Desktop, phone and 4×
+reader/string/writer close-ups were inspected.
+
+Local evidence is `.qa/inside-mechanics-audit.log`,
+`.qa/inside-mechanics-final-gate.log`, `.qa/inside-mechanics-regressions.log`,
+`.qa/inside-mechanics-gecko.log` and `.qa/inside-mechanics-production.log`.
+Mechanism captures are `.qa/transport-*.png`, `.qa/string-*.png` and
+`.qa/writer-*.png`.

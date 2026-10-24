@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+const origin = 'http://127.0.0.1:4398', out = '.verification/anatomy';
+await mkdir(out, { recursive: true });
+const server = spawn(process.execPath, ['node_modules/astro/astro.js', 'preview', '--host', '127.0.0.1', '--port', '4398'], { stdio: 'ignore' });
+let browser;
+try {
+  for (let i = 0; i < 100; i++) { try { if ((await fetch(origin)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 200)); }
+  browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}) });
+  const page = await browser.newPage(), errors = [], audio = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => { if (/\.(mp3|wav)(?:[?#]|$)/.test(r.url())) audio.push(r.url()); });
+
+  // responsive: the shelf must fit and every plate must exist at three widths
+  const route = '/lab/project-anatomy/';
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(origin + route);
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]']) {
+      const locator = page.locator(plate);
+      assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
+      await locator.scrollIntoViewIfNeeded();
+    }
+    if (width === 1440) await page.screenshot({ path: out + '/shelf-desktop.png', fullPage: true });
+    if (width === 390) await page.screenshot({ path: out + '/shelf-mobile.png', fullPage: true });
+  }
+
+  // reflection bench: control changes replay one causal sequence, then idle
+  await page.goto(origin + route);
+  await page.waitForSelector('[data-bench] [data-term]:enabled');
+  const bench = page.locator('[data-bench]');
+  const trace = bench.locator('[data-trace]');
+  const settled = await trace.getAttribute('d');
+  await bench.locator('[data-term="short"]').click();
+  await page.waitForTimeout(300);
+  assert.notEqual(await trace.getAttribute('d'), settled, 'trace redraws during the sequence');
+  await page.waitForTimeout(1500);
+  const afterShort = await trace.getAttribute('d');
+  await page.waitForTimeout(400);
+  assert.equal(await trace.getAttribute('d'), afterShort, 'no idle motion after the sequence settles');
+  assert.match(await bench.locator('[data-r-rho]').textContent(), /−1\.00/);
+  assert.match(await bench.locator('[data-r-note]').textContent(), /opposite polarity/);
+  await bench.locator('[data-term="matched"]').click();
+  await page.waitForTimeout(1800);
+  assert.match(await bench.locator('[data-r-rho]').textContent(), /none/);
+  assert.ok(await bench.locator('[data-absorbed]').isVisible(), 'absorbed note shows for the matched end');
+  // keyboard: buttons are reachable and fire the same sequence
+  await bench.locator('[data-term="open"]').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1800);
+  assert.match(await bench.locator('[data-r-rho]').textContent(), /\+1\.00/);
+
+  // stack: radiogroup selection, keyboard movement, one emphasised depth
+  const stack = page.locator('[data-stack]');
+  await stack.scrollIntoViewIfNeeded();
+  const selected = () => stack.locator('[data-layer][aria-checked="true"]');
+  assert.equal(await selected().count(), 1);
+  await stack.locator('[data-layer]').first().click();
+  assert.equal(await selected().getAttribute('data-layer'), '0');
+  assert.match(await stack.locator('[data-s-code]').textContent(), /APP/);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await selected().getAttribute('data-layer'), '1');
+  await page.keyboard.press('End');
+  assert.equal(await selected().getAttribute('data-layer'), '4');
+  assert.ok(await stack.locator('[data-chirp].lit').count() === 1, 'chirp is lit at the PHY depth');
+  const gauge = await stack.locator('[data-gauge]').evaluate((el) => el.style.transform);
+  assert.match(gauge, /translateY\(248px\)/, 'depth gauge follows the selection');
+
+  // light to motion: arrows move the target, readouts and head follow
+  const nlm = page.locator('[data-nlm]');
+  await nlm.scrollIntoViewIfNeeded();
+  await nlm.locator('.nlm-target').focus();
+  await page.keyboard.press('Home');
+  assert.match(await nlm.locator('[data-pdd]').textContent(), /HOLD/);
+  assert.match(await nlm.locator('[data-sdd]').textContent(), /holding/);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  assert.match(await nlm.locator('[data-pdd]').textContent(), /PAN RIGHT \+ TILT UP/);
+  assert.match(await nlm.locator('[data-gdd]').textContent(), /x \+07 \/ y −07/);
+  const tilt = await nlm.locator('[data-tilt]').evaluate((el) => el.style.transform);
+  assert.match(tilt, /rotate\(-/);
+
+  // capture: one observe pass fills the pcap and derives the hccapx, then idles
+  const capture = page.locator('[data-capture]');
+  await capture.scrollIntoViewIfNeeded();
+  await capture.locator('[data-observe]').click();
+  await page.waitForTimeout(400);
+  assert.match(await capture.locator('[data-c-dd]').textContent(), /sniffing/);
+  await page.waitForTimeout(2800);
+  assert.match(await capture.locator('[data-p-dd]').textContent(), /3 \/ 3/);
+  assert.match(await capture.locator('[data-f-dd]').textContent(), /3 lines/);
+  assert.ok(await capture.locator('[data-hccapx-ready]').isVisible(), 'hccapx derived after the pass');
+  const ticks = await capture.locator('[data-ticks] .tick-row').count();
+  await page.waitForTimeout(400);
+  assert.equal(await capture.locator('[data-ticks] .tick-row').count(), ticks, 'no idle capture growth');
+  assert.equal(ticks, 3);
+
+  // reduced motion: controls settle instantly
+  const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+  await reduced.goto(origin + route);
+  await reduced.waitForSelector('[data-bench] [data-term]:enabled');
+  const rBench = reduced.locator('[data-bench]');
+  await rBench.locator('[data-term="short"]').click();
+  assert.match(await rBench.locator('[data-r-rho]').textContent(), /−1\.00/, 'reduced motion settles immediately');
+  await reduced.close();
+
+  // no-JS: the shelf stays a meaningful set of stills
+  const plain = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await plain.goto(origin + route);
+  assert.ok(await plain.locator('[data-bench] [data-trace]').isVisible());
+  assert.ok(await plain.locator('[data-stack] [data-layer]').first().isVisible());
+  assert.ok(await plain.locator('[data-capture] [data-hccapx-ready]').isVisible(), 'no-JS still shows the completed observation');
+  await plain.close();
+
+  assert.deepEqual(audio, [], 'no audio is loaded');
+  assert.deepEqual(errors, [], 'no page errors');
+  console.log('PASS: four anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
+} finally {
+  await browser?.close();
+  server.kill();
+}

@@ -1,0 +1,141 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  TERMINATIONS,
+  benchFrame,
+  formatRho,
+  outgoingHead,
+  returningHead,
+  settledTracePath,
+  traceDrawX,
+  tracePath,
+  P_RETURN_AT_MARKER,
+  CABLE,
+  TRACE,
+} from '../src/lib/anatomy/reflection-bench.ts';
+import { STACK_LAYERS, layerPositions, nextSelection, chirpPath } from '../src/lib/anatomy/below-abstraction.ts';
+import { clampPos, gridOffset, headAngles, isHolding, plcOutput, formatOffset, FIELD } from '../src/lib/anatomy/light-to-motion.ts';
+import { PACKETS, captureState, packetAt, PCAP_CAP } from '../src/lib/anatomy/air-to-capture.ts';
+
+test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () => {
+  assert.equal(TERMINATIONS.open.rho, 1);
+  assert.equal(TERMINATIONS.short.rho, -1);
+  assert.equal(TERMINATIONS.resistance.rho, 0.5);
+  assert.equal(TERMINATIONS.matched.rho, 0);
+});
+
+test('one timeline drives pulse and trace: the step lands as the return passes the marker', () => {
+  const open = benchFrame('open', P_RETURN_AT_MARKER);
+  assert.equal(open.reflected, true);
+  // trace is recorded up to the return marker exactly when the return arrives there
+  assert.ok(Math.abs(open.drawX - TRACE.xReturn) < 0.5);
+  const before = benchFrame('open', P_RETURN_AT_MARKER - 0.01);
+  assert.ok(before.drawX < TRACE.xReturn);
+  // outgoing leaves, then hands over to the return
+  assert.ok(outgoingHead(0.25)! > CABLE.x1 && outgoingHead(0.25)! < CABLE.x2);
+  assert.equal(outgoingHead(0.6), null);
+  assert.equal(returningHead('open', 0.25), null);
+  assert.ok(returningHead('open', 0.7)! < CABLE.x2 && returningHead('open', 0.7)! > CABLE.x1);
+  assert.equal(returningHead('matched', 0.7), null);
+  assert.equal(returningHead('open', 0.95), null, 'return finishes inside the sequence');
+  assert.equal(benchFrame('open', 1).done, true);
+});
+
+test('trace paths show the right final level per termination and stay clipped', () => {
+  const finalY = (key: string) => {
+    const path = settledTracePath(key as never);
+    const last = path.split(' ').slice(-2).map(Number);
+    return last[1];
+  };
+  assert.equal(finalY('open'), TRACE.yBase - 2 * TRACE.yUnit);
+  assert.equal(finalY('short'), TRACE.yBase);
+  assert.equal(finalY('resistance'), TRACE.yBase - 1.5 * TRACE.yUnit);
+  assert.equal(finalY('matched'), TRACE.yBase - TRACE.yUnit);
+  // before the return the trace is at the incident level for every key
+  for (const key of ['open', 'short', 'resistance', 'matched'] as const) {
+    const mid = tracePath(key, (TRACE.xLaunch + TRACE.xReturn) / 2);
+    assert.match(mid, new RegExp(`L [0-9.]+ ${TRACE.yBase - TRACE.yUnit}(\\.0)?$`));
+  }
+  // drawX never leaves the frame
+  assert.equal(traceDrawX(-1), TRACE.x0);
+  assert.equal(traceDrawX(2), TRACE.xEnd);
+});
+
+test('matched reads as none, not as a signed zero', () => {
+  assert.equal(formatRho(0), '0 — none');
+  assert.equal(formatRho(1), '+1.00');
+  assert.equal(formatRho(-1), '−1.00');
+  assert.equal(formatRho(0.5), '+0.50');
+});
+
+test('the abstraction stack orders depths and moves emphasis as one block', () => {
+  assert.equal(STACK_LAYERS.length, 5);
+  assert.equal(STACK_LAYERS[0].key, 'application');
+  assert.equal(STACK_LAYERS[4].key, 'phy');
+  const atPhy = layerPositions(4);
+  assert.deepEqual(atPhy, ['above', 'above', 'above', 'above', 'selected']);
+  const atApp = layerPositions(0);
+  assert.deepEqual(atApp, ['selected', 'below', 'below', 'below', 'below']);
+  assert.deepEqual(layerPositions(2), ['above', 'above', 'selected', 'below', 'below']);
+  // arrow keys wrap, home/end jump, other keys leave it alone
+  assert.equal(nextSelection(4, 'ArrowDown'), 0);
+  assert.equal(nextSelection(0, 'ArrowUp'), 4);
+  assert.equal(nextSelection(1, 'End'), 4);
+  assert.equal(nextSelection(3, 'Home'), 0);
+  assert.equal(nextSelection(2, 'x'), 2);
+});
+
+test('the chirp is a deterministic rising-frequency curve inside its box', () => {
+  const a = chirpPath();
+  assert.equal(a, chirpPath());
+  const ys = [...a.matchAll(/L [0-9.]+ ([0-9.-]+)/g)].map((m) => Number(m[1]));
+  assert.ok(ys.every((y) => y >= -0.1 && y <= 28.1));
+  assert.match(a, /^M 0\.0 /);
+});
+
+test('the target stays inside the frame and reports grid offsets and PLC direction', () => {
+  assert.deepEqual(clampPos(-10, 200), { x: FIELD.minX, y: FIELD.maxY });
+  const centre = gridOffset(50, 50);
+  assert.deepEqual(centre, { gx: 0, gy: 0 });
+  const right = gridOffset(77.5, 25);
+  assert.deepEqual(right, { gx: 22, gy: -15 });
+  assert.equal(formatOffset(22, -15), 'x +22 / y −15');
+  assert.equal(plcOutput(50, 50), 'HOLD');
+  assert.ok(isHolding(52, 48));
+  assert.equal(plcOutput(77.5, 25), 'PAN RIGHT + TILT UP');
+  assert.equal(plcOutput(20, 80), 'PAN LEFT + TILT DOWN');
+  assert.equal(plcOutput(77.5, 55), 'PAN RIGHT');
+});
+
+test('the suppression head follows direction with clamped yoke travel', () => {
+  const centred = headAngles(50, 50);
+  assert.deepEqual(centred, { pan: 0, tilt: 0 });
+  const far = headAngles(100, 0);
+  assert.equal(far.pan, 42);
+  assert.equal(far.tilt, -26);
+  assert.ok(headAngles(60, 50).pan > 0);
+  assert.ok(headAngles(40, 50).pan < 0);
+});
+
+test('packets become pcap lines and the EAPOL frame derives the handshake file', () => {
+  assert.equal(PACKETS.length, 3);
+  assert.deepEqual(PACKETS.map((p) => p.kind), ['BEACON', 'DATA', 'EAPOL']);
+  const early = captureState(0.1);
+  assert.equal(early.observedCount, 0);
+  assert.equal(early.hccapxReady, false);
+  const mid = captureState(0.55);
+  assert.ok(mid.observedCount >= 2, 'two packets have crossed the line by 55%');
+  const done = captureState(1);
+  assert.deepEqual(done.pcapTicks, ['BEACON', 'DATA', 'EAPOL']);
+  assert.equal(done.hccapxReady, true);
+  assert.equal(done.observing, false);
+  assert.equal(captureState(0.5).observing, true);
+  // in-flight packets sit on their arc and cross the middle of the air region
+  const flight = packetAt(0, 0.15);
+  assert.ok(flight.visible);
+  assert.ok(flight.x > 74 && flight.x < 398);
+  assert.ok(!flight.captured);
+  // ticks never exceed the pcap cap
+  const many = Array.from({ length: 20 }, (_, i) => captureState(i / 20));
+  assert.ok(many.every((s) => s.pcapTicks.length <= PCAP_CAP));
+});

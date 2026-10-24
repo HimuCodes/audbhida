@@ -20,7 +20,7 @@ try {
     await page.goto(origin + route);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
-    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]']) {
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]']) {
       const locator = page.locator(plate);
       assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
       await locator.scrollIntoViewIfNeeded();
@@ -154,6 +154,20 @@ try {
   assert.match(await pi.locator('[data-r-dd]').textContent(), /Tor/);
   assert.equal(await pi.locator('[data-packet]').getAttribute('display'), 'none', 'packet hidden after the pass settles');
 
+  // p&id vision: one pass sweeps the sheet, marks symbols, grows the output
+  const pid = page.locator('[data-pid]');
+  await pid.scrollIntoViewIfNeeded();
+  await pid.locator('[data-analyse]').click();
+  await page.waitForTimeout(600);
+  assert.equal(await pid.locator('[data-scan]').getAttribute('display'), null, 'scanline visible during the pass');
+  const midRows = await pid.locator('[data-output] li').count();
+  assert.ok(midRows >= 1 && midRows < 5, 'output grows during the pass, got ' + midRows);
+  await page.waitForTimeout(2100);
+  assert.equal(await pid.locator('[data-output] li').count(), 5, 'all five lines after the pass');
+  assert.match(await pid.locator('[data-c-dd]').textContent(), /5 of 5/);
+  assert.equal(await pid.locator('[data-scan]').getAttribute('display'), 'none', 'scanline retires after the pass');
+  assert.ok(await pid.locator('[data-symbol="p101"]').evaluate((el) => el.classList.contains('known')), 'pump carries its recognition mark');
+
   // reduced motion: controls settle instantly
   const reduced = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   await reduced.goto(origin + route);
@@ -170,11 +184,12 @@ try {
   assert.ok(await plain.locator('[data-stack] [data-layer]').first().isVisible());
   assert.ok(await plain.locator('[data-capture] [data-hccapx-ready]').isVisible(), 'no-JS still shows the completed observation');
   assert.ok(await plain.locator('[data-pi] [data-module="tor"]').evaluate((el) => el.classList.contains('active')), 'no-JS still shows the fullest route');
+  assert.equal(await plain.locator('[data-pid] [data-output] li').count(), 5, 'no-JS still shows the completed pass');
   await plain.close();
 
   assert.deepEqual(audio, [], 'no audio is loaded');
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS: five anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
+  console.log('PASS: six anatomy plates render, respond causally by pointer and keyboard, settle without idle motion, honour reduced motion, and remain meaningful without JavaScript.');
 } finally {
   await browser?.close();
   server.kill();

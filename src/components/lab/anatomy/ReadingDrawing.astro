@@ -1,0 +1,173 @@
+---
+import { SHEET_SYMBOLS, scanState, SEQUENCE_MS } from '../../../lib/anatomy/pid-vision';
+/** The authored still: the completed pass, before any interaction. */
+const done = scanState(1);
+const recognised = (id: string) => done.recognized.includes(id);
+/** Pipe route: tank → pump → valve → instrument → junction → out. */
+const pipeY = 150;
+const pipeM = `M 96 150 H 196 M 304 150 H 322 M 422 150 H 446 M 526 150 H 566 M 622 150 H 712`;
+---
+<figure class="plate" data-pid role="group" aria-label="P&amp;ID Vision — reading the drawing">
+  <div class="plate-head"><span>plate 06 / p&amp;id vision</span><span>one pass · drawing → components</span></div>
+  <div class="plate-body">
+    <div class="plate-view" style="--plate-min: 640px">
+    <svg viewBox="0 0 760 252" role="img" aria-label="A synthetic piping diagram scanned left to right; recognized components are marked and listed" data-scene>
+      <text x="36" y="30" class="region">drawing / synthetic p&amp;id sheet</text>
+      <path d={pipeM} class="pipe"></path>
+      {SHEET_SYMBOLS.map((symbol) => {
+        const known = recognised(symbol.id);
+        return (
+          <g data-symbol={symbol.id} class:list={['symbol', { known }]}>
+            {symbol.kind === 'tank' && (
+              <g>
+                <path d="M 76 88 L 76 190 A 20 12 0 0 0 116 190 L 116 88 A 20 12 0 0 1 76 88 Z" class="part"></path>
+                <line x1="96" y1="88" x2="96" y2="150" class="pipe"></line>
+              </g>
+            )}
+            {symbol.kind === 'pump' && (
+              <g>
+                <circle cx="250" cy="150" r="24" class="part"></circle>
+                <path d="M 244 138 L 262 150 L 244 162 Z" class="fill"></path>
+              </g>
+            )}
+            {symbol.kind === 'valve' && (
+              <g>
+                <path d="M 336 136 L 352 150 L 336 164 M 408 136 L 392 150 L 408 164" class="part"></path>
+                <line x1="372" y1="136" x2="372" y2="122" class="stem"></line>
+                <path d="M 364 118 h 16" class="stem"></path>
+              </g>
+            )}
+            {symbol.kind === 'instrument' && (
+              <g>
+                <line x1="486" y1="150" x2="486" y2="106" class="pipe"></line>
+                <circle cx="486" cy="92" r="18" class="part"></circle>
+                <text x="486" y="96" text-anchor="middle" class="symbol-tag">{symbol.tag}</text>
+              </g>
+            )}
+            {symbol.kind === 'junction' && (
+              <g>
+                <circle cx="594" cy="150" r="3.4" class="fill"></circle>
+                <line x1="594" y1="150" x2="640" y2="118" class="pipe"></line>
+                <path d="M 700 144 l 12 6 l -12 6" class="flow"></path>
+              </g>
+            )}
+            <rect x={symbol.x - 34} y="102" width="68" height="64" class="mark" data-mark></rect>
+          </g>
+        );
+      })}
+      <line data-scan x1={done.scanX} y1="60" x2={done.scanX} y2="200" class="scan" display="none"></line>
+      <text x="36" y="216" class="region">interpretation</text>
+    </svg>
+    </div>
+    <div class="plate-side">
+      <div class="plate-controls">
+        <button type="button" data-analyse>analyse</button>
+      </div>
+      <ul class="plate-output mono" data-output aria-live="polite">
+        {done.outputLines.map((line) => <li>{line}</li>)}
+      </ul>
+      <dl class="plate-readout">
+        <dt>sheet</dt><dd>synthetic</dd>
+        <dt>symbols</dt><dd data-c-dd>{done.recognized.length} of {SHEET_SYMBOLS.length} recognised</dd>
+        <dt>note</dt><dd class="soft">symbolic output · no confidence scores</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    A dense engineering drawing becomes recognized components and relationships. The scan is a single pass; the source
+    drawing stays visible underneath the interpretation.
+    <span class="fallback-only">Enable JavaScript to run the pass.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { SHEET_SYMBOLS, scanState, SEQUENCE_MS } from '../../../lib/anatomy/pid-vision';
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-pid]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const scan = root.querySelector<SVGLineElement>('[data-scan]')!;
+      const symbols = Array.from(root.querySelectorAll<SVGGElement>('[data-symbol]'));
+      const output = root.querySelector<HTMLElement>('[data-output]')!;
+      const ddCount = root.querySelector<HTMLElement>('[data-c-dd]')!;
+      const button = root.querySelector<HTMLButtonElement>('[data-analyse]')!;
+
+      let raf = 0;
+
+      const setHidden = (el: Element, hidden: boolean) => {
+        if (hidden) el.setAttribute('display', 'none');
+        else el.removeAttribute('display');
+      };
+
+      const render = (p: number) => {
+        const state = scanState(p);
+        scan.setAttribute('x1', String(state.scanX));
+        scan.setAttribute('x2', String(state.scanX));
+        setHidden(scan, state.done);
+        symbols.forEach((symbol) => symbol.classList.toggle('known', state.recognized.includes(symbol.getAttribute('data-symbol') || '')));
+        output.replaceChildren(...state.outputLines.map((line) => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          return li;
+        }));
+        ddCount.textContent = `${state.recognized.length} of ${SHEET_SYMBOLS.length} recognised`;
+      };
+
+      const finish = () => {
+        raf = 0;
+        render(1);
+        button.disabled = false;
+      };
+
+      const run = () => {
+        if (raf) cancelAnimationFrame(raf);
+        button.disabled = true;
+        if (reduced.matches) {
+          finish();
+          return;
+        }
+        const started = performance.now();
+        const step = (now: number) => {
+          const p = (now - started) / SEQUENCE_MS;
+          render(Math.min(1, p));
+          if (p >= 1) {
+            finish();
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+
+      button.addEventListener('click', run, { signal });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && raf) finish();
+      }, { signal });
+
+      render(1);
+      button.disabled = false;
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
+  .pipe { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; }
+  .part { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1; }
+  .fill { fill: var(--ink-soft); stroke: none; }
+  .stem { stroke: var(--ink); stroke-width: 1; fill: none; }
+  .flow { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
+  .symbol-tag { font-size: 8px; fill: var(--ink); letter-spacing: 0.04em; }
+  .mark { fill: none; stroke: var(--signal); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0; transition: opacity var(--fast); }
+  .symbol.known .mark { opacity: 0.85; }
+  .scan { stroke: var(--signal); stroke-width: 1.4; opacity: 0.55; }
+  .plate-output { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 11px; color: var(--ink); }
+  .plate-output li { border-left: 2px solid var(--signal); padding-left: 10px; line-height: 1.5; }
+  @media (forced-colors: active) {
+    .mark, .scan { stroke: CanvasText; }
+  }
+</style>

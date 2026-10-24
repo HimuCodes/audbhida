@@ -20,6 +20,7 @@ import { STACK_LAYERS, layerPositions, nextSelection, chirpPath } from '../src/l
 import { clampPos, gridOffset, headAngles, isHolding, plcOutput, formatOffset, FIELD } from '../src/lib/anatomy/light-to-motion.ts';
 import { PACKETS, captureState, packetAt, PCAP_CAP } from '../src/lib/anatomy/air-to-capture.ts';
 import { PI_MODULES, PI_MODES, activeModules, routeNote } from '../src/lib/anatomy/privacy-pi.ts';
+import { SHEET_SYMBOLS, SCAN, scanState } from '../src/lib/anatomy/pid-vision.ts';
 
 test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () => {
   assert.equal(TERMINATIONS.open.rho, 1);
@@ -169,4 +170,19 @@ test('privacy pi modes are cumulative over the documented stack', () => {
   assert.deepEqual(activeModules('paranoid'), ['dns', 'unbound', 'wireguard', 'privoxy', 'tor']);
   assert.match(routeNote('paranoid'), /Tor/);
   assert.match(routeNote('enhanced'), /Unbound/);
+});
+
+test('the drawing scan recognises symbols in path order and reports them symbolically', () => {
+  const xs = SHEET_SYMBOLS.map((s) => s.x);
+  assert.deepEqual([...xs].sort((a, b) => a - b), xs, 'symbols are authored in scan order');
+  assert.equal(scanState(0).recognized.length, 0);
+  const quarter = scanState((SHEET_SYMBOLS[0].x - SCAN.x0) / (SCAN.x1 - SCAN.x0));
+  assert.deepEqual(quarter.recognized, ['t02']);
+  const mid = scanState(0.5);
+  assert.deepEqual(mid.recognized, ['t02', 'p101', 'v04']);
+  const done = scanState(1);
+  assert.equal(done.recognized.length, 5);
+  assert.equal(done.done, true);
+  assert.deepEqual(done.outputLines.slice(0, 2), ['T-02 / tank', 'P-101 / pump']);
+  assert.ok(done.outputLines.every((line) => !/confidence|%|score/i.test(line)), 'no invented confidence numbers');
 });

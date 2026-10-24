@@ -217,3 +217,18 @@ at rest. Native trackpad/touch behavior, nested scrolling, fixed blur kernels,
 focus/menu/immersive clearing and route cleanup are preserved. Reduced motion
 retains the static top veil. Desktop/mobile direction, tiny reversal deadband,
 input without actual movement, reduced motion and route reset checks pass.
+
+
+## Audited runtime redundancy
+
+The paper-grain layer was pixel-identical when disabled in six original views
+and additional 1.5x/2x/3x density checks. Its stylesheet moved intact into
+`docs/archive/optics/`; the original SVG and decision history remain. Inert
+scroll-displacement markers were removed; verification now checks actual blur
+kernels and strip bounds. A failing covered-portal regression also caught
+Audbhida painting behind opaque Memory. The Memory owner now emits its existing
+visibility event and the portal freezes only drawing via its existing controller;
+return resumes the same Canvas and preserves independent scheduling. Detailed
+payload, memory, ablation and limitation data: [effects audit](effects-memory-audit.md).
+
+Final mirror validation caught bottom pseudo-element ordering: the paper veil must sit above the fixed blur strips at both edges. Both veils now use the same stacking level; top and bottom pixel fixtures verify exact paper concealment.

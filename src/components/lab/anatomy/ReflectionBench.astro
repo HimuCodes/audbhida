@@ -1,0 +1,273 @@
+---
+import {
+  TERMINATIONS,
+  benchFrame,
+  tracePath,
+  settledTracePath,
+  formatRho,
+  PULSE_LENGTH,
+  CABLE,
+  SEQUENCE_MS,
+  type TerminationKey,
+} from '../../../lib/anatomy/reflection-bench';
+
+const keys = Object.keys(TERMINATIONS) as TerminationKey[];
+const initial: TerminationKey = 'open';
+const initialTerm = TERMINATIONS[initial];
+---
+<figure class="plate" data-bench role="group" aria-label="CableScope reflection bench">
+  <div class="plate-head"><span>plate 01 / cablescope</span><span>reflection bench · idealised line</span></div>
+  <div class="plate-body">
+    <svg viewBox="0 0 760 400" role="img" aria-label={`${initialTerm.description} Idealised trace, not measured data.`} data-scene>
+      {/* — bench — */}
+      <text x="36" y="42" class="region">bench / pulse → return</text>
+      <g class="block" aria-hidden="true">
+        <rect x="36" y="64" width="64" height="48" class="face"></rect>
+        <line x1="36" y1="72" x2="100" y2="72" class="edge"></line>
+        <text x="68" y="94" text-anchor="middle" class="tag">PULSE</text>
+      </g>
+      <g aria-hidden="true">
+        <line x1="100" y1="82" x2="640" y2="82" class="cable"></line>
+        <line x1="100" y1="94" x2="640" y2="94" class="cable"></line>
+        <line x1="100" y1="88" x2="640" y2="88" class="cable core"></line>
+        <line x1="640" y1="78" x2="640" y2="98" class="cable"></line>
+      </g>
+      <g data-term-glyph="open">
+        <line x1="640" y1="88" x2="658" y2="88" class="wire"></line>
+        <circle cx="664" cy="88" r="4.5" class="terminal"></circle>
+        <text x="684" y="124" text-anchor="middle" class="tag">OPEN</text>
+      </g>
+      <g data-term-glyph="short" display="none">
+        <line x1="640" y1="88" x2="668" y2="88" class="wire"></line>
+        <line x1="668" y1="72" x2="668" y2="104" class="wire heavy"></line>
+        <line x1="658" y1="110" x2="678" y2="110" class="wire"></line>
+        <line x1="662" y1="115" x2="674" y2="115" class="wire"></line>
+        <line x1="665" y1="120" x2="671" y2="120" class="wire"></line>
+        <text x="684" y="140" text-anchor="middle" class="tag">SHORT</text>
+      </g>
+      <g data-term-glyph="resistance" display="none">
+        <line x1="640" y1="88" x2="646" y2="88" class="wire"></line>
+        <path d="M 646 88 l 4 -10 l 8 20 l 8 -20 l 8 20 l 8 -20 l 8 20 l 4 -10" class="wire"></path>
+        <text x="684" y="124" text-anchor="middle" class="tag">3×Z₀</text>
+      </g>
+      <g data-term-glyph="matched" display="none">
+        <line x1="640" y1="88" x2="646" y2="88" class="wire"></line>
+        <path d="M 646 88 l 4 -10 l 8 20 l 8 -20 l 8 20 l 8 -20 l 8 20 l 4 -10" class="wire"></path>
+        <text x="684" y="124" text-anchor="middle" class="tag">Z₀ · MATCHED</text>
+      </g>
+      <text x="684" y="56" text-anchor="middle" class="region" data-absorbed display="none">absorbed</text>
+      <line data-pulse-out x1={CABLE.x1 - PULSE_LENGTH} y1={CABLE.y} x2={CABLE.x1} y2={CABLE.y} class="pulse out" display="none"></line>
+      <line data-pulse-ret x1={CABLE.x2} y1={CABLE.y} x2={CABLE.x2 + PULSE_LENGTH} y2={CABLE.y} class="pulse ret" display="none"></line>
+      <text data-polarity x={CABLE.x2} y="70" text-anchor="middle" class="polarity" display="none">+</text>
+      {/* — trace — */}
+      <line x1="36" y1="164" x2="724" y2="164" class="hairline"></line>
+      <text x="36" y="186" class="region">trace / Γ × incident</text>
+      <g aria-hidden="true">
+        <line x1="36" y1="196" x2="36" y2="356" class="axis"></line>
+        <line x1="36" y1="308" x2="708" y2="308" class="axis"></line>
+        <line x1="36" y1="228" x2="708" y2="228" class="grid"></line>
+        <line x1="36" y1="268" x2="708" y2="268" class="grid"></line>
+        <line x1="36" y1="348" x2="708" y2="348" class="grid"></line>
+        <text x="30" y="232" text-anchor="end" class="tick">+2</text>
+        <text x="30" y="272" text-anchor="end" class="tick">+1</text>
+        <text x="30" y="312" text-anchor="end" class="tick">0</text>
+        <text x="30" y="352" text-anchor="end" class="tick">−1</text>
+        <line x1="56" y1="196" x2="56" y2="356" class="grid"></line>
+        <line x1="460" y1="196" x2="460" y2="356" class="grid"></line>
+      </g>
+      <text x="460" y="190" text-anchor="middle" class="tick marker">2·d/v</text>
+      <path data-trace d={settledTracePath(initial)} class="trace" fill="none"></path>
+      <text x="56" y="372" text-anchor="middle" class="tick">launch</text>
+      <text x="460" y="372" text-anchor="middle" class="tick">return</text>
+      <text x="708" y="372" text-anchor="end" class="tick">time →</text>
+    </svg>
+    <div class="plate-side">
+      <div class="plate-controls" role="group" aria-label="Cable end">
+        {keys.map((key) => (
+          <button type="button" data-term={key} aria-pressed={key === initial ? 'true' : 'false'} disabled>
+            {key === 'matched' ? 'Z₀ · MATCHED' : TERMINATIONS[key].tag}
+          </button>
+        ))}
+      </div>
+      <dl class="plate-readout" data-readout>
+        <dt>termination</dt><dd data-r-term>{initialTerm.label}</dd>
+        <dt>reflection ρ</dt><dd data-r-rho>{formatRho(initialTerm.rho)}</dd>
+        <dt>return</dt><dd data-r-note>{initialTerm.note}</dd>
+        <dt>note</dt><dd class="soft">idealised · distance illustrative</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption class="meta">
+    The trace records voltage against time the way a time-domain reflectometer does: the step at launch, then the step
+    where the return arrives. An idealised study of the real bench, not a measured scan or a model prediction.
+    <span class="fallback-only">Enable JavaScript to change the termination.</span>
+  </figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import {
+    TERMINATIONS,
+    benchFrame,
+    tracePath,
+    settledTracePath,
+    formatRho,
+    PULSE_LENGTH,
+    SEQUENCE_MS,
+    type TerminationKey,
+  } from '../../../lib/anatomy/reflection-bench';
+
+  onPageLoad(() => {
+    const lifetimes: AbortController[] = [];
+    document.querySelectorAll<HTMLElement>('[data-bench]').forEach((root) => {
+      const lifetime = new AbortController();
+      lifetimes.push(lifetime);
+      const { signal } = lifetime;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const scene = root.querySelector<SVGSVGElement>('[data-scene]')!;
+      const trace = root.querySelector<SVGPathElement>('[data-trace]')!;
+      const pulseOut = root.querySelector<SVGLineElement>('[data-pulse-out]')!;
+      const pulseRet = root.querySelector<SVGLineElement>('[data-pulse-ret]')!;
+      const polarity = root.querySelector<SVGTextElement>('[data-polarity]')!;
+      const absorbed = root.querySelector<SVGTextElement>('[data-absorbed]')!;
+      const glyphs = root.querySelectorAll<SVGGElement>('[data-term-glyph]');
+      const ddTerm = root.querySelector<HTMLElement>('[data-r-term]')!;
+      const ddRho = root.querySelector<HTMLElement>('[data-r-rho]')!;
+      const ddNote = root.querySelector<HTMLElement>('[data-r-note]')!;
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-term]');
+      buttons.forEach((button) => (button.disabled = false));
+
+      let key: TerminationKey = 'open';
+      let raf = 0;
+
+      const setHidden = (el: SVGElement, hidden: boolean) => {
+        if (hidden) el.setAttribute('display', 'none');
+        else el.removeAttribute('display');
+      };
+
+      const updateGlyph = () => {
+        glyphs.forEach((glyph) => setHidden(glyph, glyph.getAttribute('data-term-glyph') !== key));
+      };
+
+      const updateReadout = () => {
+        const term = TERMINATIONS[key];
+        ddTerm.textContent = term.label;
+        ddRho.textContent = formatRho(term.rho);
+        ddNote.textContent = term.note;
+      };
+
+      const settle = () => {
+        trace.setAttribute('d', settledTracePath(key));
+        setHidden(pulseOut, true);
+        setHidden(pulseRet, true);
+        setHidden(polarity, true);
+        setHidden(absorbed, TERMINATIONS[key].rho !== 0);
+        scene.setAttribute('aria-label', `${TERMINATIONS[key].description} Idealised trace, not measured data.`);
+      };
+
+      const render = (p: number) => {
+        const frame = benchFrame(key, p);
+        trace.setAttribute('d', tracePath(key, frame.drawX));
+        if (frame.outgoing === null) setHidden(pulseOut, true);
+        else {
+          setHidden(pulseOut, false);
+          pulseOut.setAttribute('x1', String(frame.outgoing - PULSE_LENGTH));
+          pulseOut.setAttribute('x2', String(frame.outgoing));
+        }
+        if (frame.returning === null) {
+          setHidden(pulseRet, true);
+          setHidden(polarity, true);
+        } else {
+          setHidden(pulseRet, false);
+          pulseRet.setAttribute('x1', String(frame.returning));
+          pulseRet.setAttribute('x2', String(frame.returning + PULSE_LENGTH));
+          setHidden(polarity, false);
+          polarity.setAttribute('x', String(frame.returning));
+          polarity.textContent = frame.polarity > 0 ? '+' : '−';
+        }
+        setHidden(absorbed, !(TERMINATIONS[key].rho === 0 && frame.reflected));
+      };
+
+      const stop = () => {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      };
+
+      const run = () => {
+        stop();
+        updateGlyph();
+        ddTerm.textContent = TERMINATIONS[key].label;
+        if (reduced.matches) {
+          settle();
+          updateReadout();
+          return;
+        }
+        const started = performance.now();
+        const step = (now: number) => {
+          const frame = benchFrame(key, (now - started) / SEQUENCE_MS);
+          render((now - started) / SEQUENCE_MS);
+          if (frame.done) {
+            raf = 0;
+            settle();
+            updateReadout();
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+          key = button.dataset.term as TerminationKey;
+          buttons.forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'));
+          run();
+        }, { signal })
+      );
+
+      const onVisibility = () => {
+        if (document.hidden && raf) {
+          stop();
+          settle();
+          updateReadout();
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibility, { signal });
+      const onReduced = () => {
+        if (!raf) {
+          settle();
+          updateReadout();
+        }
+      };
+      reduced.addEventListener('change', onReduced, { signal });
+
+      updateGlyph();
+      settle();
+      updateReadout();
+    });
+    return () => lifetimes.forEach((lifetime) => lifetime.abort());
+  });
+</script>
+<style>
+  .region { font-size: 9px; fill: var(--soft); letter-spacing: 0.06em; }
+  .block .face { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
+  .block .edge { stroke: var(--ink-soft); stroke-width: 1; }
+  .tag { font-size: 10px; fill: var(--ink); letter-spacing: 0.04em; }
+  .cable { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.55; }
+  .cable.core { opacity: 0.9; }
+  .wire { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+  .wire.heavy { stroke-width: 2.4; }
+  .terminal { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
+  .pulse { stroke-width: 3.4; stroke-linecap: round; }
+  .pulse.out { stroke: var(--signal); }
+  .pulse.ret { stroke: var(--ink); }
+  .polarity { font-size: 11px; fill: var(--ink); }
+  .hairline { stroke: var(--hairline); stroke-width: 1; }
+  .axis { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.7; }
+  .grid { stroke: var(--hairline); stroke-width: 1; stroke-dasharray: 3 5; }
+  .tick { font-size: 9px; fill: var(--soft); }
+  .tick.marker { fill: var(--signal); }
+  .trace { stroke: var(--signal); stroke-width: 1.8; stroke-linejoin: round; }
+  @media (forced-colors: active) {
+    .pulse.out, .trace { stroke: CanvasText; }
+  }
+</style>

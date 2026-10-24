@@ -1,0 +1,109 @@
+/* Shared chrome for the project-anatomy plates. Machine-specific styling
+   stays scoped inside each component; this file only fixes the plate frame,
+   the title block, the control row and the readout grid. */
+
+.plate {
+  margin: 30px 0 0;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+.plate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+}
+
+.plate-body {
+  padding: 22px 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 26px;
+  align-items: start;
+}
+
+.plate-body.plate-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plate-side {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+
+.plate-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.plate-controls button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+.plate-controls button[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--signal);
+}
+
+.plate-readout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 16px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.plate-readout dt {
+  color: var(--soft);
+  text-transform: lowercase;
+}
+
+.plate-readout dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.plate-readout .soft {
+  color: var(--soft);
+}
+
+.plate .meta {
+  display: block;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--hairline);
+  line-height: 1.7;
+}
+
+.plate svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plate svg text {
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 760px) {
+  .plate-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}

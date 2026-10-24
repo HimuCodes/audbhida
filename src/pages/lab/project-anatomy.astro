@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/anatomy-plates.css';
+import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro';
+---
+<Base title="project anatomy / himu" description="One small machine per project — anatomy plates drawn from the real systems.">
+  <a class="meta text-link" href="/lab/">← lab</a>
+  <header class="inner-header">
+    <p class="eyebrow" style="margin-top:36px">anatomy plates / 03</p>
+    <h1>One machine<br />per project.</h1>
+    <p>Each project reduced to the object that explains it. Plates are drawn one by one; the quiet versions live on the project pages in <a href="/made/">made</a>.</p>
+  </header>
+  <nav class="plate-index mono" aria-label="Plate index">
+    <a href="#cablescope">01 cablescope</a>
+  </nav>
+
+  <section class="anatomy-entry" id="cablescope">
+    <p class="meta">01 / cablescope</p>
+    <h2>Reflection bench</h2>
+    <p class="entry-sentence">Send a pulse down a cable. The return tells you what the end looks like, and roughly how far away it is.</p>
+    <ReflectionBench />
+    <p class="entry-note">CableScope is a time-domain reflectometer bench: an STM32 launches the pulse, Rust firmware and a Go gateway carry the scan out, and a Python service classifies the fault from the waveform. This plate is the idealised relationship underneath — one pulse, one look at the end of the line.</p>
+  </section>
+
+  <p class="meta closing">Plates are idealised drawings of real systems — never measured scans. More plates as they are drawn.</p>
+</Base>
+<style>
+  .anatomy-entry { max-width: 940px; margin-top: var(--section-gap); scroll-margin-top: 90px; }
+  .anatomy-entry > .meta { margin: 0 0 10px; }
+  .anatomy-entry h2 { font-size: clamp(1.35rem, 2.4vw, 1.9rem); margin: 0 0 10px; }
+  .entry-sentence { max-width: 480px; color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; margin: 0; }
+  .entry-note { max-width: 560px; color: var(--soft); font-size: 0.9rem; line-height: 1.75; margin: 26px 0 0; }
+  .plate-index { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 34px; }
+  .plate-index a { color: var(--soft); text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 3px; transition: color var(--fast), border-color var(--fast); }
+  .plate-index a:hover, .plate-index a:focus-visible { color: var(--ink); border-color: currentColor; }
+  .closing { margin-top: 72px; max-width: 480px; line-height: 1.8; }
+</style>

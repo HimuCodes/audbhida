@@ -20,7 +20,7 @@ try {
     await page.goto(origin + route);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shelf fits ' + width);
-    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]', '[data-selene]', '[data-dirac]', '[data-auralis]', '[data-micro-row]']) {
+    for (const plate of ['[data-bench]', '[data-stack]', '[data-nlm]', '[data-capture]', '[data-pi]', '[data-pid]', '[data-samsara]', '[data-selene]', '[data-dirac]', '[data-auralis]', '[data-micro-row]', '[data-cpcb]']) {
       const locator = page.locator(plate);
       assert.ok(await locator.isVisible(), plate + ' visible at ' + width);
       await locator.scrollIntoViewIfNeeded();
@@ -142,6 +142,22 @@ try {
   await page.waitForTimeout(400);
   assert.equal(await capture.locator('[data-ticks] .tick-row').count(), ticks, 'no idle capture growth');
   assert.equal(ticks, 3);
+
+  // cablescope pcb: stations tour by button and keyboard; the pulse rides the trace
+  const cpcb = page.locator('[data-cpcb]');
+  await cpcb.scrollIntoViewIfNeeded();
+  await cpcb.locator('[data-station-btn="mcu"]').click();
+  assert.match(await cpcb.locator('[data-cpcb-name]').textContent(), /STM32F303RE/);
+  assert.match(await cpcb.locator('[data-cpcb-note]').textContent(), /Embassy/);
+  assert.equal(await cpcb.locator('[data-station-btn="mcu"]').getAttribute('aria-pressed'), 'true');
+  assert.equal((await cpcb.locator('[data-station="mcu"][data-on]').count()) >= 1, true);
+  await cpcb.locator('[data-station-btn="pulse"]').click();
+  let lit = 0;
+  for (let i = 0; i < 12 && !lit; i++) { await page.waitForTimeout(120); lit = Number(await cpcb.locator('[data-part="pulse-dot"]').getAttribute('r')); }
+  assert.ok(lit > 0, 'the pulse dot travels while the pulse path is lit');
+  await cpcb.locator('[data-stage]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.match(await cpcb.locator('[data-cpcb-name]').textContent(), /STM32F303RE/, 'arrow keys move the station');
 
   // privacy pi: mode changes reroute the packet through the active stack
   const pi = page.locator('[data-pi]');
@@ -278,6 +294,7 @@ try {
   assert.ok(await plain.locator('[data-capture] [data-hccapx-ready]').isVisible(), 'no-JS still shows the completed observation');
   assert.ok(await plain.locator('[data-pi] [data-module="tor"]').evaluate((el) => el.classList.contains('active')), 'no-JS still shows the fullest route');
   assert.equal(await plain.locator('[data-pid] [data-output] li').count(), 5, 'no-JS still shows the completed pass');
+  assert.ok(await plain.locator('[data-cpcb] svg').isVisible(), 'no-JS keeps the board drawing');
   assert.equal(await plain.locator('[data-micro-row] .micro').count(), 5, 'no-JS keeps the drawer row');
   assert.ok((await plain.locator('[data-auralis] [data-roll] .note').count()) >= 4, 'no-JS shows the generated phrase');
   await plain.close();

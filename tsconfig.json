@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "local-sources"],
+  "exclude": ["dist", "local-sources", "anatomy"],
   "compilerOptions": { "allowImportingTsExtensions": true }
 }

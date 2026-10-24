@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/anatomy-plates.css';
+import '../../styles/anatomy-iso.css';
 import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro';
+import CablescopePcb from '../../components/lab/anatomy/CablescopePcb.astro';
 import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astro';
 import LightToMotion from '../../components/lab/anatomy/LightToMotion.astro';
 import AirToCapture from '../../components/lab/anatomy/AirToCapture.astro';
@@ -22,6 +24,7 @@ import DrawerMicro from '../../components/lab/anatomy/DrawerMicro.astro';
   </header>
   <nav class="plate-index mono" aria-label="Plate index">
     <a href="#cablescope">01 cablescope</a>
+    <a href="#cablescope-pcb">01·b the board</a>
     <a href="#lorapwn">02 lorapwn</a>
     <a href="#nirvanagni">03 nirvanagni</a>
     <a href="#slipper-zero">04 slipper zero</a>
@@ -40,6 +43,14 @@ import DrawerMicro from '../../components/lab/anatomy/DrawerMicro.astro';
     <p class="entry-sentence">Send a pulse down a cable. The return tells you what the end looks like, and roughly how far away it is.</p>
     <ReflectionBench />
     <p class="entry-note">CableScope is a time-domain reflectometer bench: an STM32 launches the pulse, Rust firmware and a Go gateway carry the scan out, and a Python service classifies the fault from the waveform. This plate is the idealised relationship underneath — one pulse, one look at the end of the line.</p>
+  </section>
+
+  <section class="anatomy-entry" id="cablescope-pcb">
+    <p class="meta">01·b / cablescope</p>
+    <h2>The acquisition board</h2>
+    <p class="entry-sentence">The board that does the measuring: an STM32F303RE, a front-end, a connector and a UART.</p>
+    <CablescopePcb />
+    <p class="entry-note">Drawn as the object it is — LQFP-64 pins, crystal, SWD, boot and reset, decoupling and vias — this is the acquisition end of the chain: the F303RE launches the pulse and samples what returns, then speaks UART over USB-C to the Go gateway on the Raspberry Pi 5.</p>
   </section>
 
   <section class="anatomy-entry" id="lorapwn">

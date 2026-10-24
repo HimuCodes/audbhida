@@ -2,14 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   TERMINATIONS,
+  FAULT_POSITIONS,
   benchFrame,
   formatRho,
+  faultX,
+  markerX,
   outgoingHead,
   returningHead,
   settledTracePath,
   traceDrawX,
   tracePath,
-  P_RETURN_AT_MARKER,
+  TRAVEL,
   CABLE,
   TRACE,
 } from '../src/lib/anatomy/reflection-bench.ts';
@@ -22,28 +25,43 @@ test('reflections follow Γ = (ZL−Z0)/(ZL+Z0) for the four terminations', () =
   assert.equal(TERMINATIONS.short.rho, -1);
   assert.equal(TERMINATIONS.resistance.rho, 0.5);
   assert.equal(TERMINATIONS.matched.rho, 0);
+  // fault positions are ordered fractions along the line
+  assert.equal(FAULT_POSITIONS.near.frac, 0.3);
+  assert.equal(FAULT_POSITIONS.mid.frac, 0.6);
+  assert.equal(FAULT_POSITIONS.end.frac, 1);
 });
 
-test('one timeline drives pulse and trace: the step lands as the return passes the marker', () => {
-  const open = benchFrame('open', P_RETURN_AT_MARKER);
-  assert.equal(open.reflected, true);
-  // trace is recorded up to the return marker exactly when the return arrives there
-  assert.ok(Math.abs(open.drawX - TRACE.xReturn) < 0.5);
-  const before = benchFrame('open', P_RETURN_AT_MARKER - 0.01);
-  assert.ok(before.drawX < TRACE.xReturn);
-  // outgoing leaves, then hands over to the return
-  assert.ok(outgoingHead(0.25)! > CABLE.x1 && outgoingHead(0.25)! < CABLE.x2);
-  assert.equal(outgoingHead(0.6), null);
-  assert.equal(returningHead('open', 0.25), null);
-  assert.ok(returningHead('open', 0.7)! < CABLE.x2 && returningHead('open', 0.7)! > CABLE.x1);
-  assert.equal(returningHead('matched', 0.7), null);
-  assert.equal(returningHead('open', 0.95), null, 'return finishes inside the sequence');
-  assert.equal(benchFrame('open', 1).done, true);
+test('one timeline drives pulse and trace: the step lands as the return reaches the source', () => {
+  const end = benchFrame('open', 1, TRAVEL);
+  assert.equal(end.reflected, true);
+  assert.equal(outgoingHead('open', 1, TRAVEL), null);
+  assert.ok(outgoingHead('open', 1, 0.2)! > CABLE.x1 && outgoingHead('open', 1, 0.2)! < faultX(1));
+  assert.equal(returningHead('open', 1, 0.2), null);
+  assert.ok(returningHead('open', 1, 0.65)! < faultX(1) && returningHead('open', 1, 0.65)! > CABLE.x1);
+  assert.equal(returningHead('matched', 1, 0.7), null);
+  assert.equal(returningHead('open', 1, 0.95), null, 'return finishes inside the sequence');
+  assert.equal(benchFrame('open', 1, 1).done, true);
+  // the recording front is linear and the step sits where the front is at the arrival time
+  assert.equal(traceDrawX(2 * TRAVEL), markerX(1));
+  assert.equal(traceDrawX(-1), TRACE.x0);
+  assert.equal(traceDrawX(2), TRACE.xEnd);
+});
+
+test('fault position moves the discontinuity, the marker and the pulse turnaround', () => {
+  assert.ok(markerX(FAULT_POSITIONS.near.frac) < markerX(FAULT_POSITIONS.mid.frac));
+  assert.ok(markerX(FAULT_POSITIONS.mid.frac) < markerX(FAULT_POSITIONS.end.frac));
+  const near = benchFrame('short', FAULT_POSITIONS.near.frac, TRAVEL * 0.3);
+  assert.equal(near.reflected, true, 'a near fault reflects early');
+  const back = returningHead('short', FAULT_POSITIONS.near.frac, TRAVEL * 0.45);
+  assert.ok(back! > CABLE.x1 && back! < faultX(FAULT_POSITIONS.near.frac));
+  // the trace records the near-fault step at the near marker
+  const path = tracePath('short', FAULT_POSITIONS.near.frac, TRACE.xEnd);
+  assert.ok(path.includes(`L ${markerX(FAULT_POSITIONS.near.frac).toFixed(1)} ${TRACE.yBase}`));
 });
 
 test('trace paths show the right final level per termination and stay clipped', () => {
   const finalY = (key: string) => {
-    const path = settledTracePath(key as never);
+    const path = settledTracePath(key as never, 1);
     const last = path.split(' ').slice(-2).map(Number);
     return last[1];
   };
@@ -53,12 +71,13 @@ test('trace paths show the right final level per termination and stay clipped', 
   assert.equal(finalY('matched'), TRACE.yBase - TRACE.yUnit);
   // before the return the trace is at the incident level for every key
   for (const key of ['open', 'short', 'resistance', 'matched'] as const) {
-    const mid = tracePath(key, (TRACE.xLaunch + TRACE.xReturn) / 2);
+    const mid = tracePath(key, 1, (TRACE.xLaunch + markerX(1)) / 2);
     assert.match(mid, new RegExp(`L [0-9.]+ ${TRACE.yBase - TRACE.yUnit}(\\.0)?$`));
   }
-  // drawX never leaves the frame
-  assert.equal(traceDrawX(-1), TRACE.x0);
-  assert.equal(traceDrawX(2), TRACE.xEnd);
+  // a matched line never steps, wherever the (unused) fault position points
+  assert.equal(returningHead('matched', 0.3, 0.5), null);
+  assert.equal(outgoingHead('matched', 0.3, 0.2)!, outgoingHead('matched', 1, 0.2)!, 'matched pulse runs the full line');
+  assert.ok(!settledTracePath('matched', 0.3).includes(TRACE.yBase - 2 * TRACE.yUnit + ''));
 });
 
 test('matched reads as none, not as a signed zero', () => {

@@ -1,70 +1,101 @@
 ---
 import {
   TERMINATIONS,
+  FAULT_POSITIONS,
   benchFrame,
   tracePath,
   settledTracePath,
   formatRho,
+  faultX,
+  markerX,
   PULSE_LENGTH,
   CABLE,
   SEQUENCE_MS,
   type TerminationKey,
+  type FaultPosition,
 } from '../../../lib/anatomy/reflection-bench';
 
-const keys = Object.keys(TERMINATIONS) as TerminationKey[];
-const initial: TerminationKey = 'open';
-const initialTerm = TERMINATIONS[initial];
+const termKeys = Object.keys(TERMINATIONS) as TerminationKey[];
+const faultKeys = Object.keys(FAULT_POSITIONS) as FaultPosition[];
+const initialTerm: TerminationKey = 'open';
+const initialFault: FaultPosition = 'end';
+const initial = TERMINATIONS[initialTerm];
+/** Static braid ticks along the jacket. */
+const braidTicks = Array.from({ length: 18 }, (_, i) => 138 + i * 28);
+const rulerTicks = [0, 0.25, 0.5, 0.75, 1].map((frac) => faultX(frac));
 ---
 <figure class="plate" data-bench role="group" aria-label="CableScope reflection bench">
   <div class="plate-head"><span>plate 01 / cablescope</span><span>reflection bench · idealised line</span></div>
   <div class="plate-body">
     <div class="plate-view" style="--plate-min: 640px">
-    <svg viewBox="0 0 760 400" role="img" aria-label={`${initialTerm.description} Idealised trace, not measured data.`} data-scene>
+    <svg viewBox="0 0 760 400" role="img" aria-label={`${initial.description} Idealised trace, not measured data.`} data-scene>
       {/* — bench — */}
-      <text x="36" y="42" class="region">bench / pulse → return</text>
+      <text x="36" y="42" class="region">bench / pulse → discontinuity → return</text>
       <g class="block" aria-hidden="true">
-        <rect x="36" y="64" width="64" height="48" class="face"></rect>
-        <line x1="36" y1="72" x2="100" y2="72" class="edge"></line>
-        <text x="68" y="94" text-anchor="middle" class="tag">PULSE</text>
+        <path d="M 36 66 L 76 50 L 124 50 L 84 66 Z" class="face"></path>
+        <path d="M 36 66 L 84 66 L 84 114 L 36 114 Z" class="face"></path>
+        <path d="M 84 66 L 124 50 L 124 98 L 84 114 Z" class="face side"></path>
+        <circle cx="112" cy="78" r="2.6" class="led" data-led></circle>
+        <text x="60" y="92" text-anchor="middle" class="tag">PULSE</text>
+        <text x="60" y="106" text-anchor="middle" class="tag soft">GEN</text>
       </g>
       <g aria-hidden="true">
-        <line x1="100" y1="82" x2="640" y2="82" class="cable"></line>
-        <line x1="100" y1="94" x2="640" y2="94" class="cable"></line>
-        <line x1="100" y1="88" x2="640" y2="88" class="cable core"></line>
-        <line x1="640" y1="78" x2="640" y2="98" class="cable"></line>
+        <line x1="126" y1="80" x2="640" y2="80" class="cable"></line>
+        <line x1="126" y1="96" x2="640" y2="96" class="cable"></line>
+        <line x1="126" y1="88" x2="640" y2="88" class="cable core"></line>
+        {braidTicks.map((x) => (
+          <line x1={x} y1="80" x2={x - 5} y2="96" class="braid"></line>
+        ))}
+        <ellipse cx="641" cy="88" rx="2.5" ry="8" class="cut"></ellipse>
       </g>
-      <g data-term-glyph="open">
-        <line x1="640" y1="88" x2="658" y2="88" class="wire"></line>
-        <circle cx="664" cy="88" r="4.5" class="terminal"></circle>
-        <text x="684" y="124" text-anchor="middle" class="tag">OPEN</text>
+      {/* fault marker: glyph drawn in local coords, moved to the chosen position */}
+      <g data-fault-mark transform={`translate(${faultX(FAULT_POSITIONS[initialFault].frac)} 0)`}>
+        <g data-term-glyph="open">
+          <line x1="-12" y1="88" x2="0" y2="88" class="wire"></line>
+          <circle cx="5" cy="88" r="4.5" class="terminal"></circle>
+          <text x="8" y="140" text-anchor="middle" class="tag">OPEN</text>
+        </g>
+        <g data-term-glyph="short" display="none">
+          <line x1="-12" y1="88" x2="0" y2="88" class="wire"></line>
+          <line x1="0" y1="74" x2="0" y2="102" class="wire heavy"></line>
+          <line x1="-10" y1="108" x2="10" y2="108" class="wire"></line>
+          <line x1="-6" y1="113" x2="6" y2="113" class="wire"></line>
+          <line x1="-2.5" y1="118" x2="2.5" y2="118" class="wire"></line>
+          <text x="8" y="140" text-anchor="middle" class="tag">SHORT</text>
+        </g>
+        <g data-term-glyph="resistance" display="none">
+          <line x1="-12" y1="88" x2="-10" y2="88" class="wire"></line>
+          <path d="M -10 88 l 4 -10 l 8 20 l 8 -20 l 8 20 l 8 -20 l 4 -10" class="wire"></path>
+          <text x="8" y="140" text-anchor="middle" class="tag">3×Z₀</text>
+        </g>
+        <g data-term-glyph="matched" display="none">
+          <text x="8" y="140" text-anchor="middle" class="tag">Z₀</text>
+        </g>
       </g>
-      <g data-term-glyph="short" display="none">
-        <line x1="640" y1="88" x2="668" y2="88" class="wire"></line>
-        <line x1="668" y1="72" x2="668" y2="104" class="wire heavy"></line>
-        <line x1="658" y1="110" x2="678" y2="110" class="wire"></line>
-        <line x1="662" y1="115" x2="674" y2="115" class="wire"></line>
-        <line x1="665" y1="120" x2="671" y2="120" class="wire"></line>
-        <text x="684" y="140" text-anchor="middle" class="tag">SHORT</text>
+      <g data-end-match display="none">
+        <path d="M 646 88 l 3 -8 l 7 16 l 7 -16 l 7 16 l 7 -16 l 3 8" class="wire"></path>
+        <text x="664" y="124" text-anchor="middle" class="tag soft">Z₀</text>
       </g>
-      <g data-term-glyph="resistance" display="none">
-        <line x1="640" y1="88" x2="646" y2="88" class="wire"></line>
-        <path d="M 646 88 l 4 -10 l 8 20 l 8 -20 l 8 20 l 8 -20 l 8 20 l 4 -10" class="wire"></path>
-        <text x="684" y="124" text-anchor="middle" class="tag">3×Z₀</text>
+      <text x="664" y="56" text-anchor="middle" class="region" data-absorbed display="none">absorbed</text>
+      {/* distance ruler */}
+      <g aria-hidden="true">
+        <line x1={CABLE.x1} y1="152" x2={CABLE.x2} y2="152" class="hairline"></line>
+        {rulerTicks.map((x) => (
+          <line x1={x} y1="152" x2={x} y2="158" class="hairline"></line>
+        ))}
+        <text x={CABLE.x1} y="170" text-anchor="middle" class="tick">0</text>
+        <text x={CABLE.x2} y="170" text-anchor="middle" class="tick">d</text>
       </g>
-      <g data-term-glyph="matched" display="none">
-        <line x1="640" y1="88" x2="646" y2="88" class="wire"></line>
-        <path d="M 646 88 l 4 -10 l 8 20 l 8 -20 l 8 20 l 8 -20 l 8 20 l 4 -10" class="wire"></path>
-        <text x="684" y="124" text-anchor="middle" class="tag">Z₀ · MATCHED</text>
-      </g>
-      <text x="684" y="56" text-anchor="middle" class="region" data-absorbed display="none">absorbed</text>
+      <path data-ruler-mark d="M 0 152 l -4.5 8 l 9 0 Z" class="caret" transform={`translate(${faultX(FAULT_POSITIONS[initialFault].frac)} 0)`}></path>
       <line data-pulse-out x1={CABLE.x1 - PULSE_LENGTH} y1={CABLE.y} x2={CABLE.x1} y2={CABLE.y} class="pulse out" display="none"></line>
       <line data-pulse-ret x1={CABLE.x2} y1={CABLE.y} x2={CABLE.x2 + PULSE_LENGTH} y2={CABLE.y} class="pulse ret" display="none"></line>
       <text data-polarity x={CABLE.x2} y="70" text-anchor="middle" class="polarity" display="none">+</text>
       {/* — trace — */}
-      <line x1="36" y1="164" x2="724" y2="164" class="hairline"></line>
-      <text x="36" y="186" class="region">trace / Γ × incident</text>
+      <line x1="36" y1="188" x2="724" y2="188" class="hairline"></line>
+      <text x="36" y="208" class="region">trace / Γ × incident</text>
+      <text x="708" y="208" text-anchor="end" class="region">VF 0.66 · single discontinuity</text>
       <g aria-hidden="true">
-        <line x1="36" y1="196" x2="36" y2="356" class="axis"></line>
+        <line x1="36" y1="218" x2="36" y2="356" class="axis"></line>
         <line x1="36" y1="308" x2="708" y2="308" class="axis"></line>
         <line x1="36" y1="228" x2="708" y2="228" class="grid"></line>
         <line x1="36" y1="268" x2="708" y2="268" class="grid"></line>
@@ -73,49 +104,61 @@ const initialTerm = TERMINATIONS[initial];
         <text x="30" y="272" text-anchor="end" class="tick">+1</text>
         <text x="30" y="312" text-anchor="end" class="tick">0</text>
         <text x="30" y="352" text-anchor="end" class="tick">−1</text>
-        <line x1="56" y1="196" x2="56" y2="356" class="grid"></line>
-        <line x1="460" y1="196" x2="460" y2="356" class="grid"></line>
+        <line x1="56" y1="218" x2="56" y2="356" class="grid"></line>
       </g>
-      <text x="460" y="190" text-anchor="middle" class="tick marker">2·d/v</text>
-      <path data-trace d={settledTracePath(initial)} class="trace" fill="none"></path>
+      <line data-marker x1={markerX(1)} y1="218" x2={markerX(1)} y2="356" class="marker-line"></line>
+      <text data-marker-label x={markerX(1)} y="214" text-anchor="middle" class="tick marker">2·d/v</text>
+      <path data-trace d={settledTracePath(initialTerm, 1)} class="trace" fill="none"></path>
       <text x="56" y="372" text-anchor="middle" class="tick">launch</text>
-      <text x="460" y="372" text-anchor="middle" class="tick">return</text>
       <text x="708" y="372" text-anchor="end" class="tick">time →</text>
     </svg>
     </div>
     <div class="plate-side">
-      <div class="plate-controls" role="group" aria-label="Cable end">
-        {keys.map((key) => (
-          <button type="button" data-term={key} aria-pressed={key === initial ? 'true' : 'false'} disabled>
+      <div class="plate-controls" role="group" aria-label="Discontinuity type">
+        {termKeys.map((key) => (
+          <button type="button" data-term={key} aria-pressed={key === initialTerm ? 'true' : 'false'} disabled>
             {key === 'matched' ? 'Z₀ · MATCHED' : TERMINATIONS[key].tag}
           </button>
         ))}
       </div>
+      <div class="plate-controls" role="group" aria-label="Discontinuity position">
+        <span class="controls-label">at</span>
+        {faultKeys.map((key) => (
+          <button type="button" data-fault={key} aria-pressed={key === initialFault ? 'true' : 'false'} disabled>
+            {key}
+          </button>
+        ))}
+      </div>
       <dl class="plate-readout" data-readout>
-        <dt>termination</dt><dd data-r-term>{initialTerm.label}</dd>
-        <dt>reflection ρ</dt><dd data-r-rho>{formatRho(initialTerm.rho)}</dd>
-        <dt>return</dt><dd data-r-note>{initialTerm.note}</dd>
+        <dt>discontinuity</dt><dd data-r-term>{initial.label} · {FAULT_POSITIONS[initialFault].label}</dd>
+        <dt>reflection ρ</dt><dd data-r-rho>{formatRho(initial.rho)}</dd>
+        <dt>return</dt><dd data-r-note>{initial.note}</dd>
         <dt>note</dt><dd class="soft">idealised · distance illustrative</dd>
       </dl>
     </div>
   </div>
   <figcaption class="meta">
     The trace records voltage against time the way a time-domain reflectometer does: the step at launch, then the step
-    where the return arrives. An idealised study of the real bench, not a measured scan or a model prediction.
-    <span class="fallback-only">Enable JavaScript to change the termination.</span>
+    where the return arrives. One discontinuity of the chosen character sits at the chosen position; beyond it the line
+    is matched. An idealised study of the real bench, not a measured scan or a model prediction.
+    <span class="fallback-only">Enable JavaScript to change the discontinuity.</span>
   </figcaption>
 </figure>
 <script>
   import { onPageLoad } from '../../../lib/page-lifecycle';
   import {
     TERMINATIONS,
+    FAULT_POSITIONS,
     benchFrame,
     tracePath,
     settledTracePath,
     formatRho,
+    faultX,
+    markerX,
     PULSE_LENGTH,
     SEQUENCE_MS,
     type TerminationKey,
+    type FaultPosition,
   } from '../../../lib/anatomy/reflection-bench';
 
   onPageLoad(() => {
@@ -131,44 +174,71 @@ const initialTerm = TERMINATIONS[initial];
       const pulseRet = root.querySelector<SVGLineElement>('[data-pulse-ret]')!;
       const polarity = root.querySelector<SVGTextElement>('[data-polarity]')!;
       const absorbed = root.querySelector<SVGTextElement>('[data-absorbed]')!;
+      const led = root.querySelector<SVGCircleElement>('[data-led]')!;
+      const faultMark = root.querySelector<SVGGElement>('[data-fault-mark]')!;
+      const rulerMark = root.querySelector<SVGPathElement>('[data-ruler-mark]')!;
+      const endMatch = root.querySelector<SVGGElement>('[data-end-match]')!;
       const glyphs = root.querySelectorAll<SVGGElement>('[data-term-glyph]');
+      const marker = root.querySelector<SVGLineElement>('[data-marker]')!;
+      const markerLabel = root.querySelector<SVGTextElement>('[data-marker-label]')!;
       const ddTerm = root.querySelector<HTMLElement>('[data-r-term]')!;
       const ddRho = root.querySelector<HTMLElement>('[data-r-rho]')!;
       const ddNote = root.querySelector<HTMLElement>('[data-r-note]')!;
-      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-term]');
-      buttons.forEach((button) => (button.disabled = false));
+      const termButtons = root.querySelectorAll<HTMLButtonElement>('[data-term]');
+      const faultButtons = root.querySelectorAll<HTMLButtonElement>('[data-fault]');
+      termButtons.forEach((button) => (button.disabled = false));
 
       let key: TerminationKey = 'open';
+      let pos: FaultPosition = 'end';
       let raf = 0;
 
-      const setHidden = (el: SVGElement, hidden: boolean) => {
+      const setHidden = (el: Element, hidden: boolean) => {
         if (hidden) el.setAttribute('display', 'none');
         else el.removeAttribute('display');
       };
 
-      const updateGlyph = () => {
-        glyphs.forEach((glyph) => setHidden(glyph, glyph.getAttribute('data-term-glyph') !== key));
+      const updateStatic = () => {
+        const frac = FAULT_POSITIONS[pos].frac;
+        const hasFault = TERMINATIONS[key].rho !== 0;
+        glyphs.forEach((glyph) => setHidden(glyph, !hasFault || glyph.getAttribute('data-term-glyph') !== key));
+        setHidden(faultMark, !hasFault);
+        setHidden(rulerMark, !hasFault);
+        faultMark.setAttribute('transform', `translate(${faultX(frac)} 0)`);
+        rulerMark.setAttribute('transform', `translate(${faultX(frac)} 0)`);
+        setHidden(endMatch, pos === 'end' && hasFault);
+        const mx = markerX(frac);
+        marker.setAttribute('x1', String(mx));
+        marker.setAttribute('x2', String(mx));
+        markerLabel.setAttribute('x', String(mx));
+        faultButtons.forEach((button) => {
+          button.disabled = !hasFault;
+          button.setAttribute('aria-pressed', button.dataset.fault === pos ? 'true' : 'false');
+        });
+        ddTerm.textContent = hasFault
+          ? `${TERMINATIONS[key].label} · ${FAULT_POSITIONS[pos].label}`
+          : TERMINATIONS[key].label;
       };
 
       const updateReadout = () => {
         const term = TERMINATIONS[key];
-        ddTerm.textContent = term.label;
         ddRho.textContent = formatRho(term.rho);
         ddNote.textContent = term.note;
       };
 
       const settle = () => {
-        trace.setAttribute('d', settledTracePath(key));
+        const frac = FAULT_POSITIONS[pos].frac;
+        trace.setAttribute('d', settledTracePath(key, frac));
         setHidden(pulseOut, true);
         setHidden(pulseRet, true);
         setHidden(polarity, true);
         setHidden(absorbed, TERMINATIONS[key].rho !== 0);
+        led.classList.remove('lit');
         scene.setAttribute('aria-label', `${TERMINATIONS[key].description} Idealised trace, not measured data.`);
       };
 
       const render = (p: number) => {
-        const frame = benchFrame(key, p);
-        trace.setAttribute('d', tracePath(key, frame.drawX));
+        const frame = benchFrame(key, FAULT_POSITIONS[pos].frac, p);
+        trace.setAttribute('d', tracePath(key, FAULT_POSITIONS[pos].frac, frame.drawX));
         if (frame.outgoing === null) setHidden(pulseOut, true);
         else {
           setHidden(pulseOut, false);
@@ -196,18 +266,18 @@ const initialTerm = TERMINATIONS[initial];
 
       const run = () => {
         stop();
-        updateGlyph();
-        ddTerm.textContent = TERMINATIONS[key].label;
+        updateStatic();
         if (reduced.matches) {
           settle();
           updateReadout();
           return;
         }
+        led.classList.add('lit');
         const started = performance.now();
         const step = (now: number) => {
-          const frame = benchFrame(key, (now - started) / SEQUENCE_MS);
-          render((now - started) / SEQUENCE_MS);
-          if (frame.done) {
+          const p = (now - started) / SEQUENCE_MS;
+          render(p);
+          if (p >= 1) {
             raf = 0;
             settle();
             updateReadout();
@@ -218,10 +288,16 @@ const initialTerm = TERMINATIONS[initial];
         raf = requestAnimationFrame(step);
       };
 
-      buttons.forEach((button) =>
+      termButtons.forEach((button) =>
         button.addEventListener('click', () => {
           key = button.dataset.term as TerminationKey;
-          buttons.forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'));
+          termButtons.forEach((other) => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'));
+          run();
+        }, { signal })
+      );
+      faultButtons.forEach((button) =>
+        button.addEventListener('click', () => {
+          pos = button.dataset.fault as FaultPosition;
           run();
         }, { signal })
       );
@@ -242,7 +318,7 @@ const initialTerm = TERMINATIONS[initial];
       };
       reduced.addEventListener('change', onReduced, { signal });
 
-      updateGlyph();
+      updateStatic();
       settle();
       updateReadout();
     });
@@ -252,24 +328,32 @@ const initialTerm = TERMINATIONS[initial];
 <style>
   .region { font-size: 10px; fill: var(--soft); letter-spacing: 0.06em; }
   .block .face { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
-  .block .edge { stroke: var(--ink-soft); stroke-width: 1; }
+  .block .face.side { fill: var(--surface); }
+  .block .led { fill: var(--hairline); transition: fill var(--fast); }
+  .block .led.lit { fill: var(--signal); }
   .tag { font-size: 11px; fill: var(--ink); letter-spacing: 0.04em; }
+  .tag.soft { fill: var(--soft); }
   .cable { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.55; }
   .cable.core { opacity: 0.9; }
+  .braid { stroke: var(--hairline); stroke-width: 1; }
+  .cut { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 1; }
   .wire { stroke: var(--ink); stroke-width: 1.2; fill: none; }
   .wire.heavy { stroke-width: 2.4; }
   .terminal { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
+  .caret { fill: var(--signal); }
   .pulse { stroke-width: 3.4; stroke-linecap: round; }
   .pulse.out { stroke: var(--signal); }
   .pulse.ret { stroke: var(--ink); }
-  .polarity { font-size: 11px; fill: var(--ink); }
+  .polarity { font-size: 12px; fill: var(--ink); }
   .hairline { stroke: var(--hairline); stroke-width: 1; }
   .axis { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.7; }
   .grid { stroke: var(--hairline); stroke-width: 1; stroke-dasharray: 3 5; }
+  .marker-line { stroke: var(--signal); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.5; }
   .tick { font-size: 10px; fill: var(--soft); }
   .tick.marker { fill: var(--signal); }
   .trace { stroke: var(--signal); stroke-width: 1.8; stroke-linejoin: round; }
+  .controls-label { font-family: var(--font-mono); font-size: 11px; color: var(--soft); align-self: center; }
   @media (forced-colors: active) {
-    .pulse.out, .trace { stroke: CanvasText; }
+    .pulse.out, .trace, .caret { stroke: CanvasText; fill: CanvasText; }
   }
 </style>

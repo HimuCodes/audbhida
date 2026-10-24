@@ -61,10 +61,17 @@ try {
   assert.equal(await trace.getAttribute('d'), afterShort, 'no idle motion after the sequence settles');
   assert.match(await bench.locator('[data-r-rho]').textContent(), /−1\.00/);
   assert.match(await bench.locator('[data-r-note]').textContent(), /opposite polarity/);
+  // fault position moves the discontinuity, its ruler caret and the trace marker
+  const markerBefore = await bench.locator('[data-marker]').getAttribute('x1');
+  await bench.locator('[data-fault="near"]').click();
+  await page.waitForTimeout(1800);
+  assert.match(await bench.locator('[data-r-term]').textContent(), /near end/);
+  assert.notEqual(await bench.locator('[data-marker]').getAttribute('x1'), markerBefore, 'return marker moves with the fault');
   await bench.locator('[data-term="matched"]').click();
   await page.waitForTimeout(1800);
   assert.match(await bench.locator('[data-r-rho]').textContent(), /none/);
   assert.ok(await bench.locator('[data-absorbed]').isVisible(), 'absorbed note shows for the matched end');
+  assert.ok(await bench.locator('[data-fault="near"]').isDisabled(), 'position controls disable for a matched line');
   // keyboard: buttons are reachable and fire the same sequence
   await bench.locator('[data-term="open"]').focus();
   await page.keyboard.press('Enter');

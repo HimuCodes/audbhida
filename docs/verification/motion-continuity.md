@@ -8,8 +8,9 @@ The water holds its existing bitmap during page scrolling and resumes after 140m
 of inactivity; pointer/keyboard input can release that hold immediately.
 
 Baseline: deployed main `6d3590b5f55d824cd27b0ff2536b2f04bceca22f`.
-The six masked blur strips retain their resting geometry, blur and halos;
-their velocity-driven displacement and animation loop are removed.
+The six masked blur strips remain fixed; their velocity-driven displacement
+and animation loop are removed. The latest review strengthens the top exit
+into paper and makes the bottom quieter, as documented below. Image halos remain.
 Text stays stationary, including during ordinary route fades.
 
 Conservative coarse-wheel patterns ease briefly; ambiguous pixel input,
@@ -180,3 +181,27 @@ Ignored diagnostic evidence: `.verification/backstep-stress/` contains the CPU
 profile, wheel measurements, GPU status and a hardware-accelerated recording.
 
 Backstep follow-up: the 103-test static gate, expanded motion regression, production browser smoke, cinematic checks, mobile navigation, full Audbhida experience and Memory expansion/BFCache checks passed.
+
+
+## Fixed top exit into paper
+
+Following Himu's local review, the original top lens now has a stronger, bounded
+focus falloff and an unfiltered paper veil. At 1440x900 the zone is 144px high,
+with 7px peak blur; at 390x844 it is about 101px with 5px peak blur. Short
+viewports use 16svh. The last 14px are opaque paper, so exiting ink is concealed
+rather than left as a blurred smudge. The bottom is reduced to a quieter falloff.
+The six existing masked blur strips remain; one CSS pseudo-element supplies
+paper opacity. There is no new JavaScript, animation loop or per-element filter.
+Keyboard focus, menus, navigation and immersive entry clear the entire lens;
+high contrast, reduced transparency, forced colors and unsupported CSS retain
+the existing clear fallback. Reduced motion retains static geometry.
+
+Three alternating old-lens/new-exit real-wheel runs at 1440x900 and 4x CPU
+measured before max 16.8/18.0/17.5ms and after max 17.0/17.0/17.3ms.
+All six runs had zero backsteps, zero >33ms intervals and zero long tasks.
+These rAF intervals do not establish physical 120Hz performance. Actual GPU:
+AMD Radeon via ANGLE/Direct3D11. Local recordings and desktop/mobile screenshots
+remain ignored in `.verification/exit-veil/`; the before comparison uses the
+previous CSS with identical current JavaScript, not a different deployment.
+
+Exit follow-up passed: the 103-test static gate, motion input/clock/idle-load checks, hero lifecycle, ripple physics, production browser smoke, cinematic pixel/focus/accessibility checks and mobile navigation. The veil adds CSS only, with no new JavaScript, assets or dependencies.

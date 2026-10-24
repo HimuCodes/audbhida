@@ -26,7 +26,8 @@ try{
   await page.screenshot({path:'.verification/hero-water/desktop.png'});
   await page.mouse.move(1400,700);await page.mouse.wheel(0,20);await page.waitForTimeout(45);
   const scrollingDraws=await page.evaluate(()=>window.waterDraws);await page.waitForTimeout(65);assert.equal(await page.evaluate(()=>window.waterDraws),scrollingDraws,'water holds its current bitmap during page scrolling');
-  await page.waitForTimeout(250);assert.ok(await page.evaluate(()=>window.waterDraws)>scrollingDraws,'water resumes after scrolling settles');
+  // A scaled physical notch can glide even at 20px; wait for actual settling.
+  await page.waitForFunction(draws=>window.waterDraws>draws,scrollingDraws,{timeout:3000});
   await water.focus();await page.keyboard.press('Space');await page.waitForTimeout(200);
   await water.screenshot({path:'.verification/hero-water/light.png'});
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});

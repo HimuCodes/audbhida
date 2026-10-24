@@ -70,10 +70,16 @@ every other link takes a single underline on hover.
 
 Ordinary pages use a shared six-strip viewport lens: three genuine backdrop
 blur radii at each edge, with no filtered surface over the central reading field.
-Desktop top extents are 12/7/2.5svh and bottom extents 18/9/3svh, with
-0.7/2/5px radii. Mobile uses 9/5/2svh above and 13/7/2svh below,
-with 0.4/1.2/3px radii. Feathered masks and 1–2% paper density keep the
-strongest softness at the physical edge. The boundaries remain stationary during scrolling; no optical animation loop runs.
+The top exit zone is clamp(120px, 16svh, 168px) on desktop and
+clamp(84px, 12svh, 112px) on mobile; viewports below 550px high use 16svh.
+Its outer/middle/inner extents are 100/62/32% of the zone, with 0.7/3/7px
+desktop and 0.4/2/5px mobile blur. A fixed paper gradient progressively
+conceals the softened content, becoming fully opaque at the first 14px so
+exiting text leaves no smudge. The quieter bottom uses 12/6/2svh extents
+and 0.7/1.2/3px blur on desktop, 9/5/1.5svh and 0.4/1.2/2px on mobile.
+This is the existing six-strip lens plus one unfiltered CSS paper veil;
+no content filters or scroll-position opacity/blur updates are introduced.
+The boundaries remain stationary during scrolling; no optical animation loop runs.
 Clear mouse-wheel detents use Lenis with lerp 0.09 and wheel multiplier
 0.95, matching the inspected Oyin glide. Precision/trackpad sequences, touch,
 keyboard, nested scrolling and zoom remain native. A precision gesture keeps

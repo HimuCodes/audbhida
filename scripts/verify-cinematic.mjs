@@ -28,8 +28,8 @@ try {
   assert.equal(await page.locator('#poems-title').textContent(), 'poems / '+String(poems.length).padStart(2,'0'));
   assert.equal(await page.locator('.viewport-lens-strip').count(),6);
   const bands = await page.locator('.viewport-lens-strip').evaluateAll(strips=>strips.map(el=>({edge:el.dataset.edge,depth:el.dataset.depth,h:Math.min(innerHeight,el.getBoundingClientRect().bottom)-Math.max(0,el.getBoundingClientRect().top),filter:getComputedStyle(el).backdropFilter})));
-  assert.equal(bands.find(b=>b.edge==='top'&&b.depth==='outer').h,108);
-  assert.equal(bands.find(b=>b.edge==='bottom'&&b.depth==='outer').h,162);
+  assert.equal(bands.find(b=>b.edge==='top'&&b.depth==='outer').h,144);
+  assert.equal(bands.find(b=>b.edge==='bottom'&&b.depth==='outer').h,108);
   assert.ok(bands.every(b=>b.filter.includes('blur(')));
   await page.mouse.move(1100,450);
   await page.mouse.wheel(0,340);
@@ -45,12 +45,21 @@ try {
   assert.ok(Math.abs(up.bottom*3-up.top)<.01);
   await page.waitForTimeout(800);
   await page.evaluate(()=>scrollTo(0,420)); await page.waitForTimeout(850);
-  const clearClip={x:0,y:130,width:1440,height:580};
+  const exitClip={x:8,y:0,width:32,height:12};
+  const paperEdge=await page.screenshot({clip:exitClip});
+  await page.evaluate(()=>{
+    const marker=document.createElement('div');marker.id='exit-veil-fixture';
+    marker.style.cssText='position:fixed;left:0;top:0;width:80px;height:220px;background:#171714;z-index:19;pointer-events:none';
+    document.body.append(marker);
+  });
+  assert.deepEqual(await page.screenshot({clip:exitClip}),paperEdge,'exiting ink is fully concealed at the physical top edge, with no smudge');
+  await page.evaluate(()=>document.getElementById('exit-veil-fixture').remove());
+  const clearClip={x:0,y:164,width:1440,height:608};
   const clearWithLens=await page.screenshot({clip:clearClip});
-  const edgeWithLens=await page.screenshot({clip:{x:0,y:738,width:1440,height:162}});
+  const edgeWithLens=await page.screenshot({clip:{x:0,y:792,width:1440,height:108}});
   await lens.evaluate(el=>el.style.display='none');
   assert.deepEqual(await page.screenshot({clip:clearClip}),clearWithLens,'the middle field is pixel-identical with the lens disabled');
-  assert.notDeepEqual(await page.screenshot({clip:{x:0,y:738,width:1440,height:162}}),edgeWithLens,'the edge genuinely changes pixels');
+  assert.notDeepEqual(await page.screenshot({clip:{x:0,y:792,width:1440,height:108}}),edgeWithLens,'the edge genuinely changes pixels');
   await lens.evaluate(el=>el.style.removeProperty('display'));
   await page.keyboard.press('Tab');
   assert.equal(await lens.evaluate(el=>getComputedStyle(el).visibility),'hidden');

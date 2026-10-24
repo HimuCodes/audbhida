@@ -1,5 +1,7 @@
 import { chamberInk, createSpecimenGarden, type Specimen } from './model.ts';
 import { stream } from '../signal/prng.ts';
+import { partSvg, transportParts, projectPart } from './parts.ts';
+import { mechanicalOrder } from './mechanical-order.ts';
 
 /**
  * Inside Audbhida — the machine (v2: modular synth case).
@@ -271,7 +273,7 @@ function tapeModule(specimen: Specimen, L: MachineLayout, ns: string) {
     sprockets += `<circle cx="${px(p.x, p.y).toFixed(1)}" cy="${py(p.x, p.y, z + 6).toFixed(1)}" r="1" fill="${T.deep}"/>`;
   }
   for (const entry of specimen.events) {
-    const p = at(entry.phrase * 64 + entry.event.step), v = entry.event.velocity;
+    const p = at(entry.at * specimen.bpm / 60 * 4), v = entry.event.velocity;
     const sx = px(p.x, p.y).toFixed(1), sy = py(p.x, p.y, z + 6).toFixed(1), tf = `transform="translate(${sx} ${sy})" data-event="${entry.index}"`;
     if (entry.event.layer === 'pulse') marks += `<rect ${tf} x="-1.4" y="${(-(4 + v * 5)).toFixed(1)}" width="2.8" height="${(8 + v * 10).toFixed(1)}" fill="${T.ink}"/>`;
     else if (entry.event.layer === 'body') marks += `<rect ${tf} x="-3" y="-7.5" width="6" height="15" fill="${T.body}"/>`;
@@ -541,6 +543,7 @@ export interface MachineAnchors {
   /** Screen-space translation that brings `step` under the reader head. */
   shiftAt: (step: number) => [number, number];
   travelMs: number;
+  distanceAt: (step: number) => number;
 }
 
 function profileOf(L: MachineLayout): MachineProfile {
@@ -556,13 +559,13 @@ export function machineAnchors(profile: MachineProfile): MachineAnchors {
     return { shiftAt: step => {
       const dy = bridge.y - stepY(step);
       return [px(0, dy), py(0, dy, 0)];
-    }, travelMs: L.travelMs };
+    }, distanceAt: step => step / 127 * (t.d - 14), travelMs: L.travelMs };
   }
   const stepX = (step: number) => t.x + 20 + Math.min(127, Math.max(0, step)) / 127 * (t.w - 40);
   return { shiftAt: step => {
     const dx = bridge.x - stepX(step);
     return [px(dx, 0), py(dx, 0, 0)];
-  }, travelMs: L.travelMs };
+  }, distanceAt: step => step / 127 * (t.w - 40), travelMs: L.travelMs };
 }
 
 /** Screen-space points the controller animates (hands, pointers, reels, LED). */
@@ -630,11 +633,17 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
   const voices = voiceModules(L, ns);
   const form = L.modules.form ? formModule(specimen, L, ns) : '';
   const fx = L.modules.fx ? fxStrip(specimen, L, ns) : '';
-  const reader = `<g id="${ns}-reader">${slab(L.bridge.x - 22, L.bridge.y - 12, 44, 24, c.h + 6, 6).all}
-    ${disc(L.bridge.x - 8, L.bridge.y - 6.5, c.h + 7, 3.5, T.mid, EDGE)}${disc(L.bridge.x + 8, L.bridge.y + 6.5, c.h + 7, 3.5, T.mid, EDGE)}
-    <path d="M${P(L.bridge.x, L.bridge.y, c.h + 6)}L${P(L.bridge.x, L.bridge.y, c.h + 18)}" stroke="${T.ink}" stroke-opacity=".65" stroke-width="1.8"/>
-    <circle id="${ns}-cursor" cx="${px(L.bridge.x, L.bridge.y).toFixed(1)}" cy="${py(L.bridge.x, L.bridge.y, c.h + 16).toFixed(1)}" r="2.4" fill="${T.accent}"/>
-  </g>`;
+  const order = (mechanicalOrder as Record<string, Record<string, number>>)[profile] ?? {};
+  const readerParts = transportParts(L.modules.tape, L.bridge, c.h + 6);
+  const reader = `<g id="${ns}-reader">${readerParts.sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0)).map(part => {
+    let art = partSvg(part);
+    if (part.name === 'reader-window') art += `<path id="${ns}-reader-eye" d="${poly([[L.bridge.x - 1, L.bridge.y - 1, c.h + 18.5], [L.bridge.x + 1, L.bridge.y - 1, c.h + 18.5], [L.bridge.x + 1, L.bridge.y + 1, c.h + 18.5], [L.bridge.x - 1, L.bridge.y + 1, c.h + 18.5]])}" fill="${T.accent}" opacity=".35"/>`;
+    if (part.kind === 'round' && part.name.startsWith('capstan-hub')) {
+      const [cx, cy] = projectPart(part.x, part.y, part.z + part.h);
+      art += `<g data-ia-capstan data-cx="${cx}" data-cy="${cy}" data-radius="3.5" data-direction="${part.name.includes('--1') ? -1 : 1}"><line class="iso-line" data-free x1="${cx}" y1="${cy}" x2="${cx + 2}" y2="${cy}" stroke="${T.ink}" stroke-opacity=".65" stroke-width=".8"/></g>`;
+    }
+    return art;
+  }).join('')}</g>`;
   const roller = (() => {
     const b = L.modules.bay, z = c.h + 20, r = 7;
     const y0 = b.y + 12, y1 = b.y + b.d - 12, x = b.x - 2;

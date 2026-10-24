@@ -1,0 +1,37 @@
+import { chromium } from 'playwright';
+const BASE = process.env.IA_BASE ?? 'http://127.0.0.1:4321';
+const browser = await chromium.launch();
+const results = [];
+const check = (name, ok) => { results.push(ok); console.log(ok ? 'PASS' : 'FAIL', name); };
+try {
+  for (const width of [1366, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    await page.goto(BASE + '/lab/inside-audbhida/');
+    await page.waitForSelector('[data-ia-run]:enabled');
+    await page.click('[data-ia-run]');
+    const read = () => page.evaluate(() => ({
+      tape: document.querySelector('[id$="-tape"]').getAttribute('transform'),
+      angle: Number(document.querySelector('[data-ia-capstan]').dataset.angle),
+      reader: Number(document.querySelector('[id$="-reader-eye"]').getAttribute('opacity')),
+    }));
+    await page.waitForTimeout(1800);
+    const a = await read();
+    let lit = false;
+    for (let i = 0; i < 30; i++) { lit ||= (await read()).reader > .45; await page.waitForTimeout(25); }
+    const b = await read();
+    const xy = state => [...state.tape.matchAll(/-?[\d.]+/g)].map(m => +m[0]);
+    const aa = xy(a), bb = xy(b);
+    check(`${width}: capstans turn without tape slip`, Math.abs(Math.hypot(bb[0] - aa[0], bb[1] - aa[1]) - Math.abs(b.angle - a.angle) * 3.5) < .1);
+    check(`${width}: reader responds to passing events`, lit);
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: true })));
+    const paused = await read();
+    await page.waitForTimeout(300);
+    check(`${width}: transport holds while covered`, JSON.stringify(paused) === JSON.stringify(await read()));
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('audbhida:visibility', { detail: false })));
+    await page.waitForTimeout(400);
+    check(`${width}: transport resumes`, (await read()).angle !== paused.angle);
+    await page.close();
+  }
+} finally { await browser.close(); }
+console.log(`${results.filter(Boolean).length}/${results.length} mechanics checks passed`);
+process.exitCode = results.every(Boolean) ? 0 : 1;

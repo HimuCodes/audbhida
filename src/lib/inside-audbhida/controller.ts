@@ -1,6 +1,7 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
 import { discPoint } from './machine.ts';
 import { stream } from '../signal/prng.ts';
+import { transportStep, capstanAngle, readerPressure } from './mechanics.ts';
 import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
 import {
@@ -74,10 +75,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   let disposed = false, visible = false, immersive = false, running = false;
   let soundOwner = false, soundOn = soundState().enabled, deferredSound = false;
-  let raf = 0, lastFrame = 0, fedUntil = 0, lastInk = 0;
+  let raf = 0, fedUntil = 0, lastInk = 0;
   let reseedRaf = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
-  let shift: [number, number] = [0, 0], shiftTarget: [number, number] = [0, 0];
+  let shift: [number, number] = [0, 0];
+  let readerAt = -Infinity, readerVelocity = 0;
   let reelAngle = 0;
   let travel: Travel | null = null;
   let settleAt = 0, bloomDone = false;
@@ -200,7 +202,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     svg.querySelector<SVGGElement>('[data-ia-region="seed"]')?.addEventListener('click', event => { event.stopPropagation(); newSeed(); }, { signal });
     svg.addEventListener('click', () => run(), { signal });
     const a = machineAnchors(profile);
-    shift = shiftTarget = a.shiftAt(0);
+    shift = a.shiftAt(0);
     el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0]} ${shift[1]})`);
     updateDisplay();
   }
@@ -285,8 +287,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function applyEvent(entry: SpecimenEvent, atMs: number) {
     feedSpecimenEvent(garden, entry, specimenState(specimen.seed));
     fedUntil = entry.index;
-    const a = machineAnchors(profile);
-    shiftTarget = a.shiftAt(entry.phrase * 64 + entry.event.step);
+    readerAt = atMs; readerVelocity = entry.event.velocity;
     updateReadout(entry);
     const svg = svgOf(), n = ns();
     const landmarks = machineLandmarks(profile);
@@ -352,17 +353,12 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     raf = 0;
     if (!running) return;
     const elapsed = now - runStart - pausedTotal;
-    const dt = lastFrame ? Math.min(64, now - lastFrame) : 16;
-    lastFrame = now;
 
     while (fedUntil < specimen.events.length && eventFiresAt(specimen.events[fedUntil]) <= elapsed) {
       applyEvent(specimen.events[fedUntil], eventFiresAt(specimen.events[fedUntil]));
     }
 
-    // Tape settles toward the current mark under the fixed reader head.
-    const k = 1 - Math.exp(-dt / 120);
-    shift = [shift[0] + (shiftTarget[0] - shift[0]) * k, shift[1] + (shiftTarget[1] - shift[1]) * k];
-    el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0].toFixed(1)} ${shift[1].toFixed(1)})`);
+    updateTransport(elapsed);
 
     // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
     const dot = el(`${ns()}-dot`);
@@ -403,8 +399,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     while (fedUntil < specimen.events.length && eventFiresAt(specimen.events[fedUntil]) <= now) {
       const entry = specimen.events[fedUntil];
       applyEvent(entry, now);
-      shift = shiftTarget;
-      el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0]} ${shift[1]})`);
+      updateTransport(now);
       inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
     }
@@ -423,8 +418,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
     travel = null; settleAt = 0; bloomDone = false; reelAngle = 0; deferredSound = false;
+    readerAt = -Infinity; readerVelocity = 0;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
-    runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastFrame = 0; lastInk = 0;
+    runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0;
     inkNow(0);
     if (readout.state) readout.state.textContent = 'running';
     announce(`Running seed ${specimen.seed} — ${specimen.events.length} events.`);
@@ -438,6 +434,20 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (soundOn) startSound(0);
     if (reduced.matches) stepReduced();
     else raf = requestAnimationFrame(frame);
+  }
+
+  function updateTransport(elapsed: number) {
+    const a = machineAnchors(profile), step = transportStep(specimen, elapsed);
+    shift = a.shiftAt(step);
+    el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0].toFixed(2)} ${shift[1].toFixed(2)})`);
+    for (const rotor of svgOf().querySelectorAll<SVGGElement>('[data-ia-capstan]')) {
+      const angle = capstanAngle(a.distanceAt(step)) * Number(rotor.dataset.direction);
+      const [dx, dy] = discPoint(angle, 3.2);
+      const line = rotor.querySelector('line')!, x = Number(rotor.dataset.cx), y = Number(rotor.dataset.cy);
+      line.setAttribute('x2', String(x + dx)); line.setAttribute('y2', String(y + dy));
+      rotor.dataset.angle = String(angle);
+    }
+    el(`${ns()}-reader-eye`)?.setAttribute('opacity', String(.35 + .65 * readerPressure(elapsed - readerAt, readerVelocity)));
   }
 
   function finishRun() {
@@ -460,7 +470,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function cancelRun() {
     if (!running) return;
     running = false;
-    cancelAnimationFrame(raf); raf = 0; lastFrame = 0;
+    cancelAnimationFrame(raf); raf = 0;
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
     pausedAt = 0;
@@ -541,7 +551,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function pauseRun() {
     if (!running || pausedAt) return;
     pausedAt = performance.now();
-    cancelAnimationFrame(raf); raf = 0; lastFrame = 0;
+    cancelAnimationFrame(raf); raf = 0;
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
     if (soundOwner) audio.cancel(); // resumed runs reschedule what remains

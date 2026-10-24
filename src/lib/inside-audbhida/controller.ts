@@ -1,5 +1,7 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
 import { discPoint } from './machine.ts';
+import { audio } from '../signal/audio.ts';
+import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
 import {
   chamberInk, createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState,
   REVEAL_SECONDS, SETTLE_SECONDS, WIND_SECONDS, type Specimen, type SpecimenEvent,
@@ -12,7 +14,12 @@ import { buildMachine, machineAnchors, machineLandmarks, renderInk, type Machine
  * One timeline drives every consequence: the tape advance, the reader pulse,
  * the hot patch cable, the clock hand, the struck voice and the ink commit
  * all read the same run clock, and the garden is fed by the same untouched
- * SignalEvents a future audio renderer would schedule (still silent in v1).
+ * SignalEvents the audio renderer schedules. When the visitor has consented
+ * to sound (the shared tab consent), the whole run is scheduled on the Web
+ * Audio clock up front — what you hear and what you see come from one list.
+ * Grain stays visual: real samples belong to the sound workbench and are
+ * never fetched here.
+ *
  * Nothing runs while the specimen is offscreen, hidden, covered by immersive
  * Audbhida, or when the visitor prefers reduced motion — then each event
  * simply lands as a discrete state change.
@@ -55,16 +62,17 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   const status = root.querySelector<HTMLElement>('[data-ia-status]')!;
   const runButton = root.querySelector<HTMLButtonElement>('[data-ia-run]')!;
   const seedButton = root.querySelector<HTMLButtonElement>('[data-ia-seed]')!;
+  // Live values live on the machine's own display; these DOM mirrors are optional.
   const readout = {
-    seed: root.querySelector<HTMLElement>('[data-ia-r-seed]')!,
-    event: root.querySelector<HTMLElement>('[data-ia-r-event]')!,
-    voice: root.querySelector<HTMLElement>('[data-ia-r-voice]')!,
-    growth: root.querySelector<HTMLElement>('[data-ia-r-growth]')!,
-    state: root.querySelector<HTMLElement>('[data-ia-r-state]')!,
+    seed: root.querySelector<HTMLElement>('[data-ia-r-seed]'),
+    event: root.querySelector<HTMLElement>('[data-ia-r-event]'),
+    voice: root.querySelector<HTMLElement>('[data-ia-r-voice]'),
+    growth: root.querySelector<HTMLElement>('[data-ia-r-growth]'),
+    state: root.querySelector<HTMLElement>('[data-ia-r-state]'),
   };
-  const live = root.querySelector<HTMLElement>('[data-ia-live]');
 
   let disposed = false, visible = false, immersive = false, running = false;
+  let soundOwner = false, soundOn = soundState().enabled;
   let raf = 0, lastFrame = 0, fedUntil = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
   let shift: [number, number] = [0, 0], shiftTarget: [number, number] = [0, 0];
@@ -76,6 +84,41 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   const svgOf = () => stage.querySelector<SVGSVGElement>(`svg[data-profile="${profile}"]`)!;
   const el = (id: string) => svgOf().querySelector<SVGElement>('#' + id);
   const pad = (n: number, w: number) => String(Math.max(0, n)).padStart(w, '0');
+
+  /* ---------- sound (shared consent, single owner) ---------- */
+
+  const stopOurs = () => { audio.cancel(); };
+  const releaseOurs = () => {
+    if (!soundOwner) return;
+    soundOwner = false;
+    releaseSound(stopOurs);
+    audio.cancel();
+    root.dataset.iaAudio = 'off';
+  };
+  /** Schedule the remaining run on the Web Audio clock, anchored to run-elapsed time. */
+  function scheduleFrom(elapsedMs: number) {
+    if (!soundOn || !audio.context) return;
+    const now = audio.context.currentTime;
+    for (let i = fedUntil; i < specimen.events.length; i++) {
+      const entry = specimen.events[i];
+      const fires = eventFiresAt(entry);
+      if (fires < elapsedMs) continue;
+      if (entry.event.layer === 'grain') continue; // sample files stay in the workbench
+      audio.schedule(entry.event, now + Math.max(.02, (fires - elapsedMs) / 1000));
+    }
+  }
+
+  subscribeSound(state => {
+    const was = soundOn;
+    soundOn = state.enabled;
+    if (soundOn && !was && running) {
+      claimSound(stopOurs);
+      soundOwner = true;
+      const elapsed = performance.now() - runStart - pausedTotal;
+      scheduleFrom(elapsed);
+    }
+    if (!soundOn && was) releaseOurs();
+  });
 
   /* ---------- presentation ---------- */
 
@@ -120,16 +163,21 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   }
 
   function updateReadout(entry?: SpecimenEvent) {
-    readout.seed.textContent = specimen.seed;
-    readout.event.textContent = String(entry?.index ?? fedUntil).padStart(2, '0');
-    readout.voice.textContent = entry?.event.layer ?? '—';
-    readout.growth.textContent = pad(garden.nodes.length - 1, 3);
+    if (readout.seed) readout.seed.textContent = specimen.seed;
+    if (readout.event) readout.event.textContent = String(entry?.index ?? fedUntil).padStart(2, '0');
+    if (readout.voice) readout.voice.textContent = entry?.event.layer ?? '—';
+    if (readout.growth) readout.growth.textContent = pad(garden.nodes.length - 1, 3);
     updateDisplay();
   }
 
-  function announce(text: string) {
-    status.textContent = text;
-    if (live) live.textContent = running ? `event ${pad(fedUntil, 2)} of ${specimen.events.length} · growth ${pad(garden.nodes.length - 1, 3)}` : `idle · growth ${pad(garden.nodes.length - 1, 3)}`;
+  function announce(text: string) { status.textContent = text; }
+
+  /** A new specimen arrives paused most of the way through its record — the museum truth. */
+  function primeChamber() {
+    garden = createSpecimenGarden(specimen);
+    const fed = Math.max(1, Math.floor(specimen.events.length * .7));
+    for (let i = 0; i < fed; i++) feedSpecimenEvent(garden, specimen.events[i], specimenState(specimen.seed));
+    inkNow(specimen.events[fed - 1].at + 1);
   }
 
   /** Redraw the chamber ink (and bloom) from the current garden at musical time `at`. */
@@ -182,14 +230,15 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       reelAngle += Math.PI / 5;
       const l = landmarks.reel;
       if (l) {
-        for (const spoke of svg.querySelectorAll<SVGLineElement>('.ia-reel-spoke')) {
-          const base = spoke === svg.querySelectorAll<SVGLineElement>('.ia-reel-spoke')[0] ? 0 : Math.PI / 2;
-          const [dx, dy] = discPoint(base + reelAngle, 11);
+        const spokes = svg.querySelectorAll<SVGLineElement>('.ia-reel-spoke');
+        spokes.forEach((spoke, s) => {
+          const base = s === 0 ? 0 : Math.PI / 2;
+          const [dx, dy] = discPoint(base + reelAngle, 10);
           spoke.setAttribute('x2', (l.x + dx).toFixed(1));
           spoke.setAttribute('y2', (l.y + dy).toFixed(1));
           spoke.setAttribute('x1', (l.x - dx).toFixed(1));
           spoke.setAttribute('y1', (l.y - dy).toFixed(1));
-        }
+        });
       }
     }
     if (entry.event.layer === 'body') {
@@ -206,6 +255,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       }
     }
     if (entry.finale) settleAt = atMs + (entry.signal ? machineAnchors(profile).travelMs : 0);
+    // The event's own tape mark flashes as it passes the reader.
+    const mark = svg.querySelector<SVGElement>(`[data-event="${entry.index}"]`);
+    if (mark) {
+      mark.classList.add('ia-now');
+      const timer = setTimeout(() => { mark.classList.remove('ia-now'); timers.delete(timer); }, 620);
+      timers.add(timer);
+    }
   }
 
   function frame(now: number) {
@@ -279,13 +335,21 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastFrame = 0;
     inkNow(0);
-    readout.state.textContent = 'running';
+    if (readout.state) readout.state.textContent = 'running';
     announce(`Running seed ${specimen.seed} — ${specimen.events.length} events.`);
     root.dataset.iaState = 'running';
     const svg = svgOf();
     svg.setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, running`);
     el(`${ns()}-led`)?.setAttribute('opacity', '.9');
     updateDisplay();
+    // One list drives both renderers: the run is scheduled on the Web Audio
+    // clock up front, and the visuals fire from the same times.
+    if (soundOn) {
+      claimSound(stopOurs);
+      soundOwner = true;
+      root.dataset.iaAudio = 'on';
+      scheduleFrom(0);
+    }
     if (reduced.matches) stepReduced();
     else raf = requestAnimationFrame(frame);
   }
@@ -293,13 +357,14 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function finishRun() {
     running = false;
     cancelAnimationFrame(raf); raf = 0;
+    releaseOurs();
     el(`${ns()}-dot`)?.setAttribute('opacity', '0');
     for (const cable of svgOf().querySelectorAll<SVGElement>('.ia-hot')) cable.classList.remove('ia-hot');
     el(`${ns()}-led`)?.setAttribute('opacity', '0');
     if (!bloomDone) { inkNow(specimen.duration + SETTLE_SECONDS, 1); bloomDone = true; }
-    readout.state.textContent = 'idle';
-    readout.event.textContent = String(specimen.events.length).padStart(2, '0');
-    readout.growth.textContent = pad(garden.nodes.length - 1, 3);
+    if (readout.state) readout.state.textContent = 'idle';
+    if (readout.event) readout.event.textContent = String(specimen.events.length).padStart(2, '0');
+    if (readout.growth) readout.growth.textContent = pad(garden.nodes.length - 1, 3);
     announce(`Sequence complete — ${garden.nodes.length - 1} segments of ink from seed ${specimen.seed}.`);
     root.dataset.iaState = 'idle';
     svgOf().setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, idle`);
@@ -313,7 +378,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
     pausedAt = 0;
-    readout.state.textContent = 'idle';
+    releaseOurs();
+    if (readout.state) readout.state.textContent = 'idle';
     root.dataset.iaState = 'idle';
     el(`${ns()}-led`)?.setAttribute('opacity', '0');
   }
@@ -321,11 +387,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function newSeed() {
     cancelRun();
     specimen = deriveSpecimen(freshSeed());
-    garden = createSpecimenGarden(specimen);
     fedUntil = 0; bloomDone = false;
     rebuildStage();
+    primeChamber();
     updateReadout();
-    readout.state.textContent = 'idle';
+    if (readout.state) readout.state.textContent = 'idle';
     announce(`New seed ${specimen.seed} — the specimen is re-derived.`);
     // The counter digits tumble onto the new seed; the idler gears turn over.
     for (let i = 0; i < 4; i++) {
@@ -361,12 +427,17 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     cancelAnimationFrame(raf); raf = 0; lastFrame = 0;
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
+    audio.cancel(); // resumed runs reschedule what remains
   }
 
   function resumeRun() {
     if (!running || !pausedAt || !active()) return;
     pausedTotal += performance.now() - pausedAt;
     pausedAt = 0;
+    if (soundOwner) {
+      const elapsed = performance.now() - runStart - pausedTotal;
+      scheduleFrom(elapsed);
+    }
     if (reduced.matches) stepReduced();
     else raf = requestAnimationFrame(frame);
   }
@@ -375,6 +446,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   seedButton.addEventListener('click', () => newSeed(), { signal });
   runButton.disabled = false;
   seedButton.disabled = false;
+  // The sound button follows the shared tab consent; Base binds its toggle.
+  root.querySelector<HTMLButtonElement>('[data-sound-toggle]')?.removeAttribute('disabled');
 
   new IntersectionObserver(entries => {
     visible = entries.some(entry => entry.isIntersecting);
@@ -401,8 +474,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   window.addEventListener('pageshow', event => { if (event.persisted) resumeRun(); }, { signal });
 
   rebuildStage();
+  primeChamber();
   updateReadout();
-  announce(`Specimen ready — seed ${specimen.seed}.`);
+  announce(`Specimen ready — seed ${specimen.seed}, paused mid-record.`);
 
   function dispose() {
     if (disposed) return;

@@ -50,9 +50,16 @@ objects are the exact `SignalEvent`s an audio renderer would schedule.
   treaded feet, sprocket teeth on the tape cartridge, pinch rollers under
   the reader, hex nuts on the bus junctions, and registration pins with
   printmaker's crop marks at the ink bay corners.
-- **Title block** — the page margin beside the figure is a ruled spec panel
-  (fig. number, seed, event n of N, voice, growth, state, hint), the same
-  model that moves the parts, never disagreeing with the picture.
+- **Sound** — the bench carries the site's shared `data-sound-toggle` (bound by
+  Base, same tab consent, single owner via `claimSound`). With consent, the
+  entire run is scheduled on the Web Audio clock up front through
+  `audio.schedule` — pulse, body and air from the real engine; grain stays
+  visual so sample files are never fetched here. Pause/hide cancels and
+  resume reschedules what remains; finishing, muting, or a competing owner
+  releases playback. Without consent the run is silent.
+- **Title block** — removed in v4 at Himu's direction; the page header carries
+  "If Audbhida were a music box, this would be it." and the machine's own
+  dark display is the live readout.
 - **Patch cables** — six pre-patched arcs drawn with the engine's own cable
   curve; the struck voice's cable and the commit cable go hot while the pulse
   travels reader → resonator → bay (≤7-cable cap respected).
@@ -75,11 +82,13 @@ pointers, reel spokes) moves through `discPoint()` so it stays projection-true.
   per-phrase signal events, chamber cap, ink path bounds, static fallback,
   closing bloom bounds, composition summary (8 tests; 111 in the full suite).
 - `scripts/verify-inside-audbhida.mjs` (Playwright against `astro preview` on
-  127.0.0.1:4321) — 28 checks: nine-module wide case, display lines idle and
-  live, title-block panel, mechanical detail (VU, sub-dial, gears, sprocket
-  teeth, handles, registration pins), hot cables, striking voices, clock and
-  VU stepping, growth, bloom, keyboard region focus + reseed with gear and
-  digit tumble, URL seed, reduced-motion discrete completion with bloom,
+  127.0.0.1:4321) — 35 checks: nine-module wide case, display lines idle and
+  live, pre-fed chamber record at boot, music-box header, voice identity
+  tints (rose/mint/amber), hot cables, striking voices, clock and VU
+  stepping, tape-mark flash, growth, bloom, keyboard region focus + reseed
+  with gear and digit tumble, shared sound consent (enable through the site
+  toggle, engine audio scheduled on run, ownership released after; silent
+  without consent), URL seed, reduced-motion discrete completion with bloom,
   compact mobile machine with native scroll and tap-to-run, lab index static
   preview without controls.
 - `astro check` clean; `pnpm verify` gates pass (full node suite, build,

@@ -52,8 +52,10 @@ const T = {
   screenText: '#e9e7df',
   screenAccent: '#8fb0f2',
   body: '#81736e',
+  rose: '#c6a4a6',
   leaf: '#6b8a70',
   mint: '#a8c4ad',
+  amber: '#b58a4a',
 } as const;
 const EDGE = `stroke="${T.ink}" stroke-opacity=".16"`;
 const HAIR = `stroke="${T.ink}" stroke-opacity=".09"`;
@@ -259,7 +261,7 @@ function tapeModule(specimen: Specimen, L: MachineLayout, ns: string) {
   }
   for (const entry of specimen.events) {
     const p = at(entry.phrase * 64 + entry.event.step), v = entry.event.velocity;
-    const sx = px(p.x, p.y).toFixed(1), sy = py(p.x, p.y, z + 6).toFixed(1), tf = `transform="translate(${sx} ${sy})"`;
+    const sx = px(p.x, p.y).toFixed(1), sy = py(p.x, p.y, z + 6).toFixed(1), tf = `transform="translate(${sx} ${sy})" data-event="${entry.index}"`;
     if (entry.event.layer === 'pulse') marks += `<rect ${tf} x="-1.4" y="${(-(4 + v * 5)).toFixed(1)}" width="2.8" height="${(8 + v * 10).toFixed(1)}" fill="${T.ink}"/>`;
     else if (entry.event.layer === 'body') marks += `<rect ${tf} x="-3" y="-7.5" width="6" height="15" fill="${T.body}"/>`;
     else if (entry.event.layer === 'grain') marks += `<circle ${tf} r="1.9" fill="${T.leaf}"/>`;
@@ -292,12 +294,13 @@ function voiceModules(L: MachineLayout, ns: string) {
       const x0 = left + 24, x1 = right - 24, mid = (x0 + x1) / 2;
       art = `<path d="M${P(x0, cy, z + 5)}L${P(x1, cy, z + 5)}" ${ENGRAVE} stroke-width="1.4"/>` +
         disc(x0, cy, z + 5, 3.4, T.lo, EDGE) + disc(x1, cy, z + 5, 3.4, T.lo, EDGE) +
-        `<g data-ia-string><path d="M${P(x0 + 3, cy, z + 5)}Q${P(mid, cy, z + 6.6)} ${P(x1 - 3, cy, z + 5)}" stroke="${T.ink}" stroke-opacity=".5" stroke-width="1.1" fill="none"/></g>`;
+        `<g data-ia-string><path d="M${P(x0 + 3, cy, z + 5)}Q${P(mid, cy, z + 6.6)} ${P(x1 - 3, cy, z + 5)}" stroke="${T.ink}" stroke-opacity=".5" stroke-width="1.1" fill="none"/></g>` +
+        disc(right - 8, cy, z + 5, 1.6, T.accent);
     } else if (voice === 'body') {
       let posts = '';
       for (let p = 0; p < 4; p++) {
         const x = left + 32 + p * (m.w - 64) / 3;
-        posts += disc(x, cy, z + 5, 4, T.top, EDGE).replace('<ellipse', '<g data-ia-post><ellipse').replace('/>', '/></g>');
+        posts += disc(x, cy, z + 5, 4, T.rose, `stroke="${T.ink}" stroke-opacity=".16" fill-opacity=".55"`).replace('<ellipse', '<g data-ia-post><ellipse').replace('/>', '/></g>');
       }
       art = posts;
     } else if (voice === 'grain') {
@@ -306,14 +309,14 @@ function voiceModules(L: MachineLayout, ns: string) {
         const [dx, dy] = discPoint(a, 10);
         return `<line class="ia-reel-spoke" x1="${(px(rx, cy) - dx).toFixed(1)}" y1="${(py(rx, cy, z + 5) - dy).toFixed(1)}" x2="${(px(rx, cy) + dx).toFixed(1)}" y2="${(py(rx, cy, z + 5) + dy).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".18" stroke-width="1"/>`;
       }).join('');
-      const slots = [0, 1, 2, 3].map(s => disc(left + 62 + s * 13, cy, z + 5, 3.2, s < 2 ? T.deep : s === 2 ? T.lo : T.top, EDGE)).join('');
-      art = disc(rx, cy, z + 5, 10, T.mid, EDGE) + disc(rx, cy, z + 5, 2.2, T.deep) + spokes +
+      const slots = [0, 1, 2, 3].map(s => disc(left + 62 + s * 13, cy, z + 5, 3.2, s < 2 ? T.deep : s === 2 ? T.mint : T.top, EDGE)).join('');
+      art = disc(rx, cy, z + 5, 10, T.mid, EDGE) + disc(rx, cy, z + 5, 2.2, T.leaf) + spokes +
         `<g data-ia-slots>${slots}</g>`;
     } else {
       const fx0 = left + 22, fx1 = right - 18;
-      art = `<path d="M${P(fx0, cy - 4, z + 5)}L${P(fx1, cy - 12, z + 5)}M${P(fx0, cy + 4, z + 5)}L${P(fx1, cy + 12, z + 5)}" ${ENGRAVE} stroke-width="1" fill="none"/>` +
-        [1, 2, 3].map(b => `<path d="M${P(fx0 + (fx1 - fx0) * b / 4, cy - 4 - 8 * b / 4, z + 5)}L${P(fx0 + (fx1 - fx0) * b / 4, cy + 4 + 8 * b / 4, z + 5)}" stroke="${T.ink}" stroke-opacity=".1" stroke-width=".8"/>`).join('') +
-        `<rect data-ia-band x="${px(fx0, cy).toFixed(1)}" y="${(py(fx0, cy, z + 5) - 9).toFixed(1)}" width="${((fx1 - fx0) * K).toFixed(1)}" height="18" fill="${T.accent}" fill-opacity="0"/>`;
+      art = `<path d="M${P(fx0, cy - 4, z + 5)}L${P(fx1, cy - 12, z + 5)}M${P(fx0, cy + 4, z + 5)}L${P(fx1, cy + 12, z + 5)}" stroke="${T.amber}" stroke-opacity=".55" stroke-width="1" fill="none"/>` +
+        [1, 2, 3].map(b => `<path d="M${P(fx0 + (fx1 - fx0) * b / 4, cy - 4 - 8 * b / 4, z + 5)}L${P(fx0 + (fx1 - fx0) * b / 4, cy + 4 + 8 * b / 4, z + 5)}" stroke="${T.amber}" stroke-opacity=".22" stroke-width=".8"/>`).join('') +
+        `<rect data-ia-band x="${px(fx0, cy).toFixed(1)}" y="${(py(fx0, cy, z + 5) - 9).toFixed(1)}" width="${((fx1 - fx0) * K).toFixed(1)}" height="18" fill="${T.amber}" fill-opacity="0"/>`;
     }
     out += `<g id="${ns}-res-${voice}" data-voice="${voice}">${slab(m.x, m.y, m.w, m.d, z, 5).all}${art}${screw(m.x + 7, m.y + 7, z + 5)}</g>`
       + socket(left - 6, cy, z, ns);
@@ -417,7 +420,7 @@ export function renderInk(specimen: Specimen, profile: MachineProfile, ink: Retu
     ? `matrix(${(-su * K).toFixed(4)} ${(su * .5).toFixed(4)} ${(sv * K).toFixed(4)} ${(sv * .5).toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)})`
     : `matrix(${(su * K).toFixed(4)} ${(su * .5).toFixed(4)} ${(-sv * K).toFixed(4)} ${(sv * .5).toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)})`;
   const inkScale = Math.sqrt(su * sv);
-  const strokes = ink.strokes.map(s => `<path d="${s.d}" fill="none" stroke="${s.tone}" stroke-width="${Math.max(.45, parseFloat(s.width) * inkScale * 1.7).toFixed(2)}"/>`).join('');
+  const strokes = ink.strokes.map(s => `<path d="${s.d}" fill="none" stroke="${s.tone}" stroke-width="${Math.max(.45, parseFloat(s.width) * inkScale * 1.9).toFixed(2)}"/>`).join('');
   const leaves = ink.leaves.length ? `<path d="${ink.leaves.join('')}" fill="${T.mint}" fill-opacity=".26" stroke="${T.leaf}" stroke-width=".65"/>` : '';
   const spores = ink.spores ? `<path d="${ink.spores}" fill="${T.leaf}"/>` : '';
   const buds = ink.buds ? `<path d="${ink.buds}" fill="${T.ink}"/>` : '';

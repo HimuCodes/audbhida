@@ -19,27 +19,21 @@ const browser = await chromium.launch();
     event: document.querySelector('[id$="-disp-event"]').textContent,
   }));
   check('display shows the seed idle', /SEED 4C2A/.test(displayBefore.seed) && /E--/.test(displayBefore.event), JSON.stringify(displayBefore));
-  const spec = await page.evaluate(() => ({
-    panel: document.querySelector('.ia-spec') !== null,
-    head: document.querySelector('.ia-spec-head')?.textContent?.replace(/\s+/g, ' ').trim(),
-    rows: [...document.querySelectorAll('.ia-spec-rows dt')].map(dt => dt.textContent),
-    hint: document.querySelector('.ia-spec-hint') !== null,
+  const chamber = await page.evaluate(() => ({
+    ink: document.querySelectorAll('[data-ia-inkhost] path').length,
+    growth: (/G(\d{3})/.exec(document.querySelector('[id$="-disp-growth"]').textContent) || [])[1],
+    header: document.querySelector('.inner-header p:last-of-type')?.textContent,
+    tints: {
+      rose: !!document.querySelector('[data-ia-region="voice"] [fill="#c6a4a6"]'),
+      amber: !!document.querySelector('[data-ia-region="voice"] [stroke="#b58a4a"]'),
+      mint: !!document.querySelector('[data-ia-region="voice"] [fill="#a8c4ad"]'),
+    },
   }));
-  check('title block panel frames the figure', spec.panel && /fig/.test(spec.head) && spec.rows.length === 5 && spec.hint, JSON.stringify(spec.head));
-  const details = await page.evaluate(() => {
-    const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
-    return {
-      vu: svg.querySelector('[id$="-vu-needle"]') !== null,
-      sub: svg.querySelector('[id$="-sub-hand"]') !== null,
-      gears: svg.querySelectorAll('.ia-gear').length,
-      teeth: (svg.outerHTML.match(/fill="#d8d7d2"/g) || []).length,
-      handles: svg.querySelectorAll('rect[rx="4.5"]').length,
-      pins: svg.querySelectorAll('[data-ia-region="bed"] ellipse').length,
-    };
-  });
-  check('mechanical detail present (VU, sub-dial, gears, sprockets, handles)', details.vu && details.sub && details.gears === 3 && details.handles === 2 && details.pins > 4, JSON.stringify(details));
+  check('chamber arrives with a paused ink record', chamber.ink > 30 && +chamber.growth > 30, `${chamber.ink} paths, growth ${chamber.growth}`);
+  check('header carries the music-box line', /music box/.test(chamber.header ?? ''), chamber.header);
+  check('voices carry identity tints', chamber.tints.rose && chamber.tints.amber && chamber.tints.mint, JSON.stringify(chamber.tints));
   await page.click('[data-ia-run]');
-  let dotVisible = 0, hotSeen = false, struckSeen = 0, growth = new Set(), handMoved = new Set(), displayEvent = new Set(), vuMoved = new Set();
+  let dotVisible = 0, hotSeen = false, struckSeen = 0, growth = new Set(), handMoved = new Set(), displayEvent = new Set(), vuMoved = new Set(), flashSeen = 0;
   for (let i = 0; i < 150; i++) {
     const s = await page.evaluate(() => {
       const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
@@ -47,7 +41,7 @@ const browser = await chromium.launch();
         dot: svg.querySelector('[id$="-dot"]').getAttribute('opacity'),
         hot: svg.querySelectorAll('.ia-hot').length,
         struck: svg.querySelectorAll('.ia-struck').length,
-        growth: document.querySelector('[data-ia-r-growth]').textContent,
+        growth: (/G(\d{3})/.exec(document.querySelector('[id$="-disp-growth"]').textContent) || [])[1],
         hand: svg.querySelector('[id$="-clock-hand"]').getAttribute('x2'),
         vu: svg.querySelector('[id$="-vu-needle"]').getAttribute('x2'),
         disp: document.querySelector('[id$="-disp-event"]').textContent,
@@ -58,6 +52,7 @@ const browser = await chromium.launch();
     if (s.hot > 0) hotSeen = true;
     struckSeen = Math.max(struckSeen, s.struck);
     growth.add(s.growth); handMoved.add(s.hand); displayEvent.add(s.disp); vuMoved.add(s.vu);
+    flashSeen = Math.max(flashSeen, await page.evaluate(() => document.querySelectorAll('[data-event].ia-now').length));
     if (s.state !== 'running' && i > 20) break;
     await page.waitForTimeout(80);
   }
@@ -67,13 +62,14 @@ const browser = await chromium.launch();
   check('growth counter climbs', growth.size > 5, `${growth.size} values`);
   check('clock hand steps', handMoved.size >= 5, `${handMoved.size} positions (events share sixteenths)`);
   check('VU needle kicks with velocity', vuMoved.size >= 4, `${vuMoved.size} positions`);
+  check('current tape mark flashes', flashSeen >= 1, `max ${flashSeen}`);
   check('display event line updates', displayEvent.size > 8, `${displayEvent.size} lines`);
   await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 45000 });
   const fin = await page.evaluate(() => {
     const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
     return {
       bloom: !!svg.querySelector('[id$="-bloom"]'),
-      growth: document.querySelector('[data-ia-r-growth]').textContent,
+      growth: (/G(\d{3})/.exec(document.querySelector('[id$="-disp-growth"]').textContent) || [])[1],
       status: document.querySelector('[data-ia-status]').textContent,
       led: svg.querySelector('[id$="-led"]').getAttribute('opacity'),
       disp: svg.querySelector('[id$="-disp-event"]').textContent,
@@ -89,10 +85,10 @@ const browser = await chromium.launch();
   }
   check('machine regions keyboard reachable', !!regionFocused, regionFocused);
   await page.focus('[data-ia-seed]');
-  const seedBefore = await page.textContent('[data-ia-r-seed]');
+  const seedBefore = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
   await page.keyboard.press('Enter');
   await page.waitForTimeout(1200);
-  const seedAfter = await page.textContent('[data-ia-r-seed]');
+  const seedAfter = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
   const knobs = await page.evaluate(() => ({
     ent: document.querySelector('[id$="-knob-ent"]') !== null,
     mem: document.querySelector('[id$="-knob-mem"]') !== null,
@@ -100,15 +96,34 @@ const browser = await chromium.launch();
   }));
   check('keyboard new seed re-derives', seedBefore !== seedAfter && /^[0-9A-F]{4}$/.test(seedAfter), `${seedBefore} -> ${seedAfter}`);
   check('set-point knobs and motif pointer exist', knobs.ent && knobs.mem && knobs.motif);
+  // Shared sound consent: the bench exposes the site's own toggle.
+  const soundBtn = page.locator('[data-sound-toggle]');
+  check('bench carries the shared sound toggle', await soundBtn.count() === 1 && await soundBtn.isEnabled());
+  await soundBtn.click();
+  await page.waitForTimeout(400);
+  const soundOn = await page.evaluate(() => ({
+    pressed: document.querySelector('[data-sound-toggle]')?.getAttribute('aria-pressed'),
+    stored: sessionStorage.getItem('himu:sound'),
+  }));
+  check('sound consent enables through the shared model', soundOn.pressed === 'true' && soundOn.stored === 'on', JSON.stringify(soundOn));
+  await page.click('[data-ia-run]');
+  await page.waitForTimeout(1200);
+  const audioState = await page.evaluate(() => document.querySelector('[data-ia-root]')?.dataset.iaAudio);
+  check('running with consent schedules engine audio', audioState === 'on', audioState);
+  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 50000 });
+  const audioAfter = await page.evaluate(() => document.querySelector('[data-ia-root]')?.dataset.iaAudio);
+  check('audio ownership released after the run', audioAfter === 'off', audioAfter);
   await page.close();
 }
+
+// ---------- silent run (no consent) ----------
 
 // ---------- URL seed ----------
 {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(BASE + '/lab/inside-audbhida/?seed=73F2');
   await page.waitForSelector('svg.ia-machine[data-profile="wide"]');
-  const seed = await page.textContent('[data-ia-r-seed]');
+  const seed = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
   const marks = await page.evaluate(() => document.querySelectorAll('[id$="-tape"] rect, [id$="-tape"] circle').length);
   check('URL seed honored', seed === '73F2', seed);
   check('tape derives from seed', marks > 20, `${marks} marks`);
@@ -124,10 +139,12 @@ const browser = await chromium.launch();
   await page.waitForTimeout(2500);
   const r1 = await page.evaluate(() => ({
     state: document.querySelector('[data-ia-root]').dataset.iaState,
-    event: document.querySelector('[data-ia-r-event]').textContent,
+    event: (/E(\d{2})/.exec(document.querySelector('[id$="-disp-event"]').textContent) || [])[1],
     ink: document.querySelectorAll('[data-ia-inkhost] path').length,
   }));
   check('reduced motion: discrete progress', r1.state === 'running' && +r1.event > 0 && r1.ink > 0, JSON.stringify(r1));
+  const silent = await page.evaluate(() => document.querySelector('[data-ia-root]')?.dataset.iaAudio);
+  check('no consent keeps the run silent', silent !== 'on', silent);
   await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 50000 });
   const r2 = await page.evaluate(() => !!document.querySelector('[id$="-bloom"]'));
   check('reduced motion: completes with bloom', r2);

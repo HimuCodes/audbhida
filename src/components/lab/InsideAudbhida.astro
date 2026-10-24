@@ -24,26 +24,13 @@ const segments = still.garden.nodes.length - 1;
       </div>
       {!preview && <p class="ia-note meta" data-ia-note aria-hidden="true"></p>}
     </div>
-    {!preview && <aside class="ia-spec" aria-hidden="true">
-      <header class="ia-spec-head">
-        <span>fig. 03</span>
-        <span>inside audbhida</span>
-      </header>
-      <dl class="ia-spec-rows">
-        <div><dt>seed</dt><dd data-ia-r-seed>{canonical}</dd></div>
-        <div><dt>event</dt><dd><span data-ia-r-event>—</span>&nbsp;of&nbsp;{events}</dd></div>
-        <div><dt>voice</dt><dd data-ia-r-voice>—</dd></div>
-        <div><dt>growth</dt><dd><span data-ia-r-growth>000</span>&nbsp;seg</dd></div>
-        <div><dt>state</dt><dd class="ia-spec-state"><span data-ia-r-state>idle</span>&nbsp;·&nbsp;<span data-ia-live>ready</span></dd></div>
-      </dl>
-      <p class="ia-spec-hint">tap the case to run<br/>the seed register<br/>re-derives everything</p>
-    </aside>}
   </div>
 
   {!preview && <div class="ia-bench">
     <div class="ia-controls">
       <button class="quiet-button" type="button" data-ia-seed disabled>new seed</button>
       <button class="quiet-button ia-run" type="button" data-ia-run disabled>run the specimen</button>
+      <button class="quiet-button" type="button" data-sound-toggle aria-pressed="false" disabled><span data-sound-label>sound</span></button>
     </div>
   </div>}
 
@@ -66,42 +53,17 @@ const segments = still.garden.nodes.length - 1;
 </script>}
 
 <style>
-  .ia { max-width: 980px; margin: 0 auto; }
+  .ia { max-width: 900px; margin: 0 auto; }
   .ia-preview :global(svg.ia-machine) { pointer-events: none; }
-  .ia-figure { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: clamp(18px, 3.4vw, 40px); align-items: center; }
+  .ia-figure { display: grid; grid-template-columns: 1fr; }
   .ia-stage-wrap { position: relative; min-width: 0; }
   .ia-stage { position: relative; touch-action: pan-y; }
   .ia-plate { display: none; }
   .ia-plate :global(svg.ia-machine) { width: 100%; height: auto; display: block; }
   .ia-plate-wide { display: block; }
-  @media (max-width: 880px) {
-    .ia-figure { grid-template-columns: 1fr; }
-    .ia-spec { max-width: 420px; }
-  }
   @media (max-width: 650px) {
     .ia-plate-wide { display: none; }
     .ia-plate-compact { display: block; }
-  }
-  /* Title block — the drawing's margin, as in a technical plate. */
-  .ia-spec { border: var(--line) solid var(--hairline); font-family: var(--font-mono); }
-  .ia-spec-head {
-    display: flex; justify-content: space-between; gap: 12px;
-    padding: 10px 14px; border-bottom: var(--line) solid var(--hairline);
-    font-size: var(--text-xs); letter-spacing: .14em; text-transform: lowercase;
-  }
-  .ia-spec-head span:last-child { color: var(--soft); }
-  .ia-spec-rows { margin: 0; }
-  .ia-spec-rows > div {
-    display: grid; grid-template-columns: 74px 1fr; align-items: baseline;
-    padding: 7px 14px; border-bottom: var(--line) solid var(--hairline);
-  }
-  .ia-spec-rows > div:last-of-type { border-bottom: 0; }
-  .ia-spec-rows dt { font-size: var(--text-xs); color: var(--soft); letter-spacing: .12em; }
-  .ia-spec-rows dd { margin: 0; font-size: var(--text-sm); color: var(--ink); }
-  .ia-spec-state dd { color: var(--signal); }
-  .ia-spec-hint {
-    margin: 0; padding: 10px 14px; border-top: var(--line) solid var(--hairline);
-    font-size: var(--text-xs); line-height: 1.75; color: var(--ink-soft);
   }
   .ia-note {
     position: absolute; left: 0; bottom: -6px; margin: 0; min-height: 1.2em;
@@ -120,6 +82,8 @@ const segments = still.garden.nodes.length - 1;
   .ia :global(.ia-machine .ia-wheel-rot), .ia :global(.ia-machine .ia-gear) { transition: transform 900ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
   .ia :global(.ia-machine [data-cable]) { transition: stroke var(--fast) var(--ease-out), stroke-opacity var(--fast) var(--ease-out); }
   .ia :global(.ia-machine [data-cable].ia-hot) { stroke: var(--signal); stroke-opacity: .85; }
+  .ia :global(.ia-machine [data-event]) { transition: fill var(--fast) var(--ease-out); }
+  .ia :global(.ia-machine [data-event].ia-now) { fill: var(--signal); }
   .ia :global(.ia-machine .ia-struck [data-ia-string]) { animation: ia-string-shake 480ms var(--ease-signal); transform-box: fill-box; transform-origin: center; }
   .ia :global(.ia-machine .ia-struck [data-ia-band]) { fill-opacity: .22; transition: fill-opacity 320ms var(--ease-out); }
   .ia :global(.ia-machine [data-ia-band]) { transition: fill-opacity 320ms var(--ease-out); }

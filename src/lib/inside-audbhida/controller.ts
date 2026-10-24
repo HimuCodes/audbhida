@@ -1,16 +1,17 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
+import { discPoint } from './machine.ts';
 import {
   chamberInk, createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState,
   REVEAL_SECONDS, SETTLE_SECONDS, WIND_SECONDS, type Specimen, type SpecimenEvent,
 } from './model.ts';
-import { buildMachine, machineAnchors, renderInk, type MachineProfile } from './machine.ts';
+import { buildMachine, machineAnchors, machineLandmarks, renderInk, type MachineProfile } from './machine.ts';
 
 /**
  * Inside Audbhida — the instrument controller.
  *
- * One timeline drives every consequence: the tape advance, the reader
- * cursor, the traveling pulse, the resonator strike and the ink commit all
- * read the same run clock, and the garden is fed by the same untouched
+ * One timeline drives every consequence: the tape advance, the reader pulse,
+ * the hot patch cable, the clock hand, the struck voice and the ink commit
+ * all read the same run clock, and the garden is fed by the same untouched
  * SignalEvents a future audio renderer would schedule (still silent in v1).
  * Nothing runs while the specimen is offscreen, hidden, covered by immersive
  * Audbhida, or when the visitor prefers reduced motion — then each event
@@ -18,13 +19,18 @@ import { buildMachine, machineAnchors, renderInk, type MachineProfile } from './
  */
 
 const REGION_NOTES: Record<string, string> = {
+  display: 'display — seed, current event and growth, read from the run',
   seed: 'seed register — one of 65,536 seeds; tap to re-derive',
+  clock: 'clock dial — the transport\'s sixteen sixteenths',
+  motif: 'motif selector — the seed\'s family of related melodies',
   tape: 'composition tape — the seed read as two phrases of events',
   voice: 'voice rank — pulse, body, grain, air resonators',
-  bed: 'ink bed — every event leaves a segment of growth',
+  form: 'form plates — the progression and its chord intervals',
+  fx: 'effect strip — room, feedback and limiter on the shared path',
+  bed: 'ink bay — every event leaves a segment of growth',
 };
 
-interface Travel { route: SVGPathElement; total: number; strike: number; departAt: number; }
+interface Travel { route: SVGPathElement; total: number; strike: number; departAt: number; voice: string; }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -56,23 +62,26 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     growth: root.querySelector<HTMLElement>('[data-ia-r-growth]')!,
     state: root.querySelector<HTMLElement>('[data-ia-r-state]')!,
   };
+  const live = root.querySelector<HTMLElement>('[data-ia-live]');
 
   let disposed = false, visible = false, immersive = false, running = false;
   let raf = 0, lastFrame = 0, fedUntil = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
-  let tapeDx = 0, tapeTarget = 0, spoolAngle = 0;
+  let shift: [number, number] = [0, 0], shiftTarget: [number, number] = [0, 0];
+  let reelAngle = 0;
   let travel: Travel | null = null;
   let settleAt = 0, bloomDone = false;
   const timers = new Set<ReturnType<typeof setTimeout>>();
 
   const svgOf = () => stage.querySelector<SVGSVGElement>(`svg[data-profile="${profile}"]`)!;
   const el = (id: string) => svgOf().querySelector<SVGElement>('#' + id);
+  const pad = (n: number, w: number) => String(Math.max(0, n)).padStart(w, '0');
 
   /* ---------- presentation ---------- */
 
   function bindMachine() {
     const svg = svgOf();
-    svg.setAttribute('aria-label', `Inside Audbhida — mechanical specimen, seed ${specimen.seed}, idle`);
+    svg.setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, idle`);
     for (const region of svg.querySelectorAll<SVGGElement>('[data-ia-region]')) {
       region.setAttribute('tabindex', '0');
       region.setAttribute('role', 'img');
@@ -87,10 +96,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       ?.addEventListener('click', event => { event.stopPropagation(); newSeed(); }, { signal });
     svg.addEventListener('click', () => run(), { signal });
     const a = machineAnchors(profile);
-    tapeTarget = tapeDx = a.bridgeX - a.markXAt(0);
-    el(`${ns()}-tape`)?.setAttribute('transform', `translate(${tapeDx.toFixed(1)} 0)`);
-    const spool = svgOf().querySelector<SVGElement>('.ia-spool-rot');
-    if (spool) spool.dataset.base = spool.getAttribute('transform') ?? '';
+    shift = shiftTarget = a.shiftAt(0);
+    el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0]} ${shift[1]})`);
+    updateDisplay();
   }
 
   function rebuildStage() {
@@ -98,19 +106,44 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     bindMachine();
   }
 
+  function updateDisplay() {
+    const svg = svgOf();
+    const seedLine = svg.querySelector<SVGTextElement>(`#${ns()}-disp-seed`);
+    const eventLine = svg.querySelector<SVGTextElement>(`#${ns()}-disp-event`);
+    const growthLine = svg.querySelector<SVGTextElement>(`#${ns()}-disp-growth`);
+    const last = fedUntil ? specimen.events[fedUntil - 1] : undefined;
+    if (seedLine) seedLine.textContent = `SEED ${specimen.seed}`;
+    if (eventLine) eventLine.textContent = running || last
+      ? `E${pad(last?.index ?? 0, 2)} ${(last?.event.layer ?? '-----').toUpperCase()}`
+      : 'E-- ·-----';
+    if (growthLine) growthLine.textContent = `G${pad(garden.nodes.length - 1, 3)} · ENT ${specimen.entropy.toFixed(2)}`;
+  }
+
   function updateReadout(entry?: SpecimenEvent) {
     readout.seed.textContent = specimen.seed;
     readout.event.textContent = String(entry?.index ?? fedUntil).padStart(2, '0');
     readout.voice.textContent = entry?.event.layer ?? '—';
-    readout.growth.textContent = String(Math.max(0, garden.nodes.length - 1)).padStart(3, '0');
+    readout.growth.textContent = pad(garden.nodes.length - 1, 3);
+    updateDisplay();
   }
 
-  function announce(text: string) { status.textContent = text; }
+  function announce(text: string) {
+    status.textContent = text;
+    if (live) live.textContent = running ? `event ${pad(fedUntil, 2)} of ${specimen.events.length} · growth ${pad(garden.nodes.length - 1, 3)}` : `idle · growth ${pad(garden.nodes.length - 1, 3)}`;
+  }
 
   /** Redraw the chamber ink (and bloom) from the current garden at musical time `at`. */
   function inkNow(at: number, bloomOpen = 0) {
     const host = svgOf().querySelector<SVGGElement>('[data-ia-inkhost]');
     if (host) host.innerHTML = renderInk(specimen, profile, chamberInk(garden, at, REVEAL_SECONDS, reduced.matches), bloomOpen);
+  }
+
+  function setHand(id: string, cx: number, cy: number, angle: number, radius: number) {
+    const line = svgOf().querySelector<SVGLineElement>(`#${ns()}-${id}`);
+    if (!line) return;
+    const [dx, dy] = discPoint(angle, radius);
+    line.setAttribute('x2', (cx + dx).toFixed(1));
+    line.setAttribute('y2', (cy + dy).toFixed(1));
   }
 
   /* ---------- the run ---------- */
@@ -121,19 +154,45 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     feedSpecimenEvent(garden, entry, specimenState(specimen.seed));
     fedUntil = entry.index;
     const a = machineAnchors(profile);
-    tapeTarget = a.bridgeX - a.markXAt(entry.phrase * 64 + entry.event.step);
-    readout.event.textContent = String(entry.index).padStart(2, '0');
-    readout.voice.textContent = entry.event.layer;
-    readout.growth.textContent = String(Math.max(0, garden.nodes.length - 1)).padStart(3, '0');
-    const resonator = el(`${ns()}-res-${entry.event.layer}`);
+    shiftTarget = a.shiftAt(entry.phrase * 64 + entry.event.step);
+    updateReadout(entry);
+    const svg = svgOf(), n = ns();
+    // Clock hand steps to the sixteenth within the bar.
+    const landmarks = machineLandmarks(profile);
+    if (landmarks.clock) setHand('clock-hand', landmarks.clock.x, landmarks.clock.y, (entry.event.step % 16) / 16 * Math.PI * 2, 17);
+    // The struck voice reacts; its cable goes hot.
+    const resonator = el(`${n}-res-${entry.event.layer}`);
     if (resonator) {
       resonator.classList.add('ia-struck');
       const timer = setTimeout(() => { resonator.classList.remove('ia-struck'); timers.delete(timer); }, 520);
       timers.add(timer);
     }
+    if (entry.event.layer === 'grain') {
+      reelAngle += Math.PI / 5;
+      const l = landmarks.reel;
+      if (l) {
+        for (const spoke of svg.querySelectorAll<SVGLineElement>('.ia-reel-spoke')) {
+          const base = spoke === svg.querySelectorAll<SVGLineElement>('.ia-reel-spoke')[0] ? 0 : Math.PI / 2;
+          const [dx, dy] = discPoint(base + reelAngle, 11);
+          spoke.setAttribute('x2', (l.x + dx).toFixed(1));
+          spoke.setAttribute('y2', (l.y + dy).toFixed(1));
+          spoke.setAttribute('x1', (l.x - dx).toFixed(1));
+          spoke.setAttribute('y1', (l.y - dy).toFixed(1));
+        }
+      }
+    }
+    if (entry.event.layer === 'body') {
+      const bar = Math.floor(entry.event.step / 16);
+      const section = Math.floor(((entry.phrase * 4 + bar) % specimen.bars) / (specimen.bars / 4)) % 4;
+      svg.querySelectorAll<SVGElement>('[id$="-chord-0"],[id$="-chord-1"],[id$="-chord-2"],[id$="-chord-3"]')
+        .forEach(plate => plate.classList.toggle('ia-active', plate.getAttribute('data-chord') === String(section)));
+    }
     if (entry.signal && !reduced.matches) {
-      const route = el(`${ns()}-route-${entry.event.layer}`) as unknown as SVGPathElement | null;
-      if (route) travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, departAt: atMs };
+      const route = el(`${n}-route-${entry.event.layer}`) as unknown as SVGPathElement | null;
+      if (route) {
+        for (const cable of svg.querySelectorAll<SVGElement>(`[data-cable="${entry.event.layer}"],[data-cable="commit"]`)) cable.classList.add('ia-hot');
+        travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, departAt: atMs, voice: entry.event.layer };
+      }
     }
     if (entry.finale) settleAt = atMs + (entry.signal ? machineAnchors(profile).travelMs : 0);
   }
@@ -149,21 +208,19 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       applyEvent(specimen.events[fedUntil], eventFiresAt(specimen.events[fedUntil]));
     }
 
-    // Tape settles toward the current mark; the take-up spool turns with it.
-    const before = tapeDx;
-    tapeDx += (tapeTarget - tapeDx) * (1 - Math.exp(-dt / 120));
-    spoolAngle += (tapeDx - before) * .9;
-    el(`${ns()}-tape`)?.setAttribute('transform', `translate(${tapeDx.toFixed(1)} 0)`);
-    const spool = svgOf().querySelector<SVGElement>('.ia-spool-rot');
-    if (spool && spool.dataset.base) spool.setAttribute('transform', `${spool.dataset.base} rotate(${spoolAngle.toFixed(1)})`);
+    // Tape settles toward the current mark under the fixed reader head.
+    const k = 1 - Math.exp(-dt / 120);
+    shift = [shift[0] + (shiftTarget[0] - shift[0]) * k, shift[1] + (shiftTarget[1] - shift[1]) * k];
+    el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0].toFixed(1)} ${shift[1].toFixed(1)})`);
 
-    // One dot, two legs: bridge to resonator cap (strike), cap to bed (commit).
+    // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
     const dot = el(`${ns()}-dot`);
     if (travel && dot) {
       const arrive = travel.departAt + machineAnchors(profile).travelMs;
       const strike = travel.departAt + machineAnchors(profile).travelMs * .42;
       if (elapsed >= arrive) {
         dot.setAttribute('opacity', '0');
+        for (const cable of svgOf().querySelectorAll<SVGElement>('.ia-hot')) cable.classList.remove('ia-hot');
         travel = null;
       } else {
         const leg = elapsed < strike
@@ -191,9 +248,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     while (fedUntil < specimen.events.length && eventFiresAt(specimen.events[fedUntil]) <= now) {
       const entry = specimen.events[fedUntil];
       applyEvent(entry, now);
-      const a = machineAnchors(profile);
-      tapeDx = tapeTarget = a.bridgeX - a.markXAt(entry.phrase * 64 + entry.event.step);
-      el(`${ns()}-tape`)?.setAttribute('transform', `translate(${tapeDx.toFixed(1)} 0)`);
+      shift = shiftTarget;
+      el(`${ns()}-tape`)?.setAttribute('transform', `translate(${shift[0]} ${shift[1]})`);
       inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
     }
@@ -208,18 +264,17 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     running = true;
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
-    travel = null; settleAt = 0; bloomDone = false;
+    travel = null; settleAt = 0; bloomDone = false; reelAngle = 0;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastFrame = 0;
     inkNow(0);
     readout.state.textContent = 'running';
     announce(`Running seed ${specimen.seed} — ${specimen.events.length} events.`);
     root.dataset.iaState = 'running';
-    svgOf().setAttribute('aria-label', `Inside Audbhida — mechanical specimen, seed ${specimen.seed}, running`);
-    const lever = svgOf().querySelector<SVGElement>('.ia-lever-arm');
-    lever?.classList.add('ia-thrown');
-    const timer = setTimeout(() => { lever?.classList.remove('ia-thrown'); timers.delete(timer); }, WIND_SECONDS * 1000 + 400);
-    timers.add(timer);
+    const svg = svgOf();
+    svg.setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, running`);
+    el(`${ns()}-led`)?.setAttribute('opacity', '.9');
+    updateDisplay();
     if (reduced.matches) stepReduced();
     else raf = requestAnimationFrame(frame);
   }
@@ -228,13 +283,16 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     running = false;
     cancelAnimationFrame(raf); raf = 0;
     el(`${ns()}-dot`)?.setAttribute('opacity', '0');
+    for (const cable of svgOf().querySelectorAll<SVGElement>('.ia-hot')) cable.classList.remove('ia-hot');
+    el(`${ns()}-led`)?.setAttribute('opacity', '0');
     if (!bloomDone) { inkNow(specimen.duration + SETTLE_SECONDS, 1); bloomDone = true; }
     readout.state.textContent = 'idle';
     readout.event.textContent = String(specimen.events.length).padStart(2, '0');
-    readout.growth.textContent = String(Math.max(0, garden.nodes.length - 1)).padStart(3, '0');
+    readout.growth.textContent = pad(garden.nodes.length - 1, 3);
     announce(`Sequence complete — ${garden.nodes.length - 1} segments of ink from seed ${specimen.seed}.`);
     root.dataset.iaState = 'idle';
-    svgOf().setAttribute('aria-label', `Inside Audbhida — mechanical specimen, seed ${specimen.seed}, idle`);
+    svgOf().setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, idle`);
+    updateDisplay();
   }
 
   function cancelRun() {
@@ -246,6 +304,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     pausedAt = 0;
     readout.state.textContent = 'idle';
     root.dataset.iaState = 'idle';
+    el(`${ns()}-led`)?.setAttribute('opacity', '0');
   }
 
   function newSeed() {
@@ -257,16 +316,16 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     updateReadout();
     readout.state.textContent = 'idle';
     announce(`New seed ${specimen.seed} — the specimen is re-derived.`);
-    // The counter wheels settle onto the new digits.
+    // The counter digits tumble onto the new seed.
     for (let i = 0; i < 4; i++) {
-      const rot = svgOf().querySelector<SVGElement>(`#${ns()}-wheel-${i} .ia-wheel-rot`);
+      const rot = svgOf().querySelector<SVGGElement>(`#${ns()}-wheel-${i} .ia-wheel-rot`);
       const digit = parseInt(specimen.seed[i], 16);
       if (!rot) continue;
       rot.style.transition = 'none';
-      rot.style.transform = `rotate(${digit * 45 - 60}deg)`;
+      rot.style.transform = `rotate(${digit * 22.5 - 60}deg)`;
       requestAnimationFrame(() => {
         rot.style.transition = '';
-        rot.style.transform = `rotate(${360 + digit * 45}deg)`;
+        rot.style.transform = `rotate(${360 + digit * 22.5}deg)`;
       });
     }
   }

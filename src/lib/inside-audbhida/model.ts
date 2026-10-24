@@ -1,4 +1,6 @@
 import { compose } from '../signal/composition.ts';
+import { selectMaterials } from '../signal/materials.ts';
+import type { ChordQuality } from '../signal/harmony.ts';
 import { generatePhrase, type SignalEvent } from '../signal/generator.ts';
 import { createGarden, feedGarden, type GardenState } from '../signal/garden.ts';
 import { branchCurve } from '../signal/curves.ts';
@@ -25,6 +27,20 @@ export const REVEAL_SECONDS = 0.9;
 
 export type VoiceKind = 'pulse' | 'body' | 'grain' | 'air';
 
+/** The unvoiced chord shapes, mirrored from harmony.ts for the form module's plates. */
+const CHORD_INTERVALS: Record<ChordQuality, number[]> = {
+  maj7: [0, 4, 7, 11], add9: [0, 4, 7, 14], sus2: [0, 2, 7, 12], min7: [0, 3, 7, 10],
+};
+
+export interface SpecimenComposition {
+  tonic: number;
+  minor: boolean;
+  bars: number;
+  progression: { root: number; quality: ChordQuality; intervals: number[] }[];
+  motifMembers: number;
+  slots: { bed: number; melody: number; accent: number };
+}
+
 export interface SpecimenEvent {
   /** The untouched Audbhida event — the same object a future audio renderer schedules. */
   event: SignalEvent;
@@ -50,6 +66,8 @@ export interface Specimen {
   /** Musical length of the sequence in seconds. */
   duration: number;
   gardenCap: number;
+  /** What the form, motif and grain modules engrave. */
+  composition: SpecimenComposition;
 }
 
 export function specimenState(seed: string): SignalState {
@@ -79,10 +97,22 @@ export function deriveSpecimen(seed: string, cap = CHAMBER_CAP): Specimen {
     }
   }
   if (flat.length) flat[flat.length - 1].finale = true;
+  const minor = composition.scale[2] === 3;
+  const materials = selectMaterials({ seed: state.seed, tonic: composition.tonic, minor, bpm: state.bpm });
+  const slots = (role: 'bed' | 'melody' | 'accent') => materials[role].length;
   return {
     seed, bpm: state.bpm, entropy: state.entropy,
-    tonic: composition.tonic, minor: composition.scale[2] === 3, bars: composition.bars,
+    tonic: composition.tonic, minor, bars: composition.bars,
     events: flat, duration: flat.length ? flat[flat.length - 1].at + beat : 0, gardenCap: cap,
+    composition: {
+      tonic: composition.tonic, minor, bars: composition.bars,
+      progression: Array.from({ length: 4 }, (_, section) => {
+        const chord = composition.chords[section * composition.bars / 4];
+        return { root: chord.root, quality: chord.quality, intervals: CHORD_INTERVALS[chord.quality] };
+      }),
+      motifMembers: 1 + composition.motifFamily.members.length,
+      slots: { bed: slots('bed'), melody: slots('melody'), accent: slots('accent') },
+    },
   };
 }
 

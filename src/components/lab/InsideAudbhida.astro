@@ -1,5 +1,5 @@
 ---
-import { deriveSpecimen, staticSpecimen, chamberInk } from '../../lib/inside-audbhida/model';
+import { staticSpecimen, chamberInk } from '../../lib/inside-audbhida/model';
 import { buildMachine } from '../../lib/inside-audbhida/machine';
 
 interface Props { seed?: string; preview?: boolean; }
@@ -16,12 +16,19 @@ const segments = still.garden.nodes.length - 1;
 ---
 
 <div class:list={['ia', { 'ia-preview': preview }]} data-ia-root data-seed={canonical} data-ia-state="idle">
-  <div class="ia-stage-wrap">
-    <div class="ia-stage" data-ia-stage>
-      <div class="ia-plate ia-plate-wide" set:html={plate} />
-      <div class="ia-plate ia-plate-compact" set:html={compactPlate} />
+  <div class="ia-figure">
+    <div class="ia-stage-wrap">
+      <div class="ia-stage" data-ia-stage>
+        <div class="ia-plate ia-plate-wide" set:html={plate} />
+        <div class="ia-plate ia-plate-compact" set:html={compactPlate} />
+      </div>
+      {!preview && <p class="ia-note meta" data-ia-note aria-hidden="true"></p>}
     </div>
-    {!preview && <p class="ia-note meta" data-ia-note aria-hidden="true"></p>}
+    {!preview && <aside class="ia-annotations" aria-hidden="true">
+      <p class="ia-hint meta">tap the case to run<br/>tap the seed register for a new seed</p>
+      <p class="ia-live meta"><span data-ia-live>idle</span></p>
+      <p class="ia-count meta">specimen {canonical} · {events} events · {segments} segments</p>
+    </aside>}
   </div>
 
   {!preview && <div class="ia-bench">
@@ -59,22 +66,32 @@ const segments = still.garden.nodes.length - 1;
 <style>
   .ia { max-width: 1080px; margin: 0 auto; }
   .ia-preview :global(svg.ia-machine) { pointer-events: none; }
-  .ia-stage-wrap { position: relative; }
+  .ia-figure { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: clamp(20px, 4vw, 48px); align-items: center; }
+  .ia-stage-wrap { position: relative; min-width: 0; }
   .ia-stage { position: relative; touch-action: pan-y; }
   .ia-plate { display: none; }
   .ia-plate :global(svg.ia-machine) { width: 100%; height: auto; display: block; }
   .ia-plate-wide { display: block; }
+  @media (max-width: 900px) {
+    .ia-figure { grid-template-columns: 1fr; }
+    .ia-annotations { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+  }
   @media (max-width: 650px) {
     .ia-plate-wide { display: none; }
     .ia-plate-compact { display: block; }
   }
+  .ia-annotations { display: grid; gap: 18px; align-content: center; }
+  .ia-annotations p { margin: 0; }
+  .ia-hint { color: var(--ink-soft); }
+  .ia-live :global(span) { color: var(--signal); }
+  .ia-count { color: var(--soft); }
   .ia-note {
-    position: absolute; left: 0; bottom: -4px; margin: 0; min-height: 1.2em;
+    position: absolute; left: 0; bottom: -6px; margin: 0; min-height: 1.2em;
     pointer-events: none; transition: opacity var(--fast) var(--ease-out);
   }
   .ia-bench {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 28px;
-    border-top: var(--line) solid var(--hairline); margin-top: 26px; padding-top: 14px;
+    border-top: var(--line) solid var(--hairline); margin-top: 22px; padding-top: 14px;
   }
   .ia-readout { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
   .ia-controls { display: flex; gap: 10px; margin-left: auto; }
@@ -86,17 +103,32 @@ const segments = still.garden.nodes.length - 1;
   .ia :global(.ia-machine [data-ia-region]) { outline: none; }
   .ia :global(.ia-machine [data-ia-region]:focus-visible) { outline: 2px solid var(--signal); outline-offset: 5px; }
   .ia :global(.ia-machine [data-ia-region="seed"]) { cursor: pointer; }
-  .ia :global(.ia-machine .ia-wheel-rot) { transition: transform 900ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
-  .ia :global(.ia-machine .ia-lever-arm) { transition: transform 700ms var(--ease-out); transform-box: fill-box; transform-origin: 50% 100%; }
-  .ia :global(.ia-machine .ia-lever-arm.ia-thrown) { transform: rotate(-52deg); }
-  .ia :global(.ia-machine .ia-res-cap) { transition: transform 180ms var(--ease-signal); transform-box: fill-box; transform-origin: center; }
-  .ia :global(.ia-machine [id$="-res-pulse"].ia-struck .ia-res-cap),
-  .ia :global(.ia-machine [id$="-res-body"].ia-struck .ia-res-cap),
-  .ia :global(.ia-machine [id$="-res-grain"].ia-struck .ia-res-cap),
-  .ia :global(.ia-machine [id$="-res-air"].ia-struck .ia-res-cap) { transform: translateY(3.4px); }
+  .ia :global(.ia-machine .ia-wheel-rot) { transition: transform 900ms var(--ease-out); }
+  .ia :global(.ia-machine [data-cable]) { transition: stroke var(--fast) var(--ease-out), stroke-opacity var(--fast) var(--ease-out); }
+  .ia :global(.ia-machine [data-cable].ia-hot) { stroke: var(--signal); stroke-opacity: .85; }
+  .ia :global(.ia-machine .ia-struck [data-ia-string]) { animation: ia-string-shake 480ms var(--ease-signal); transform-box: fill-box; transform-origin: center; }
+  .ia :global(.ia-machine .ia-struck [data-ia-band]) { fill-opacity: .22; transition: fill-opacity 320ms var(--ease-out); }
+  .ia :global(.ia-machine [data-ia-band]) { transition: fill-opacity 320ms var(--ease-out); }
+  .ia :global(.ia-machine [data-ia-post] ellipse) { transition: fill 200ms var(--ease-out); }
+  .ia :global(.ia-machine .ia-struck [data-ia-post] ellipse) { fill: var(--signal); }
+  .ia :global(.ia-machine .ia-struck [data-ia-post]:nth-of-type(2) ellipse) { transition-delay: 55ms; }
+  .ia :global(.ia-machine .ia-struck [data-ia-post]:nth-of-type(3) ellipse) { transition-delay: 110ms; }
+  .ia :global(.ia-machine .ia-struck [data-ia-post]:nth-of-type(4) ellipse) { transition-delay: 165ms; }
+  .ia :global(.ia-machine [id$="-chord-0"] rect, .ia :global(.ia-machine [id$="-chord-1"] rect),
+    .ia :global(.ia-machine [id$="-chord-2"] rect), .ia :global(.ia-machine [id$="-chord-3"] rect)) { transition: fill var(--fast) var(--ease-out); }
+  .ia :global(.ia-machine [id$="-chord-0"].ia-active rect, .ia :global(.ia-machine [id$="-chord-1"].ia-active rect),
+    .ia :global(.ia-machine [id$="-chord-2"].ia-active rect), .ia :global(.ia-machine [id$="-chord-3"].ia-active rect)) { fill: var(--paper-2); }
+  @keyframes ia-string-shake {
+    0%, 100% { transform: translateY(0); }
+    22% { transform: translateY(-1.6px); }
+    46% { transform: translateY(1.3px); }
+    68% { transform: translateY(-.8px); }
+    86% { transform: translateY(.4px); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ia :global(.ia-machine .ia-wheel-rot),
-    .ia :global(.ia-machine .ia-lever-arm),
-    .ia :global(.ia-machine .ia-res-cap) { transition: none; }
+    .ia :global(.ia-machine [data-cable]),
+    .ia :global(.ia-machine [data-ia-post] ellipse) { transition: none; }
+    .ia :global(.ia-machine .ia-struck [data-ia-string]) { animation: none; }
   }
 </style>

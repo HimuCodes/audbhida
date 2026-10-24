@@ -65,3 +65,13 @@ test('the closing bloom needs grown tips and stays the same flower', () => {
   assert.ok(bloom && bloom.radius >= 17 && bloom.radius <= 24);
   assert.deepEqual(closingBloom(specimen, garden), bloom);
 });
+test('the composition summary engraves the real progression, motif family and material slots', () => {
+  for (const seed of ['4C2A', '73F2', 'A19C', '0B21']) {
+    const { composition } = deriveSpecimen(seed);
+    assert.equal(composition.progression.length, 4);
+    composition.progression.forEach(chord => assert.equal(chord.intervals.length, 4));
+    assert.equal(composition.motifMembers, 7);
+    assert.ok(composition.slots.bed <= 2 && composition.slots.melody <= 1 && composition.slots.accent <= 1);
+  }
+  assert.equal(JSON.stringify(deriveSpecimen('4C2A').composition), JSON.stringify(deriveSpecimen('4C2A').composition));
+});

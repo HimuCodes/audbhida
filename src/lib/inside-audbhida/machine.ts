@@ -1,17 +1,26 @@
 import { chamberInk, createSpecimenGarden, type Specimen } from './model.ts';
-import { glyphGeometry } from '../signal/glyphs.ts';
 import { stream } from '../signal/prng.ts';
 
 /**
- * Inside Audbhida — the machine.
+ * Inside Audbhida — the machine (v2: modular synth case).
  *
- * One isometric object, painted back to front, built from a small kit of
- * parts (slabs, drums, rails, engraved channels). Four paper tones carry
- * the structure; the single signal blue is reserved for whatever the
- * current event is doing — the reader cursor, the traveling pulse, the
- * struck resonator cap. No words inside the drawing: the seed digits are
- * the register's own readout, everything else is geometry.
+ * One isometric object in the manner of a technical specimen: a raised case
+ * with side rails, flat modules screwed to the floor, patch sockets joined by
+ * pre-patched cables, a dark display, an engraved nameplate and an open ink
+ * bay. Four paper tones carry the structure; the single signal blue is
+ * reserved for whatever the current event is doing — the reader cursor, the
+ * hot cable, the lit resonator, the display's event line.
  *
+ * Every module embodies a real part of the engine: the clock dial is the
+ * scheduler's sixteen sixteenths, the form plates carry the actual
+ * progression and chord intervals, the motif knob holds the A/A1–A5 family,
+ * the pulse voice is a damped string, the grain reel shows the material slot
+ * caps, the display reports the run, and the ink bay accumulates the same
+ * garden topology the live instrument grows.
+ *
+ * Flat circles are drawn as their exact projected ellipse — rx = r·K,
+ * ry = r/2 — with ticks placed parametrically; the controller moves hands
+ * and pointers through discPoint() so rotation stays projection-true.
  * Geometry is a pure function of (specimen, profile) so the server plate,
  * the no-JS fallback and the live controller share one machine.
  */
@@ -25,6 +34,11 @@ const py = (x: number, y: number, z: number) => (x + y) * 0.5 - z;
 const P = (x: number, y: number, z = 0) => `${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)}`;
 const poly = (points: [number, number, number][]) => `M${points.map(([x, y, z]) => P(x, y, z)).join('L')}Z`;
 
+/** A point of radius r at world-plane angle a, as screen offsets from a disc centre. */
+export function discPoint(a: number, r: number): [number, number] {
+  return [((Math.cos(a) - Math.sin(a)) * r * K), ((Math.cos(a) + Math.sin(a)) * r * .5)];
+}
+
 /* Paper tones — the site's surfaces, one step darker per face. */
 const T = {
   top: '#ffffff',
@@ -34,68 +48,83 @@ const T = {
   deep: '#d8d7d2',
   ink: '#171714',
   accent: '#315bd6',
+  screen: '#1d1e1b',
+  screenText: '#e9e7df',
+  screenAccent: '#8fb0f2',
   body: '#81736e',
   leaf: '#6b8a70',
   mint: '#a8c4ad',
 } as const;
 const EDGE = `stroke="${T.ink}" stroke-opacity=".16"`;
 const HAIR = `stroke="${T.ink}" stroke-opacity=".09"`;
+const ENGRAVE = `stroke="${T.ink}" stroke-opacity=".2"`;
+const CABLE = `stroke="${T.ink}" stroke-opacity=".38"`;
+const MONO = `font-family="'IBM Plex Mono',monospace"`;
 
 export interface MachineLayout {
-  deck: { x: number; y: number; w: number; d: number; h: number };
-  housing: { x: number; y: number; w: number; d: number; h: number };
-  platen: { x: number; y: number; w: number; d: number; h: number };
-  bridgeX: number;
-  tapeY: number;
-  spoolLeft: number;
-  spoolRight: number;
-  rail: { x: number; y: number; w: number; d: number };
-  bars: { x: number; h: number; voice: string }[];
-  bed: { x: number; y: number; w: number; d: number };
-  roller: { x: number; y0: number; y1: number };
-  lever: { x: number; y: number };
+  case: { x: number; y: number; w: number; d: number; h: number };
+  modules: {
+    display: { x: number; y: number; w: number; d: number };
+    seed: { x: number; y: number; w: number; d: number };
+    clock?: { cx: number; cy: number; r: number };
+    motif?: { cx: number; cy: number; r: number };
+    tape: { x: number; y: number; w: number; d: number };
+    bus?: { x: number; y: number; w: number; d: number };
+    voices: { x: number; y: number; w: number; d: number }[];
+    bay: { x: number; y: number; w: number; d: number };
+    form?: { x: number; y: number; w: number; d: number };
+    fx?: { x: number; y: number; w: number; d: number };
+    knobs?: [number, number][];
+  };
+  bridge: { x: number; y: number };
   travelMs: number;
 }
 
 export const WIDE: MachineLayout = {
-  deck: { x: 60, y: 70, w: 820, d: 340, h: 26 },
-  housing: { x: 100, y: 95, w: 150, d: 130, h: 64 },
-  platen: { x: 270, y: 130, w: 275, d: 40, h: 14 },
-  bridgeX: 352, tapeY: 150, spoolLeft: 262, spoolRight: 553,
-  rail: { x: 575, y: 235, w: 150, d: 65 },
-  bars: [
-    { x: 598, h: 58, voice: 'pulse' },
-    { x: 638, h: 92, voice: 'body' },
-    { x: 678, h: 40, voice: 'grain' },
-    { x: 718, h: 74, voice: 'air' },
-  ],
-  bed: { x: 745, y: 100, w: 135, d: 310 },
-  roller: { x: 737, y0: 160, y1: 350 },
-  lever: { x: 315, y: 355 },
+  case: { x: 0, y: 0, w: 620, d: 380, h: 10 },
+  modules: {
+    display: { x: 36, y: 26, w: 156, d: 86 },
+    seed: { x: 36, y: 122, w: 156, d: 90 },
+    clock: { cx: 114, cy: 262, r: 26 },
+    motif: { cx: 86, cy: 333, r: 16 },
+    tape: { x: 202, y: 30, w: 66, d: 306 },
+    bus: { x: 276, y: 40, w: 22, d: 284 },
+    voices: [
+      { x: 308, y: 26, w: 144, d: 86 },
+      { x: 308, y: 122, w: 144, d: 78 },
+      { x: 308, y: 210, w: 144, d: 62 },
+      { x: 308, y: 282, w: 144, d: 64 },
+    ],
+    bay: { x: 462, y: 26, w: 144, d: 226 },
+    form: { x: 462, y: 262, w: 144, d: 104 },
+    fx: { x: 36, y: 354, w: 416, d: 18 },
+    knobs: [[386, 363], [424, 363]],
+  },
+  bridge: { x: 235, y: 183 },
   travelMs: 900,
 };
 
 export const COMPACT: MachineLayout = {
-  deck: { x: 90, y: 70, w: 480, d: 390, h: 24 },
-  housing: { x: 110, y: 90, w: 130, d: 110, h: 56 },
-  platen: { x: 130, y: 235, w: 250, d: 40, h: 12 },
-  bridgeX: 205, tapeY: 255, spoolLeft: 122, spoolRight: 388,
-  rail: { x: 400, y: 235, w: 140, d: 70 },
-  bars: [
-    { x: 420, h: 50, voice: 'pulse' },
-    { x: 452, h: 78, voice: 'body' },
-    { x: 484, h: 36, voice: 'grain' },
-    { x: 516, h: 64, voice: 'air' },
-  ],
-  bed: { x: 150, y: 330, w: 290, d: 115 },
-  roller: { x: 392, y0: 350, y1: 420 },
-  lever: { x: 175, y: 195 },
+  case: { x: 0, y: 0, w: 430, d: 430, h: 10 },
+  modules: {
+    display: { x: 20, y: 22, w: 190, d: 78 },
+    seed: { x: 20, y: 110, w: 190, d: 88 },
+    tape: { x: 20, y: 208, w: 390, d: 50 },
+    voices: [
+      { x: 220, y: 22, w: 92, d: 82 },
+      { x: 320, y: 22, w: 90, d: 82 },
+      { x: 220, y: 114, w: 92, d: 82 },
+      { x: 320, y: 114, w: 90, d: 82 },
+    ],
+    bay: { x: 20, y: 270, w: 390, d: 138 },
+  },
+  bridge: { x: 215, y: 233 },
   travelMs: 900,
 };
 
 /* ---------- part kit ---------- */
 
-function slab(x: number, y: number, w: number, d: number, z0: number, h: number, opts: { top?: string; side?: string; shade?: string; edge?: boolean } = {}) {
+function slab(x: number, y: number, w: number, d: number, z0: number, h: number, opts: { top?: string; side?: string; shade?: string } = {}) {
   const top = opts.top ?? T.top, side = opts.side ?? T.mid, shade = opts.shade ?? T.lo;
   const x1 = x + w, y1 = y + d, zt = z0 + h;
   const faces =
@@ -105,208 +134,325 @@ function slab(x: number, y: number, w: number, d: number, z0: number, h: number,
   return { faces, topFace, all: faces + topFace };
 }
 
-function drum(cx: number, cy: number, z0: number, r: number, h: number, tone = T.mid, shade = T.lo) {
-  const rx = r * Math.SQRT2 * K, ry = r * Math.SQRT2 * 0.5, ox = r / Math.SQRT2, oy = r / Math.SQRT2;
-  const side = `M${P(cx - ox, cy + oy, z0)}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${P(cx + ox, cy - oy, z0)}L${P(cx + ox, cy - oy, z0 + h)}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${P(cx - ox, cy + oy, z0 + h)}Z`;
-  return `<path d="${side}" fill="${shade}" ${EDGE}/>` +
-    `<ellipse cx="${px(cx, cy).toFixed(1)}" cy="${py(cx, cy, z0 + h).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${tone}" ${EDGE}/>`;
-}
-
-/** A flat plate lying on a vertical +x-facing face, drawn in its own flat coordinate system. */
-function facePlate(origin: [number, number, number], content: string) {
+/** Content on a top face: local u runs along world +x, local v along world +y. */
+function topPlate(origin: [number, number, number], content: string) {
   const [x, y, z] = origin;
-  return `<g transform="matrix(${K.toFixed(4)} -0.5 0 1 ${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)})">${content}</g>`;
+  return `<g transform="matrix(${K.toFixed(4)} 0.5 ${(-K).toFixed(4)} 0.5 ${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)})">${content}</g>`;
 }
 
-/** An engraved channel on the deck: dark cut, paper floor. */
-function channel(points: [number, number][]) {
-  const d = points.map(([x, y], i) => `${i ? 'L' : 'M'}${P(x, y)}`).join('');
-  return `<path d="${d}" fill="none" stroke="${T.deep}" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${T.top}" stroke-width="1.2" stroke-linejoin="round"/>`;
+/** Flat circle on a top face: the exact projected ellipse. */
+function disc(cx: number, cy: number, z: number, r: number, fill: string, extra = '') {
+  return `<ellipse cx="${px(cx, cy).toFixed(1)}" cy="${py(cx, cy, z).toFixed(1)}" rx="${(r * K).toFixed(2)}" ry="${(r * .5).toFixed(2)}" fill="${fill}" ${extra}/>`;
 }
+
+/** Tick on a flat disc, from world-plane angle a, between radii r0 and r1. */
+const discTick = (cx: number, cy: number, z: number, a: number, r0: number, r1: number, width = .8) => {
+  const [x0, y0] = discPoint(a, r0), [x1, y1] = discPoint(a, r1);
+  return `<path d="M${(px(cx, cy) + x0).toFixed(1)} ${(py(cx, cy, z) + y0).toFixed(1)}L${(px(cx, cy) + x1).toFixed(1)} ${(py(cx, cy, z) + y1).toFixed(1)}" fill="none" stroke="${T.ink}" stroke-opacity=".2" stroke-width="${width}"/>`;
+};
 
 const screw = (x: number, y: number, z: number) =>
-  `<g transform="translate(${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)})"><ellipse rx="3.4" ry="2" fill="${T.recess}" ${HAIR}/><path d="M-2 0H2" stroke="${T.ink}" stroke-opacity=".28" stroke-width=".8"/></g>`;
+  `<g transform="translate(${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)})"><ellipse rx="3" ry="1.8" fill="${T.recess}" ${HAIR}/><path d="M-1.8 0H1.8" ${ENGRAVE} stroke-width=".8"/></g>`;
 
-/* ---------- seed-derived layers ---------- */
+const socket = (x: number, y: number, z: number, ns: string, id?: string) =>
+  `<g ${id ? `id="${ns}-${id}"` : ''} transform="translate(${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)})">
+    <ellipse rx="4.6" ry="2.7" fill="${T.deep}" ${EDGE}/><ellipse rx="2.1" ry="1.3" fill="${T.ink}" fill-opacity=".55"/>
+  </g>`;
 
-function seedRegister(specimen: Specimen, L: MachineLayout, ns: string) {
-  const h = L.housing, digits = specimen.seed.split('');
-  const r = stream(specimen.seed, 'ia-register');
-  let out = '';
-  // Counter plates read along the front face; the plate on the far right shows seed[0].
-  const spacing = h.d > 120 ? 30 : 26, plateR = h.d > 120 ? 13 : 11;
-  const startX = h.y + h.d - 24;
+/** Engine cable(): cubic arc between two sockets, sag from a seeded bend. */
+function cableD(a: [number, number, number], b: [number, number, number], bend: number, absolute = false) {
+  const [ax, ay, az] = a, [bx, by, bz] = b;
+  const c1x = ax + (bx - ax) * .1 + bend, c1y = ay + (by - ay) * .5;
+  const c2x = bx - (bx - ax) * .1 - bend, c2y = by - (by - ay) * .5;
+  return absolute
+    ? `M${P(ax, ay, az)}C${P(c1x, c1y, az)} ${P(c2x, c2y, bz)} ${P(bx, by, bz)}`
+    : `C${P(c1x, c1y, az)} ${P(c2x, c2y, bz)} ${P(bx, by, bz)}`;
+}
+
+/* ---------- modules ---------- */
+
+function displayModule(specimen: Specimen, L: MachineLayout, ns: string) {
+  const m = L.modules.display, z = L.case.h;
+  const plate = slab(m.x, m.y, m.w, m.d, z, 5);
+  const sw = m.w - 22, sd = m.d - 26;
+  const big = profileOf(L) === 'compact';
+  const fs = big ? 20 : 11, fs2 = big ? 17.5 : 10;
+  const screen = topPlate([m.x + 11, m.y + 13, z + 5], `
+    <rect width="${sw}" height="${sd}" rx="2.5" fill="${T.screen}"/>
+    <rect x="1.2" y="1.2" width="${sw - 2.4}" height="${sd - 2.4}" rx="2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8"/>
+    <text id="${ns}-disp-seed" x="9" y="${fs + 5}" font-size="${fs}" letter-spacing="2" fill="${T.screenText}" ${MONO}>SEED ${specimen.seed}</text>
+    <text id="${ns}-disp-event" x="9" y="${fs + sd / 3 + 3}" font-size="${fs}" letter-spacing="2" fill="${T.screenAccent}" ${MONO}>E-- ·-----</text>
+    <text id="${ns}-disp-growth" x="9" y="${fs + sd * 2 / 3 + 2}" font-size="${fs2}" letter-spacing="1.4" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G000 · ENT .31</text>`);
+  const led = `<circle id="${ns}-led" cx="${px(m.x + m.w - 7, m.y + 6).toFixed(1)}" cy="${py(m.x + m.w - 7, m.y + 6, z + 5).toFixed(1)}" r="2.6" fill="${T.accent}" opacity="0"/>`;
+  return `${plate.all}${screen}${led}${screw(m.x + 6, m.y + m.d - 7, z + 5)}`;
+}
+
+function seedModule(specimen: Specimen, L: MachineLayout, ns: string) {
+  const m = L.modules.seed, z = L.case.h;
+  const digits = specimen.seed.split('');
+  const step = (m.w - 34) / 3;
+  const r = m.d > 84 ? 13 : 11;
+  let wheels = '';
   for (let i = 0; i < 4; i++) {
-    const cy = startX - i * spacing;
-    const ticks = Array.from({ length: 8 }, (_, t) => {
-      const a = t / 8 * Math.PI * 2, long = t % 2 === 0;
-      return `M${(Math.cos(a) * (plateR - 2.5)).toFixed(1)} ${(Math.sin(a) * (plateR - 2.5) * 0.9).toFixed(1)}L${(Math.cos(a) * plateR).toFixed(1)} ${(Math.sin(a) * plateR * 0.9).toFixed(1)}`;
-    }).join('');
-    out += facePlate([h.x + h.w + 0.5, cy, L.deck.h + h.h * 0.62],
-      `<g id="${ns}-wheel-${i}">
-        <circle r="${plateR + 3}" fill="${T.recess}" ${HAIR}/>
-        <circle r="${plateR}" fill="${T.top}" ${EDGE}/>
-        <g class="ia-wheel-rot"><path d="${ticks}" stroke="${T.ink}" stroke-opacity=".22" stroke-width=".8" fill="none"/></g>
-        <text class="ia-digit" data-digit="${digits[i]}" y="4.5" text-anchor="middle" font-size="13" fill="${T.ink}">${digits[i]}</text>
-        <path d="M0 ${-plateR - 3.5}V${-plateR - 1}" stroke="${T.accent}" stroke-width="1.4"/>
-      </g>`);
+    const cx = m.x + 17 + i * step, cy = m.y + m.d / 2;
+    const ticks = Array.from({ length: 16 }, (_, t) => discTick(cx, cy, z + 5, t / 16 * Math.PI * 2, r - (t % 4 === 0 ? 4.5 : 3), r)).join('');
+    wheels += `<g id="${ns}-wheel-${i}">${disc(cx, cy, z + 5, r + 3.5, T.recess, HAIR)}${disc(cx, cy, z + 5, r, T.top, EDGE)}${ticks}
+      <g class="ia-wheel-rot"><text x="${px(cx, cy).toFixed(1)}" y="${(py(cx, cy, z + 5) + r * .38).toFixed(1)}" text-anchor="middle" font-size="${(r * 1.1).toFixed(1)}" fill="${T.ink}" class="ia-digit" data-digit="${digits[i]}">${digits[i]}</text></g>
+      <path d="M${px(cx, cy).toFixed(1)} ${(py(cx, cy, z + 5) - r * .5 - 5).toFixed(1)}V${(py(cx, cy, z + 5) - r * .5 - 2).toFixed(1)}" stroke="${T.accent}" stroke-width="1.6"/>
+    </g>`;
   }
+  return slab(m.x, m.y, m.w, m.d, z, 5).all + wheels +
+    screw(m.x + 7, m.y + 7, z + 5) + screw(m.x + m.w - 7, m.y + m.d - 7, z + 5) +
+    socket(m.x + m.w + 6, m.y + m.d / 2, z + 5, ns);
+}
+
+function clockModule(L: MachineLayout, ns: string) {
+  const c = L.modules.clock!, z = L.case.h;
+  const ticks = Array.from({ length: 16 }, (_, t) => discTick(c.cx, c.cy, z, t / 16 * Math.PI * 2, c.r - (t % 4 === 0 ? 7 : 4), c.r)).join('');
+  const [hx, hy] = discPoint(0, c.r - 9);
+  return disc(c.cx, c.cy, z, c.r + 6, T.mid, EDGE) + disc(c.cx, c.cy, z, c.r, T.top, EDGE) + ticks +
+    `<line id="${ns}-clock-hand" data-r="${c.r - 9}" x1="${px(c.cx, c.cy).toFixed(1)}" y1="${py(c.cx, c.cy, z).toFixed(1)}" x2="${(px(c.cx, c.cy) + hx).toFixed(1)}" y2="${(py(c.cx, c.cy, z) + hy).toFixed(1)}" stroke="${T.accent}" stroke-width="1.6"/>` +
+    `<circle cx="${px(c.cx, c.cy).toFixed(1)}" cy="${py(c.cx, c.cy, z).toFixed(1)}" r="2.2" fill="${T.ink}" fill-opacity=".7"/>` +
+    socket(c.cx + c.r + 16, c.cy, z, ns);
+}
+
+function motifModule(specimen: Specimen, L: MachineLayout, ns: string) {
+  const mo = L.modules.motif!, z = L.case.h;
+  const r = stream(specimen.seed, 'ia-motif');
+  const turn = (-140 + r() * 280) * Math.PI / 180;
+  const detents = Array.from({ length: 9 }, (_, t) => discTick(mo.cx, mo.cy, z, (-140 + t * 35) * Math.PI / 180, mo.r + 2, mo.r + 4)).join('');
+  const [tx, ty] = discPoint(turn, mo.r - 4);
+  let cells = '';
+  for (let i = 0; i < 8; i++) {
+    const x = mo.cx + 34 + (i % 4) * 15, y = mo.cy - 14 + Math.floor(i / 4) * 20;
+    cells += topPlate([x, y, z], `<rect x="-5" y="-4.5" width="10" height="9" rx="1.5" fill="${i === 0 ? T.lo : T.top}" ${HAIR}/>`);
+  }
+  return disc(mo.cx, mo.cy, z, mo.r, T.mid, EDGE) + disc(mo.cx, mo.cy, z, mo.r - 3, T.top, HAIR) + detents +
+    `<line id="${ns}-motif-pointer" data-r="${mo.r - 4}" x1="${px(mo.cx, mo.cy).toFixed(1)}" y1="${py(mo.cx, mo.cy, z).toFixed(1)}" x2="${(px(mo.cx, mo.cy) + tx).toFixed(1)}" y2="${(py(mo.cx, mo.cy, z) + ty).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".55" stroke-width="1.4"/>` +
+    cells + socket(mo.cx + 96, mo.cy, z, ns);
+}
+
+/** The tape cartridge: events sprocketed along its length; the head rides fixed. */
+function tapeModule(specimen: Specimen, L: MachineLayout, ns: string) {
+  const t = L.modules.tape, z = L.case.h;
+  const vertical = t.w < t.d;
+  const length = vertical ? t.d : t.w, inset = 14;
+  const at = (step: number) => vertical
+    ? { x: t.x + t.w / 2, y: t.y + 7 + step / 127 * (length - inset) }
+    : { x: t.x + 20 + step / 127 * (length - 40), y: t.y + t.d / 2 };
+  let marks = '', sprockets = '';
+  for (let s = 0; s <= 127; s += 4) {
+    const p = at(s);
+    sprockets += `<circle cx="${px(p.x, p.y).toFixed(1)}" cy="${py(p.x, p.y, z + 6).toFixed(1)}" r="1" fill="${T.deep}"/>`;
+  }
+  for (const entry of specimen.events) {
+    const p = at(entry.phrase * 64 + entry.event.step), v = entry.event.velocity;
+    const sx = px(p.x, p.y).toFixed(1), sy = py(p.x, p.y, z + 6).toFixed(1), tf = `transform="translate(${sx} ${sy})"`;
+    if (entry.event.layer === 'pulse') marks += `<rect ${tf} x="-1.4" y="${(-(4 + v * 5)).toFixed(1)}" width="2.8" height="${(8 + v * 10).toFixed(1)}" fill="${T.ink}"/>`;
+    else if (entry.event.layer === 'body') marks += `<rect ${tf} x="-3" y="-7.5" width="6" height="15" fill="${T.body}"/>`;
+    else if (entry.event.layer === 'grain') marks += `<circle ${tf} r="1.9" fill="${T.leaf}"/>`;
+    else marks += vertical
+      ? `<rect ${tf} x="-13" y="-.8" width="26" height="1.6" fill="${T.lo}"/>`
+      : `<rect ${tf} x="-.8" y="-6" width="1.6" height="12" fill="${T.lo}"/>`;
+  }
+  const clip = `<clipPath id="${ns}-tape-clip"><path d="${poly([
+    [t.x + 2, t.y + 2, z + 6], [t.x + t.w - 2, t.y + 2, z + 6], [t.x + t.w - 2, t.y + t.d - 2, z + 6], [t.x + 2, t.y + t.d - 2, z + 6],
+  ])}"/></clipPath>`;
+  return slab(t.x, t.y, t.w, t.d, z, 6).all + clip + `<g id="${ns}-tape" clip-path="url(#${ns}-tape-clip)">${sprockets}${marks}</g>`;
+}
+
+function voiceModules(L: MachineLayout, ns: string) {
+  const z = L.case.h;
+  const voices = ['pulse', 'body', 'grain', 'air'] as const;
+  let out = '';
+  L.modules.voices.forEach((m, i) => {
+    const voice = voices[i], cy = m.y + m.d / 2, left = m.x, right = m.x + m.w;
+    let art = '';
+    if (voice === 'pulse') {
+      const x0 = left + 24, x1 = right - 24, mid = (x0 + x1) / 2;
+      art = `<path d="M${P(x0, cy, z + 5)}L${P(x1, cy, z + 5)}" ${ENGRAVE} stroke-width="1.4"/>` +
+        disc(x0, cy, z + 5, 3.4, T.lo, EDGE) + disc(x1, cy, z + 5, 3.4, T.lo, EDGE) +
+        `<g data-ia-string><path d="M${P(x0 + 3, cy, z + 5)}Q${P(mid, cy, z + 6.6)} ${P(x1 - 3, cy, z + 5)}" stroke="${T.ink}" stroke-opacity=".5" stroke-width="1.1" fill="none"/></g>`;
+    } else if (voice === 'body') {
+      let posts = '';
+      for (let p = 0; p < 4; p++) {
+        const x = left + 32 + p * (m.w - 64) / 3;
+        posts += disc(x, cy, z + 5, 4, T.top, EDGE).replace('<ellipse', '<g data-ia-post><ellipse').replace('/>', '/></g>');
+      }
+      art = posts;
+    } else if (voice === 'grain') {
+      const rx = left + 36;
+      const spokes = [0, Math.PI / 2].map(a => {
+        const [dx, dy] = discPoint(a, 11);
+        return `<line class="ia-reel-spoke" x1="${(px(rx, cy) - dx).toFixed(1)}" y1="${(py(rx, cy, z + 5) - dy).toFixed(1)}" x2="${(px(rx, cy) + dx).toFixed(1)}" y2="${(py(rx, cy, z + 5) + dy).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".18" stroke-width="1"/>`;
+      }).join('');
+      const slots = [0, 1, 2, 3].map(s => disc(left + 82 + s * 17, cy, z + 5, 3.6, s < 2 ? T.deep : s === 2 ? T.lo : T.top, EDGE)).join('');
+      art = disc(rx, cy, z + 5, 11, T.mid, EDGE) + disc(rx, cy, z + 5, 2.4, T.deep) + spokes +
+        `<g data-ia-slots>${slots}</g>`;
+    } else {
+      const fx0 = left + 22, fx1 = right - 18;
+      art = `<path d="M${P(fx0, cy - 4, z + 5)}L${P(fx1, cy - 12, z + 5)}M${P(fx0, cy + 4, z + 5)}L${P(fx1, cy + 12, z + 5)}" ${ENGRAVE} stroke-width="1" fill="none"/>` +
+        [1, 2, 3].map(b => `<path d="M${P(fx0 + (fx1 - fx0) * b / 4, cy - 4 - 8 * b / 4, z + 5)}L${P(fx0 + (fx1 - fx0) * b / 4, cy + 4 + 8 * b / 4, z + 5)}" stroke="${T.ink}" stroke-opacity=".1" stroke-width=".8"/>`).join('') +
+        `<rect data-ia-band x="${px(fx0, cy).toFixed(1)}" y="${(py(fx0, cy, z + 5) - 9).toFixed(1)}" width="${((fx1 - fx0) * K).toFixed(1)}" height="18" fill="${T.accent}" fill-opacity="0"/>`;
+    }
+    out += `<g id="${ns}-res-${voice}" data-voice="${voice}">${slab(m.x, m.y, m.w, m.d, z, 5).all}${art}${screw(m.x + 7, m.y + 7, z + 5)}</g>`
+      + socket(left - 6, cy, z, ns);
+  });
   return out;
 }
 
-function tapeStrip(specimen: Specimen, L: MachineLayout, ns: string) {
-  const h = L.platen, tapeZ = L.deck.h + h.h + 4;
-  const x0 = L.spoolLeft, x1 = L.spoolRight, yc = L.tapeY, half = 9;
-  const span = x1 - x0, stepX = (step: number) => x0 + 8 + step / 127 * (span - 16);
-  let marks = '', sprockets = '';
-  for (let s = 0; s <= 127; s += 4) {
-    sprockets += `<circle cx="${px(stepX(s), yc).toFixed(1)}" cy="${py(stepX(s), yc, tapeZ).toFixed(1)}" r="1.1" fill="${T.deep}"/>`;
-  }
-  for (const entry of specimen.events) {
-    const x = stepX(entry.phrase * 64 + entry.event.step), sx = px(x, yc).toFixed(1), sy = py(x, yc, tapeZ).toFixed(1);
-    const layer = entry.event.layer, v = entry.event.velocity, at = `transform="translate(${sx} ${sy})"`;
-    if (layer === 'pulse') marks += `<rect ${at} x="-1.6" y="${-(5 + v * 6).toFixed(1)}" width="3.2" height="${(10 + v * 12).toFixed(1)}" fill="${T.ink}"/>`;
-    else if (layer === 'body') marks += `<rect ${at} x="-3.4" y="-9" width="6.8" height="18" fill="${T.body}"/>`;
-    else if (layer === 'grain') marks += `<circle ${at} r="2.1" fill="${T.leaf}"/>`;
-    else marks += `<rect ${at} x="-11" y="-1" width="22" height="2" fill="${T.lo}"/>`;
-  }
-  return `
-  <clipPath id="${ns}-tape-clip"><rect x="${px(x0, yc).toFixed(1)}" y="${py(x0, yc, tapeZ + 16).toFixed(1)}" width="${((x1 - x0) * K).toFixed(1)}" height="${(16 + half).toFixed(1)}"/></clipPath>
-  ${slab(h.x, h.y, h.w, h.d, L.deck.h, h.h).all}
-  <g id="${ns}-tape" clip-path="url(#${ns}-tape-clip)">
-    <path d="${poly([[x0 - 26, yc - half, tapeZ], [x1 + 26, yc - half, tapeZ], [x1 + 26, yc + half, tapeZ], [x0 - 26, yc + half, tapeZ]])}" fill="${T.top}" ${EDGE}/>
-    <path d="${poly([[x0 - 26, yc + half, tapeZ], [x1 + 26, yc + half, tapeZ], [x1 + 26, yc + half, tapeZ - 3], [x0 - 26, yc + half, tapeZ - 3]])}" fill="${T.mid}"/>
-    ${sprockets}${marks}
-  </g>
-  ${drum(L.spoolLeft, yc, L.deck.h + h.h - 2, 13, 12)}
-  <g id="${ns}-spool"><g class="ia-spool-rot" transform="translate(${px(L.spoolRight, yc).toFixed(1)} ${py(L.spoolRight, yc, L.deck.h + h.h + 10).toFixed(1)})scale(1 .58)"><circle r="11" fill="none" stroke="${T.ink}" stroke-opacity=".2"/><path d="M-11 0H11M0 -11V11" stroke="${T.ink}" stroke-opacity=".2"/></g>${drum(L.spoolRight, yc, L.deck.h + h.h - 2, 13, 12)}</g>`;
+function formModule(specimen: Specimen, L: MachineLayout, ns: string) {
+  const f = L.modules.form!, z = L.case.h;
+  let out = slab(f.x, f.y, f.w, f.d, z, 5).all;
+  specimen.composition.progression.forEach((chord, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = f.x + 10 + col * (f.w / 2), y = f.y + 14 + row * (f.d / 2 - 2);
+    const w = f.w / 2 - 20, ruler = w - 18;
+    const dots = chord.intervals.map(iv => {
+      const dx = 9 + iv / 14 * ruler;
+      return disc(x + dx, y, z + 5, 2, iv === 0 ? T.accent : T.ink, iv === 0 ? '' : 'fill-opacity=".62"');
+    }).join('');
+    const ticks = Array.from({ length: 13 }, (_, t) =>
+      `<path d="M${P(x + 9 + t / 12 * ruler, y, z + 5)}L${P(x + 9 + t / 12 * ruler, y, z + 6.8)}" stroke="${T.ink}" stroke-opacity=".14" stroke-width=".7"/>`).join('');
+    out += topPlate([x, y, z + 5], `<g id="${ns}-chord-${i}" data-chord="${i}">
+      <rect x="${-w / 2}" y="-13" width="${w}" height="26" rx="2" fill="${T.top}" ${EDGE}/>
+    </g>`) + ticks + dots;
+  });
+  return out;
 }
 
-function readerBridge(L: MachineLayout, ns: string) {
-  const x = L.bridgeX, yc = L.tapeY, h = L.platen;
-  const tapeZ = L.deck.h + h.h + 4, capZ = tapeZ + 34;
-  const post = slab(x - 4, yc - h.d / 2 - 8, 8, 8, L.deck.h, capZ - L.deck.h);
-  const post2 = slab(x - 4, yc + h.d / 2, 8, 8, L.deck.h, capZ - L.deck.h);
-  const beam = slab(x - 10, yc - h.d / 2 - 10, 20, h.d + 20, capZ, 8);
-  const shoe = `<path d="${poly([[x - 5, yc - 4, capZ], [x + 5, yc - 4, capZ], [x + 5, yc + 4, capZ], [x - 5, yc + 4, capZ]])}" fill="${T.deep}"/>
-    <path d="M${P(x, yc, capZ)}L${P(x, yc, tapeZ + 8)}" stroke="${T.ink}" stroke-opacity=".3" stroke-width="1.6"/>`;
-  const cursor = `<circle id="${ns}-cursor" cx="${px(x, yc).toFixed(1)}" cy="${py(x, yc, tapeZ + 5.5).toFixed(1)}" r="2.6" fill="${T.accent}"/>`;
-  return post.all + post2.all + beam.all + shoe + cursor;
+function fxStrip(specimen: Specimen, L: MachineLayout, ns: string) {
+  const f = L.modules.fx!, z = L.case.h, cy = f.y + f.d / 2;
+  const spring = `<path d="M${P(f.x + 26, cy, z + 4)}q${3 * K} -3 ${6 * K} 0t${6 * K} 0t${6 * K} 0t${6 * K} 0t${6 * K} 0" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
+    `<path d="M${P(f.x + 62, cy, z + 4)}L${P(f.x + 72, cy, z + 4)}" ${ENGRAVE} stroke-width=".9"/>`;
+  const loop = `<path d="M${P(f.x + 130, cy, z + 4)}L${P(f.x + 148, cy, z + 4)}a${5 * K} ${2.5} 0 0 1 0 -10L${P(f.x + 118, cy, z + 4)}" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
+    `<path d="M${P(f.x + 122, cy - 5, z + 4)}l${4 * K} 2 -${4 * K} 2" fill="none" ${ENGRAVE} stroke-width=".9"/>`;
+  const limiter = topPlate([f.x + 210, cy, z + 4], `<rect x="0" y="-6" width="24" height="12" rx="1.5" fill="${T.lo}" ${HAIR}/>`) +
+    `<path d="M${P(f.x + 213, cy, z + 4)}L${P(f.x + 231, cy, z + 4)}" stroke="${T.ink}" stroke-opacity=".3" stroke-width="1.2"/>`;
+  const knobs = (L.modules.knobs ?? []).map(([x, y], i) => {
+    const turns = i === 0 ? (-140 + .31 * 280) * Math.PI / 180 : (-140 + 5 / 8 * 280) * Math.PI / 180;
+    const detents = Array.from({ length: 9 }, (_, t) => discTick(x, y, z, (-140 + t * 35) * Math.PI / 180, 10, 12)).join('');
+    const [tx, ty] = discPoint(turns, 5.5);
+    return disc(x, y, z, 8, T.mid, EDGE) + disc(x, y, z, 5.5, T.top, HAIR) + detents +
+      `<line id="${ns}-${i === 0 ? 'knob-ent' : 'knob-mem'}" x1="${px(x, y).toFixed(1)}" y1="${py(x, y, z).toFixed(1)}" x2="${(px(x, y) + tx).toFixed(1)}" y2="${(py(x, y, z) + ty).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".55" stroke-width="1.2"/>`;
+  }).join('');
+  return slab(f.x, f.y, f.w, f.d, z, 4).all + spring + loop + limiter + knobs +
+    screw(f.x + 8, cy, z + 4) + screw(f.x + f.w - 60, cy, z + 4);
 }
 
-function voiceRank(specimen: Specimen, L: MachineLayout, ns: string) {
-  const r = L.rail, base = slab(r.x, r.y, r.w, r.d, L.deck.h, 12);
-  let bars = '';
-  for (const bar of L.bars) {
-    const mountZ = L.deck.h + 12, cy = r.y + r.d / 2;
-    const ticks = 2 + Math.floor(stream(specimen.seed, 'ia-res', bar.voice)() * 3);
-    let engraving = '';
-    for (let t = 0; t < ticks; t++) engraving += `<path d="M${P(bar.x + 4, cy + 7 + t * 5, mountZ + 8 + t * 6)}L${P(bar.x + 10, cy + 7 + t * 5, mountZ + 8 + t * 6)}" stroke="${T.ink}" stroke-opacity=".18"/>`;
-    const capY = py(bar.x, cy, mountZ + 6 + bar.h), capX = px(bar.x, cy);
-    bars += `<g id="${ns}-res-${bar.voice}" data-voice="${bar.voice}">
-      ${slab(bar.x - 12, cy - 10, 24, 20, mountZ, 6).all}
-      ${slab(bar.x - 6, cy - 7, 12, 14, mountZ + 6, bar.h).all}
-      ${engraving}
-      <ellipse class="ia-res-cap" cx="${capX.toFixed(1)}" cy="${(capY - 4).toFixed(1)}" rx="8.2" ry="4.4" fill="${T.top}" ${EDGE}/>
-    </g>`;
-  }
-  return base.all + bars;
-}
+/* ---------- bay, ink, nameplate ---------- */
 
-function inkBed(specimen: Specimen, L: MachineLayout, ink: ReturnType<typeof chamberInk>, bloomOpen: number, profile: MachineProfile) {
-  const b = L.bed, wall = 8, rimTop = L.deck.h + 14, floorZ = L.deck.h + 2;
+function inkBay(L: MachineLayout) {
+  const b = L.modules.bay, z = L.case.h;
+  const wall = 6, depth = 8;
   const x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.d;
   const ix0 = x0 + wall, iy0 = y0 + wall, ix1 = x1 - wall, iy1 = y1 - wall;
-  const farWalls =
-    `<path d="${poly([[x0, y0, rimTop], [x1, y0, rimTop], [x1, y0, L.deck.h], [x0, y0, L.deck.h]])}" fill="${T.mid}" ${EDGE}/>` +
-    `<path d="${poly([[x0, y0, rimTop], [ix0, iy0, rimTop], [ix1, iy1, rimTop], [x1, y0, rimTop]])}" fill="${T.recess}" ${HAIR}/>` +
-    `<path d="${poly([[x1, y0, rimTop], [x1, y1, rimTop], [x1, y1, L.deck.h], [x1, y0, L.deck.h]])}" fill="${T.lo}" ${EDGE}/>`;
-  const floor = `<path d="${poly([[ix0, iy0, floorZ], [ix1, iy0, floorZ], [ix1, iy1, floorZ], [ix0, iy1, floorZ]])}" fill="${T.top}" ${HAIR}/>`;
-  const nearWalls =
-    `<path d="${poly([[x0, y1, rimTop], [x1, y1, rimTop], [x1, y1, L.deck.h], [x0, y1, L.deck.h]])}" fill="${T.lo}" ${EDGE}/>` +
-    `<path d="${poly([[x0, y0, rimTop], [x0, y1, rimTop], [ix0, iy1, rimTop], [ix0, iy0, rimTop]])}" fill="${T.recess}" ${HAIR}/>` +
-    `<path d="${poly([[x0, y1, rimTop], [x1, y1, rimTop], [ix1, iy1, rimTop], [ix0, iy1, rimTop]])}" fill="${T.mid}" ${HAIR}/>`;
-  return { farWalls, floor, inkGroup: renderInk(specimen, profile, ink, bloomOpen), nearWalls, bed: b, inner: { ix0, iy0, ix1, iy1 }, floorZ };
+  const rimZ = z + 5, floorZ = z - depth + 5;
+  const far =
+    `<path d="${poly([[x0, y0, rimZ], [x1, y0, rimZ], [x1, y0, floorZ], [x0, y0, floorZ]])}" fill="${T.lo}" ${EDGE}/>` +
+    `<path d="${poly([[x1, y0, rimZ], [x1, y1, rimZ], [x1, y1, floorZ], [x1, y0, floorZ]])}" fill="${T.mid}" ${EDGE}/>`;
+  const floor = `<path d="${poly([[ix0, iy0, floorZ], [ix1, iy0, floorZ], [ix1, iy1, floorZ], [ix0, iy1, floorZ]])}" fill="${T.recess}" ${HAIR}/>`;
+  const near =
+    `<path d="${poly([[x0, y1, rimZ], [x1, y1, rimZ], [x1, y1, floorZ], [x0, y1, floorZ]])}" fill="${T.lo}" ${EDGE}/>` +
+    `<path d="${poly([[x0, y0, rimZ], [x0, y1, rimZ], [ix0, iy1, rimZ], [ix0, iy0, rimZ]])}" fill="${T.recess}" ${HAIR}/>`;
+  return { far, floor, near, inner: { ix0, iy0, ix1, iy1, floorZ } };
 }
 
-/** The ink group (and closing bloom) — rebuilt live by the controller as the garden grows. */
 export function renderInk(specimen: Specimen, profile: MachineProfile, ink: ReturnType<typeof chamberInk>, bloomOpen: number): string {
   const L = profile === 'wide' ? WIDE : COMPACT, ns = profile === 'wide' ? 'iaw' : 'iac';
-  const b = L.bed, wall = 8, floorZ = L.deck.h + 2;
-  const ix0 = b.x + wall, iy0 = b.y + wall, ix1 = b.x + b.w - wall, iy1 = b.y + b.d - wall;
-  const sx = (ix1 - ix0) / 500, sy = (iy1 - iy0) / 1000;
-  const e = px(ix0, iy0), f = py(ix0, iy0, floorZ);
-  const m = `matrix(${(sy * K).toFixed(4)} ${(sy * .5).toFixed(4)} ${(-sx * K).toFixed(4)} ${(sx * .5).toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)})`;
-  const inkScale = Math.sqrt(sx * sy);
-  const strokes = ink.strokes.map(s => `<path d="${s.d}" fill="none" stroke="${s.tone}" stroke-width="${Math.max(.5, parseFloat(s.width) * inkScale * 1.6).toFixed(2)}"/>`).join('');
-  const leaves = ink.leaves.length ? `<path d="${ink.leaves.join('')}" fill="${T.mint}" fill-opacity=".24" stroke="${T.leaf}" stroke-width=".7"/>` : '';
+  const { inner } = inkBay(L);
+  const floorZ = inner.floorZ;
+  // Garden x (0..1000) runs along the bay's long axis; garden y (0..500) across it.
+  const longX = profile === 'wide';
+  const su = longX ? (inner.iy1 - inner.iy0) / 1000 : (inner.ix1 - inner.ix0) / 1000;
+  const sv = longX ? (inner.ix1 - inner.ix0) / 500 : (inner.iy1 - inner.iy0) / 500;
+  const e = px(inner.ix0, inner.iy0), f = py(inner.ix0, inner.iy0, floorZ);
+  const m = longX
+    ? `matrix(${(-su * K).toFixed(4)} ${(su * .5).toFixed(4)} ${(sv * K).toFixed(4)} ${(sv * .5).toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)})`
+    : `matrix(${(su * K).toFixed(4)} ${(su * .5).toFixed(4)} ${(-sv * K).toFixed(4)} ${(sv * .5).toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)})`;
+  const inkScale = Math.sqrt(su * sv);
+  const strokes = ink.strokes.map(s => `<path d="${s.d}" fill="none" stroke="${s.tone}" stroke-width="${Math.max(.45, parseFloat(s.width) * inkScale * 1.7).toFixed(2)}"/>`).join('');
+  const leaves = ink.leaves.length ? `<path d="${ink.leaves.join('')}" fill="${T.mint}" fill-opacity=".26" stroke="${T.leaf}" stroke-width=".65"/>` : '';
   const spores = ink.spores ? `<path d="${ink.spores}" fill="${T.leaf}"/>` : '';
   const buds = ink.buds ? `<path d="${ink.buds}" fill="${T.ink}"/>` : '';
   let bloom = '';
   if (bloomOpen > 0) {
-    const r = stream(specimen.seed, 'ia-bloom', 0), petals = 4 + Math.floor(r() * 2), radius = (17 + r() * 7) * 1.5;
+    const r = stream(specimen.seed, 'ia-bloom', 0), petals = 4 + Math.floor(r() * 2), radius = (17 + r() * 7) * 1.6;
     const tip = inkTip(ink);
     if (tip) {
-      const angle = (i: number) => i / petals * Math.PI * 2, rad = radius;
       const petalD = Array.from({ length: petals }, (_, i) => {
-        const a = angle(i), x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+        const a = i / petals * Math.PI * 2, x = Math.cos(a) * radius, y = Math.sin(a) * radius;
         return `M0 0C${(x * .35 - y * .3).toFixed(1)} ${(y * .35 + x * .3).toFixed(1)} ${(x - y * .25).toFixed(1)} ${(y + x * .25).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}C${(x + y * .25).toFixed(1)} ${(y - x * .25).toFixed(1)} ${(x * .35 + y * .3).toFixed(1)} ${(y * .35 - x * .3).toFixed(1)} 0 0`;
       }).join('');
-      bloom = `<g id="${ns}-bloom" transform="translate(${tip.x} ${tip.y}) scale(${bloomOpen.toFixed(3)})"><path d="${petalD}" fill="${T.mint}" fill-opacity=".5" stroke="${T.leaf}" stroke-width=".9"/></g>`;
+      bloom = `<g id="${ns}-bloom" transform="translate(${tip.x} ${tip.y}) scale(${bloomOpen.toFixed(3)})"><path d="${petalD}" fill="${T.mint}" fill-opacity=".55" stroke="${T.leaf}" stroke-width=".8"/></g>`;
     }
   }
   return `<g id="${ns}-ink" transform="${m}">${strokes}${leaves}${spores}${buds}</g>${bloom}`;
 }
 
-/** The ink group is drawn in garden space; the bloom anchors on the newest stroke tip. */
 function inkTip(ink: ReturnType<typeof chamberInk>): { x: number; y: number } | undefined {
   const last = ink.strokes.at(-1);
   if (!last) return;
-  const match = last.d.match(/C[-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ ([-\d.]+) ([-\d.]+)Z?$/);
+  const match = last.d.match(/C[-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+ ([-\d.]+) ([-\d.]+)$/);
   if (match) return { x: parseFloat(match[1]), y: parseFloat(match[2]) };
 }
 
-function roller(L: MachineLayout) {
-  const { x, y0, y1 } = L.roller, z = L.deck.h + 22, r = 9;
-  const postA = slab(x - 4, y0 - 4, 8, 8, L.deck.h, z - L.deck.h - r);
-  const postB = slab(x - 4, y1 - 4, 8, 8, L.deck.h, z - L.deck.h - r);
-  const cap = (y: number) => `<g transform="matrix(${K.toFixed(4)} 0.5 0 1 ${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)})"><circle r="${r}" fill="${T.mid}" ${EDGE}/><circle r="2.2" fill="${T.deep}"/></g>`;
-  const body = `<path d="M${P(x, y0, z)}L${P(x, y1, z)}" stroke="${T.lo}" stroke-width="${(r * K * 2).toFixed(1)}" stroke-linecap="butt"/>`;
-  return postA.all + postB.all + body + cap(y0) + cap(y1);
+function nameplate(L: MachineLayout) {
+  const c = L.case;
+  const z = c.h + 36.5;
+  return topPlate([c.x + c.w * .3, c.y + c.d + 13, z], `
+    <rect x="-74" y="-9" width="148" height="18" rx="2" fill="${T.recess}" ${EDGE}/>
+    <text y="4" text-anchor="middle" font-size="9" letter-spacing="2.4" fill="${T.ink}" fill-opacity=".62" ${MONO}>AUDBHIDA · औद्भिद</text>`);
 }
 
-function lever(L: MachineLayout, ns: string) {
-  const { x, y } = L.lever, base = slab(x - 13, y - 13, 26, 26, L.deck.h, 8);
-  const pivot = `${px(x, y).toFixed(1)} ${py(x, y, L.deck.h + 8).toFixed(1)}`;
-  return `${base.all}<g id="${ns}-lever"><g transform="translate(${pivot})">
-    <rect class="ia-lever-arm" x="-2.4" y="-40" width="4.8" height="40" rx="2.4" fill="${T.ink}" fill-opacity=".85" transform="rotate(24)"/>
-    <circle r="3.6" fill="${T.deep}" stroke="${T.ink}" stroke-opacity=".3"/>
-  </g></g>`;
-}
+/* ---------- cables ---------- */
 
-function routes(L: MachineLayout, ns: string) {
-  const start: [number, number, number] = [L.bridgeX, L.tapeY, L.deck.h + L.platen.h + 6];
-  const cy = L.rail.y + L.rail.d / 2;
-  let out = `<g id="${ns}-routes" fill="none" stroke="none">`;
-  for (const bar of L.bars) {
-    const capZ = L.deck.h + 18 + bar.h;
-    const pts: [number, number, number][] = [
-      start,
-      [L.bridgeX + 10, L.tapeY + 22, L.deck.h],
-      [bar.x - 26, cy + 44, L.deck.h],
-      [bar.x, cy + 14, capZ],
-      [bar.x, cy, L.deck.h + 14],
-      [L.roller.x, (L.roller.y0 + L.roller.y1) / 2, L.deck.h + 31],
-      [L.bed.x + L.bed.w / 2, L.bed.y + L.bed.d / 2, L.deck.h + 4],
-    ];
-    const d = pts.map(([x, y, z], i) => `${i ? 'L' : 'M'}${P(x, y, z)}`).join('');
-    out += `<path id="${ns}-route-${bar.voice}" data-voice="${bar.voice}" d="${d}"/>`;
+function patchCables(specimen: Specimen, L: MachineLayout, ns: string): { visible: string; guide: string } {
+  const z = L.case.h + 5;
+  const t = L.modules.tape, vertical = t.w < t.d;
+  const voices = ['pulse', 'body', 'grain', 'air'] as const;
+  const bend = (id: string, scale: number) => (stream(specimen.seed, 'ia-cable', id)() - .5) * scale;
+  const voiceSocket = (i: number): [number, number, number] => {
+    const m = L.modules.voices[i], cy = m.y + m.d / 2;
+    return [m.x - 6, cy, z];
+  };
+  const tapeSocket: [number, number, number] = vertical ? [t.x + t.w / 2, t.y + t.d - 8, z] : [L.bridge.x, L.bridge.y + 13, z];
+  let visible = '', guides: { voice: string; d: string }[] = [];
+  const bay = L.modules.bay;
+  if (L.modules.bus) {
+    const bus = L.modules.bus;
+    const busAt = (y: number): [number, number, number] => [bus.x + bus.w / 2, y, z];
+    const busBottom = busAt(bus.y + bus.d - 5), busTop = busAt(bus.y + 8);
+    visible += `<path id="${ns}-cable-tape" d="${cableD(tapeSocket, busBottom, bend('tape', 24), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
+    voices.forEach((voice, i) => {
+      visible += `<path id="${ns}-cable-${voice}" data-cable="${voice}" d="${cableD(busAt(bus.y + 38 + i * 76), voiceSocket(i), bend(voice, 14), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
+    });
+    const bedSocket: [number, number, number] = [bay.x - 5, bay.y + bay.d / 2, z];
+    visible += `<path id="${ns}-cable-commit" data-cable="commit" d="${cableD(busTop, bedSocket, bend('commit', -90), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
+    voices.forEach((voice, i) => {
+      const via = voiceSocket(i), at = busAt(bus.y + 38 + i * 76);
+      guides.push({
+        voice,
+        d: cableD(tapeSocket, busBottom, bend('tape', 24), true).replace(/^M[^C]+/, 'M' + P(tapeSocket[0], tapeSocket[1], z)) +
+          `L${P(at[0], at[1], z)}` +
+          cableD(at, via, bend(voice, 14)) +
+          `L${P(busTop[0], busTop[1], z)}` +
+          cableD(busTop, bedSocket, bend('commit', -90)),
+      });
+    });
+  } else {
+    const bedSocket: [number, number, number] = [bay.x + bay.w / 2, bay.y - 5, z];
+    voices.forEach((voice, i) => {
+      const via = voiceSocket(i), b = bend(voice, 18) + 8;
+      visible += `<path id="${ns}-cable-${voice}" data-cable="${voice}" d="${cableD(tapeSocket, via, b, true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
+      guides.push({ voice, d: cableD(tapeSocket, via, b, true) + `L${P(bedSocket[0], bedSocket[1], z)}` });
+    });
+    const commitFrom: [number, number, number] = [L.modules.voices[1].x + 44, L.modules.voices[1].y + L.modules.voices[1].d + 6, z];
+    visible += `<path id="${ns}-cable-commit" data-cable="commit" d="${cableD(commitFrom, bedSocket, bend('commit', -40), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
   }
-  return out + '</g>';
+  const guidePaths = guides.map(g => `<path id="${ns}-route-${g.voice}" data-voice="${g.voice}" d="${g.d}" fill="none" stroke="none"/>`).join('');
+  return { visible, guide: `<g id="${ns}-routes">${guidePaths}</g>` };
 }
-
-const junction = (x: number, y: number, z: number) =>
-  `<circle cx="${px(x, y).toFixed(1)}" cy="${py(x, y, z).toFixed(1)}" r="2.2" fill="${T.deep}"/>`;
 
 /* ---------- assembly ---------- */
 
@@ -318,57 +464,129 @@ export interface MachineOptions {
 }
 
 export interface MachineAnchors {
-  /** Screen x of the reader bridge contact. */
-  bridgeX: number;
-  /** Screen x of the tape mark for a global step (0..127). */
-  markXAt: (globalStep: number) => number;
+  /** Screen-space translation that brings `step` under the reader head. */
+  shiftAt: (step: number) => [number, number];
   travelMs: number;
 }
 
-/** Screen-space anchors the controller needs to move tape, spool and pulse. */
+function profileOf(L: MachineLayout): MachineProfile {
+  return L === WIDE ? 'wide' : 'compact';
+}
+
 export function machineAnchors(profile: MachineProfile): MachineAnchors {
   const L = profile === 'wide' ? WIDE : COMPACT;
-  const x0 = L.spoolLeft, span = L.spoolRight - L.spoolLeft, yc = L.tapeY;
-  const stepX = (step: number) => x0 + 8 + Math.min(127, Math.max(0, step)) / 127 * (span - 16);
-  return { bridgeX: px(L.bridgeX, yc), markXAt: step => px(stepX(step), yc), travelMs: L.travelMs };
+  const t = L.modules.tape, vertical = t.w < t.d;
+  const bridge = L.bridge;
+  if (vertical) {
+    const stepY = (step: number) => t.y + 7 + Math.min(127, Math.max(0, step)) / 127 * (t.d - 14);
+    return { shiftAt: step => [0, +(bridge.y - stepY(step)).toFixed(1)], travelMs: L.travelMs };
+  }
+  const stepX = (step: number) => t.x + 20 + Math.min(127, Math.max(0, step)) / 127 * (t.w - 40);
+  return { shiftAt: step => [+(bridge.x - stepX(step)).toFixed(1), 0], travelMs: L.travelMs };
+}
+
+/** Screen-space points the controller animates (hands, pointers, reels, LED). */
+export interface MachineLandmarks {
+  clock?: { x: number; y: number };
+  reel?: { x: number; y: number };
+  motif?: { x: number; y: number; turn: number };
+  knobs?: { ent: { x: number; y: number; turn: number }; mem: { x: number; y: number; turn: number } };
+}
+
+export function machineLandmarks(profile: MachineProfile): MachineLandmarks {
+  const L = profile === 'wide' ? WIDE : COMPACT, z = L.case.h;
+  const out: MachineLandmarks = {};
+  if (L.modules.clock) out.clock = { x: px(L.modules.clock.cx, L.modules.clock.cy), y: py(L.modules.clock.cx, L.modules.clock.cy, z) };
+  if (L.modules.motif) {
+    const r = stream('landmark', 'ia-motif');
+    void r;
+    const grain = L.modules.motif;
+    out.motif = { x: px(grain.cx, grain.cy), y: py(grain.cx, grain.cy, z), turn: 0 };
+  }
+  const grainVoice = L.modules.voices[2];
+  out.reel = { x: px(grainVoice.x + 36, grainVoice.y + grainVoice.d / 2), y: py(grainVoice.x + 36, grainVoice.y + grainVoice.d / 2, z + 5) };
+  if (L.modules.knobs) {
+    const turns = [(-140 + .31 * 280) * Math.PI / 180, (-140 + 5 / 8 * 280) * Math.PI / 180];
+    out.knobs = {
+      ent: { x: px(L.modules.knobs[0][0], L.modules.knobs[0][1]), y: py(L.modules.knobs[0][0], L.modules.knobs[0][1], z), turn: turns[0] },
+      mem: { x: px(L.modules.knobs[1][0], L.modules.knobs[1][1]), y: py(L.modules.knobs[1][0], L.modules.knobs[1][1], z), turn: turns[1] },
+    };
+  }
+  return out;
 }
 
 export function buildMachine(specimen: Specimen, profile: MachineProfile, options: MachineOptions = {}): string {
   const L = profile === 'wide' ? WIDE : COMPACT;
-  const d = L.deck;
-  const ink = options.ink ?? chamberInk(createSpecimenGarden(specimen), 0);
   const ns = profile === 'wide' ? 'iaw' : 'iac';
-  const bed = inkBed(specimen, L, ink, options.bloomOpen ?? 0, profile);
+  const c = L.case;
+  const ink = options.ink ?? chamberInk(createSpecimenGarden(specimen), 0);
+  const bay = inkBay(L);
 
-  // Painter's order: back (small x+y) to front (large x+y).
-  const shadow = `<ellipse cx="${px(d.x + d.w / 2, d.y + d.d / 2).toFixed(1)}" cy="${py(d.x + d.w / 2 + 8, d.y + d.d / 2 + 6, -2).toFixed(1)}" rx="${((d.w + d.d) / 2 * K).toFixed(1)}" ry="${((d.w + d.d) / 4 * .62).toFixed(1)}" fill="${T.ink}" fill-opacity=".045"/>`;
-  const plinth = slab(d.x, d.y, d.w, d.d, 0, L.deck.h, { top: T.top, side: T.mid, shade: T.lo });
-  const border = `<path d="${poly([[d.x + 12, d.y + 12, L.deck.h], [d.x + d.w - 12, d.y + 12, L.deck.h], [d.x + d.w - 12, d.y + d.d - 12, L.deck.h], [d.x + 12, d.y + d.d - 12, L.deck.h]])}" fill="none" ${HAIR}/>`;
-  const glyph = facePlate([d.x + d.w - 60, d.y + d.d, L.deck.h], `<g transform="translate(10 8) scale(.42)" stroke="${T.ink}" stroke-opacity=".35" stroke-width="1.6" fill="none">${glyphGeometry('anchor', 0).map(mark => `<path d="${mark.d}"/>`).join('')}</g>`);
+  const shadow = `<ellipse cx="${px(c.x + c.w / 2, c.y + c.d / 2).toFixed(1)}" cy="${py(c.x + c.w / 2 + 6, c.y + c.d / 2 + 4, -4).toFixed(1)}" rx="${((c.w + c.d) / 2 * K).toFixed(1)}" ry="${((c.w + c.d) / 4 * .58).toFixed(1)}" fill="${T.ink}" fill-opacity=".05"/>`;
+  const floor = slab(c.x, c.y, c.w, c.d, 0, c.h, { top: T.recess, side: T.mid, shade: T.lo });
+  // Raised lips: rails on the two long sides, low walls on the short ends.
+  const railBack = slab(c.x - 12, c.y - 18, c.w + 24, 26, 0, c.h + 36);
+  const railFront = slab(c.x - 12, c.y + c.d - 8, c.w + 24, 26, 0, c.h + 36);
+  const wallLeft = slab(c.x - 12, c.y + 8, 20, c.d - 16, 0, c.h + 14);
+  const wallRight = slab(c.x + c.w - 8, c.y + 8, 20, c.d - 16, 0, c.h + 14);
+  const feet = [[c.x + 30, c.y + 26], [c.x + c.w - 44, c.y + 26], [c.x + 30, c.y + c.d - 40], [c.x + c.w - 44, c.y + c.d - 40]]
+    .map(([x, y]) => `<path d="${poly([[x, y, 0], [x + 14, y, 0], [x + 14, y + 14, 0], [x, y + 14, 0]])}" fill="${T.lo}" ${EDGE}/>`).join('');
 
-  const chA = channel([[L.bridgeX + 10, L.tapeY + 22], [L.rail.x - 20, L.rail.y + L.rail.d + 20], [L.rail.x + 40, L.rail.y + L.rail.d]]);
-  const chB = channel([[L.rail.x + L.rail.w, L.rail.y + L.rail.d / 2], [L.roller.x - 6, (L.roller.y0 + L.roller.y1) / 2], [L.bed.x + 10, L.bed.y + L.bed.d / 2]]);
-  const junctions = junction(L.bridgeX + 10, L.tapeY + 22, L.deck.h) + junction(L.rail.x + 40, L.rail.y + L.rail.d, L.deck.h) + junction(L.roller.x - 6, (L.roller.y0 + L.roller.y1) / 2, L.deck.h);
-
-  const screws = [[d.x + 26, d.y + 26], [d.x + d.w - 26, d.y + 26], [d.x + 26, d.y + d.d - 26], [d.x + d.w - 26, d.y + d.d - 26]].map(([x, y]) => screw(x, y, L.deck.h)).join('');
+  const display = displayModule(specimen, L, ns);
+  const seed = seedModule(specimen, L, ns);
+  const clock = L.modules.clock ? clockModule(L, ns) : '';
+  const motif = L.modules.motif ? motifModule(specimen, L, ns) : '';
+  const tape = tapeModule(specimen, L, ns);
+  const bus = L.modules.bus
+    ? slab(L.modules.bus.x, L.modules.bus.y, L.modules.bus.w, L.modules.bus.d, c.h, 5).all +
+      [0, 1, 2, 3].map(i => socket(L.modules.bus!.x + L.modules.bus!.w / 2, L.modules.bus!.y + 38 + i * 76, c.h + 5, ns, `bus-${i}`)).join('') +
+      socket(L.modules.bus!.x + L.modules.bus!.w / 2, L.modules.bus!.y + 8, c.h + 5, ns, 'bus-top') +
+      socket(L.modules.bus!.x + L.modules.bus!.w / 2, L.modules.bus!.y + L.modules.bus!.d - 5, c.h + 5, ns, 'bus-bottom')
+    : '';
+  const voices = voiceModules(L, ns);
+  const form = L.modules.form ? formModule(specimen, L, ns) : '';
+  const fx = L.modules.fx ? fxStrip(specimen, L, ns) : '';
+  const reader = `<g id="${ns}-reader">${slab(L.bridge.x - 22, L.bridge.y - 12, 44, 24, c.h + 6, 6).all}
+    <path d="M${P(L.bridge.x, L.bridge.y, c.h + 6)}L${P(L.bridge.x, L.bridge.y, c.h + 18)}" stroke="${T.ink}" stroke-opacity=".4" stroke-width="1.4"/>
+    <circle id="${ns}-cursor" cx="${px(L.bridge.x, L.bridge.y).toFixed(1)}" cy="${py(L.bridge.x, L.bridge.y, c.h + 16).toFixed(1)}" r="2.4" fill="${T.accent}"/>
+  </g>`;
+  const roller = (() => {
+    const b = L.modules.bay, z = c.h + 20, r = 7;
+    const y0 = b.y + 12, y1 = b.y + b.d - 12, x = b.x - 2;
+    const post = (y: number) => slab(x - 3, y - 3, 6, 6, c.h, z - c.h - r);
+    const cap = (y: number) => `<g transform="translate(${px(x, y).toFixed(1)} ${py(x, y, z).toFixed(1)})"><ellipse rx="${(r * K).toFixed(1)}" ry="${(r * .5).toFixed(1)}" fill="${T.mid}" ${EDGE}/><ellipse rx="${(1.8 * K).toFixed(1)}" ry="1" fill="${T.deep}"/></g>`;
+    return post(y0).all + post(y1).all +
+      `<path d="M${P(x, y0, z)}L${P(x, y1, z)}" stroke="${T.lo}" stroke-width="${(r * K * 2).toFixed(1)}" stroke-linecap="butt"/>` +
+      cap(y0) + cap(y1);
+  })();
 
   const body = [
     shadow,
-    plinth.faces, glyph, border,
-    `<g data-ia-region="seed">${seedRegister(specimen, L, ns)}</g>`,
-    chA, junctions,
-    `<g data-ia-region="tape">${tapeStrip(specimen, L, ns)}${readerBridge(L, ns)}</g>`,
-    lever(L, ns),
-    `<g data-ia-region="voice">${voiceRank(specimen, L, ns)}${chB}</g>`,
-    `<g data-ia-region="bed">${bed.farWalls}${bed.floor}<g data-ia-inkhost>${bed.inkGroup}</g>${bed.nearWalls}${roller(L)}</g>`,
-    routes(L, ns),
-    screws,
-    `<g id="${ns}-dot" opacity="0"><circle r="3" fill="${T.accent}"/><circle r="6" fill="none" stroke="${T.accent}" stroke-opacity=".35"/></g>`,
+    feet,
+    floor.all,
+    railBack.all,
+    wallLeft.all, wallRight.all,
+    `<g data-ia-region="display">${display}</g>`,
+    `<g data-ia-region="seed">${seed}</g>`,
+    clock ? `<g data-ia-region="clock">${clock}</g>` : '',
+    motif ? `<g data-ia-region="motif">${motif}</g>` : '',
+    `<g data-ia-region="tape">${tape}${reader}</g>`,
+    bus,
+    `<g data-ia-region="voice">${voices}</g>`,
+    form ? `<g data-ia-region="form">${form}</g>` : '',
+    fx ? `<g data-ia-region="fx">${fx}</g>` : '',
+    `<g data-ia-region="bed">${bay.far}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${bay.floor}${roller}${bay.near}</g>`,
+    patchCables(specimen, L, ns).visible,
+    railFront.all,
+    nameplate(L),
+    patchCables(specimen, L, ns).guide,
+    `<g id="${ns}-dot" opacity="0"><circle r="2.6" fill="${T.accent}"/><circle r="5.4" fill="none" stroke="${T.accent}" stroke-opacity=".35"/></g>`,
   ].join('');
 
   const xs: number[] = [], ys: number[] = [];
   const collect = (x: number, y: number, z = 0) => { xs.push(px(x, y)); ys.push(py(x, y, z)); };
-  collect(d.x, d.y + d.d, L.housing.h + L.deck.h + 30); collect(d.x + d.w, d.y, -14); collect(d.x + d.w, d.y + d.d, -14); collect(d.x, d.y, L.housing.h + L.deck.h + 30);
-  const minX = Math.min(...xs) - 24, maxX = Math.max(...xs) + 24, minY = Math.min(...ys) - 24, maxY = Math.max(...ys) + 18;
-  return `<svg class="ia-machine" data-profile="${profile}" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" role="img" aria-label="Inside Audbhida — a mechanical specimen that turns one seed into timing, tone and ink growth" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+  collect(c.x - 14, c.y - 20, c.h + 38); collect(c.x + c.w + 14, c.y - 20, c.h + 38);
+  collect(c.x - 14, c.y + c.d + 20, -8); collect(c.x + c.w + 14, c.y + c.d + 20, -8);
+  const minX = Math.min(...xs) - 20, maxX = Math.max(...xs) + 20, minY = Math.min(...ys) - 20, maxY = Math.max(...ys) + 20;
+  return `<svg class="ia-machine" data-profile="${profile}" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" role="img" aria-label="Inside Audbhida — a modular instrument that turns one seed into timing, tone and ink growth" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
 }

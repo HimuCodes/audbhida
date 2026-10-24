@@ -36,11 +36,13 @@
   --line: 1px;
 
   /* Motion */
-  --ease-out: cubic-bezier(.2,.75,.25,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
   --ease-signal: cubic-bezier(.16,.68,.25,1);
-  --fast: 140ms;
+  --fast: 320ms;
   --medium: 320ms;
-  --slow: 700ms;
+  --artwork: 450ms;
+  --page-fade: 240ms;
+  --slow: 650ms;
 
   /* Layering */
   --z-base: 0;

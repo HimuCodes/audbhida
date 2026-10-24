@@ -163,7 +163,7 @@ try {
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const phone=await mobile.newPage();watch(phone);const phoneAudio=[];phone.on('request',request=>{if(audioFile(request.url()))phoneAudio.push(request.url());});
   await home(phone);
-  assert.equal(await phone.locator('[data-viewport-focus]').getAttribute('data-lens-active'),'false','reduced motion keeps the lens static');
+  assert.ok(await phone.locator('.viewport-lens-strip').evaluateAll(strips=>strips.every(el=>getComputedStyle(el).transform==='none')),'reduced motion keeps actual lens surfaces static');
   await phone.locator('[data-water-meaning]').tap();assert.ok(await phone.locator('#water-gloss').isVisible(),'name meaning supports touch');
   await phone.goto(origin+'/signal/?seed=A19C&entropy=0.85');await phone.waitForSelector('[data-audbhida][data-stage="open"]');
   assert.equal(await phone.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'false','fresh direct entry remains silent');

@@ -70,23 +70,37 @@ every other link takes a single underline on hover.
 
 Ordinary pages use a shared six-strip viewport lens: three genuine backdrop
 blur radii at each edge, with no filtered surface over the central reading field.
-Desktop top extents are 12/7/2.5svh and bottom extents 18/9/3svh, with
-0.7/2/5px radii. Mobile uses 9/5/2svh above and 13/7/2svh below,
-with 0.4/1.2/3px radii. Feathered masks and 1–2% paper density keep the
-strongest softness at the physical edge. Native scrolling drives signed,
-time-smoothed boundary shifts capped at 6px desktop and 3px mobile. The
-leading boundary receives three times the opposite boundary's shift;
-motion settles in approximately 600ms and the animation loop stops at rest.
-Fixed-size, overscanned strips translate within those bounds; scrolling never
-resizes their filtered surfaces. The resting masks and blur radii stay unchanged.
-No section autofocus, utility-page blur, content transforms or scroll hijack
-are part of this system. Navigation remains above the lens.
+The top exit zone is clamp(120px, 16svh, 168px) on desktop and
+clamp(84px, 12svh, 112px) on mobile; viewports below 550px high use 16svh.
+Its outer/middle/inner extents are 100/62/32% of the zone, with 0.7/3/7px
+desktop and 0.4/2/5px mobile blur. A fixed paper gradient progressively
+conceals the softened content, becoming fully opaque at the first 14px so
+exiting text leaves no smudge. The quieter bottom uses 12/6/2svh extents
+and 0.7/1.2/3px blur on desktop, 9/5/1.5svh and 0.4/1.2/2px on mobile.
+The six-strip lens has mirrored, unfiltered paper veils. Downward document
+travel selects the top exit; upward travel selects the bottom. Opacity crossfades
+for 320ms only when direction changes, with a 6px travel deadband. It retains the
+last direction at rest and resets on navigation. Reduced motion keeps the static
+top veil. Direction comes from actual scrolling, including touch/keyboard, rather
+than raw wheel input, so nested controls and zoom do not steer it. Blur kernels,
+masks and boundaries stay fixed; no optical animation loop or content filter runs.
+Clear mouse-wheel detents use Lenis with lerp 0.09 and wheel multiplier
+0.95, matching the inspected Oyin glide. Precision/trackpad sequences, touch,
+keyboard, nested scrolling and zoom remain native. A precision gesture keeps
+its later deltas native, including larger detent-sized values. Where available,
+physical notch data is normalized for display scale so a mouse is not rejected
+merely because its CSS-pixel scroll distance differs from 100/120px. The controller uses actual document scroll positions
+and only requests animation frames while a glide is active. The glide clock never steps backwards;
+cancellation resets momentum at the actual browser position without scroll writes.
+Cold Audbhida portal initialization waits for scroll idle, retaining its existing
+print/link and independent renderer and audio ownership. Text never transforms
+or changes focus. Navigation remains above the lens.
 
 Keyboard focus, utility menus, page transitions and immersive entry clear the
-lens. Hidden tabs cancel its animation; route/hash/history/resize changes
-reset velocity. Reduced motion retains static focus geometry. Increased
+lens. Hidden tabs, route/hash/history/resize changes and input changes cancel wheel easing. Reduced motion retains static focus geometry. Increased
 contrast, forced colors and supported reduced-transparency preferences remove
-the lens, background grain and photographic halo. Unsupported backdrop/mask CSS
+the lens and photographic halo. The imperceptible paper-grain layer is retired
+from runtime; its original stylesheet remains in docs/archive/optics/. Unsupported backdrop/mask CSS
 keeps the page clear; no JavaScript still provides static optics and native links.
 Signal, standalone Memory and experiment routes have no lens. Both immersive
 Memory and Audbhida suspend it using their existing lifecycle.
@@ -117,8 +131,7 @@ disclosures before the router restores scroll; new visits keep the authored
 default. No manual global scroll restoration is installed.
 
 Ordinary internal navigation uses Astro's ClientRouter with a main-content
-View Transition (200ms outgoing, 380ms incoming opacity and small vertical
-movement). Navigation and the canvas stay still; reduced motion is immediate,
+View Transition (240ms outgoing and incoming opacity only). Navigation and the canvas stay still; reduced motion is immediate,
 and browsers without View Transitions use Astro's plain swap fallback. The
 edge treatment pauses until the transition finishes. Native anchors, route
 scroll-to-top and Back/Forward restoration retain Astro's behavior. External
@@ -139,17 +152,27 @@ shown. A bounded WebGL2 island raymarches a moving fractal height field, compute
 surface normals and shades reflected night sky, directional moonlight, Fresnel and
 transmission. No photograph is used as its surface or lighting. A quiet
 local pointer/touch response steers the moonlight; native Enter/Space activation
-offers the same input by keyboard. The water moves slowly while visible,
-pauses offscreen/on hidden tabs/in immersive Audbhida, and has no sound or
+offers the same input by keyboard. The water moves slowly while visible, targeting 60 FPS desktop / 30 FPS mobile
+with 100ms elapsed-time pointer smoothing. During page scrolling it holds its
+current bitmap and pauses scene/ripple time, resuming 140ms after the final
+scroll event; direct pointer/keyboard input releases the hold immediately. It
+pauses offscreen/on hidden tabs/in immersive Audbhida or Memory, and has no sound or
 Signal engine. A canonical render print gives the first paint, no-JS and
 no-WebGL fallback. Reduced motion keeps that print until activation, then
-renders one lighting state per activation. The GPU initializes after the
+renders one static disturbed-water state per activation. The GPU initializes after the
 first page paint. Ordinary touch scrolling remains native. The hero carries
 no visible third-party reference; the attribution stays in this document and
 in the research notes. The desktop study is 370×259px, stepping down to 220×154px
 at 1050px and 210×147px (capped at 66% of its column) at 760px. A small mask
 feathers only its outer edges; its image and live renderer stay sharp.
-See [hero verification](docs/verification/hero-water.md).
+Completed clicks/taps send a small outward ripple through the same height field
+and normals as the moonwater. Camera-projected contact points, at most three
+active disturbances and a two-second decay keep it local and bounded. Dragging,
+cancelled gestures and native touch panning produce no ripple. Enter/Space makes
+a centred disturbance. Ripple time pauses with water visibility. Reduced motion
+renders one static response per activation; no audio or Signal events are involved.
+See [motion verification](docs/verification/motion-continuity.md) and
+[hero verification](docs/verification/hero-water.md).
 Home has exactly one Audbhida entry, a silent live Canvas
 in its Lab section. The full controls belong at `/signal`. Navigation and useful content work without
 JavaScript.

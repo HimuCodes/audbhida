@@ -1,12 +1,12 @@
+body[data-optics] { isolation: isolate; }
 /* No mask/filter/opacity on this ancestor: strips sample the actual page. */
 .viewport-focus {
   position: fixed;
   inset: 0;
   z-index: 20;
   pointer-events: none;
-  --lens-top-shift: 0px;
-  --lens-bottom-shift: 0px;
   --lens-overscan: 6px;
+  --lens-exit-height: clamp(120px, 16svh, 168px);
 }
 .viewport-lens-strip {
   position: absolute;
@@ -23,40 +23,62 @@
   top: calc(0px - var(--lens-overscan));
   --lens-direction: to bottom;
   height: calc(var(--lens-extent) + var(--lens-overscan));
-  transform: translateY(var(--lens-top-shift));
+
 }
 .viewport-lens-strip[data-edge=bottom] {
   bottom: calc(0px - var(--lens-overscan));
   --lens-direction: to top;
   height: calc(var(--lens-extent) + var(--lens-overscan));
-  transform: translateY(var(--lens-bottom-shift));
+
 }
 .viewport-lens-strip[data-depth=outer] { --lens-blur: .7px; }
 .viewport-lens-strip[data-depth=middle] { --lens-blur: 2px; }
 .viewport-lens-strip[data-depth=inner] { --lens-blur: 5px; --lens-density: 2%; }
-[data-edge=top][data-depth=outer] { --lens-extent: 12svh; }
-[data-edge=top][data-depth=middle] { --lens-extent: 7svh; }
-[data-edge=top][data-depth=inner] { --lens-extent: 2.5svh; }
-[data-edge=bottom][data-depth=outer] { --lens-extent: 18svh; }
-[data-edge=bottom][data-depth=middle] { --lens-extent: 9svh; }
-[data-edge=bottom][data-depth=inner] { --lens-extent: 3svh; }
+/* The strongest blur is concealed by paper before reaching the physical edge. */
+.viewport-focus::before,
+.viewport-focus::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: var(--lens-exit-height);
+  --lens-fade-direction: to bottom;
+  transition: opacity var(--fast) var(--ease-out);
+  background: linear-gradient(var(--lens-fade-direction),
+    var(--paper) 0 14px,
+    color-mix(in srgb, var(--paper) 97%, transparent) 24%,
+    color-mix(in srgb, var(--paper) 72%, transparent) 43%,
+    color-mix(in srgb, var(--paper) 24%, transparent) 68%,
+    transparent);
+}
+.viewport-focus::before { inset: auto 0 0; --lens-fade-direction: to top; opacity: 0; }
+.viewport-focus::after { opacity: 1; }
+html[data-scroll-direction=up] .viewport-focus::before { opacity: 1; }
+html[data-scroll-direction=up] .viewport-focus::after { opacity: 0; }
+[data-edge=top][data-depth=outer] { --lens-extent: var(--lens-exit-height); }
+[data-edge=top][data-depth=middle] { --lens-extent: calc(var(--lens-exit-height) * .62); --lens-blur: 3px; }
+[data-edge=top][data-depth=inner] { --lens-extent: calc(var(--lens-exit-height) * .32); --lens-blur: 7px; }
+[data-edge=bottom][data-depth=outer] { --lens-extent: 12svh; }
+[data-edge=bottom][data-depth=middle] { --lens-extent: 6svh; --lens-blur: 1.2px; }
+[data-edge=bottom][data-depth=inner] { --lens-extent: 2svh; --lens-blur: 3px; }
 body:has(:focus-visible, .utility[open]) .viewport-focus,
 html[data-page-transition] .viewport-focus,
 body:is([data-audbhida-open], [data-memory-open]) .viewport-focus { visibility: hidden; }
 @media(max-width:650px) {
-  .viewport-focus { --lens-overscan: 3px; }
+  .viewport-focus { --lens-overscan: 3px; --lens-exit-height: clamp(84px, 12svh, 112px); }
   .viewport-lens-strip[data-depth=outer] { --lens-blur: .4px; }
   .viewport-lens-strip[data-depth=middle] { --lens-blur: 1.2px; }
   .viewport-lens-strip[data-depth=inner] { --lens-blur: 3px; }
-  [data-edge=top][data-depth=outer] { --lens-extent: 9svh; }
-  [data-edge=top][data-depth=middle] { --lens-extent: 5svh; }
-  [data-edge=top][data-depth=inner] { --lens-extent: 2svh; }
-  [data-edge=bottom][data-depth=outer] { --lens-extent: 13svh; }
-  [data-edge=bottom][data-depth=middle] { --lens-extent: 7svh; }
-  [data-edge=bottom][data-depth=inner] { --lens-extent: 2svh; }
+  [data-edge=top][data-depth=outer] { --lens-extent: var(--lens-exit-height); }
+  [data-edge=top][data-depth=middle] { --lens-extent: calc(var(--lens-exit-height) * .62); --lens-blur: 2px; }
+  [data-edge=top][data-depth=inner] { --lens-extent: calc(var(--lens-exit-height) * .32); --lens-blur: 5px; }
+  [data-edge=bottom][data-depth=outer] { --lens-extent: 9svh; }
+  [data-edge=bottom][data-depth=middle] { --lens-extent: 5svh; --lens-blur: 1.2px; }
+  [data-edge=bottom][data-depth=inner] { --lens-extent: 1.5svh; --lens-blur: 2px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .viewport-focus { --lens-top-shift: 0px !important; --lens-bottom-shift: 0px !important; }
+  .viewport-focus::before { opacity: 0 !important; }
+  .viewport-focus::after { opacity: 1 !important; }
 }
 @media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
   .viewport-focus { display:none; }
@@ -66,4 +88,8 @@ body:is([data-audbhida-open], [data-memory-open]) .viewport-focus { visibility: 
 }
 @supports not ((mask-image:linear-gradient(#000,transparent)) or (-webkit-mask-image:linear-gradient(#000,transparent))) {
   .viewport-focus { display:none; }
+}
+
+@media(max-height:550px) {
+  .viewport-focus { --lens-exit-height: 16svh; }
 }

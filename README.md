@@ -44,6 +44,10 @@ confidence labels and unresolved conflicts while excluding private operations,
 contacts, accounts and raw evidence. The supplied root original stays unchanged
 and Git-ignored; only the safe edition belongs in version control.
 
+For branch archaeology or resuming experiments, read the [branch atlas](docs/BRANCH_ATLAS.md).
+For repository cleanup, read the [preservation and size audit](docs/REPOSITORY_CLEANUP.md);
+for runtime effects, read the [performance/memory audit](docs/verification/effects-memory-audit.md).
+
 ## Run
 
 Use the Node version in `.node-version` and the pnpm version in `package.json`.

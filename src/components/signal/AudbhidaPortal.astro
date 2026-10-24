@@ -10,12 +10,32 @@ const{seed,workbench=false}=Astro.props;
 <script>
   import {publicSeed} from '../../lib/signal/public-seed';
   import {onPageLoad} from '../../lib/page-lifecycle';
+  import {onScrollActivity} from '../../lib/motion';
   onPageLoad(()=>{
-  let disposed=false;
+  let disposed=false,scrolling=false;
   const portals:import('../../lib/signal/preview').Portal[]=[];
-  const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);void(async()=>{const root=entry.target as HTMLElement,{mountPortal}=await import('../../lib/signal/preview');const factory=root.dataset.workbench==='true'?(await import('../../lib/signal/audbhida-visual')).createAudbhidaArtwork:undefined;if(!disposed)portals.push(mountPortal(root,factory));})().catch(()=>{/* Keep the real fallback link when Canvas is unavailable. */});}},{rootMargin:'120px'});
+  const pending=new Set<()=>void>();
+  const flush=()=>{
+    if(disposed||scrolling)return;
+    for(const start of pending){pending.delete(start);start();}
+  };
+  const afterScroll=(start:()=>void)=>{if(!disposed){pending.add(start);flush();}};
+  const releaseScroll=onScrollActivity(active=>{scrolling=active;flush();});
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      observer.unobserve(entry.target);
+      const root=entry.target as HTMLElement;
+      // Keep the authored print while the page moves; cold artwork setup can
+      // take a whole frame budget. Recheck after asynchronous imports too.
+      afterScroll(()=>{void(async()=>{
+        const {mountPortal}=await import('../../lib/signal/preview');
+        const factory=root.dataset.workbench==='true'?(await import('../../lib/signal/audbhida-visual')).createAudbhidaArtwork:undefined;
+        afterScroll(()=>{portals.push(mountPortal(root,factory));});
+      })().catch(()=>{/* Keep the real fallback link when Canvas is unavailable. */});});
+    }
+  },{rootMargin:'120px'});
   document.querySelectorAll<HTMLElement>('[data-audbhida-portal]').forEach(root=>{root.dataset.seed=publicSeed(root.dataset.fixedSeed??null);root.querySelector<HTMLAnchorElement>('[data-portal-fallback]')!.href=`/signal/?seed=${root.dataset.seed}${root.dataset.workbench==='true'?'&view=workbench':''}`;observer.observe(root);});
-  return ()=>{disposed=true;observer.disconnect();portals.forEach(portal=>portal.dispose());};
+  return ()=>{disposed=true;observer.disconnect();releaseScroll();pending.clear();portals.forEach(portal=>portal.dispose());};
   });
 </script>
 <style is:global>

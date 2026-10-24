@@ -5,8 +5,10 @@
  * where they were. One implementation keeps the two experiences identical
  * instead of growing a second animation beside the first. */
 
-export const expansionDuration = 650;
-export const expansionEasing = 'cubic-bezier(.2,.75,.25,1)';
+import { motionDuration, motionEasing } from './motion';
+
+export const expansionDuration = motionDuration.expansion;
+export const expansionEasing = motionEasing;
 
 export interface Expansion {
   animations: Animation[];

@@ -47,3 +47,48 @@ export function springTo(s: Spring, target: number, dt: number, stiffness: numbe
   return s.position;
 }
 
+
+/* ---------- the shared pose model ----------
+ * Rendering and the anatomy audit consume these same world-coordinate
+ * poses, so what the visitor sees is what the audit proves. All motion
+ * lives in world units; projections happen at the edges (machine.ts for
+ * drawing, the audit's kit camera for solids). */
+
+export const TINE_BEND_MAX = 3.8;
+
+/** Cantilever under a tip load: the root slope stays zero, the tip rises by `bend`. */
+export function tineBendProfile(t: number, bend: number): number {
+  const u = Math.min(1, Math.max(0, t));
+  return bend * (3 * u * u - u * u * u) / 2;
+}
+/** The bent tine's free-end rise — the one number both pick contact and the audit need. */
+export function tineTipRise(bend: number): number {
+  return tineBendProfile(1, bend);
+}
+
+/** Pick geometry: it hovers one gap above the resting tips; contact means meeting the bent tip. */
+export const PICK_HOVER = 2.6;
+/** The dip that brings the pick tip exactly onto a tip risen by `bend`. */
+export function pickContactDip(bend: number): number {
+  return PICK_HOVER - tineTipRise(bend);
+}
+/** The pick's dip spring target while a strike rings: press to the bent tip, never through it. */
+export function pickDipFor(bend: number): number {
+  return Math.min(PICK_HOVER, Math.max(0, pickContactDip(bend)));
+}
+/** Velocity impulses: kicked by events, never position teleports. Tuned so the
+ *  spring peak matches the old amplitudes (x_peak ≈ v0/√k). */
+export function tineKick(velocity: number): number { return 25 * velocity; }
+export function diaphragmKick(velocity: number): number { return 7 * velocity; }
+export function pickKick(velocity: number): number { return 22 * velocity; }
+
+/** The follower presses in proportion to the reader's pressure: a rotation about its pivot. */
+export const FOLLOWER_MAX_DEG = 7;
+export function followerAngle(pressure: number): number {
+  return FOLLOWER_MAX_DEG * Math.min(1, Math.max(0, pressure));
+}
+
+/** The diaphragm head rides its spring vertically, rim static. */
+export function diaphragmLift(spring: number): number {
+  return spring * 1.3;
+}

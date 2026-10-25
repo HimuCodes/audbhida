@@ -1,6 +1,7 @@
 import { chamberInk, createSpecimenGarden, type Specimen } from './model.ts';
 import { stream } from '../signal/prng.ts';
-import { partSvg, transportParts, combParts, combTinePlan, strikerOverComb, linkageParts, diaphragmParts, leverParts, TINE_LAYERS, projectPart, type TineLayer } from './parts.ts';
+import { partSvg, transportParts, combParts, combTinePlan, pickFrameParts, pickHeadParts, linkageParts, diaphragmParts, leverParts, TINE_LAYERS, projectPart, type TineLayer } from './parts.ts';
+import { tineBendProfile } from './mechanics.ts';
 export type { TineLayer };
 import { stringDisplacement } from './mechanics.ts';
 import { mechanicalOrder } from './mechanical-order.ts';
@@ -244,39 +245,63 @@ function tapeModule(specimen: Specimen, L: MachineLayout, ns: string) {
   return slab(t.x, t.y, t.w, t.d, z, 6).all + teeth + clip + `<g clip-path="url(#${ns}-tape-clip)"><g id="${ns}-tape">${sprockets}${marks}</g></g>`;
 }
 
+/**
+ * A tine blade: a slender bar from its fixed root to the free tip, bending
+ * on the shared cantilever profile. Two strokes read as a shaded slender
+ * solid (ink under, paper over); the identity disc rides the tip.
+ */
+export function tineBladePath(profile: MachineProfile, layer: TineLayer, bend: number): string {
+  const L = profile === 'wide' ? WIDE : COMPACT, z = L.case.h;
+  const tines = combTinePlan(L.modules.voices[0], z).tines;
+  const tine = tines.find(t => t.layer === layer)!;
+  const cx = tine.x + tine.w / 2, y0 = tine.y + 4, y1 = tine.y + tine.d - 2, zb = z + 8.8;
+  return Array.from({ length: 25 }, (_, i) => {
+    const u = i / 24, y = y0 + (y1 - y0) * u, zz = zb + tineBendProfile(u, bend);
+    return `${i ? 'L' : 'M'}${px(cx, y).toFixed(1)} ${py(cx, y, zz).toFixed(1)}`;
+  }).join('');
+}
+
 function combModule(L: MachineLayout, ns: string) {
   const z = L.case.h, m = L.modules.voices[0];
   const order = (mechanicalOrder as Record<string, Record<string, number>>)[profileOf(L)] ?? {};
-  const { tines } = combTinePlan(m, z);
+  const plan = combTinePlan(m, z);
+  const { tines } = plan;
   const tineX = tines[0].x + tines[0].w / 2;
   const anvilTop = z + 9.6;
   const parts = [
     ...combParts(m, z),
-    ...strikerOverComb(m, z, tineX),
+    ...pickFrameParts(m, z),
+    ...pickHeadParts(m, z, tineX),
     ...linkageParts(L.bridge, m, z, anvilTop),
   ].sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0));
   // Identity tips keep the voice colour language: accent, rose, mint, amber.
   const tips: Record<TineLayer, string> = { pulse: T.accent, body: T.rose, grain: T.mint, air: T.amber };
+  let blades = '';
+  for (const tine of tines) {
+    const cx = tine.x + tine.w / 2, tipY = tine.y + tine.d - 2;
+    blades += `<g data-motion="tine" data-layer="${tine.layer}" data-part-id="${ns}-tine-${tine.layer}">
+      <path data-tine-blade d="${tineBladePath(profileOf(L), tine.layer, 0)}" fill="none" stroke="${T.ink}" stroke-opacity=".38" stroke-width="6.4" stroke-linecap="round"/>
+      <path data-tine-blade d="${tineBladePath(profileOf(L), tine.layer, 0)}" fill="none" stroke="#fdfdfc" stroke-width="5.4" stroke-linecap="round"/>
+      <circle data-tine-tip cx="${px(cx, tipY).toFixed(1)}" cy="${py(cx, tipY, z + 8.8).toFixed(1)}" r="1.5" fill="${tips[tine.layer]}"/>
+    </g>`;
+  }
   let out = '';
   for (const p of parts) {
     let art = partSvg(p);
-    if (p.motion === 'tine') {
-      const layer = p.name.replace('tine-', '') as TineLayer;
-      const tine = tines.find(t => t.layer === layer)!;
-      art += disc(tine.x + tine.w / 2, tine.y + tine.d - 2, z + 9.6, 1.5, tips[layer]);
-      art = `<g data-motion="tine" data-layer="${layer}" data-part-id="${ns}-tine-${layer}">${art}</g>`;
-    } else if (p.name.startsWith('tine-pin-')) {
-      const layer = p.name.replace('tine-pin-', '') as TineLayer;
-      art = `<g data-motion="tine" data-layer="${layer}" data-part-id="${ns}-tine-pin-${layer}">${art}</g>`;
-    } else if (p.motion === 'follower') {
-      art = `<g data-motion="follower">${art}</g>`;
-    }
+    if (p.name.startsWith('striker-stem') || p.name.startsWith('striker-tip')) continue; // drawn in the pick group
+    if (p.motion === 'follower') art = `<g data-motion="follower">${art}</g>`;
     out += `<g id="${ns}-${p.name}">${art}</g>`;
   }
-  return out;
+  // The pick head hangs from the overarm above the pulse tine at rest; the
+  // controller slides it along the rank and dips it onto the struck tip.
+  const pickHead = pickHeadParts(m, z, tineX)
+    .sort((x, y) => (order[x.name] ?? 0) - (order[y.name] ?? 0))
+    .map(p => partSvg(p)).join('');
+  const pick = `<g data-motion="pick" data-part-id="${ns}-pick">${pickHead}</g>`;
+  return out + pick + blades;
 }
 
-/* ---------- bay, ink, nameplate ---------- */
+/* ---------- bay, ink, nameplate ---------- *//* ---------- bay, ink, nameplate ---------- */
 
 function inkBay(L: MachineLayout) {
   const b = L.modules.bay, z = L.case.h;
@@ -398,24 +423,31 @@ export function machineAnchors(profile: MachineProfile): MachineAnchors {
 
 /** Screen-space points the controller animates (hands, pointers, reels, LED). */
 export interface MachineLandmarks {
-  tines: { layer: TineLayer; x: number; y: number; tip: [number, number] }[];
+  tines: { layer: TineLayer; x: number; y: number; tip: [number, number]; root: [number, number] }[];
   diaphragm: { x: number; y: number };
   follower: { x: number; y: number };
+  pick: { restTip: [number, number] };
 }
 
 export function machineLandmarks(profile: MachineProfile): MachineLandmarks {
   const L = profile === 'wide' ? WIDE : COMPACT, z = L.case.h;
   const m = L.modules.voices[0];
   const { sb, tines } = combTinePlan(m, z);
+  const pivot = { x: L.bridge.x + 40, y: sb.y - 20 };
   return {
     tines: tines.map(t => {
-      const tip = projectPart(t.x + t.w / 2, t.y + t.d - 2, z + 9.6);
-      return { layer: t.layer, x: tip[0], y: tip[1], tip: [tip[0], tip[1]] as [number, number] };
+      const tip = projectPart(t.x + t.w / 2, t.y + t.d - 2, z + 8.8);
+      const root = projectPart(t.x + t.w / 2, t.y + 4, z + 8.8);
+      return { layer: t.layer, x: tip[0], y: tip[1], tip: [tip[0], tip[1]] as [number, number], root: [root[0], root[1]] as [number, number] };
     }),
     diaphragm: (() => { const [x, y] = projectPart(L.modules.bay.x + 20, L.modules.bay.y + L.modules.bay.d / 2, z - 3); return { x, y }; })(),
-    follower: (() => { const [x, y] = projectPart(L.bridge.x + 14, L.bridge.y + 34, z + 4); return { x, y }; })(),
+    follower: (() => { const [x, y] = projectPart(pivot.x, pivot.y, z + 11); return { x, y }; })(),
+    pick: (() => {
+      const tineX = tines[0].x + tines[0].w / 2, pillarY = sb.y + sb.d + 2;
+      const [x, y] = projectPart(tineX, pillarY - 3, z + 9.6);
+      return { restTip: [x, y] as [number, number] };
+    })(),
   };
-  void sb;
 }
 
 function diaphragmGroups(L: MachineLayout, ns: string) {

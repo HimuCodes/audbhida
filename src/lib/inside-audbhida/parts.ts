@@ -94,6 +94,11 @@ export function combTinePlan(module: CombPlan, floor: number) {
   }));
   return { sb, tines };
 }
+/**
+ * The comb's static solids. The tine BLADES are drawn as bendable paths
+ * (machine.ts) rooted in these blocks — roots and pins never move; only
+ * the free ends bend, on the shared tineBendProfile.
+ */
 export function combParts(module: CombPlan, floor: number): Part[] {
   const { sb, tines } = combTinePlan(module, floor);
   const parts: Part[] = [
@@ -103,23 +108,29 @@ export function combParts(module: CombPlan, floor: number): Part[] {
     { name: 'soundboard', kind: 'box', x: sb.x, y: sb.y, z: floor + 4, w: sb.w, d: sb.d, h: 4, tone: 'mid' },
   ];
   for (const tine of tines) {
-    parts.push({ name: `tine-${tine.layer}`, kind: 'box', x: tine.x, y: tine.y, z: floor + 8, w: tine.w, d: tine.d, h: 1.6, tone: 'hi', motion: 'tine' });
+    parts.push({ name: `tine-root-${tine.layer}`, kind: 'box', x: tine.x, y: tine.y, z: floor + 8, w: tine.w, d: Math.min(6, tine.d), h: 1.6, tone: 'mid' });
     parts.push({ name: `tine-pin-${tine.layer}`, kind: 'round', x: tine.x + tine.w / 2, y: tine.y + 2, r: 1.1, z: floor + 9.6, h: .5 });
   }
   return parts;
 }
-/** Striker behind the tine tips: base, pillar, overarm on the pillar top, stem + tip hanging at the pulse tine. */
-export function strikerOverComb(module: CombPlan, floor: number, tineX: number): Part[] {
+/** The striker frame: base, pillar, overarm spanning the rank — static; the head rides separately. */
+export function pickFrameParts(module: CombPlan, floor: number): Part[] {
   const { sb } = combTinePlan(module, floor);
   const pillarY = sb.y + sb.d + 2;
-  const parts: Part[] = [
+  return [
     { name: 'striker-base', kind: 'box', x: sb.x + sb.w - 14, y: pillarY - 2, z: floor, w: 14, d: 5, h: 1.5, tone: 'lo' },
     { name: 'striker-pillar', kind: 'box', x: sb.x + sb.w - 10, y: pillarY, z: floor + 1.5, w: 4, d: 4, h: 16, tone: 'mid' },
     { name: 'striker-overarm', kind: 'box', x: sb.x + 2, y: pillarY - 4, z: floor + 17.5, w: sb.x + sb.w - 10 - sb.x - 2 + 4, d: 6, h: 2, tone: 'hi' },
+  ];
+}
+/** The pick head: stem + tip hanging from the overarm above the pulse tine at rest. */
+export function pickHeadParts(module: CombPlan, floor: number, tineX: number): Part[] {
+  const { sb } = combTinePlan(module, floor);
+  const pillarY = sb.y + sb.d + 2;
+  return [
     { name: 'striker-stem', kind: 'box', x: tineX - .7, y: pillarY - 3.4, z: floor + 9.9, w: 1.4, d: 3, h: 7.6, tone: 'mid' },
     { name: 'striker-tip', kind: 'box', x: tineX - 1.6, y: pillarY - 3, z: floor + 9.6, w: 3.2, d: 1.6, h: .3, tone: 'lo' },
   ];
-  return parts;
 }
 /** The follower: a pivot column on the case floor beside the tape, its lever resting flush on the anvil. */
 export function linkageParts(bridge: { x: number; y: number }, module: CombPlan, caseFloor: number, anvilTop: number): Part[] {

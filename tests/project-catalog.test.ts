@@ -4,5 +4,5 @@ import {primaryProjectOrder,comparePrimaryProjects} from '../src/lib/project-ord
 test('unknown projects follow the curated catalog with a deterministic fallback',()=>{
  const ids=['future-z','auralis','future-a','privacy-pi','cablescope'].map(id=>({id}));
  assert.deepEqual(ids.sort(comparePrimaryProjects).map(p=>p.id),['cablescope','privacy-pi','auralis','future-a','future-z']);
- assert.equal(new Set(primaryProjectOrder).size,11);
+ assert.deepEqual(primaryProjectOrder,['cablescope','nirvanagni','lorapwn','ginti','slipper-zero','privacy-pi']);
 });

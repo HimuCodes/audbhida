@@ -16,3 +16,7 @@ Preview: `http://127.0.0.1:4420/made/`. Reproduce with Node 24: `node scripts/ve
 ## Launch cleanup, 25 October 2026
 
 The updated Anatomy figures remain primary for CableScope, Privacy Pi and Slipper Zero; flat technical views remain secondary. The historical download statement above is superseded: public SVG downloads, ZIP and package promotion are removed. Package source and internal exports remain available for authoring. Nirvanagni now says "interactive study" without a misleading spatial reference. SPEC catalog paragraphs now agree with the eleven published projects and Auralis placement.
+
+## Catalog hierarchy correction
+
+Made now features CableScope, Nirvanagni, LoRaPwn, Ginti, Slipper Zero and Privacy Pi in that numbered order. P&ID Vision, Selene, Dirac and Samsara sit in a quieter more-work section. Auralis is rendered in Sound under Auralis → Audbhida; its old Made URL redirects there, and related links point directly to Sound. Made previous/next navigation excludes Auralis and follows the same six-plus-four order. Home, Drawer and current Lab remain unchanged; Inside Audbhida is deferred.

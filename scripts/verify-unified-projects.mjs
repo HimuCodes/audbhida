@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const base=process.env.SITE_URL||'http://127.0.0.1:4420';
-const ids=['cablescope','privacy-pi','slipper-zero','nirvanagni','lorapwn','ginti','pid-vision','selene','dirac','samsara','auralis'];
+const ids=['cablescope','privacy-pi','slipper-zero','nirvanagni','lorapwn','ginti','pid-vision','selene','dirac','samsara'];
 const out='.verification/unified';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
 const errors=[];const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -34,9 +34,13 @@ try{
  await nojs.close();
  const failed=await browser.newContext();await failed.addInitScript(()=>{window.IntersectionObserver=class{constructor(){throw new Error('injected initialization failure');}};});const failure=await failed.newPage();await failure.goto(`${base}/made/privacy-pi/`);await failure.waitForTimeout(200);assert.equal(await failure.locator('[data-play]').isDisabled(),true);assert.ok((await failure.locator('[data-status]').textContent()).includes('complete'));await failed.close();
  await page.goto(`${base}/made/privacy-pi/`);await page.locator('[data-native-project]').scrollIntoViewIfNeeded();await page.locator('[data-replay]').first().click();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});assert.equal(await page.locator('[data-native-project]').getAttribute('data-phase'),'paused');
+ await page.goto(base+'/made/');
+ assert.deepEqual(await page.locator('.listing h2 a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['cablescope','nirvanagni','lorapwn','ginti','slipper-zero','privacy-pi'].map(id=>'/made/'+id+'/'));
+ assert.deepEqual(await page.locator('.more-work dt a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['pid-vision','selene','dirac','samsara'].map(id=>'/made/'+id+'/'));
+ await page.goto(base+'/sound/');assert.equal(await page.locator('#auralis [data-auralis]').count(),1);
  assert.deepEqual(errors,[]);
  const sitemap=await (await fetch(base+'/sitemap.xml')).text();for(const id of ids)assert.ok(sitemap.includes(`/made/${id}/`));assert.ok(!sitemap.includes('project-svgs'));
  assert.equal(await page.locator('.figure-downloads, .figure-package').count(),0);
  for(const file of ['/downloads/project-anatomy.zip','/figures/cablescope.svg','/figures/privacy-pi-dark.svg','/figures/slipper-zero.svg'])assert.equal((await fetch(base+file)).status,404);
- console.log('Eleven production pages × four widths; unique IDs, paused native figures, technical coordination, inspection, packet replay, reduced motion, client navigation, no-JS and absence of public figure downloads passed.');
+ console.log('Ten Made pages × four widths plus Sound hierarchy; unique IDs, paused native figures, technical coordination, inspection, packet replay, reduced motion, client navigation, no-JS and absence of public figure downloads passed.');
 }finally{await browser.close();}

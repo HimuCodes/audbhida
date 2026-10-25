@@ -11,7 +11,7 @@ const projects = ['cablescope','privacy-pi','slipper-zero','nirvanagni','lorapwn
 const made = read('dist/made/index.html');
 for (const id of projects) {
   assert.ok(existsSync(`dist/made/${id}/index.html`), `${id} builds`);
-  assert.ok(made.includes(`href="/made/${id}/"`), `${id} is discoverable`);
+  if(id!=='auralis')assert.ok(made.includes(`href="/made/${id}/"`), `${id} is discoverable`);
 }
 const privateRepo = /(?:github\.com\/|githubusercontent\.com\/|api\.github\.com\/repos\/)HimuCodes\/(?:cablescope(?:-paper|_ppt)?|Nirvanagni|flame|Auralis|laf)(?:[\/"'#?]|$)/i;
 for (const file of walk('dist').filter(file => file.endsWith('.html') && !file.includes(path.sep + 'archive' + path.sep))) {

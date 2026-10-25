@@ -7,12 +7,15 @@ import {artifactComponents} from '../../components/artifacts/registry';
 import {artifactLayout} from '../../data/artifacts';
 import {comparePrimaryProjects} from '../../lib/project-order';
 export async function getStaticPaths(){return (await getCollection('projects')).map(entry=>({params:{id:entry.id},props:{entry}}));}
-const {entry}=Astro.props,{Content}=await render(entry);
+const {entry}=Astro.props;
+if(entry.id==='auralis')return Astro.redirect('/sound/#auralis');
+const {Content}=await render(entry);
 const Artifact=entry.data.artifact?artifactComponents[entry.data.artifact]:undefined;
 const Technical=entry.data.technicalArtifact?artifactComponents[entry.data.technicalArtifact]:undefined;
-const projects=(await getCollection('projects')).sort(comparePrimaryProjects),projectIndex=projects.findIndex(project=>project.id===entry.id);
+const allProjects=await getCollection('projects');
+const projects=allProjects.filter(project=>project.id!=='auralis').sort(comparePrimaryProjects),projectIndex=projects.findIndex(project=>project.id===entry.id);
 const previous=projects[projectIndex-1],next=projects[projectIndex+1];
-const related=entry.data.relatedProjects.map(id=>{const project=projects.find(p=>p.id===id);if(!project||id===entry.id)throw new Error(`Invalid related project ${id} in ${entry.id}`);return project;});
+const related=entry.data.relatedProjects.map(id=>{const project=allProjects.find(p=>p.id===id);if(!project||id===entry.id)throw new Error(`Invalid related project ${id} in ${entry.id}`);return project;});
 ---
 <Base title={`${entry.data.title} / himu`} description={entry.data.description}>
   <header class="inner-header"><a class="text-link meta" href="/made/">← made</a><p class="eyebrow" style="margin-top:45px">{entry.data.year && <>{entry.data.year} / </>}{entry.data.tags.join(' · ')}</p><h1>{entry.data.title}</h1><p>{entry.data.description}</p></header>
@@ -21,7 +24,7 @@ const related=entry.data.relatedProjects.map(id=>{const project=projects.find(p=
   <div class="prose project-copy"><Content/></div>
   {Technical&&<details class="technical-study"><summary>Technical study <span class="meta">a flat view of the mechanism</span></summary><div class="artifact-slot" data-layout={artifactLayout(entry.data.technicalArtifact!)}><Technical/></div></details>}
   {entry.data.links.length>0&&<nav class="cluster meta evidence" aria-label="Project evidence">{entry.data.links.map(link=><a class="text-link" href={link.href}>{link.label} <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a>)}</nav>}
-  {related.length>0&&<nav class="related-work" aria-label="Related projects"><h2>Related work</h2><ul>{related.map(project=><li><a class="text-link" href={`/made/${project.id}/`}>{project.data.title}</a><p>{project.data.description}</p></li>)}</ul></nav>}
+  {related.length>0&&<nav class="related-work" aria-label="Related projects"><h2>Related work</h2><ul>{related.map(project=><li><a class="text-link" href={project.id==='auralis'?'/sound/#auralis':`/made/${project.id}/`}>{project.data.title}</a><p>{project.data.description}</p></li>)}</ul></nav>}
   <CollectionNav kind="project" label="Made projects" class="record-nav" index={{href:'/made/',label:'made'}} previous={previous&&{href:`/made/${previous.id}/`,title:previous.data.title}} next={next&&{href:`/made/${next.id}/`,title:next.data.title}}/>
 </Base>
 <style>

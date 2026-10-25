@@ -39,7 +39,7 @@ try{
   assert.equal(await page.locator('[data-packet-row="3"]').getAttribute('data-state'),'not-received');
   await page.locator('[data-packet-row="0"] summary').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('[data-packet-row="0"]').getAttribute('open'),'');assert.match(await page.locator('[data-packet-row="0"] dl').textContent(),/0x0080/);
   await page.locator('[data-setting=omit]').uncheck();await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('[data-replay]').click();await page.waitForTimeout(650);
-  assert.ok(Number(await page.locator('[data-beacon]').getAttribute('opacity'))>0);assert.equal(await page.locator('[data-flight=air]').textContent(),'BEACON');assert.equal(await page.locator('[data-trail=air]').getAttribute('opacity'),'0.75');
+  assert.ok(Number(await page.locator('[data-radio-ring=ap]').getAttribute('opacity'))>0);assert.equal(await page.locator('[data-flight=radio-ap-client]').textContent(),'BEACON');assert.equal(await page.locator('[data-trail=radio-ap-client]').getAttribute('opacity'),'0.75');
   await page.locator('.record-panel').screenshot({path:new URL('slipper-packet-inspector.png',out).pathname.slice(1)});
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!anatomyFigure.state.playing);
   await page.goto(`${base}/privacy-pi.html`);await page.selectOption('[data-setting=mode]','tor');assert.equal(await page.locator('[data-path=direct]').getAttribute('opacity'),'0');assert.equal(await page.locator('[data-path=tor]').getAttribute('opacity'),'0.22');

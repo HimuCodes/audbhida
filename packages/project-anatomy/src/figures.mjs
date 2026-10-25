@@ -69,38 +69,4 @@ export function privacyPi(){
   return {...result,id:'privacy-pi',title:'Privacy Pi',subtitle:'Two lanes. Different jobs.',caption:'Software routes drawn as a physical switchboard. DNS filtering/resolution is independent of application traffic. Privoxy can forward proxy-aware requests directly or through Tor. This does not claim a working default VPN route.',legend:['Pi-hole → Unbound / DNS','Privoxy → optional Tor / proxy-aware requests','Pi enclosure / routing selector'],controls:'privacy'};
 }
 
-export function slipperZero(){
-  const s=new Scene('slipper-zero');s.basePlate();
-  const ap=s.enclosure('access-point',-170,-87,65,50,23,{label:'802.11 / CH 6'});
-  s.round('ap.antenna',-155,-72,2,ap,36,{tone:'mid'});
-  for(let i=0;i<3;i++)s.box(`ap.led.${i}`,{x:-139+i*8,y:-79,w:3,d:3,r:.5},ap,.5,{tone:'hi'});
-  const board={x:-145,y:5,w:100,d:65,r:3};
-  for(const [dx,dy]of [[0,0],[84,0],[0,49],[84,49]])s.round(`board.standoff.${dx}.${dy}`,-137+dx,13+dy,3,0,7,{tone:'mid'});
-  s.box('esp32.board',board,7,2,{tone:'mid'});
-  for(const y of [9,62])for(let i=0;i<7;i++)s.box(`board.pad.${y}.${i}`,{x:-135+i*12,y,w:4,d:4,r:.7},9,.45,{tone:'hi'});
-  s.box('esp32.shield',{x:-111,y:19,w:51,d:31,r:2},9,5,{tone:'hi',inner:s.ink(-106,29,14,'<text class="engraving" font-size="5">ESP32</text>')});
-  s.box('esp32.antenna',{x:-140,y:18,w:22,d:31,r:1},9,.6,{tone:'hi',inner:s.ink(-138,20,9.6,'<path d="M1 1H15V5H4V9H15V13H4V17H15V24H1Z" class="antenna-ink"/>')});
-  s.box('usb.shell',{x:-102,y:70,w:24,d:9,r:2},7,6,{tone:'mid'});
-  s.box('usb.socket',{x:-98,y:79,w:16,d:1,r:.4},9,2,{tone:'lo'});
-  s.box('reset.switch',{x:-64,y:55,w:8,d:5,r:1},9,2,{tone:'hi'});
-  s.box('clock.crystal',{x:-115,y:55,w:12,d:5,r:1},9,1.4,{tone:'mid'});
-  const recorder=s.enclosure('recorder',-5,-88,165,82,17);
-  panel(s,'recorder.paper',20,-78,100,56,recorder,['BEACON / CH 6','PROBE / garden-lab','EAPOL / M1 / replay 1','EAPOL / M2 / replay 1'].map((label,i)=>`<g data-paper-row="${i}"><text x="7" y="${9+i*12}" class="engraving" font-size="4.2">${label}</text><path d="M7 ${12+i*12}H86" class="printed"/></g>`).join(''));
-  for(const x of [6,136]){
-    s.round(`roller.${x}`,x,-47,4,recorder,5,{tone:'mid'});
-    s.screw(x,-47,recorder+5);
-  }
-  const tray=s.enclosure('handshake.tray',29,31,120,52,7);
-  panel(s,'handshake.card',42,40,94,30,tray,'<path d="M7 10H72M7 18H54" class="printed"/><circle data-led="m1" cx="78" cy="9" r="2" class="indicator"/><circle data-led="m2" cx="78" cy="20" r="2" class="indicator"/><path data-ready d="M84 5V25" class="ready-mark"/>');
-  s.signal('air',[[-145,-50,ap+6],[-130,-15,43],[-90,35,18]]);
-  s.signal('capture',[[-45,35,12],[-12,35,12],[10,-35,recorder+2]]);
-  s.signal('extract',[[130,-28,recorder+2],[155,0,12],[125,53,tray+3]]);
-  const beacon=s.at([-145,-60,ap+2]);
-  s.overlay.push(`<g data-beacon transform="translate(${beacon})" opacity="0"><ellipse rx="14" ry="7" class="beacon-ring"/><ellipse rx="24" ry="12" class="beacon-ring outer"/></g>`);
-  s.label(1,'Wi-Fi access point',[-140,-60,25],20,60,175);
-  s.label(2,'ESP32 / observer',[-90,37,16],5,310,165);
-  s.label(3,'PCAP capture recorder',[70,-45,19],585,165,205);
-  s.label(4,'Matched-pair output',[90,55,9],470,472,200);
-  const result=s.finish('Slipper Zero isometric ESP32 observer and capture recorder. A synthetic message pair completes a historical handshake output.');
-  return {...result,id:'slipper-zero',title:'Slipper Zero',subtitle:'From the air to an inspectable file.',caption:'A synthetic wireless exchange becomes capture rows. The illustrated matched M1/M2 pair and assumed known network metadata permit historical HCCAPX extraction; a lone EAPOL frame does not. No live wireless capture or provider calls.',legend:['Access point → ESP32 observer','Capture recorder / four synthetic frames','Matched M1 + M2 → historical output'],controls:'slipper'};
-}
+export {slipperZero} from './slipper-scene.mjs';

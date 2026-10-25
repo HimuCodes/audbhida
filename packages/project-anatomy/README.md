@@ -45,7 +45,7 @@ node --test model.test.mjs
 node serve.mjs
 ```
 
-Edit `src/figures.mjs` for physical geometry, `src/model.mjs` for behavior, `src/runtime.js` for enhancement, and the two CSS files for presentation. Build output has no imports. `kit/` contains the MIT-licensed Anatomy drawing/audit tools used only at authoring time. Browser verification uses the parent repository's Playwright installation; consumers do not need it.
+Edit `src/figures.mjs` for CableScope/Privacy Pi geometry and `src/slipper-scene.mjs` for Slipper Zero. The shared model is in `src/model.mjs`; Slipper's selection and inspection controls are in `src/slipper-controls.js`. CSS files live alongside the sources. `node build.mjs --slipper` regenerates only Slipper's figure exports, plus the gallery/manifest. Build output has no imports. `kit/` contains the MIT-licensed Anatomy drawing/audit tools used only at authoring time. Browser verification uses the parent repository's Playwright installation; consumers do not need it.
 
 ## What the illustrations claim
 
@@ -65,6 +65,18 @@ Slipper Zero's native expandable rows show a beacon, probe request, EAPOL M1 and
 
 Field naming/layout was checked against Wireshark's primary references: [IEEE 802.11 fields](https://www.wireshark.org/docs/dfref/w/wlan.html), [802.1X/EAPOL](https://www.wireshark.org/docs/dfref/e/eapol.html), and [RSNA EAPOL-Key](https://www.wireshark.org/docs/dfref/w/wlan_rsna_eapol.html). Key-information examples also follow the [Wireshark SharkFest WPA2 dissection](https://sharkfest.wireshark.org/retrospective/sfeu/presentations16eu/08.pdf). Privacy Pi uses reserved documentation addresses and `garden.example`; its route inspector changes with the selected application mode. CableScope's inspector derives Γ, final source voltage and relative round-trip timing from the same selected state as the drawing.
 
-## Contents / license
+## Slipper Zero review checkpoint
+
+The Slipper figure now distinguishes an AP/client radio exchange from the ESP32's observed copy and the recorder's saved data. Dotted paths show radio delivery, dashed paths show observed copies, and solid paths show recording/output. The observer never relays the handshake. A schematic laptop makes the client visible; the ESP32 has shield, antenna, USB, switch, mounting and receive-indicator details. The drawing contains 76 recorded physical solids.
+
+Opening a capture row pauses playback and highlights that packet's sender, destination, copy path and paper entry. A pending or missing record remains pending/missing; its paper preview is explicitly labeled. Only one row is selected at a time. **Replay this packet** runs from 0.9 seconds before that record's arrival to 0.2 seconds after it, then pauses. Omitted M2 cannot be replayed. Main **Replay** clears the selection and restarts the full sequence; the loop checkbox applies only to full-sequence playback.
+
+**Inspect drawing** pauses playback and moves the same SVG into a native dialog. Zoom buttons operate from 100% to 400%; drag or arrow keys pan, and Reset returns to the fitted view. Zoom changes the SVG viewBox to retain vector sharpness. Escape/Close restores the drawing and returns focus. Reduced motion completes the selected playback interval immediately; selection highlights remain available. With JavaScript disabled, the completed still and native packet disclosures remain usable; enhancement buttons stay disabled.
+
+Authoring API: packet records have stable `id`, `sender` (`ap`/`client`), and `receiver` (`ap`/`client`/`broadcast`) fields. `packetWindow(index, omit)` returns the individual replay interval or null. The existing `window.anatomyFigure` replay/pause/state/destroy interface remains; its Slipper state includes a nullable selected packet index. Destruction closes inspection, restores the SVG and disposes listeners, observers, pointer capture and animation frames.
+
+Run `node --test model.test.mjs`, then the authoring-only `verify-slipper.mjs` and `verify-browser.mjs` with the preview server running. This checkpoint changes only Slipper's exported figure files; CableScope and Privacy Pi exports remain byte-identical to the prior version.
+
+## Package contents and license
 
 `dist/`: three animated HTML figures, six SVG stills, gallery, autoheight helper, and manifest. `src/`: editable scene, model, runtime, CSS. `build.mjs`, `serve.mjs`, and `model.test.mjs`: dependency-free authoring/preview tools. `kit/`: original drawing helpers with their upstream MIT notice. See `LICENSE` and `kit/LICENSE`; preserve both when redistributing source.

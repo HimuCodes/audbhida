@@ -38,7 +38,16 @@ Parts: base/feet/corner screws; four board standoffs, board, shield, oscillator,
 reset switch, USB shell, socket and fourteen edge pads; antenna
 carrier with closed meander; access-point case, lid, screws and antenna post;
 capture recorder case, lid, paper bed, two rollers and cap screws;
-output tray, card and two message-state lamps. 62 true solids. No live RF activity.
+output tray, card and two message-state lamps. No live RF activity.
+
+The Slipper-only revision adds a supported laptop screen, bezel, display,
+hinges, engraved keyboard and trackpad, board mounting screws, a reset plunger,
+USB contact engraving and a receive lamp. Total: 76 true solids. AP and client
+exchange packets directly; observer copy paths and the recorder path are separate.
+Selecting one packet pauses and highlights its roles and paper entry without
+changing capture state. Individual replay ends after capture; full replay alone
+can loop through output extraction. Native inspection uses the same SVG with a
+zoomed viewBox, keyboard/touch panning, and focus restoration on close.
 
 ## Delivery and behavior
 

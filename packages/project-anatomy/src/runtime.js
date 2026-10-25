@@ -5,7 +5,7 @@
   const params=new URLSearchParams(location.search),id=root.dataset.anatomy;
   const duration=DURATION[id];
   const lifetime=new AbortController(),{signal}=lifetime;
-  let state={load:0,distance:.65,mode:'direct',omit:false},time=duration,playing=false,visible=true,raf=0,last=0;
+  let state={load:0,distance:.65,mode:'direct',omit:false,selected:null},time=duration,stopAt=duration,playing=false,visible=true,raf=0,last=0;
   const output=root.querySelector('[data-status]'),play=root.querySelector('[data-play]'),loop=root.querySelector('[data-loop]');
   if(params.get('theme')==='dark')document.body.dataset.theme='dark';
   if(params.get('embed')==='1')document.body.classList.add('embedded');
@@ -41,6 +41,7 @@
       const i=Number(row.dataset.packetRow),label=frame.rows?.[i]?'captured':state.omit&&i===3?'not received':frame.packet===i?'in transit':'pending';
       row.dataset.state=label.replace(' ','-');row.querySelector('[data-capture-state]').textContent=label;
     });
+    paintSlipper(frame);
     if(id==='cablescope'){
       const rho=LOADS[state.load].rho,number=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(2);
       root.querySelector('[data-rho]').textContent=number(rho);root.querySelector('[data-voltage]').textContent=number(1+rho);
@@ -65,16 +66,17 @@
   const cancel=()=>{cancelAnimationFrame(raf);raf=0;last=0;};
   const tick=now=>{
     raf=0;
-    if(reduced.matches){time=duration;playing=false;last=0;paint();return;}
+    if(reduced.matches){time=stopAt;playing=false;last=0;paint();return;}
     time+=last?Math.min(.1,(now-last)/1000):0;last=now;
-    if(time>=duration){if(loop.checked&&!reduced.matches)time=0;else{time=duration;playing=false;}}
+    if(time>=stopAt){if(stopAt===duration&&loop.checked&&!reduced.matches)time=0;else{time=stopAt;playing=false;}}
     paint();if(playing&&visible&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(tick);
   };
-  const schedule=()=>{if(reduced.matches){time=duration;playing=false;cancel();paint();return;}if(!raf&&playing&&visible&&!document.hidden)raf=requestAnimationFrame(tick);};
+  const schedule=()=>{if(reduced.matches){time=stopAt;playing=false;cancel();paint();return;}if(!raf&&playing&&visible&&!document.hidden)raf=requestAnimationFrame(tick);};
   const replay=()=>{
-    cancel();time=reduced.matches?duration:0;playing=!reduced.matches;paint();schedule();
+    cancel();clearPacketSelection();stopAt=duration;time=reduced.matches?duration:0;playing=!reduced.matches;paint();schedule();
   };
-  play.addEventListener('click',()=>{if(playing){playing=false;cancel();paint();}else{if(time>=duration)time=0;playing=!reduced.matches;if(reduced.matches)time=duration;paint();schedule();}},{signal});
+  // Slipper extensions
+  play.addEventListener('click',()=>{if(playing){playing=false;cancel();paint();}else if(state.selected!==null){replay();}else{if(time>=duration)time=0;playing=!reduced.matches;if(reduced.matches)time=duration;paint();schedule();}},{signal});
   root.querySelector('[data-replay]').addEventListener('click',replay,{signal});
   root.querySelectorAll('[data-setting]').forEach(control=>control.addEventListener('change',()=>{
     const key=control.dataset.setting;
@@ -85,11 +87,11 @@
   const observer=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible)cancel();else schedule();});observer.observe(root);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else schedule();},{signal});
   window.addEventListener('pagehide',cancel,{signal});window.addEventListener('pageshow',schedule,{signal});
-  reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;time=duration;cancel();paint();}},{signal});
+  reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;time=stopAt;cancel();paint();}},{signal});
   const height=()=>{if(parent!==window)parent.postMessage({type:'anatomy:height',height:Math.ceil(root.getBoundingClientRect().height)},'*');};
   const resize=new ResizeObserver(height);resize.observe(root);
   paint();root.classList.add('enhanced');
   root.querySelectorAll('button,input,select').forEach(el=>el.disabled=false);
   if(params.get('autoplay')==='1')replay();
-  window.anatomyFigure={replay,pause(){playing=false;cancel();paint();},get state(){return {...state,time,playing};},destroy(){cancel();observer.disconnect();resize.disconnect();lifetime.abort();}};
+  window.anatomyFigure={replay,pause(){playing=false;cancel();paint();},get state(){return {...state,time,playing};},destroy(){playing=false;cancel();closeInspection();observer.disconnect();resize.disconnect();lifetime.abort();}};
 })();

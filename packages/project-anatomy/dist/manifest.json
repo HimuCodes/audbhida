@@ -18,7 +18,7 @@
   {
     "id": "slipper-zero",
     "title": "Slipper Zero",
-    "parts": 62,
+    "parts": 76,
     "html": "slipper-zero.html",
     "svg": "slipper-zero.svg",
     "darkSvg": "slipper-zero-dark.svg"

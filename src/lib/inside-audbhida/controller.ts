@@ -1,8 +1,7 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
-const K = Math.cos(Math.PI / 6);
 import { discPoint } from './machine.ts';
 import { stream } from '../signal/prng.ts';
-import { transportStep, capstanAngle, readerPressure, spring, springTo, type Spring } from './mechanics.ts';
+import { transportStep, capstanAngle, readerPressure, spring, springTo, tineTipRise, pickDipFor, PICK_HOVER, TINE_BEND_MAX, diaphragmLift, type Spring } from './mechanics.ts';
 import { partSvg } from './parts.ts';
 import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
@@ -10,7 +9,7 @@ import {
   chamberInk, createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState,
   REVEAL_SECONDS, SETTLE_SECONDS, WIND_SECONDS, type Specimen, type SpecimenEvent,
 } from './model.ts';
-import { buildMachine, machineAnchors, machineLandmarks, renderInk, type TineLayer, type MachineProfile } from './machine.ts';
+import { buildMachine, machineAnchors, machineLandmarks, renderInk, tineBladePath, type TineLayer, type MachineProfile } from './machine.ts';
 
 /**
  * Inside Audbhida — the instrument controller.
@@ -46,6 +45,18 @@ const REGION_NOTES: Record<string, string> = {
 interface Travel { route: SVGPathElement; total: number; strike: number; span: number; departAt: number; voice: string; }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/**
+ * The gated pipeline, in musical milliseconds after each scheduled onset:
+ * the pick dips onto the bent tip at the onset itself, the tine's ring
+ * presses the soundboard HANDOFF_MS later, and the ink reveal trails the
+ * press by the same span again.
+ */
+const HANDOFF_MS = 120, INK_TRAIL_MS = 240;
+/** The pick's travel is an exponential ease toward the next onset's tine. */
+const PICK_TAU_S = .12;
+/** The tine's ring-back stops short of its root block and soundboard. */
+const TINE_RECOIL_MAX = -.6;
 
 export interface InsideAudbhida { dispose(): void; }
 
@@ -100,9 +111,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let readerAt = -Infinity, readerVelocity = 0;
   // Springs ease toward their targets every frame — parts never snap.
   // The causal chain: follower and diaphragm are springs; each tine is a
-  // plucked spring kicked by its event.
+  // plucked spring kicked by its event; the pick travels toward the next
+  // scheduled onset and dips onto the bent tip from a second spring.
   const follower = spring(0), diaphragmS = spring(0);
   const tineSprings: Record<TineLayer, Spring> = { pulse: spring(0), body: spring(0), grain: spring(0), air: spring(0) };
+  const pickDip = spring(0);
+  let pickTravel: [number, number] = [0, 0], pickTarget: [number, number] | null = null;
+  let struckLayer: TineLayer | null = null, lastLandingWall = 0;
   let travel: Travel | null = null;
   let settleAt = 0, bloomDone = false;
   let ghostInk = '';
@@ -111,6 +126,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   const svgOf = () => stage.querySelector<SVGSVGElement>(`svg[data-profile="${profile}"]`)!;
   const el = (id: string) => svgOf().querySelector<SVGElement>('#' + id);
   const pad = (n: number, w: number) => String(Math.max(0, n)).padStart(w, '0');
+  /** Schedule a pipeline step `musicalMs` after now, at the viewer's speed. */
+  const afterMs = (musicalMs: number, fn: () => void) => {
+    const timer = setTimeout(() => { timers.delete(timer); fn(); }, musicalMs / timeScale);
+    timers.add(timer);
+  };
 
   /* ---------- sound (shared consent, single owner) ---------- */
 
@@ -352,14 +372,44 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       const timer = setTimeout(() => { tine.classList.remove('ia-struck'); timers.delete(timer); }, 520);
       timers.add(timer);
     }
+    // ONSET. The whole chain reads velocity impulses, never position
+    // teleports: the tine rings from the strike and the pick dips onto the
+    // bent tip, then springs back — contact and release. (With reduced
+    // motion the same impulses land as discrete poses; updateChain holds
+    // them on screen until the settle timer releases the landing.)
     const pluck = tineSprings[entry.event.layer as TineLayer];
-    pluck.position = Math.max(pluck.position, entry.event.velocity * 3.8);
-    diaphragmS.position = Math.max(diaphragmS.position, entry.event.velocity * .8);
+    pluck.velocity += entry.event.velocity * 25;
+    pickDip.velocity += entry.event.velocity * 30;
+    lastLandingWall = performance.now();
+    if (reduced.matches) {
+      pluck.position = Math.max(pluck.position, entry.event.velocity * 2.6); // ≈ the spring's peak for this impulse
+      pickDip.position = Math.max(pickDip.position, entry.event.velocity * 2.2);
+    }
+    struckLayer = entry.event.layer as TineLayer;
+    // +120ms: the tine's ring presses the soundboard — the hand-off. The
+    // diaphragm answers it, and the ink clock trails the press in turn.
+    afterMs(HANDOFF_MS, () => {
+      diaphragmS.velocity += entry.event.velocity * 9;
+      if (reduced.matches) {
+        diaphragmS.position = Math.max(diaphragmS.position, entry.event.velocity * .63);
+        updateChain(musicalNow(performance.now()), 1 / 60, true);
+      }
+    });
+    if (reduced.matches) {
+      afterMs(INK_TRAIL_MS, () => inkNow(entry.at, entry.finale ? 1 : 0));
+      afterMs(520, settleLanding);
+    }
     if (entry.signal && !reduced.matches) {
       const route = el(`${ns()}-route-${entry.event.layer}`) as unknown as SVGPathElement | null;
       if (route) travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, span: machineAnchors(profile).travelMs, departAt: atMs, voice: entry.event.layer };
     }
     if (entry.finale) settleAt = atMs + (entry.signal ? machineAnchors(profile).travelMs : 0);
+  }
+
+  /** Release a reduced-motion landing: calm springs snap the pose home. */
+  function settleLanding() {
+    if (performance.now() - lastLandingWall < 480) return; // a newer landing owns the chain
+    updateChain(musicalNow(performance.now()), 1 / 60);
   }
 
   function frame(now: number) {
@@ -411,14 +461,16 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   function stepReduced() {
     // Discrete landings: no loop, no travel — each event is one state change.
+    // The pipeline still sequences: the landing kicks (rendered held), the
+    // hand-off press lands +120ms later, the ink reveal +240ms after the
+    // onset, and the settle timer releases the pose — all via timers.
     if (!running) return;
     const now = musicalNow(performance.now());
     while (fedUntil < specimen.events.length && eventFiresAt(specimen.events[fedUntil]) <= now) {
       const entry = specimen.events[fedUntil];
       applyEvent(entry, now);
+      updateChain(now, 1 / 60, true); // draw the landing's kicked pose
       updateTransport(now);
-      updateChain(now, 1 / 60);
-      inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
     }
     if (now >= totalMs) { finishRun(); return; }
@@ -438,6 +490,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     readerAt = -Infinity; readerVelocity = 0;
     follower.position = 0; follower.velocity = 0;
     diaphragmS.position = 0; diaphragmS.velocity = 0;
+    pickDip.position = 0; pickDip.velocity = 0;
+    pickTravel = [0, 0]; pickTarget = null; struckLayer = null; lastLandingWall = 0;
     for (const layer of Object.keys(tineSprings) as TineLayer[]) tineSprings[layer] = spring(0);
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     // timeScale is a viewer speed, not per-run state — it survives reseeds.
@@ -474,38 +528,68 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   }
 
   /**
-   * The causal chain, animated: the follower dips under the reader's
-   * pressure, each plucked tine springs along its own axis toward the pick
-   * and rings back, and the diaphragm — kicked by every committing event —
-   * gates the ink reveal.
+   * The causal chain, animated. The musical clock owns onsets; the visuals
+   * anticipate them: the pick eases toward the next scheduled event's tine
+   * and arrives before the note, each struck tine rings from its velocity
+   * impulse on the shared cantilever profile, and the diaphragm — kicked by
+   * the hand-off timer — gates the ink reveal. Between onsets only the tape
+   * crawls, the pick travels and the springs settle. `hold` renders the
+   * springs where they stand: the reduced-motion path draws a landing's
+   * kicked pose without advancing the springs.
    */
-  function updateChain(elapsed: number, dt: number) {
+  function updateChain(elapsed: number, dt: number, hold = false) {
     const landmarks = machineLandmarks(profile);
     const calm = reduced.matches;
+    const svg = svgOf();
     // Follower: dips with the reader pressure, springs back.
     const pressure = readerPressure(elapsed - readerAt, readerVelocity);
-    springTo(follower, pressure, dt, 260, 16, calm);
+    if (!hold) springTo(follower, pressure, dt, 260, 16, calm);
     const dip = (follower.position * 2.4).toFixed(2);
-    for (const group of svgOf().querySelectorAll<SVGGElement>('[data-motion="follower"], [data-motion="follower-rod"]')) {
+    for (const group of svg.querySelectorAll<SVGGElement>('[data-motion="follower"], [data-motion="follower-rod"]')) {
       group.setAttribute('transform', `translate(0 ${dip})`);
     }
-    // Tines: plucked by their event, ringing back on one spring each.
+    // Pick travel: an exponential follow (tau ~120ms) toward the next
+    // scheduled onset's tine — the pick waits over the tip it is about to
+    // strike, PICK_HOVER above the blade line.
+    const next = specimen.events[fedUntil];
+    if (next) {
+      const target = landmarks.tines.find(t => t.layer === next.event.layer);
+      if (target) pickTarget = [target.tip[0] - landmarks.pick.restTip[0], target.tip[1] - PICK_HOVER - landmarks.pick.restTip[1]];
+    }
+    if (pickTarget) {
+      const ease = 1 - Math.exp(-dt / PICK_TAU_S);
+      pickTravel[0] += (pickTarget[0] - pickTravel[0]) * ease;
+      pickTravel[1] += (pickTarget[1] - pickTravel[1]) * ease;
+    }
+    if (!hold) springTo(pickDip, 0, dt, 60, 10, calm);
+    // The dip is clamped by the shared contact model: press onto the bent
+    // tip, never through it.
+    const struckBend = struckLayer ? Math.max(0, tineSprings[struckLayer].position) : 0;
+    const dipNow = Math.min(pickDip.position, pickDipFor(struckBend));
+    svg.querySelector('[data-motion="pick"]')
+      ?.setAttribute('transform', `translate(${pickTravel[0].toFixed(2)} ${(pickTravel[1] + dipNow).toFixed(2)})`);
+    // Tines: each rings on its own spring, drawn as the bending blade — the
+    // root and its pin never move.
     for (const tine of landmarks.tines) {
       const pluck = tineSprings[tine.layer];
-      springTo(pluck, 0, dt, 42, 4.2, calm);
-      const group = svgOf().querySelector(`[data-part-id="${ns()}-tine-${tine.layer}"]`);
-      group?.setAttribute('transform', `translate(${(-K * pluck.position).toFixed(2)} ${(.5 * pluck.position).toFixed(2)})`);
+      if (!hold) springTo(pluck, 0, dt, 42, 4.2, calm);
+      const bend = Math.max(TINE_RECOIL_MAX, Math.min(TINE_BEND_MAX, pluck.position));
+      const group = svg.querySelector(`[data-part-id="${ns()}-tine-${tine.layer}"]`);
+      if (!group) continue;
+      const d = tineBladePath(profile, tine.layer, bend);
+      for (const blade of group.querySelectorAll('[data-tine-blade]')) blade.setAttribute('d', d);
+      group.querySelector('[data-tine-tip]')?.setAttribute('transform', `translate(0 ${(-tineTipRise(bend)).toFixed(2)})`);
     }
-    // Diaphragm: kicked in applyEvent, springs back; the ink clock trails it.
-    springTo(diaphragmS, 0, dt, 70, 9, calm);
-    const plate = svgOf().querySelector(`[data-motion="diaphragm"]`);
-    plate?.setAttribute('transform', `translate(0 ${(diaphragmS.position * 1.3).toFixed(2)})`);
+    // Diaphragm: kicked by the hand-off timer, springs back; the ink clock trails it.
+    if (!hold) springTo(diaphragmS, 0, dt, 70, 9, calm);
+    const plate = svg.querySelector(`[data-motion="diaphragm"]`);
+    plate?.setAttribute('transform', `translate(0 ${diaphragmLift(diaphragmS.position).toFixed(2)})`);
     plate?.setAttribute('opacity', String(1 - diaphragmS.position * .35));
   }
 
-  /** Ink reveal trails the diaphragm by the chain's travel time. */
+  /** Ink reveal trails the diaphragm's press by the chain's remaining span. */
   function inkClock(elapsed: number): number {
-    return Math.max(0, (elapsed - WIND_SECONDS * 1000 - 120) / 1000);
+    return Math.max(0, (elapsed - WIND_SECONDS * 1000 - INK_TRAIL_MS) / 1000);
   }
 
     function finishRun() {

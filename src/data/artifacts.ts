@@ -5,6 +5,15 @@ export const artifactDefinitions = {
   reflectometer: { label: 'Cable reflection study', layout: 'wide' },
   radio: { label: 'LoRaPwn research layers', layout: 'wide' },
   capture: { label: 'Packet capture formats', layout: 'wide' },
+  privacy: { label: 'DNS policy and independent application paths', layout: 'wide' },
+  pid: { label: 'Synthetic P&ID recognition and connections', layout: 'wide' },
+  selene: { label: 'Parser and virtual-machine study', layout: 'wide' },
+  dirac: { label: 'Editor context and provider path', layout: 'wide' },
+  samsara: { label: 'Repeatable machine setup', layout: 'wide' },
+  auralis: { label: 'Phrase, rhythm and note correspondence', layout: 'wide' },
+  'reflection-study': { label: 'Flat reflection study', layout: 'wide' },
+  'capture-study': { label: 'Flat capture study', layout: 'wide' },
+  'privacy-study': { label: 'Flat routing study', layout: 'wide' },
 } satisfies Record<string, ArtifactDefinition>;
 export function artifactLayout(name: keyof typeof artifactDefinitions): 'compact' | 'wide' {
   return (artifactDefinitions[name] as ArtifactDefinition).layout ?? 'compact';

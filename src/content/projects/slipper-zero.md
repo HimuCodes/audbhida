@@ -12,11 +12,12 @@ links:
     href: https://github.com/HimuCodes/Slipper-Zero
   - label: paper / IEEE Xplore
     href: https://doi.org/10.1109/GCWOT63882.2024.10805625
+overview:
+  - "Before the LoRa work in Avignon, there was an ESP32 and a lot of Wi-Fi traffic to understand."
+  - "Slipper Zero was an early wireless-security research prototype: a small platform for studying packet capture and common Wi-Fi attack and defence workflows in controlled testing."
+technicalArtifact: capture-study
+relatedProjects: ["lorapwn","privacy-pi"]
 ---
-Before the LoRa work in Avignon, there was an ESP32 and a lot of Wi-Fi traffic to understand.
-
-Slipper Zero was an early wireless-security research prototype: a small platform for studying packet capture and common Wi-Fi attack and defence workflows in controlled testing.
-
 ## What the prototype did
 
 - Captured PMKIDs and WPA/WPA2 handshakes, including passive capture.
@@ -37,3 +38,4 @@ The repository credits Flipper Zero, Marauder by JustCallMeKoko, and risinek's E
 DOI: [10.1109/GCWOT63882.2024.10805625](https://doi.org/10.1109/GCWOT63882.2024.10805625).
 
 This was an early part of the wireless-security thread that later led to [LoRaPwn](/made/lorapwn/).
+

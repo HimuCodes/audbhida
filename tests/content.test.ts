@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { projectSchema, noteSchema, soundSchema, drawerSchema } from '../src/data/content-schemas.ts';
 
 test('a project can carry evidence without requiring an interactive artifact', () => {
-  const project = { title: 'A research project', description: 'A source-backed summary.', year: 2024, status: 'prototype', type: 'research', doi: '10.1109/GCWOT63882.2024.10805625', links: [{ label: 'paper', href: 'https://doi.org/10.1109/GCWOT63882.2024.10805625' }] };
+  const project = { title: 'A research project', description: 'A source-backed summary.', overview: ['How the mechanism works.'], status: 'prototype', type: 'research', doi: '10.1109/GCWOT63882.2024.10805625', links: [{ label: 'paper', href: 'https://doi.org/10.1109/GCWOT63882.2024.10805625' }] };
+  assert.equal(projectSchema.parse(project).year, undefined);
   assert.equal(projectSchema.parse(project).artifact, undefined);
   assert.equal(projectSchema.safeParse({ ...project, artifact: 'unregistered' }).success, false);
   assert.equal(projectSchema.safeParse({ ...project, links: [{ label: 'source', href: 'javascript:alert(1)' }] }).success, false);

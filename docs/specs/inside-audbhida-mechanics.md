@@ -72,11 +72,26 @@ isolated in `writerMachine`, with pure `writerPlan`/`writerPose` functions; it c
 be removed without changing events, sound, topology or transport.
 
 The audit covers a 3×3 grid across the real bed and both tip positions per
-layout, using the actual zero-thickness floor surface as the host. Together with
-the transport/resonator audit, all 48 pose/layout checks pass. One generated
+layout, using the actual zero-thickness floor surface as the host. Together
+with the transport/resonator audit, all 48 pose/layout checks pass. One generated
 painter order satisfies each assembly's union of overlaps. Browser checks cover
 the head moving, real commit IDs, and pausing with the other mechanisms.
 
 This pass also preserves the affine transform on the palimpsest's cloned record
 and puts the bloom inside that transform, keeping old ink and the closing flower
 in the bed. Cloned IDs are removed so a ghost cannot shadow the live record.
+
+## Pass 4 — dial ballistics
+
+Every remaining snapping part moves like its physical counterpart. The clock
+and bar hands ease toward clock-derived targets with wrap-forward continuity
+(real hands never sweep back a full turn) and a motor-speed cap, so a motif
+gap of several sixteenths sweeps at dial-motor rate instead of a
+distance-proportional lurch. The VU needle gains asymmetric ballistics —
+quick capped attack, slow release — replacing the timeout snap-back. The
+grain reel rotates through the same eased state. Reduced motion still jumps
+directly to targets. The fx strip's decorative chain is repaired to the
+line-ends rule: the spring's lead continues flush from its coil and every
+free end lands on a terminal post; the limiter's indicator runs edge to
+edge. Frame-sampled verification: zero frame-to-frame jumps above noise on
+both hands across a full run, ~100 distinct eased positions each.

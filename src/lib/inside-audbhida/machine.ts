@@ -384,12 +384,19 @@ function hexNut(x: number, y: number, z: number, r: number) {
 
 function fxStrip(specimen: Specimen, L: MachineLayout, ns: string) {
   const f = L.modules.fx!, z = L.case.h, cy = f.y + f.d / 2;
-  const spring = `<path d="M${P(f.x + 24, cy, z + 4)}q${3 * K} -3 ${6 * K} 0t${6 * K} 0t${6 * K} 0t${6 * K} 0" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
-    `<path d="M${P(f.x + 54, cy, z + 4)}L${P(f.x + 64, cy, z + 4)}" ${ENGRAVE} stroke-width=".9"/>`;
-  const loop = `<path d="M${P(f.x + 104, cy, z + 4)}L${P(f.x + 122, cy, z + 4)}a${5 * K} ${2.5} 0 0 1 0 -10L${P(f.x + 92, cy, z + 4)}" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
-    `<path d="M${P(f.x + 96, cy - 5, z + 4)}l${4 * K} 2 -${4 * K} 2" fill="none" ${ENGRAVE} stroke-width=".9"/>`;
+  // One chain, every free end on a terminal post: spring → lead → loop. No
+  // line stops in mid-air, and the spring's lead continues flush from its coil.
+  const jack = (x: number, y = cy) => disc(x, y, z + 4, 1.2, T.deep);
+  const springStart = f.x + 22, springEnd = springStart + 5 * 6 * K;
+  const spring = jack(springStart) +
+    `<path d="M${P(springStart, cy, z + 4)}q${3 * K} -3 ${6 * K} 0t${6 * K} 0t${6 * K} 0t${6 * K} 0t${6 * K} 0" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
+    `<path d="M${P(springEnd, cy, z + 4)}L${P(f.x + 64, cy, z + 4)}" ${ENGRAVE} stroke-width=".9"/>` + jack(f.x + 64);
+  const loop = jack(f.x + 104) +
+    `<path d="M${P(f.x + 104, cy, z + 4)}L${P(f.x + 122, cy, z + 4)}a${5 * K} ${2.5} 0 0 1 0 -10L${P(f.x + 92, cy - 10, z + 4)}" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
+    `<path d="M${P(f.x + 96, cy - 5, z + 4)}l${4 * K} 2 -${4 * K} 2" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
+    jack(f.x + 92, cy - 10);
   const limiter = topPlate([f.x + 158, cy, z + 4], `<rect x="0" y="-6" width="22" height="12" rx="1.5" fill="${T.lo}" ${HAIR}/>`) +
-    `<path d="M${P(f.x + 161, cy, z + 4)}L${P(f.x + 177, cy, z + 4)}" stroke="${T.ink}" stroke-opacity=".3" stroke-width="1.2"/>`;
+    `<path d="M${P(f.x + 159, cy, z + 4)}L${P(f.x + 179, cy, z + 4)}" stroke="${T.ink}" stroke-opacity=".3" stroke-width="1.2"/>`;
   // VU gauge: needle kicks with event velocity, settles back by itself.
   const vx = f.x + 288, vr = 11;
   const arc = Array.from({ length: 7 }, (_, i) => {

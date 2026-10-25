@@ -43,6 +43,12 @@ const REGION_NOTES: Record<string, string> = {
 interface Travel { route: SVGPathElement; total: number; strike: number; departAt: number; voice: string; }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
+/** Hands wrap forward like real clockwork: the eased angle never sweeps back a full turn. */
+const wrapForward = (current: number, next: number, turn = Math.PI * 2) => {
+  while (next < current - turn / 2) next += turn;
+  while (next > current + turn / 2) next -= turn;
+  return next;
+};
 
 export interface InsideAudbhida { dispose(): void; }
 
@@ -77,13 +83,17 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   let disposed = false, visible = false, immersive = false, running = false;
   let soundOwner = false, soundOn = soundState().enabled, deferredSound = false;
-  let raf = 0, fedUntil = 0, lastInk = 0;
+  let raf = 0, fedUntil = 0, lastInk = 0, lastFrame = 0;
   let reseedRaf = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
   let shift: [number, number] = [0, 0];
   let readerAt = -Infinity, readerVelocity = 0;
   let pulse: SpecimenEvent | undefined, pulseAt = 0, lastLift = 6;
-  let reelAngle = 0;
+  // Hands ease toward clock-derived targets every frame — parts never snap.
+  const vuRest = () => machineLandmarks(profile).vu?.rest ?? -150 * Math.PI / 180;
+  const handState = { clock: 0, sub: 0, vu: vuRest(), reel: 0 };
+  const handTarget = { clock: 0, sub: 0, vu: vuRest(), reel: 0 };
+  let vuHoldUntil = 0;
   let travel: Travel | null = null;
   let settleAt = 0, bloomDone = false;
   let ghostInk = '';
@@ -298,20 +308,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (entry.event.layer === 'pulse') { pulse = entry; pulseAt = atMs; }
     updateReadout(entry);
     const svg = svgOf(), n = ns();
-    const landmarks = machineLandmarks(profile);
-    // Clock hand steps to the sixteenth within the bar; sub-dial counts bars.
-    if (landmarks.clock) setHand('clock-hand', landmarks.clock.x, landmarks.clock.y, (entry.event.step % 16) / 16 * Math.PI * 2, 12);
-    if (landmarks.sub) setHand('sub-hand', landmarks.sub.x, landmarks.sub.y, ((entry.phrase * 4 + Math.floor(entry.event.step / 16)) % 8) / 8 * Math.PI * 2, 6);
-    // The VU needle kicks with the event's velocity, then settles by itself.
-    if (landmarks.vu) {
-      const kick = landmarks.vu.rest + entry.event.velocity * 2.1;
-      setHand('vu-needle', landmarks.vu.x, landmarks.vu.y, kick, 11);
-      const timer = setTimeout(() => {
-        setHand('vu-needle', landmarks.vu!.x, landmarks.vu!.y, landmarks.vu!.rest, 11);
-        timers.delete(timer);
-      }, 420);
-      timers.add(timer);
-    }
+    // Hands receive their clock-derived targets here; updateHands eases them.
+    handTarget.clock = wrapForward(handState.clock, (entry.event.step % 16) / 16 * Math.PI * 2);
+    handTarget.sub = wrapForward(handState.sub, ((entry.phrase * 4 + Math.floor(entry.event.step / 16)) % 8) / 8 * Math.PI * 2);
+    handTarget.vu = vuRest() + entry.event.velocity * 2.1;
+    vuHoldUntil = atMs + 420;
     // The struck voice reacts; its cable goes hot.
     const resonator = el(`${n}-res-${entry.event.layer}`);
     if (resonator) {
@@ -319,21 +320,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       const timer = setTimeout(() => { resonator.classList.remove('ia-struck'); timers.delete(timer); }, 520);
       timers.add(timer);
     }
-    if (entry.event.layer === 'grain') {
-      reelAngle += Math.PI / 5;
-      const l = landmarks.reel;
-      if (l) {
-        const spokes = svg.querySelectorAll<SVGLineElement>('.ia-reel-spoke');
-        spokes.forEach((spoke, s) => {
-          const base = s === 0 ? 0 : Math.PI / 2;
-          const [dx, dy] = discPoint(base + reelAngle, 10);
-          spoke.setAttribute('x2', (l.x + dx).toFixed(1));
-          spoke.setAttribute('y2', (l.y + dy).toFixed(1));
-          spoke.setAttribute('x1', (l.x - dx).toFixed(1));
-          spoke.setAttribute('y1', (l.y - dy).toFixed(1));
-        });
-      }
-    }
+    if (entry.event.layer === 'grain') handTarget.reel += Math.PI / 5;
     if (entry.event.layer === 'body') {
       const bar = Math.floor(entry.event.step / 16);
       const section = Math.floor(((entry.phrase * 4 + bar) % specimen.bars) / (specimen.bars / 4)) % 4;
@@ -361,6 +348,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     raf = 0;
     if (!running) return;
     const elapsed = now - runStart - pausedTotal;
+    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 1 / 30) : 1 / 60;
+    lastFrame = now;
 
     while (fedUntil < specimen.events.length && eventFiresAt(specimen.events[fedUntil]) <= elapsed) {
       applyEvent(specimen.events[fedUntil], eventFiresAt(specimen.events[fedUntil]));
@@ -369,6 +358,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     updateTransport(elapsed);
     updateString(elapsed);
     updateWriter(elapsed);
+    updateHands(elapsed, dt);
 
     // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
     const dot = el(`${ns()}-dot`);
@@ -412,6 +402,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       updateTransport(now);
       updateString(now);
       updateWriter(now);
+      updateHands(now, 1 / 60);
       inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
     }
@@ -429,12 +420,17 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     captureGhost();
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
-    travel = null; settleAt = 0; bloomDone = false; reelAngle = 0; deferredSound = false;
+    travel = null; settleAt = 0; bloomDone = false; deferredSound = false;
     readerAt = -Infinity; readerVelocity = 0;
     pulse = undefined; lastLift = -1;
     lastWriterLift = -1;
+    handState.clock = handTarget.clock = 0;
+    handState.sub = handTarget.sub = 0;
+    handState.vu = handTarget.vu = vuRest();
+    handState.reel = handTarget.reel = 0;
+    vuHoldUntil = 0;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
-    runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0;
+    runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0; lastFrame = 0;
     inkNow(0);
     if (readout.state) readout.state.textContent = 'running';
     announce(`Running seed ${specimen.seed} — ${specimen.events.length} events.`);
@@ -493,6 +489,48 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     const writer = svgOf().querySelector<SVGGElement>('[data-ia-writer]');
     if (writer) writer.dataset.commit = String(pose.commit);
     el(`${ns()}-writer-eye`)?.setAttribute('opacity', String(.25 + .75 * pose.pressure));
+  }
+
+  /**
+   * Every hand eases toward its clock-derived target: exponential follow for
+   * the dials, asymmetric ballistics for the VU (quick attack, slow release).
+   * Reduced motion jumps straight to the target, as the skill requires.
+   */
+  function updateHands(elapsed: number, dt: number) {
+    const landmarks = machineLandmarks(profile);
+    const calm = reduced.matches;
+    // Exponential settle for small steps, motor-limited sweep for big ones:
+    // a hand covering several sixteenths moves at dial-motor speed, never a
+    // distance-proportional lurch.
+    const follow = (angle: number, target: number, tau: number, maxRate: number) => {
+      if (calm) return target;
+      const eased = angle + (target - angle) * (1 - Math.exp(-dt / tau));
+      const cap = maxRate * dt;
+      const step = eased - angle;
+      return Math.abs(step) > cap ? angle + Math.sign(step) * cap : eased;
+    };
+    handState.clock = follow(handState.clock, handTarget.clock, .1, 5);
+    handState.sub = follow(handState.sub, handTarget.sub, .16, 3);
+    if (landmarks.vu) {
+      if (elapsed > vuHoldUntil) handTarget.vu = landmarks.vu.rest;
+      const rising = handTarget.vu > handState.vu;
+      handState.vu = follow(handState.vu, handTarget.vu, rising ? .08 : .5, rising ? 6 : 3);
+      setHand('vu-needle', landmarks.vu.x, landmarks.vu.y, handState.vu, 11);
+    }
+    handState.reel = follow(handState.reel, handTarget.reel, .12, 6);
+    if (landmarks.clock) setHand('clock-hand', landmarks.clock.x, landmarks.clock.y, handState.clock, 12);
+    if (landmarks.sub) setHand('sub-hand', landmarks.sub.x, landmarks.sub.y, handState.sub, 6);
+    const l = landmarks.reel;
+    if (l) {
+      const spokes = svgOf().querySelectorAll<SVGLineElement>('.ia-reel-spoke');
+      spokes.forEach((spoke, s) => {
+        const [dx, dy] = discPoint((s === 0 ? 0 : Math.PI / 2) + handState.reel, 10);
+        spoke.setAttribute('x2', (l.x + dx).toFixed(1));
+        spoke.setAttribute('y2', (l.y + dy).toFixed(1));
+        spoke.setAttribute('x1', (l.x - dx).toFixed(1));
+        spoke.setAttribute('y1', (l.y - dy).toFixed(1));
+      });
+    }
   }
 
   function finishRun() {

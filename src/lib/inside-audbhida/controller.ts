@@ -1,7 +1,8 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
+const K = Math.cos(Math.PI / 6);
 import { discPoint } from './machine.ts';
 import { stream } from '../signal/prng.ts';
-import { transportStep, capstanAngle, readerPressure, stringPose } from './mechanics.ts';
+import { transportStep, capstanAngle, readerPressure, spring, springTo, type Spring } from './mechanics.ts';
 import { partSvg } from './parts.ts';
 import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
@@ -9,7 +10,7 @@ import {
   chamberInk, createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState,
   REVEAL_SECONDS, SETTLE_SECONDS, WIND_SECONDS, type Specimen, type SpecimenEvent,
 } from './model.ts';
-import { buildMachine, machineAnchors, machineLandmarks, renderInk, stringPath, strikerParts, type MachineProfile } from './machine.ts';
+import { buildMachine, machineAnchors, machineLandmarks, renderInk, type TineLayer, type MachineProfile } from './machine.ts';
 
 /**
  * Inside Audbhida — the instrument controller.
@@ -32,7 +33,7 @@ const REGION_NOTES: Record<string, string> = {
   display: 'display — seed, current event and growth, read from the run',
   seed: 'seed register — one of 65,536 seeds; tap a wheel or the plate to re-derive',
   tape: 'tape transport — the seed read as two phrases of events',
-  voice: 'resonators — pulse, body, grain, air',
+  voice: 'resonant comb — one soundboard, a tine per voice, struck by the follower chain',
   bed: 'ink bay — every event leaves a segment of growth',
 };
 
@@ -75,10 +76,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
   let shift: [number, number] = [0, 0];
   let readerAt = -Infinity, readerVelocity = 0;
-  let pulse: SpecimenEvent | undefined, pulseAt = 0, lastLift = 6;
   // Hands ease toward clock-derived targets every frame — parts never snap.
-  const reelState = { angle: 0 };
-  const reelTarget = { angle: 0 };
+  // The causal chain: follower and diaphragm are springs; each tine is a
+  // plucked spring kicked by its event.
+  const follower = spring(0), diaphragmS = spring(0);
+  const tineSprings: Record<TineLayer, Spring> = { pulse: spring(0), body: spring(0), grain: spring(0), air: spring(0) };
   let travel: Travel | null = null;
   let settleAt = 0, bloomDone = false;
   let ghostInk = '';
@@ -183,7 +185,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   /* ---------- presentation ---------- */
 
   function bindMachine() {
-    const svg = svgOf();
+    const svg = svgOf(), n = ns();
     svg.setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, idle`);
     for (const region of svg.querySelectorAll<SVGGElement>('[data-ia-region]')) {
       region.setAttribute('tabindex', '0');
@@ -197,7 +199,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
     const seedRegion = svg.querySelector<SVGGElement>('[data-ia-region="seed"]');
     if (seedRegion) bindSeedKeyboard(seedRegion);
-    svg.querySelector<SVGGElement>('[data-ia-region="seed"]')?.addEventListener('click', event => { event.stopPropagation(); newSeed(); }, { signal });
+    svg.querySelector<SVGGElement>('[data-ia-region="seed"]')?.addEventListener('click', event => { event.stopPropagation(); reseed(freshSeed()); }, { signal });
+    bindLever(svg);
+    bindWheels(svg);
     svg.addEventListener('click', () => run(), { signal });
     const a = machineAnchors(profile);
     shift = a.shiftAt(0);
@@ -213,8 +217,36 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
       event.stopPropagation();
-      newSeed();
+      reseed(freshSeed());
     }, { signal });
+  }
+
+  /** The transport lever is a real control: click or Enter/Space throws it. */
+  function bindLever(svg: SVGSVGElement) {
+    const lever = svg.querySelector<SVGGElement>('[data-ia-lever]');
+    if (!lever) return;
+    lever.addEventListener('click', event => { event.stopPropagation(); run(); }, { signal });
+    lever.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      run();
+    }, { signal });
+  }
+
+  /** Each thumbwheel advances its own hex digit; only the register plate reseeds fresh. */
+  function bindWheels(svg: SVGSVGElement) {
+    for (let i = 0; i < 4; i++) {
+      const wheel = svg.querySelector<SVGGElement>(`#${ns()}-wheel-${i}`);
+      if (!wheel) continue;
+      wheel.addEventListener('click', event => { event.stopPropagation(); advanceDigit(i); }, { signal });
+      wheel.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        event.stopPropagation();
+        advanceDigit(i);
+      }, { signal });
+    }
   }
 
   function rebuildStage() {
@@ -282,19 +314,20 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     feedSpecimenEvent(garden, entry, specimenState(specimen.seed));
     fedUntil = entry.index;
     readerAt = atMs; readerVelocity = entry.event.velocity;
-    if (entry.event.layer === 'pulse') { pulse = entry; pulseAt = atMs; }
     updateReadout(entry);
-    const svg = svgOf(), n = ns();
-    // The struck voice reacts — the one remaining per-voice feedback.
-    const resonator = el(`${n}-res-${entry.event.layer}`);
-    if (resonator) {
-      resonator.classList.add('ia-struck');
-      const timer = setTimeout(() => { resonator.classList.remove('ia-struck'); timers.delete(timer); }, 520);
+    const svg = svgOf();
+    // The struck tine reacts — the one remaining per-voice feedback.
+    const tine = svg.querySelector(`[data-part-id="${ns()}-tine-${entry.event.layer}"]`);
+    if (tine) {
+      tine.classList.add('ia-struck');
+      const timer = setTimeout(() => { tine.classList.remove('ia-struck'); timers.delete(timer); }, 520);
       timers.add(timer);
     }
-    if (entry.event.layer === 'grain') reelTarget.angle += Math.PI / 5;
+    const pluck = tineSprings[entry.event.layer as TineLayer];
+    pluck.position = Math.max(pluck.position, entry.event.velocity * 3.8);
+    diaphragmS.position = Math.max(diaphragmS.position, entry.event.velocity * .8);
     if (entry.signal && !reduced.matches) {
-      const route = el(`${n}-route-${entry.event.layer}`) as unknown as SVGPathElement | null;
+      const route = el(`${ns()}-route-${entry.event.layer}`) as unknown as SVGPathElement | null;
       if (route) travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, departAt: atMs, voice: entry.event.layer };
     }
     if (entry.finale) settleAt = atMs + (entry.signal ? machineAnchors(profile).travelMs : 0);
@@ -312,8 +345,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
 
     updateTransport(elapsed);
-    updateString(elapsed);
-    updateHands(elapsed, dt);
+    updateChain(elapsed, dt);
 
     // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
     const dot = el(`${ns()}-dot`);
@@ -338,7 +370,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     // redrawn at the artwork's 30 fps cap, like the seasonal painter.
     if (!lastInk || now - lastInk >= 33) {
       lastInk = now;
-      inkNow(Math.max(0, (elapsed - WIND_SECONDS * 1000) / 1000),
+      inkNow(inkClock(elapsed),
         settleAt && elapsed > settleAt ? smooth(Math.min(1, (elapsed - settleAt) / 1600)) : 0);
     }
 
@@ -354,8 +386,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       const entry = specimen.events[fedUntil];
       applyEvent(entry, now);
       updateTransport(now);
-      updateString(now);
-      updateHands(now, 1 / 60);
+      updateChain(now, 1 / 60);
       inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
     }
@@ -373,8 +404,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
     travel = null; settleAt = 0; bloomDone = false; deferredSound = false;
     readerAt = -Infinity; readerVelocity = 0;
-    pulse = undefined; lastLift = -1;
-    reelState.angle = reelTarget.angle = 0;
+    follower.position = 0; follower.velocity = 0;
+    diaphragmS.position = 0; diaphragmS.velocity = 0;
+    for (const layer of Object.keys(tineSprings) as TineLayer[]) tineSprings[layer] = spring(0);
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0; lastFrame = 0;
     inkNow(0);
@@ -383,6 +415,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     root.dataset.iaState = 'running';
     const svg = svgOf();
     svg.setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, running`);
+    svg.querySelector('[data-ia-lever]')?.classList.add('ia-thrown');
     el(`${ns()}-led`)?.setAttribute('opacity', '.9');
     updateDisplay();
     // One list drives both renderers: the run is scheduled on the Web Audio
@@ -406,37 +439,42 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     el(`${ns()}-reader-eye`)?.setAttribute('opacity', String(.35 + .65 * readerPressure(elapsed - readerAt, readerVelocity)));
   }
 
-  function updateString(elapsed: number) {
-    const pose = reduced.matches ? { amplitude: 0, phase: 0, lift: 6 } : stringPose(pulse?.event, (elapsed - pulseAt) / 1000);
-    el(`${ns()}-string`)?.setAttribute('d', stringPath(profile, pose.amplitude, pose.phase));
-    if (Math.abs(lastLift - pose.lift) > .04 || pose.lift === 6 && lastLift !== 6) {
-      for (const part of strikerParts(profile, pose.lift)) {
-        const host = el(`${ns()}-${part.name}`);
-        if (host) host.innerHTML = partSvg(part);
-      }
-      lastLift = pose.lift;
-    }
-  }
-
-  /** The grain reel eases toward its clock-derived rotation; parts never snap. */
-  function updateHands(elapsed: number, dt: number) {
+  /**
+   * The causal chain, animated: the follower dips under the reader's
+   * pressure, each plucked tine springs along its own axis toward the pick
+   * and rings back, and the diaphragm — kicked by every committing event —
+   * gates the ink reveal.
+   */
+  function updateChain(elapsed: number, dt: number) {
     const landmarks = machineLandmarks(profile);
     const calm = reduced.matches;
-    if (!landmarks.reel) return;
-    if (calm) reelState.angle = reelTarget.angle;
-    else reelState.angle += (reelTarget.angle - reelState.angle) * (1 - Math.exp(-dt / .12));
-    const spokes = svgOf().querySelectorAll<SVGLineElement>('.ia-reel-spoke');
-    spokes.forEach((spoke, s) => {
-      const [dx, dy] = discPoint((s === 0 ? 0 : Math.PI / 2) + reelState.angle, 10);
-      spoke.setAttribute('x2', (landmarks.reel!.x + dx).toFixed(1));
-      spoke.setAttribute('y2', (landmarks.reel!.y + dy).toFixed(1));
-      spoke.setAttribute('x1', (landmarks.reel!.x - dx).toFixed(1));
-      spoke.setAttribute('y1', (landmarks.reel!.y - dy).toFixed(1));
-    });
+    // Follower: dips with the reader pressure, springs back.
+    const pressure = readerPressure(elapsed - readerAt, readerVelocity);
+    springTo(follower, pressure, dt, 260, 16, calm);
+    const dip = (follower.position * 2.4).toFixed(2);
+    for (const group of svgOf().querySelectorAll<SVGGElement>('[data-motion="follower"], [data-motion="follower-rod"]')) {
+      group.setAttribute('transform', `translate(0 ${dip})`);
+    }
+    // Tines: plucked by their event, ringing back on one spring each.
+    for (const tine of landmarks.tines) {
+      const pluck = tineSprings[tine.layer];
+      springTo(pluck, 0, dt, 42, 4.2, calm);
+      const group = svgOf().querySelector(`[data-part-id="${ns()}-tine-${tine.layer}"]`);
+      group?.setAttribute('transform', `translate(${(-K * pluck.position).toFixed(2)} ${(.5 * pluck.position).toFixed(2)})`);
+    }
+    // Diaphragm: kicked in applyEvent, springs back; the ink clock trails it.
+    springTo(diaphragmS, 0, dt, 70, 9, calm);
+    const plate = svgOf().querySelector(`[data-motion="diaphragm"]`);
+    plate?.setAttribute('transform', `translate(0 ${(diaphragmS.position * 1.3).toFixed(2)})`);
+    plate?.setAttribute('opacity', String(1 - diaphragmS.position * .35));
   }
 
+  /** Ink reveal trails the diaphragm by the chain's travel time. */
+  function inkClock(elapsed: number): number {
+    return Math.max(0, (elapsed - WIND_SECONDS * 1000 - 120) / 1000);
+  }
 
-  function finishRun() {
+    function finishRun() {
     running = false;
     cancelAnimationFrame(raf); raf = 0;
     releaseOurs();
@@ -449,6 +487,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     announce(`Sequence complete — ${garden.nodes.length - 1} segments of ink from seed ${specimen.seed}.`);
     root.dataset.iaState = 'idle';
     svgOf().setAttribute('aria-label', `Inside Audbhida — modular instrument, seed ${specimen.seed}, idle`);
+    svgOf().querySelector('[data-ia-lever]')?.classList.remove('ia-thrown');
     updateDisplay();
   }
 
@@ -462,12 +501,20 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     releaseOurs();
     if (readout.state) readout.state.textContent = 'idle';
     root.dataset.iaState = 'idle';
+    svgOf().querySelector('[data-ia-lever]')?.classList.remove('ia-thrown');
     el(`${ns()}-led`)?.setAttribute('opacity', '0');
   }
 
-  function newSeed() {
+  /** One thumbwheel click: the same seed with digit i advanced, re-derived in place. */
+  function advanceDigit(i: number) {
+    const digits = [...specimen.seed];
+    digits[i] = ((parseInt(digits[i]!, 16) + 1) % 16).toString(16).toUpperCase();
+    reseed(digits.join(''), `Seed digit ${i + 1} advanced — seed ${digits.join('')} is re-derived.`);
+  }
+
+  function reseed(seed: string, note?: string) {
     cancelRun();
-    specimen = deriveSpecimen(freshSeed());
+    specimen = deriveSpecimen(seed);
     fedUntil = 0; bloomDone = false;
     tickBuffer = null;
     ghostInk = ''; // a new seed starts a clean sheet
@@ -475,7 +522,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     primeChamber();
     updateReadout();
     if (readout.state) readout.state.textContent = 'idle';
-    announce(`New seed ${specimen.seed} — the specimen is re-derived.`);
+    announce(note ?? `New seed ${specimen.seed} — the specimen is re-derived.`);
     // Explicit SVG pivots avoid Gecko's CSS fill-box rotation shift when the
     // hovered register has a filter. The digits live at their own local origin.
     if (reduced.matches) return;

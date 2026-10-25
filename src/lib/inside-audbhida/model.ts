@@ -19,7 +19,7 @@ import { initialState, type SignalState } from '../signal/store.ts';
  */
 
 export const SPECIMEN_PHRASES = 2;
-export const WIND_SECONDS = 1.15;
+export const WIND_SECONDS = 0.45;
 export const SETTLE_SECONDS = 2.6;
 export const CHAMBER_CAP = 170;
 /** Ink reveal inside the chamber; slower than live growth so the eye follows it. */

@@ -2,7 +2,7 @@ import { cylinder, slabOf, type SolidPaths } from './vendor/iso-kit.ts';
 
 /** Anatomy camera matched exactly to the specimen's existing x/y/z projection. */
 export const PART_CAMERA = { origin: [0, 0] as [number, number], scale: Math.sqrt(15 / 16), azimuth: 45, elevation: Math.atan(1 / Math.sqrt(2)) * 180 / Math.PI };
-export type Part = { name: string; x: number; y: number; z: number; h: number; tone?: 'lo' | 'mid' | 'hi'; motion?: 'roller' | 'head' | 'writer-v' | 'writer-u' | 'writer-tip' } &
+export type Part = { name: string; x: number; y: number; z: number; h: number; tone?: 'lo' | 'mid' | 'hi'; motion?: 'roller' | 'head' | 'tine' | 'striker' | 'follower' | 'follower-rod' | 'diaphragm' } &
   ({ kind: 'box'; w: number; d: number } | { kind: 'round'; r: number });
 export const projectPart = (x: number, y: number, z = 0): [number, number] => [(x - y) * Math.sqrt(3) / 2, (x + y) / 2 - z];
 export function partPaths(p: Part): SolidPaths {
@@ -72,30 +72,97 @@ export function resonatorParts(module: TransportPlan, floor: number, lift = 6): 
   return parts;
 }
 
-/** Same affine garden-to-bed placement used by the ink renderer. */
-export function writerPoint(bay: TransportPlan, vertical: boolean, point: { x: number; y: number }) {
-  const ix = bay.x + 6, iy = bay.y + 6, w = bay.w - 12, d = bay.d - 12;
-  return vertical ? { x: ix + point.y / 500 * w, y: iy + point.x / 1000 * d }
-    : { x: ix + point.x / 1000 * w, y: iy + point.y / 500 * d };
+/**
+ * The botanical phonograph: one soundboard, four tines (pulse, body, grain,
+ * air) of decreasing length with bridge pins; the striker hangs from an
+ * overarm behind the tine tips; the follower lever presses an anvil on the
+ * soundboard edge; a diaphragm head on the bay floor pulses with commits.
+ * Every contact is flush: bottoms land on tops, nothing sinks.
+ */
+export interface CombPlan { x: number; y: number; w: number; d: number; }
+export const TINE_LAYERS = ['pulse', 'body', 'grain', 'air'] as const;
+export type TineLayer = typeof TINE_LAYERS[number];
+export function combTinePlan(module: CombPlan, floor: number) {
+  const sb = { x: module.x + 8, y: module.y + 12, w: module.w - 16, d: module.d - 46 };
+  const lengths = [sb.d - 14, sb.d - 32, sb.d - 50, sb.d - 68];
+  const tines = TINE_LAYERS.map((layer, i) => ({
+    layer,
+    x: sb.x + 6 + i * ((sb.w - 12 - 6) / 3),
+    y: sb.y + 5,
+    w: 6,
+    d: lengths[i],
+  }));
+  return { sb, tines };
 }
-export function writerParts(bay: TransportPlan, vertical: boolean, floor: number, point = { x: 65, y: 280 }, lift = 4): Part[] {
-  const parts: Part[] = [], w = bay.w - 12, d = bay.d - 12;
-  const short = vertical ? w : d, long = vertical ? d : w;
-  const at = (u: number, v: number) => vertical ? { x: bay.x + 6 + u, y: bay.y + 6 + v } : { x: bay.x + 6 + v, y: bay.y + 6 + u };
-  const box = (name: string, u: number, v: number, ww: number, dd: number, z: number, h: number, motion?: Part['motion']) => {
-    parts.push({ name, kind: 'box', ...at(u, v), w: vertical ? ww : dd, d: vertical ? dd : ww, z, h, motion, tone: 'mid' });
-  };
-  for (const [side, u] of [[0, 3], [1, short - 3]]) {
-    for (const [end, v] of [[0, 10], [1, long - 10]]) {
-      box(`writer-foot-${side}-${end}`, u - 2, v - 3, 4, 6, floor, 1);
-      box(`writer-post-${side}-${end}`, u - 1, v - 1, 2, 2, floor + 1, 14);
-    }
-    box(`writer-rail-${side}`, u - 1, 4, 2, long - 8, floor + 15, 2);
+export function combParts(module: CombPlan, floor: number): Part[] {
+  const { sb, tines } = combTinePlan(module, floor);
+  const parts: Part[] = [
+    { name: 'board-foot-l', kind: 'box', x: sb.x + 2, y: sb.y + sb.d - 12, z: floor, w: 12, d: 4, h: 4, tone: 'lo' },
+    { name: 'board-foot-r', kind: 'box', x: sb.x + sb.w - 14, y: sb.y + sb.d - 12, z: floor, w: 12, d: 4, h: 4, tone: 'lo' },
+    { name: 'board-foot-b', kind: 'box', x: sb.x + sb.w / 2 - 6, y: sb.y + sb.d - 12, z: floor, w: 12, d: 4, h: 4, tone: 'lo' },
+    { name: 'soundboard', kind: 'box', x: sb.x, y: sb.y, z: floor + 4, w: sb.w, d: sb.d, h: 4, tone: 'mid' },
+  ];
+  for (const tine of tines) {
+    parts.push({ name: `tine-${tine.layer}`, kind: 'box', x: tine.x, y: tine.y, z: floor + 8, w: tine.w, d: tine.d, h: 1.6, tone: 'hi', motion: 'tine' });
+    parts.push({ name: `tine-pin-${tine.layer}`, kind: 'round', x: tine.x + tine.w / 2, y: tine.y + 2, r: 1.1, z: floor + 9.6, h: .5 });
   }
-  const u = point.y / 500 * short, v = point.x / 1000 * long;
-  box('writer-bridge', 1, v - 1, short - 2, 2, floor + 17, 2, 'writer-v');
-  box('writer-carriage', u - 3, v - 2, 6, 4, floor + 19, 2.5, 'writer-u');
-  box('writer-stem', u - .5, v - .5, 1, 1, floor + .5 + lift, 16.5 - lift, 'writer-tip');
-  box('writer-tip', u - 1, v - 1, 2, 2, floor + .3 + lift, .2, 'writer-tip');
   return parts;
+}
+/** Striker behind the tine tips: base, pillar, overarm on the pillar top, stem + tip hanging at the pulse tine. */
+export function strikerOverComb(module: CombPlan, floor: number, tineX: number): Part[] {
+  const { sb } = combTinePlan(module, floor);
+  const pillarY = sb.y + sb.d + 2;
+  const parts: Part[] = [
+    { name: 'striker-base', kind: 'box', x: sb.x + sb.w - 14, y: pillarY - 2, z: floor, w: 14, d: 5, h: 1.5, tone: 'lo' },
+    { name: 'striker-pillar', kind: 'box', x: sb.x + sb.w - 10, y: pillarY, z: floor + 1.5, w: 4, d: 4, h: 16, tone: 'mid' },
+    { name: 'striker-overarm', kind: 'box', x: sb.x + 2, y: pillarY - 4, z: floor + 17.5, w: sb.x + sb.w - 10 - sb.x - 2 + 4, d: 6, h: 2, tone: 'hi' },
+    { name: 'striker-stem', kind: 'box', x: tineX - .7, y: pillarY - 3.4, z: floor + 9.9, w: 1.4, d: 3, h: 7.6, tone: 'mid' },
+    { name: 'striker-tip', kind: 'box', x: tineX - 1.6, y: pillarY - 3, z: floor + 9.6, w: 3.2, d: 1.6, h: .3, tone: 'lo' },
+  ];
+  return parts;
+}
+/** The follower: a pivot column on the case floor beside the tape, its lever resting flush on the anvil. */
+export function linkageParts(bridge: { x: number; y: number }, module: CombPlan, caseFloor: number, anvilTop: number): Part[] {
+  const { sb } = combTinePlan(module, caseFloor);
+  const pivot = { x: bridge.x + 40, y: sb.y - 20 };
+  return [
+    { name: 'follower-pivot-base', kind: 'box', x: pivot.x - 5, y: pivot.y - 5, z: caseFloor, w: 10, d: 10, h: 1.5, tone: 'lo' },
+    { name: 'follower-pivot', kind: 'round', x: pivot.x, y: pivot.y, r: 2.6, z: caseFloor + 1.5, h: anvilTop - caseFloor - 1.5, tone: 'mid' },
+    { name: 'follower-pivot-cap', kind: 'round', x: pivot.x, y: pivot.y, r: 4, z: anvilTop, h: 1.4, tone: 'mid' },
+    { name: 'follower-anvil-post', kind: 'box', x: sb.x + 4, y: sb.y - 6, z: caseFloor, w: 4, d: 4, h: 8, tone: 'lo' },
+    { name: 'follower-anvil', kind: 'box', x: sb.x + 2, y: sb.y - 8, z: caseFloor + 8, w: 8, d: 6, h: 1.6, tone: 'lo' },
+    { name: 'follower-arm', kind: 'box', x: pivot.x - 1.2, y: sb.y + 1, z: anvilTop + 1.4, w: 2.4, d: pivot.y + 2.6 - (sb.y + 1), h: 1.4, tone: 'mid', motion: 'follower' },
+  ];
+}
+/**
+ * The transport lever, standing on the front rail beside the nameplate: a
+ * base plate, a clevis pivot, a ball-tipped arm and a two-notch detent
+ * plate. The arm sweeps between the detent stops; every contact is flush.
+ * The arm's root stays clear of the carrying-handle slots on both layouts.
+ */
+export function leverParts(caseRect: { x: number; y: number; w: number; d: number }, caseH: number): Part[] {
+  const railTop = caseH + 36; // the front rail's top face
+  const x = caseRect.x + (caseRect.w > 450 ? 90 : 54);
+  const y = caseRect.y + caseRect.d + 6;
+  return [
+    { name: 'lever-base', kind: 'box', x: x - 13, y: y - 9, z: railTop, w: 26, d: 18, h: 1.2, tone: 'lo' },
+    { name: 'lever-detent', kind: 'box', x: x + 14, y: y - 7, z: railTop + 1.2, w: 5, d: 14, h: 1.2, tone: 'mid' },
+    { name: 'lever-detent-stop-a', kind: 'round', x: x + 16.5, y: y - 3.6, z: railTop + 2.4, r: .9, h: 1.5, tone: 'hi' },
+    { name: 'lever-detent-stop-b', kind: 'round', x: x + 16.5, y: y + 3.6, z: railTop + 2.4, r: .9, h: 1.5, tone: 'hi' },
+    { name: 'lever-pivot-far', kind: 'box', x: x - 3.2, y: y - 3.4, z: railTop + 1.2, w: 4.4, d: 2.4, h: 4.4, tone: 'mid' },
+    { name: 'lever-arm', kind: 'box', x: x - 1.4, y: y - 1.1, z: railTop + 2.6, w: 18.4, d: 2.2, h: 1.6, tone: 'hi' },
+    { name: 'lever-knob', kind: 'round', x: x + 15.2, y, z: railTop + 4.2, r: 2.4, h: 2.6, tone: 'mid' },
+    { name: 'lever-pivot-near', kind: 'box', x: x - 3.2, y: y + 1, z: railTop + 1.2, w: 4.4, d: 2.4, h: 4.4, tone: 'mid' },
+    { name: 'lever-pivot-pin', kind: 'round', x, y, z: railTop + 4.2, r: 1.05, h: .8, tone: 'hi' },
+  ];
+}
+
+/** The ink diaphragm: a taut head on the bay floor beside the ink record. */
+export function diaphragmParts(bay: TransportPlan, floor: number): Part[] {
+  const x = bay.x + 20, y = bay.y + bay.d / 2;
+  return [
+    { name: 'diaphragm-rim', kind: 'round', x, y, r: 16, z: floor, h: 1, tone: 'lo' },
+    { name: 'diaphragm', kind: 'round', x, y, r: 13.5, z: floor + 1, h: .4, tone: 'hi', motion: 'diaphragm' },
+    { name: 'diaphragm-pin', kind: 'round', x, y, r: 1.2, z: floor + 1.4, h: .4 },
+  ];
 }

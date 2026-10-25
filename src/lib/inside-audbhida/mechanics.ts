@@ -29,30 +29,21 @@ export function stringDisplacement(position: number, amplitude: number, phase: n
   return Math.sin(Math.PI * position) * amplitude * Math.sin(phase);
 }
 
-export interface WriterCommit { index: number; at: number; x: number; y: number; }
-/** Only accented pulses that actually add topology receive a commit stamp. */
-export function writerPlan(specimen: Specimen): WriterCommit[] {
-  const garden = createSpecimenGarden(specimen), state = specimenState(specimen.seed), plan: WriterCommit[] = [];
-  for (const entry of specimen.events) {
-    const before = garden.nodes.length;
-    feedSpecimenEvent(garden, entry, state);
-    if (entry.signal && garden.nodes.length > before) {
-      const origin = garden.nodes[garden.nodes[before].parent!];
-      plan.push({ index: entry.index, at: entry.at, x: origin.x, y: origin.y });
-    }
+/** A damped spring: the anatomy motion rule — position, velocity, settle. */
+export interface Spring { position: number; velocity: number; }
+export const spring = (position = 0): Spring => ({ position, velocity: 0 });
+
+/** Sub-stepped semi-implicit Euler; snaps under 5e-4; calm jumps straight to target. */
+export function springTo(s: Spring, target: number, dt: number, stiffness: number, damping: number, calm = false): number {
+  if (calm) { s.position = target; s.velocity = 0; return s.position; }
+  const step = 1 / 240, n = Math.max(1, Math.min(48, Math.ceil(dt / step)));
+  const h = dt / n;
+  for (let i = 0; i < n; i++) {
+    s.velocity += (target - s.position) * stiffness * h;
+    s.velocity *= Math.exp(-damping * h);
+    s.position += s.velocity * h;
   }
-  return plan;
+  if (Math.abs(target - s.position) < 5e-4 && Math.abs(s.velocity) < 5e-4) { s.position = target; s.velocity = 0; }
+  return s.position;
 }
-export function writerPose(plan: WriterCommit[], at: number, reduced = false) {
-  const current = plan.findLast(commit => commit.at <= at);
-  const next = plan.find(commit => commit.at > at);
-  const from = current ?? { x: 65, y: 280, at: -WIND_SECONDS, index: 0 };
-  const age = current ? (at - current.at) * 1000 : Infinity;
-  const pressure = reduced ? 0 : readerPressure(age, 1);
-  const start = from.at + (current ? .18 : 0);
-  const progress = reduced || !next ? 0 : Math.max(0, Math.min(1, (at - start) / Math.max(.001, next.at - start)));
-  const eased = progress * progress * (3 - 2 * progress);
-  return { x: from.x + ((next?.x ?? from.x) - from.x) * eased,
-    y: from.y + ((next?.y ?? from.y) - from.y) * eased,
-    lift: 4 * (1 - pressure), commit: current?.index ?? 0, pressure };
-}
+

@@ -1,6 +1,7 @@
 import { chamberInk, createSpecimenGarden, type Specimen } from './model.ts';
 import { stream } from '../signal/prng.ts';
-import { partSvg, transportParts, resonatorParts, projectPart } from './parts.ts';
+import { partSvg, transportParts, combParts, combTinePlan, strikerOverComb, linkageParts, diaphragmParts, leverParts, TINE_LAYERS, projectPart, type TineLayer } from './parts.ts';
+export type { TineLayer };
 import { stringDisplacement } from './mechanics.ts';
 import { mechanicalOrder } from './mechanical-order.ts';
 
@@ -88,12 +89,7 @@ export const WIDE: MachineLayout = {
     display: { x: 30, y: 20, w: 126, d: 72 },
     seed: { x: 30, y: 100, w: 126, d: 74 },
     tape: { x: 170, y: 20, w: 74, d: 272 },
-    voices: [
-      { x: 258, y: 20, w: 110, d: 66 },
-      { x: 258, y: 94, w: 110, d: 64 },
-      { x: 258, y: 166, w: 110, d: 52 },
-      { x: 258, y: 226, w: 110, d: 58 },
-    ],
+    voices: [{ x: 258, y: 20, w: 110, d: 264 }],
     bay: { x: 380, y: 20, w: 108, d: 192 },
   },
   bridge: { x: 207, y: 156 },
@@ -106,12 +102,7 @@ export const COMPACT: MachineLayout = {
     display: { x: 18, y: 16, w: 170, d: 66 },
     seed: { x: 18, y: 90, w: 170, d: 76 },
     tape: { x: 18, y: 176, w: 364, d: 44 },
-    voices: [
-      { x: 196, y: 16, w: 88, d: 68 },
-      { x: 290, y: 16, w: 92, d: 68 },
-      { x: 196, y: 92, w: 88, d: 68 },
-      { x: 290, y: 92, w: 92, d: 68 },
-    ],
+    voices: [{ x: 196, y: 16, w: 186, d: 170 }],
     bay: { x: 18, y: 228, w: 364, d: 104 },
   },
   bridge: { x: 200, y: 198 },
@@ -193,7 +184,7 @@ function seedModule(specimen: Specimen, L: MachineLayout, ns: string) {
   for (let i = 0; i < 4; i++) {
     const cx = m.x + 17 + i * step, cy = m.y + 22;
     const ticks = Array.from({ length: 16 }, (_, t) => discTick(cx, cy, z + 5, t / 16 * Math.PI * 2, r - (t % 4 === 0 ? 4.5 : 3), r)).join('');
-    wheels += `<g id="${ns}-wheel-${i}">${disc(cx, cy, z + 5, r + 3.5, T.recess, HAIR)}${disc(cx, cy, z + 5, r, T.top, EDGE)}${ticks}
+    wheels += `<g id="${ns}-wheel-${i}" tabindex="0" role="button" aria-label="hex digit ${i + 1} of the seed — tap or press Enter to advance">${disc(cx, cy, z + 5, r + 3.5, T.recess, HAIR)}${disc(cx, cy, z + 5, r, T.top, EDGE)}${ticks}
       <g transform="translate(${px(cx, cy).toFixed(1)} ${py(cx, cy, z + 5).toFixed(1)})"><g class="ia-wheel-rot"><text x="0" y="${(r * .38).toFixed(1)}" text-anchor="middle" font-size="${(r * 1.1).toFixed(1)}" fill="${T.ink}" class="ia-digit" data-digit="${digits[i]}">${digits[i]}</text></g></g>
       <path d="M${px(cx, cy).toFixed(1)} ${(py(cx, cy, z + 5) - r * .5 - 5).toFixed(1)}V${(py(cx, cy, z + 5) - r * .5 - 2).toFixed(1)}" stroke="${T.accent}" stroke-width="1.6"/>
     </g>`;
@@ -247,63 +238,36 @@ function tapeModule(specimen: Specimen, L: MachineLayout, ns: string) {
   return slab(t.x, t.y, t.w, t.d, z, 6).all + teeth + clip + `<g clip-path="url(#${ns}-tape-clip)"><g id="${ns}-tape">${sprockets}${marks}</g></g>`;
 }
 
-function voiceModules(L: MachineLayout, ns: string) {
-  const z = L.case.h;
-  const voices = ['pulse', 'body', 'grain', 'air'] as const;
+function combModule(L: MachineLayout, ns: string) {
+  const z = L.case.h, m = L.modules.voices[0];
+  const order = (mechanicalOrder as Record<string, Record<string, number>>)[profileOf(L)] ?? {};
+  const { tines } = combTinePlan(m, z);
+  const tineX = tines[0].x + tines[0].w / 2;
+  const anvilTop = z + 9.6;
+  const parts = [
+    ...combParts(m, z),
+    ...strikerOverComb(m, z, tineX),
+    ...linkageParts(L.bridge, m, z, anvilTop),
+  ].sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0));
+  // Identity tips keep the voice colour language: accent, rose, mint, amber.
+  const tips: Record<TineLayer, string> = { pulse: T.accent, body: T.rose, grain: T.mint, air: T.amber };
   let out = '';
-  L.modules.voices.forEach((m, i) => {
-    const voice = voices[i], cy = m.y + m.d / 2, left = m.x, right = m.x + m.w;
-    let art = '';
-    if (voice === 'pulse') {
-      const order = mechanicalOrder[profileOf(L)] ?? {};
-      const hardware = resonatorParts(m, z + 5).sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0));
-      art = `<path id="${ns}-string" class="iso-line" data-ia-string d="${stringPath(profileOf(L), 0, 0)}" fill="none" stroke="${T.ink}" stroke-opacity=".8" stroke-width="1.15"/>` + hardware.map(p => {
-        const moving = p.name === 'striker-stem' || p.name === 'striker-tip';
-        return moving ? `<g id="${ns}-${p.name}">${partSvg(p)}</g>` : partSvg(p);
-      }).join('') +
-        disc(right - 8, cy, z + 5, 1.6, T.accent);
-    } else if (voice === 'body') {
-      let posts = '';
-      for (let p = 0; p < 4; p++) {
-        const x = left + 32 + p * (m.w - 64) / 3;
-        const foot = disc(x, cy, z + 5, 4.5, T.lo, EDGE);
-        const stem = slab(x - 2, cy - 2, 4, 4, z + 5, 3).all;
-        posts += `<g data-ia-post>${foot}${stem}${disc(x, cy, z + 8, 4, T.rose, `stroke="${T.ink}" stroke-opacity=".32"`)}</g>`;
-      }
-      art = posts;
-    } else if (voice === 'grain') {
-      const rx = left + 26;
-      const spokes = [0, Math.PI / 2].map(a => {
-        const [dx, dy] = discPoint(a, 10);
-        return `<line class="ia-reel-spoke" x1="${(px(rx, cy) - dx).toFixed(1)}" y1="${(py(rx, cy, z + 5) - dy).toFixed(1)}" x2="${(px(rx, cy) + dx).toFixed(1)}" y2="${(py(rx, cy, z + 5) + dy).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".18" stroke-width="1"/>`;
-      }).join('');
-      const slots = [0, 1, 2, 3].map(s => disc(left + 62 + s * 13, cy, z + 5, 3.2, s < 2 ? T.deep : s === 2 ? T.mint : T.top, EDGE)).join('');
-      art = disc(rx, cy, z + 5, 10, T.mid, EDGE) + disc(rx, cy, z + 5, 2.2, T.leaf) + spokes +
-        `<g data-ia-slots>${slots}</g>`;
-    } else {
-      const fx0 = left + 22, fx1 = right - 18;
-      art = `<path d="M${P(fx0, cy - 4, z + 5)}L${P(fx1, cy - 12, z + 5)}M${P(fx0, cy + 4, z + 5)}L${P(fx1, cy + 12, z + 5)}" stroke="${T.amber}" stroke-opacity=".55" stroke-width="1" fill="none"/>` +
-        [1, 2, 3].map(b => `<path d="M${P(fx0 + (fx1 - fx0) * b / 4, cy - 4 - 8 * b / 4, z + 5)}L${P(fx0 + (fx1 - fx0) * b / 4, cy + 4 + 8 * b / 4, z + 5)}" stroke="${T.amber}" stroke-opacity=".22" stroke-width=".8"/>`).join('') +
-        `<rect data-ia-band x="${px(fx0, cy).toFixed(1)}" y="${(py(fx0, cy, z + 5) - 9).toFixed(1)}" width="${((fx1 - fx0) * K).toFixed(1)}" height="18" fill="${T.amber}" fill-opacity="0"/>`;
+  for (const p of parts) {
+    let art = partSvg(p);
+    if (p.motion === 'tine') {
+      const layer = p.name.replace('tine-', '') as TineLayer;
+      const tine = tines.find(t => t.layer === layer)!;
+      art += disc(tine.x + tine.w / 2, tine.y + tine.d - 2, z + 9.6, 1.5, tips[layer]);
+      art = `<g data-motion="tine" data-layer="${layer}" data-part-id="${ns}-tine-${layer}">${art}</g>`;
+    } else if (p.name.startsWith('tine-pin-')) {
+      const layer = p.name.replace('tine-pin-', '') as TineLayer;
+      art = `<g data-motion="tine" data-layer="${layer}" data-part-id="${ns}-tine-pin-${layer}">${art}</g>`;
+    } else if (p.motion === 'follower') {
+      art = `<g data-motion="follower">${art}</g>`;
     }
-    out += `<g id="${ns}-res-${voice}" data-voice="${voice}">${slab(m.x, m.y, m.w, m.d, z, 5).all}${art}${screw(m.x + 7, m.y + 7, z + 5)}</g>`
-      + socket(left - 6, cy, z, ns);
-  });
+    out += `<g id="${ns}-${p.name}">${art}</g>`;
+  }
   return out;
-}
-
-export function stringPath(profile: MachineProfile, amplitude: number, phase: number): string {
-  const L = profile === 'wide' ? WIDE : COMPACT, m = L.modules.voices[0];
-  const x0 = m.x + 24, x1 = m.x + m.w - 24, y = m.y + m.d / 2, z = L.case.h + 12.3;
-  return Array.from({ length: 25 }, (_, i) => {
-    const t = i / 24;
-    return `${i ? 'L' : 'M'}${P(x0 + (x1 - x0) * t, y, z + stringDisplacement(t, amplitude, phase))}`;
-  }).join('');
-}
-
-export function strikerParts(profile: MachineProfile, lift: number) {
-  const L = profile === 'wide' ? WIDE : COMPACT;
-  return resonatorParts(L.modules.voices[0], L.case.h + 5, lift).filter(p => p.name === 'striker-stem' || p.name === 'striker-tip');
 }
 
 /* ---------- bay, ink, nameplate ---------- */
@@ -428,16 +392,36 @@ export function machineAnchors(profile: MachineProfile): MachineAnchors {
 
 /** Screen-space points the controller animates (hands, pointers, reels, LED). */
 export interface MachineLandmarks {
-  clock?: { x: number; y: number };
-  sub?: { x: number; y: number };
-  vu?: { x: number; y: number; rest: number };
-  reel?: { x: number; y: number };
+  tines: { layer: TineLayer; x: number; y: number; tip: [number, number] }[];
+  diaphragm: { x: number; y: number };
+  follower: { x: number; y: number };
 }
 
 export function machineLandmarks(profile: MachineProfile): MachineLandmarks {
   const L = profile === 'wide' ? WIDE : COMPACT, z = L.case.h;
-  const grainVoice = L.modules.voices[2];
-  return { reel: { x: px(grainVoice.x + 26, grainVoice.y + grainVoice.d / 2), y: py(grainVoice.x + 26, grainVoice.y + grainVoice.d / 2, z + 5) } };
+  const m = L.modules.voices[0];
+  const { sb, tines } = combTinePlan(m, z);
+  return {
+    tines: tines.map(t => {
+      const tip = projectPart(t.x + t.w / 2, t.y + t.d - 2, z + 9.6);
+      return { layer: t.layer, x: tip[0], y: tip[1], tip: [tip[0], tip[1]] as [number, number] };
+    }),
+    diaphragm: (() => { const [x, y] = projectPart(L.modules.bay.x + 20, L.modules.bay.y + L.modules.bay.d / 2, z - 3); return { x, y }; })(),
+    follower: (() => { const [x, y] = projectPart(L.bridge.x + 14, L.bridge.y + 34, z + 4); return { x, y }; })(),
+  };
+  void sb;
+}
+
+function diaphragmGroups(L: MachineLayout, ns: string) {
+  const order = (mechanicalOrder as Record<string, Record<string, number>>)[profileOf(L)] ?? {};
+  return diaphragmParts(L.modules.bay, L.case.h - 3)
+    .sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0))
+    .map(p => {
+      const art = partSvg(p);
+      return p.motion === 'diaphragm'
+        ? `<g data-motion="diaphragm" id="${ns}-diaphragm-plate">${art}</g>`
+        : `<g id="${ns}-${p.name}">${art}</g>`;
+    }).join('');
 }
 
 export function buildMachine(specimen: Specimen, profile: MachineProfile, options: MachineOptions = {}): string {
@@ -469,7 +453,7 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
   const display = displayModule(specimen, L, ns, options.growth ?? 0);
   const seed = seedModule(specimen, L, ns);
   const tape = tapeModule(specimen, L, ns);
-  const voices = voiceModules(L, ns);
+  const voices = combModule(L, ns);
   const readerParts = transportParts(L.modules.tape, L.bridge, c.h + 6);
   const reader = `<g id="${ns}-reader">${readerParts.map(part => {
     let art = partSvg(part);
@@ -493,17 +477,32 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
   // The one mechanical chain, as invisible guides the narrator dot follows:
   // reader shoe -> voice socket -> bay floor. Sound and growth read the same route.
   const chainGuides = (() => {
-    const voices = ['pulse', 'body', 'grain', 'air'] as const;
     const z = c.h + 5;
     const readerSocket: [number, number, number] = [L.bridge.x, L.bridge.y + 13, z];
-    return '<g id="' + ns + '-routes">' + voices.map((voice, i) => {
-      const m = L.modules.voices[i], cy = m.y + m.d / 2;
-      const via: [number, number, number] = [m.x - 6, cy, z];
-      const bed: [number, number, number] = [L.modules.bay.x + L.modules.bay.w / 2, L.modules.bay.y + L.modules.bay.d / 2, c.h + 4];
-      const d = 'M' + P(readerSocket[0], readerSocket[1], z) + 'L' + P(via[0], via[1], z) + 'L' + P(bed[0], bed[1], c.h + 4);
-      return '<path id="' + ns + '-route-' + voice + '" data-voice="' + voice + '" d="' + d + '" fill="none" stroke="none"/>';
+    const { tines } = combTinePlan(L.modules.voices[0], z);
+    const dia: [number, number, number] = [L.modules.bay.x + 20, L.modules.bay.y + L.modules.bay.d / 2, c.h - 3];
+    const bed: [number, number, number] = [L.modules.bay.x + L.modules.bay.w / 2, L.modules.bay.y + L.modules.bay.d / 2, c.h + 4];
+    return '<g id="' + ns + '-routes">' + TINE_LAYERS.map(layer => {
+      const tine = tines.find(t => t.layer === layer)!;
+      const via: [number, number, number] = [tine.x + tine.w / 2, tine.y + tine.d - 2, z + 9];
+      const d = 'M' + P(readerSocket[0], readerSocket[1], z) + 'L' + P(via[0], via[1], z) + 'L' + P(dia[0], dia[1], c.h - 3) + 'L' + P(bed[0], bed[1], c.h + 4);
+      return '<path id="' + ns + '-route-' + layer + '" data-voice="' + layer + '" d="' + d + '" fill="none" stroke="none"/>';
     }).join('') + '</g>';
   })();
+
+  const leverKit = leverParts(c, c.h);
+  const xs: number[] = [], ys: number[] = [];
+  const collect = (x: number, y: number, z = 0) => { xs.push(px(x, y)); ys.push(py(x, y, z)); };
+  collect(c.x - 14, c.y - 20, c.h + 38); collect(c.x + c.w + 14, c.y - 20, c.h + 38);
+  collect(c.x - 14, c.y + c.d + 20, -8); collect(c.x + c.w + 14, c.y + c.d + 20, -8);
+  if (profile === 'compact') collect(L.modules.display.x + 5, L.modules.display.y + 24, c.h + 105);
+  // Keep the viewBox honest about the lever assembly on the front rail.
+  const leverBase = leverKit[0] as Extract<(typeof leverKit)[number], { kind: 'box' }>;
+  collect(leverBase.x, leverBase.y, c.h + 45);
+  collect(leverBase.x, leverBase.y + leverBase.d, c.h + 40);
+  collect(leverBase.x + 27, leverBase.y + leverBase.d / 2, c.h + 40);
+  const minX = Math.min(...xs) - 20, maxX = Math.max(...xs) + 20, minY = Math.min(...ys) - 20, maxY = Math.max(...ys) + 20;
+  const lever = leverAssembly(leverKit, minX, minY);
 
   const body = [
     shadow,
@@ -516,8 +515,9 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
     `<g data-ia-region="seed">${seed}</g>`,
     `<g data-ia-region="tape">${tape}${reader}</g>`,
     `<g data-ia-region="voice">${voices}</g>`,
-    `<g data-ia-region="bed">${bay.far}${bay.floor}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${bay.pins}${roller}${bay.near}</g>`,
+    `<g data-ia-region="bed">${bay.far}${bay.floor}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${bay.pins}${roller}${diaphragmGroups(L, ns)}${bay.near}</g>`,
     railFront.all,
+    lever,
     handles,
     brackets,
     nameplate(L),
@@ -525,11 +525,22 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
     `<g id="${ns}-dot" opacity="0"><circle r="2.6" fill="${T.accent}"/><circle r="5.4" fill="none" stroke="${T.accent}" stroke-opacity=".35"/></g>`,
   ].join('');
 
-  const xs: number[] = [], ys: number[] = [];
-  const collect = (x: number, y: number, z = 0) => { xs.push(px(x, y)); ys.push(py(x, y, z)); };
-  collect(c.x - 14, c.y - 20, c.h + 38); collect(c.x + c.w + 14, c.y - 20, c.h + 38);
-  collect(c.x - 14, c.y + c.d + 20, -8); collect(c.x + c.w + 14, c.y + c.d + 20, -8);
-  if (profile === 'compact') collect(L.modules.display.x + 5, L.modules.display.y + 24, c.h + 105);
-  const minX = Math.min(...xs) - 20, maxX = Math.max(...xs) + 20, minY = Math.min(...ys) - 20, maxY = Math.max(...ys) + 20;
   return `<svg class="ia-machine" data-profile="${profile}" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" role="img" aria-label="Inside Audbhida — a modular instrument that turns one seed into timing, tone and ink growth" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+}
+
+/** The transport lever as one focusable control: kit solids, the arm free to swing in CSS. */
+function leverAssembly(kit: ReturnType<typeof leverParts>, minX: number, minY: number) {
+  const pin = kit.find(p => p.name === 'lever-pivot-pin')!;
+  const arm = kit.find(p => p.name === 'lever-arm')!;
+  // The CSS reference box is the viewBox, so the pivot origin is measured from
+  // its corner — exact user space, no fill-box drift in any engine.
+  const ox = (px(pin.x, pin.y) - minX).toFixed(1), oy = (py(pin.x, pin.y, arm.z + arm.h / 2) - minY).toFixed(1);
+  let head = '', armSvg = '', tail = '';
+  for (const p of kit) {
+    const svg = partSvg(p);
+    if (p.name === 'lever-arm' || p.name === 'lever-knob') armSvg += svg;
+    else if (!armSvg) head += svg;
+    else tail += svg;
+  }
+  return `<g data-ia-lever tabindex="0" role="button" aria-label="run the specimen (Enter)">${head}<g class="ia-lever-arm" style="transform-origin:${ox}px ${oy}px">${armSvg}</g>${tail}</g>`;
 }

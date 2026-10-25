@@ -1,152 +1,75 @@
-import { pathToFileURL } from 'node:url';
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { WIDE, COMPACT } from '../src/lib/inside-audbhida/machine.ts';
-import { PART_CAMERA, transportParts, combParts, combTinePlan, pickFrameParts, pickHeadParts, linkageParts, leverParts, diaphragmParts, partSvg } from '../src/lib/inside-audbhida/parts.ts';
-import { TINE_BEND_MAX, tineTipRise, PICK_HOVER, pickDipFor } from '../src/lib/inside-audbhida/mechanics.ts';
-const home = process.env.ANATOMY_HOME ?? join(process.env.USERPROFILE ?? process.env.HOME, '.agents/skills/anatomy');
-const A = await import(pathToFileURL(join(home, 'kit/audit.mjs')));
-
-/**
- * Anatomy audit through the shared pose model. Every moving solid below is
- * placed by the same world-coordinate functions the renderer reads —
- * tineBendProfile for the blades, PICK_HOVER/pickDipFor for the pick — so
- * what the visitor sees is what this audit proves. There are no substitute
- * translations: tine roots and their pins never move, the blades bend, the
- * pick dips.
- *
- * Chain poses (one painter order must satisfy them all):
- *   rest                      bend 0, pick at hover, follower up, lever down
- *   intermediate              half the strike's bend, half its dip
- *   struck contact            strike bend, pick pressed onto the bent tip
- *   pick at half maximum dip  the pick pressed halfway to the resting tip
- *   pick at full dip          the pick pressed onto the resting tip line
- * plus the diaphragm at rest and pressed, audited against its own bay floor.
- */
-
-/** The strike's peak bend: the spring's kick peaks near half the model's max. */
-const STRUCK_RISE = tineTipRise(TINE_BEND_MAX) * .5;
-const STRUCK_DIP = pickDipFor(STRUCK_RISE);
-const STRUCK_FOLLOWER = 1.5; // the dipped follower, as before
-
-/** The bent tine as a slender box: root end mortised in the root block, top
- * face at the free end's risen line (floor + 8.8 + rise) — the surface the
- * pick's contact dip is measured against. */
-function bladeBoxes(voice, floor, bentLayer, bend) {
-  const { tines } = combTinePlan(voice, floor);
-  return tines.map(t => {
-    const rise = t.layer === bentLayer ? tineTipRise(bend) : 0;
-    return { name: `tine-blade-${t.layer}`, kind: 'box', x: t.x, y: t.y + 5.6, z: floor + 8, w: t.w, d: t.d - 7.6, h: .8 + rise, tone: 'hi' };
-  });
+import {pathToFileURL} from 'node:url';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {staticParts,movingParts,partSvg,sub,length,mul,add,view,springPoints,CRANK_PARTS} from '../src/lib/inside-audbhida/geometry.ts';
+import {projection} from '../src/lib/inside-audbhida/figure.ts';
+import {drumScore,machinePose,TAU} from '../src/lib/inside-audbhida/score.ts';
+import {deriveSpecimen} from '../src/lib/inside-audbhida/model.ts';
+import {frameAlong} from '../src/lib/inside-audbhida/vendor/lathe.mjs';
+const skill=process.env.ANATOMY_HOME??join(process.env.USERPROFILE??'C:/Users/himan','.agents/skills/anatomy');
+const A=await import(pathToFileURL(join(skill,'kit/audit.mjs')));
+const out='.qa/music-box';mkdirSync(out,{recursive:true});
+// The low-scale camera preserves the exact azimuth/elevation and world geometry.
+// .25px sampling here resolves features at about .25 world units.
+const P={...projection('wide'),scale:.8,origin:[0,0]};
+function shapeOf(p){
+ const meta={name:p.id,ground:p.id==='plinth'};
+ if(p.kind==='box')return A.slab({...p,r:Math.min(1.1,p.w/4,p.d/4)},p.z,p.h,meta,4);
+ const F=frameAlong(p.a,sub(p.b,p.a)),span=length(sub(p.b,p.a));
+ if(p.id.startsWith('lane-ring-')||p.id.startsWith('drum-rim-')){
+  const eye=view(P),start=Math.atan2(eye[2],eye[1])-Math.PI/2;
+  const arc=(r,reverse)=>Array.from({length:49},(_,i)=>{const a=start+(reverse?48-i:i)/48*Math.PI;return[r*Math.cos(a),r*Math.sin(a)];});
+  return A.prism({o:p.a,a:[1,0,0],u:[0,1,0],v:[0,0,1]},[...arc(p.r,false),...arc(p.hole,true)],0,span,meta);
+ }
+ return A.lathe(F,[[0,p.hole??0],[0,p.r],[span,p.r],[span,p.hole??0]],meta);
 }
-
-/** The pick at one pose. The shared model hovers the tip PICK_HOVER above the
- * blade line and dips by `dip` of that hover; the drawn head hangs only .8
- * above the line, so the modelled head is raised to the model's hover and the
- * stem telescopes in its overarm clamp (top flush under the arm, bottom
- * flush on the tip) — contact arithmetic exact, every seat flush. */
-function pickPose(voice, floor, tineX, dip) {
-  const tipZ = floor + 8.8 + PICK_HOVER - dip;
-  const armBottom = floor + 17.5;
-  return pickHeadParts(voice, floor, tineX).map(p => p.name === 'striker-stem'
-    ? { ...p, z: tipZ + .3, h: armBottom - tipZ - .3 }
-    : { ...p, z: tipZ });
+const center=p=>p.kind==='box'?[p.x+p.w/2,p.y+p.d/2,p.z+p.h/2]:mul(add(p.a,p.b),.5);
+function record(lanes,angle,clutch=1){
+ const parts=[...staticParts(),...movingParts(lanes,angle,clutch)],R=A.recorder(P);
+ for(const p of parts)R.put({name:p.id,at:center(p),svg:partSvg(p,P),hidden:p.kind==='round'&&length(sub(p.b,p.a))<.00001,shapes:[R.solid(shapeOf(p))]});
+ return {parts,R};
 }
-
-const orders = {};
-for (const [profile, layout] of [['wide', WIDE], ['compact', COMPACT]]) {
-  const c = layout.case, t = layout.modules.tape, voice = layout.modules.voices[0];
-  const tineX = combTinePlan(voice, c.h).tines[0].x + 3;
-  // The front rail the lever is bolted to (machine.ts railFront: top face at
-  // c.h+36). Modelled flush against the host case rather than overlapping it,
-  // so the support chain is real without a sunk host pair: case -> rail ->
-  // lever base -> brackets -> arm -> knob/pin. The detent plate stands at
-  // base-top height but one unit beside the base with no mount in the kit,
-  // so it is grounded here (its two stops chain to it).
-  const rail = { name: 'host-frontrail', kind: 'box', x: c.x - 12, y: c.y + c.d, z: 0, w: c.w + 24, d: 18, h: c.h + 36 };
-  // The lever throw: the page swings the arm+knob -40° about the pivot pin
-  // (lever x, y, railTop+4.2), knob end lifting. The kit records axis-aligned
-  // solids only, so the thrown pose moves the arm and knob boxes to their
-  // swept-end coordinates: each centre rotated about the pivot in the x/z
-  // plane, keeping the x reach of the swing. The z stays as built — the near
-  // end stays anchored at the pivot, so the arm keeps its flush seat between
-  // the pivot brackets and the pin keeps its seat on the arm top in both
-  // poses, and one painter order covers rest and throw.
-  const kit = leverParts(c, c.h);
-  const thrownKit = (() => {
-    const pin = kit.find(p => p.name === 'lever-pivot-pin');
-    const swing = 40 * Math.PI / 180; // rotate(-40deg) on the page: the knob end rises
-    const sweptX = p => {
-      const centreX = p.kind === 'round' ? p.x : p.x + p.w / 2;
-      const centreZ = p.z + p.h / 2;
-      const rx = (centreX - pin.x) * Math.cos(swing) - (centreZ - pin.z) * Math.sin(swing);
-      return pin.x + rx - (p.kind === 'round' ? 0 : p.w / 2);
-    };
-    return kit.map(p => p.name === 'lever-arm' || p.name === 'lever-knob' ? { ...p, x: sweptX(p) } : p);
-  })();
-
-  const poses = [
-    { label: 'rest', bend: 0, dip: 0, follower: 0, thrown: false },
-    { label: 'intermediate — half bend, half dip', bend: STRUCK_RISE / 2, dip: STRUCK_DIP / 2, follower: STRUCK_FOLLOWER / 2, thrown: false },
-    { label: 'struck contact', bend: STRUCK_RISE, dip: STRUCK_DIP, follower: STRUCK_FOLLOWER, thrown: true },
-    { label: 'pick contact at half the maximum dip', bend: PICK_HOVER / 2, dip: PICK_HOVER / 2, follower: 0, thrown: false },
-    { label: 'pick contact at full dip', bend: 0, dip: PICK_HOVER, follower: 0, thrown: false },
-  ];
-  const recorders = [];
-  for (const pose of poses) {
-    const R = A.recorder(PART_CAMERA, { ground: shape => shape.name === 'host-case' || shape.name === 'host-frontrail' || shape.name === 'lever-detent' });
-    const parts = [
-      { name: 'host-case', kind: 'box', x: c.x, y: c.y, z: 0, w: c.w, d: c.d, h: c.h },
-      { name: 'host-cartridge', kind: 'box', x: t.x, y: t.y, z: c.h, w: t.w, d: t.d, h: 6 },
-      rail,
-        ...transportParts(t, layout.bridge, c.h + 6),
-      // Roots and pins are the tine's fixed end — they never move, in any pose.
-      ...combParts(voice, c.h),
-      ...bladeBoxes(voice, c.h, 'pulse', pose.bend),
-      ...pickFrameParts(voice, c.h),
-      ...pickPose(voice, c.h, tineX, pose.dip),
-      ...linkageParts(layout.bridge, voice, c.h, c.h + 9.6).map(p => p.name === 'follower-arm' ? { ...p, y: p.y + pose.follower } : p),
-      ...(pose.thrown ? thrownKit : kit),
-    ];
-    for (const p of parts) {
-      const shape = p.kind === 'round' ? A.cylinder(p.x, p.y, p.r, p.z, p.h, { name: p.name })
-        : A.slab({ x: p.x, y: p.y, w: p.w, d: p.d, r: 0 }, p.z, p.h, { name: p.name });
-      R.solid(shape);
-      R.put({ name: p.name, shapes: [shape], svg: partSvg(p) });
-    }
-    A.settle(R, PART_CAMERA);
-    recorders.push({ R, pose });
-  }
-  const overlaps = { ...recorders[0].R.settled.overlaps, pairs: recorders.flatMap(({ R }) => R.settled.overlaps.pairs) };
-  const solved = A.orderKeys(recorders[0].R.items, overlaps);
-  for (const { R, pose } of recorders) {
-    R.items.forEach((item, i) => item.key = solved.keys[i]);
-    R.settled.solved = solved;
-    console.log(profile, pose.label);
-    A.auditOrExit(R, PART_CAMERA, { argv: ['--audit'] });
-    if (process.exitCode) process.exit(process.exitCode);
-    Object.assign(orders[profile] ??= {}, Object.fromEntries(R.items.filter(p => !p.name.startsWith('host-')).map(p => [p.name, p.key])));
-  }
-  // The diaphragm lives on the bay floor; audited against its own host.
-  for (const pressed of [false, true]) {
-    const R = A.recorder(PART_CAMERA, { ground: shape => shape.name === 'host-bayfloor' });
-    const b = layout.modules.bay, floor = layout.case.h - 3, diaDy = pressed ? 1.3 : 0;
-    const parts = [
-      { name: 'host-bayfloor', kind: 'box', x: b.x + 6, y: b.y + 6, z: floor, w: b.w - 12, d: b.d - 12, h: 0 },
-      ...diaphragmParts(b, floor).map(p => ({ ...p, y: p.y + diaDy })),
-    ];
-    for (const p of parts) {
-      const shape = p.kind === 'round' ? A.cylinder(p.x, p.y, p.r, p.z, p.h, { name: p.name })
-        : A.slab({ x: p.x, y: p.y, w: p.w, d: p.d, r: 0 }, p.z, p.h, { name: p.name });
-      R.solid(shape);
-      R.put({ name: p.name, shapes: [shape], svg: partSvg(p) });
-    }
-    A.settle(R, PART_CAMERA);
-    console.log(profile, pressed ? 'diaphragm pressed' : 'diaphragm rest');
-    A.auditOrExit(R, PART_CAMERA, { argv: ['--audit'] });
-    if (process.exitCode) process.exit(process.exitCode);
-    Object.assign(orders[profile], Object.fromEntries(R.items.filter(p => !p.name.startsWith('host-')).map(p => [p.name, p.key])));
-  }
+const rest=Array.from({length:4},()=>({load:0,ring:0,active:false,signal:false}));
+const {R:home,parts:homeParts}=record(rest,0);
+A.settle(home,P,{step:.25,tolerance:.2,least:.12});
+const homeDepth=A.depthOrder(home.items,P,{overlaps:home.settled.overlaps,solved:home.settled.solved});
+const keys=Object.fromEntries(home.items.map((p,i)=>[p.name,{key:p.key,center:center(homeParts[i])}]));
+let failures=homeDepth.problems.map(p=>({phase:'rest',...p}));
+const physicalSupport = (R,clutch=1) => [...R.solids.filter(s=>!s.name.startsWith('axle-')&&s.name!=='clutch'), A.disc(frameAlong([-100,-22,87],[1,0,0]),0,191,3.1,{name:'continuous-axle'}),A.ring(frameAlong([-88-(1-clutch)*3,-22,87],[1,0,0]),0,3,3.1,6.5,{name:'physical-clutch'})];
+const support=A.supports(physicalSupport(home),[]);failures.push(...support.loose.map(name=>({phase:'support',name})),...support.sunk.map(p=>({phase:'support',...p})));
+const states=[...Array.from({length:36},(_,i)=>({name:'revolution-'+i,angle:TAU*i/36,lanes:rest,clutch:1})),
+ ...[.25,.5,.75,1,1.05].map(load=>({name:'contact-'+load,angle:0,lanes:rest.map(p=>({...p,load})),clutch:1})),
+ {name:'disengaged',angle:Math.PI/2,lanes:rest,clutch:0}];
+// Replay the live evaluator at actual incoming pin contacts as well.
+const score=drumScore(deriveSpecimen('4C2A'));
+for(const time of [0,.1,.3,.44,.45,1,2,5,10,20,27]){const p=machinePose(score,time);states.push({name:'score-'+time,angle:p.angle,lanes:p.lanes,clutch:p.clutch});}
+for(const pin of score.pins)for(const offset of [-.035,0]){const p=machinePose(score,.45+pin.entry.at+offset);states.push({name:`event-${pin.entry.index}-${offset<0?'contact':'release'}`,angle:p.angle,lanes:p.lanes,clutch:p.clutch});}
+const summary=[], allPairs=[], allStates=[];
+for(const s of states){
+ const {R}=record(s.lanes,s.angle,s.clutch);
+ const overlaps=A.overlapsOf(R.items,P,{step:.35,tolerance:.2,least:.12,skip:(a,b)=>a.hidden||b.hidden});
+ const state={label:s.name,shares:{}};
+ const crank=R.items.filter(p=>CRANK_PARTS.has(p.name)).sort((a,b)=>a.key-b.key);
+ crank.forEach((p,i)=>state.shares[p.name]=i*.001/view(P)[2]);
+ allStates.push(state);allPairs.push(...overlaps.pairs.map(p=>({...p,state})));
+ summary.push({phase:s.name,pairs:overlaps.pairs.length});
+ if(summary.length%10===0)console.log('audited poses',summary.length,'/',states.length);
+ if(s.name.startsWith('contact')||s.name==='disengaged'){
+  const held=A.supports(physicalSupport(R,s.clutch),[]);
+  failures.push(...held.loose.map(name=>({phase:s.name,name})),...held.sunk.map(p=>({phase:s.name,...p})));
+  // Each coil's endpoints are seated on the fixed anchor and moving tail.
+  const tubes=s.lanes.map((p,i)=>A.tube(springPoints(i,p.load),.8/(.8*Math.sqrt(1.6))/2,{name:'return-spring-'+i,owner:'spring-anchor-'+i}));
+  const ends=A.terminals(tubes,R.solids,{tolerance:.2});failures.push(...ends.map(p=>({phase:s.name,...p})));
+ }
 }
-if (!process.exitCode && process.argv.includes('--write')) writeFileSync('src/lib/inside-audbhida/mechanical-order.ts',
-  '/** Generated by scripts/audit-inside-audbhida-mechanics.mjs; true overlap depth. */\nexport const mechanicalOrder: Record<string, Record<string, number>> = ' + JSON.stringify(orders, null, 2) + ';\n');
+const union={pairs:allPairs,least:.12,V:view(P),states:allStates};
+const crankIndex=home.items.findIndex(p=>p.name==='axle-0');
+const groupIndex=i=>CRANK_PARTS.has(home.items[i].name)?crankIndex:i;
+const collapsed={...union,pairs:allPairs.filter(p=>groupIndex(p.a)!==groupIndex(p.b)).map(p=>({...p,a:groupIndex(p.a),b:groupIndex(p.b)}))};
+const solved=A.orderKeys(home.items,collapsed);
+home.items.forEach((p,i)=>{p.key=solved.keys[groupIndex(i)];keys[p.name].key=p.key;if(CRANK_PARTS.has(p.name)){p.piece=p.name;p.ride=p.name;p.move=[0,0,1];}});
+const movingDepth=A.depthOrder(home.items,P,{overlaps:union,solved});failures.push(...movingDepth.problems);
+writeFileSync(out+'/mechanical-audit.json',JSON.stringify({support,homeDepth,summary,failures},null,2));
+if(process.argv.includes('--write')&&failures.length===0)writeFileSync('src/lib/inside-audbhida/depth-order.ts','/** Anatomy ray-cast order; generated by scripts/audit-inside-audbhida-mechanics.mjs. */\nexport const depthOrder:Record<string,{key:number;center:number[]}>= '+JSON.stringify(keys)+';\n');
+console.log(JSON.stringify({parts:homeParts.length,poses:summary.length,unsupported:support.loose.length,sunk:support.sunk.length,depth:homeDepth.problems.length,failures:failures.length,first:failures.slice(0,16)},null,2));
+if(failures.length)process.exitCode=1;

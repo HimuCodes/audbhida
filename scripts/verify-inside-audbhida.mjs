@@ -15,6 +15,8 @@ await page.addInitScript(()=>{
  window.requestAnimationFrame=callback=>{const ours=new Error().stack.includes('music-box');return raf(t=>{const begin=performance.now();callback(t);if(ours){window.mbAudit.frames++;window.mbAudit.work.push(performance.now()-begin);}});};
 });
 const data=()=>page.locator('[data-ia-root]').evaluate(e=>({...e.dataset}));
+const clockSample=()=>page.locator('[data-ia-root]').evaluate(e=>({time:Number(e.dataset.runSeconds),wall:performance.now()/1000}));
+const continuous=(a,b)=>b.time>a.time&&b.time-a.time<=(b.wall-a.wall)+.12;
 try{
  await page.goto(origin+'/lab/inside-audbhida/');
  const root=page.locator('[data-ia-root]'),run=page.locator('[data-ia-run]');
@@ -34,12 +36,18 @@ try{
  d=await data();check('resize preserves current event and run',d.fed===fed&&Number(d.runSeconds)>=t&&d.iaState==='paused');
  check('all four lanes survive mobile layout',await root.locator('[data-tine]').count()===4);
  check('mobile has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ check('controls retain 44px targets and vertical touch scrolling',await root.evaluate(e=>[...e.querySelectorAll('.ia-controls button')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44;})&&getComputedStyle(e.querySelector('.ia-stage')).touchAction==='pan-y'));
  await root.screenshot({path:out+'/mobile-paused.png'});
  await run.focus();await page.keyboard.press('s');check('focused S toggles half speed',await page.locator('[data-ia-speed]').getAttribute('aria-pressed')==='true');
  await run.click();await page.waitForTimeout(300);
  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:true})));await page.waitForTimeout(300);
  const hidden=await data();await page.waitForTimeout(300);check('immersive artwork pauses this owner',hidden.iaState==='paused'&&(await data()).fed===hidden.fed);
  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:false})));await page.waitForTimeout(300);check('return resumes the pending run',(await data()).iaState==='running');
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(300);
+ const tabCheckpoint=Number((await data()).runSeconds);await page.waitForTimeout(300);
+ check('hidden tab pauses progression',(await data()).iaState==='paused'&&Number((await data()).runSeconds)===tabCheckpoint);
+ await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(300);
+ check('visible tab resumes its checkpoint',(await data()).iaState==='running'&&Number((await data()).runSeconds)>=tabCheckpoint);
  await page.setViewportSize({width:1440,height:250});await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(600);
  d=await data();check('offscreen stops the clock',d.iaState==='paused');
  before=await page.evaluate(()=>window.mbAudit.frames);await page.waitForTimeout(400);check('offscreen has no instrument frames',await page.evaluate(n=>window.mbAudit.frames===n,before));
@@ -51,8 +59,23 @@ try{
  await page.locator('[data-sound-toggle]').click();await page.waitForTimeout(900);
  check('explicit sound consent creates one shared context',await page.evaluate(()=>window.mbAudit.contexts===1));
  await run.click();await page.waitForTimeout(1100);d=await data();check('consented run owns sound',d.iaAudio==='on'&&Number(d.fed)>0);
+ const audibleTime=await clockSample();
+ await page.locator('[data-ia-speed]').click();await page.waitForTimeout(600);
+ d=await data();const afterSpeed=await clockSample();check('live speed change preserves musical time',continuous(audibleTime,afterSpeed),{before:audibleTime,after:afterSpeed});
+ await page.locator('[data-sound-toggle]').click();const mutedTime=await clockSample();await page.waitForTimeout(350);
+ d=await data();check('muting mid-run continues from the checkpoint',d.iaAudio==='off'&&continuous(mutedTime,await clockSample()));
+ await page.locator('[data-sound-toggle]').click();await page.waitForTimeout(400);
+ check('enabling sound mid-run keeps the current score',Number((await data()).fed)>=Number(d.fed)&&(await data()).iaAudio==='on');
+ const beforeHandoff=await clockSample();
+ await page.evaluate(async()=>{const session=await import('/src/lib/signal/session.ts');window.testSoundOwner=()=>{};session.claimSound(window.testSoundOwner);});
+ await page.waitForTimeout(350);d=await data();
+ check('sound ownership handoff keeps one owner and a continuous clock',d.iaAudio==='off'&&d.iaState==='running'&&continuous(beforeHandoff,await clockSample()));
+ await page.evaluate(async()=>{const session=await import('/src/lib/signal/session.ts');session.releaseSound(window.testSoundOwner);});
  await run.focus();await page.keyboard.press('Escape');check('Escape pauses and releases sound',(await data()).iaAudio==='off'&&(await data()).iaState==='paused');
  await page.locator('[data-sound-toggle]').click();await page.waitForTimeout(100);
+ const work=await page.evaluate(()=>window.mbAudit.work.sort((a,b)=>a-b));
+ const performance={frames:work.length,p50:work[Math.floor(work.length*.5)],p95:work[Math.floor(work.length*.95)],max:work.at(-1)};
+ console.log('Instrument frame work (ms)',performance);results.push({name:'instrument frame work (ms)',ok:true,detail:performance});
  // A full deterministic run, advancing the browser clock with audio off.
  const complete=await browser.newPage({viewport:{width:1440,height:1100}});await complete.clock.install();
  await complete.goto(origin+'/lab/inside-audbhida/?seed=4C2A');await complete.locator('[data-ia-run]').click();await complete.clock.fastForward(32000);
@@ -63,11 +86,16 @@ try{
  const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await reduced.clock.install();
  await reduced.goto(origin+'/lab/inside-audbhida/');await reduced.locator('[data-ia-run]').click();await reduced.clock.fastForward(32000);
  check('reduced-motion run completes discretely',await reduced.locator('[data-ia-root]').getAttribute('data-ia-state')==='complete');
+ check('reduced-motion paper and drum stay still',await reduced.locator('svg.ia-machine').getAttribute('data-angle')==='1.2'&&await reduced.locator('svg.ia-machine').getAttribute('data-progress')==='0.7');
  await reduced.locator('[data-ia-root]').screenshot({path:out+'/reduced.png'});await reduced.close();
  const nojs=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});await nojs.goto(origin+'/lab/inside-audbhida/');
  check('no-JavaScript specimen and description remain',await nojs.locator('[data-ia-inkhost] .ia-ink').first().getAttribute('d')!=='M0 0'&&await nojs.locator('noscript').isVisible());
  await nojs.locator('[data-ia-root]').screenshot({path:out+'/no-js.png'});await nojs.close();
  // Lab preview stays static and has no controls of its own.
  await page.goto(origin+'/lab/');check('Lab preview is static and has no playback controls',await page.locator('.ia-preview [data-ia-run]').count()===0&&await page.locator('.ia-preview').count()===1);
+ await page.goto(origin+'/lab/inside-audbhida/');await page.locator('[data-ia-run]').click();await page.waitForTimeout(300);
+ await page.locator('a[href="/lab/"]').first().click();await page.waitForURL('**/lab/');
+ before=await page.evaluate(()=>window.mbAudit.frames);await page.waitForTimeout(350);
+ check('route disposal cancels instrument frames',await page.evaluate(n=>window.mbAudit.frames===n,before));
  check('no browser exceptions',errors.length===0,errors);
 }finally{writeFileSync(out+'/browser-results.json',JSON.stringify({results,errors},null,2));await browser.close();}

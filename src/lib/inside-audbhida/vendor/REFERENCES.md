@@ -11,6 +11,10 @@ figure.json files were checked for license overrides on 25 October 2026.
   `kit/iso-kit.mjs` and `kit/lathe.mjs`, supplied by the installed Anatomy skill.
   The compiled core and lathe are unmodified copies. The drum, end plates,
   bearings, collars and lane rings use `lathe` and `frameAlong` directly.
+  Installed-source SHA-256 identities: `iso-kit.mjs`
+  `6d3ecc725d30c3b0346da309cf61dfa5a65017c23620bbd4093009d4fb104018`;
+  `lathe.mjs`
+  `a4e7e974b1a37e603ad2b76363b6f9815cc101dfff0ad277a5d4e8f1dc56fccb`.
 - @nader0913 / [Geneva drive](https://github.com/wheresryan22/anatomy-community/blob/main/figures/nader0913/geneva-drive/src/scene.mjs),
   blob `72cef7c5cc129d6fc888a4f7dab8b7099ffc6f36`: the `kinematics` pin/slot
   angular relation is adapted in `donor-motion.ts` for the reseed index.

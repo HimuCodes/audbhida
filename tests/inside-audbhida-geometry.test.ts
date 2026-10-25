@@ -20,6 +20,16 @@ test('paper joins the curl continuously and remains above its bed', () => {
   const x = (117 - 36) / .12;
   assert.ok(length(sub(paperPoint(x - .001, 250, 0), paperPoint(x + .001, 250, 0))) < .001);
 });
+
+test('crank and drum share the direct axle rotation', () => {
+  const lanes = Array.from({ length: 4 }, () => ({ load: 0, ring: 0, active: false, signal: false }));
+  for (let angle = 0; angle < TAU; angle += .1) {
+    const pin = movingParts(lanes, angle).find(p => p.id === 'crank-pin');
+    assert.ok(pin?.kind === 'round');
+    assert.ok(Math.abs(pin.a[1] - (-22 + Math.sin(angle) * 18)) < 1e-10);
+    assert.ok(Math.abs(pin.a[2] - (87 + Math.cos(angle) * 18)) < 1e-10);
+  }
+});
 test('all structural solids and moving poses produce finite Anatomy geometry', () => {
   const score = drumScore(deriveSpecimen('4C2A')), P = projection('wide');
   const ids = staticParts().map(p => p.id); assert.equal(new Set(ids).size, ids.length);

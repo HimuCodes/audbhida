@@ -204,7 +204,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (moving) consume(clock.read());
     if (soundOn) startAudio(); else stopAudio();
   });
-  const intersection = new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); visibility(); }, { threshold: .05 });
+  const intersection = new IntersectionObserver(entries => { visible = entries[entries.length - 1].isIntersecting; visibility(); }, { threshold: .05 });
   intersection.observe(stage);
   document.addEventListener('visibilitychange', visibility, options);
   document.addEventListener('audbhida:visibility', event => { immersive = Boolean((event as CustomEvent<boolean>).detail); visibility(); }, options);

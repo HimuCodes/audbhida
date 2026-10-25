@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deriveSpecimen, WIND_SECONDS } from '../src/lib/inside-audbhida/model.ts';
-import { drumScore, drumAngle, pinPoint, machinePose, reseedPose, ScoreClock, CONTACT_ANGLE, DRUM, RESEED_SECONDS } from '../src/lib/inside-audbhida/score.ts';
+import { drumScore, drumAngle, pinPoint, pinLoad, releaseAngle, machinePose, reseedPose, ScoreClock, FOLLOWER, DRUM, RESEED_SECONDS, TAU } from '../src/lib/inside-audbhida/score.ts';
+import { linkage } from '../src/lib/inside-audbhida/geometry.ts';
 
 test('every original event reaches the contact meridian at its exact onset', () => {
   for (const seed of ['4C2A', '73F2', 'A19C', '0B21', '0000', 'FFFF']) {
@@ -10,7 +11,7 @@ test('every original event reaches the contact meridian at its exact onset', () 
     for (const pin of score.pins) {
       assert.equal(pin.entry, specimen.events[pin.entry.index - 1]);
       const p = pinPoint(pin, drumAngle(score, WIND_SECONDS + pin.entry.at));
-      assert.ok(Math.abs(Math.atan2(p[2] - DRUM.z, p[1] - DRUM.y) - CONTACT_ANGLE) < 1e-10);
+      assert.ok(Math.abs(Math.hypot(p[1] - FOLLOWER.y, p[2] - FOLLOWER.z) - FOLLOWER.rollerRadius - FOLLOWER.pinRadius) < 1e-8);
       assert.ok(Math.abs(Math.hypot(p[1] - DRUM.y, p[2] - DRUM.z) - DRUM.radius - pin.height) < 1e-10);
     }
   }
@@ -26,6 +27,26 @@ test('simultaneous voices release together, while anticipation never commits an 
     assert.equal(onset.lanes[pin.lane].active, true);
   }
   assert.ok(machinePose(score, WIND_SECONDS + 2, true).lanes.every(l => !l.active && l.load === 0 && l.ring === 0));
+  assert.equal(machinePose(score, 0, true).progress, machinePose(score, 20, true).progress);
+});
+
+test('loaded rollers stay on the driving pin and stronger pins produce greater lift', () => {
+  const score = drumScore(deriveSpecimen('4C2A'));
+  const peaks: number[] = [];
+  for (const velocity of [.1, .4, .7, 1]) {
+    const height = 1.4 + 4 * velocity;
+    const pin = { ...score.pins[0], height, angle: releaseAngle(height) };
+    let peak = 0;
+    for (let rotation = -.3; rotation < 0; rotation += .001) {
+      const load = pinLoad(pin, rotation); peak = Math.max(peak, load);
+      if (load < .0001) continue;
+      const tip = pinPoint(pin, rotation), roller = linkage(pin.lane, { load, ring: 0, active: false, signal: false }).roller;
+      assert.ok(Math.abs(Math.hypot(tip[1] - roller[1], tip[2] - roller[2]) - FOLLOWER.rollerRadius - FOLLOWER.pinRadius) < 1e-8);
+    }
+    peaks.push(peak);
+  }
+  assert.ok(peaks.every((value, i) => i === 0 || value > peaks[i - 1]));
+  assert.equal(pinLoad({ ...score.pins[0], angle: Math.PI }, TAU), 0);
 });
 test('reseeding retracts before the score swap, then raises pins and locks', () => {
   assert.equal(reseedPose(.3).extension, 0);

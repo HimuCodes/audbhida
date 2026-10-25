@@ -6,15 +6,22 @@ export const LANES: readonly VoiceKind[] = ['pulse', 'body', 'grain', 'air'];
 export const LANE_X = [-51, -17, 17, 51] as const;
 export const CONTACT_ANGLE = .45;
 export const DRUM = { y: -22, z: 87, radius: 31, half: 68 } as const;
+export const FOLLOWER = { y: 10, z: 102, pivotY: 36, pivotZ: 86, rollerRadius: 3, pinRadius: .7 } as const;
 export const RESEED_SECONDS = .85;
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const smooth = (x: number) => { const t = clamp(x); return t * t * (3 - 2 * t); };
 export interface DrumPin { entry: SpecimenEvent; lane: number; x: number; angle: number; height: number; }
 export interface DrumScore { specimen: Specimen; pins: DrumPin[]; }
+export function releaseAngle(height: number): number {
+  const y = FOLLOWER.y - DRUM.y, z = FOLLOWER.z - DRUM.z, r = Math.hypot(y, z), tip = DRUM.radius + height;
+  const contact = FOLLOWER.rollerRadius + FOLLOWER.pinRadius;
+  // Encode the trailing contact edge, rather than the middle of the pin.
+  return Math.atan2(z, y) + Math.acos(clamp((r * r + tip * tip - contact * contact) / (2 * r * tip), -1, 1));
+}
 export function drumScore(specimen: Specimen): DrumScore {
   return { specimen, pins: specimen.events.map(entry => ({ entry,
     lane: LANES.indexOf(entry.event.layer), x: LANE_X[LANES.indexOf(entry.event.layer)],
-    angle: CONTACT_ANGLE - TAU * entry.at / (specimen.duration || 1), height: 1.4 + 4 * entry.event.velocity,
+    angle: releaseAngle(1.4 + 4 * entry.event.velocity) - TAU * entry.at / (specimen.duration || 1), height: 1.4 + 4 * entry.event.velocity,
   })) };
 }
 export function drumAngle(score: DrumScore, runSeconds: number): number {
@@ -28,15 +35,30 @@ export function pinPoint(pin: DrumPin, rotation: number, extension = 1): [number
 }
 export interface LanePose { load: number; ring: number; active: boolean; signal: boolean; }
 export interface MachinePose { angle: number; progress: number; clutch: number; lanes: LanePose[]; }
+export function pinLoad(pin: DrumPin, rotation: number): number {
+  const tip = pinPoint(pin, rotation), py = FOLLOWER.pivotY, pz = FOLLOWER.pivotZ;
+  if (Math.hypot(tip[1] - FOLLOWER.y, tip[2] - FOLLOWER.z) > FOLLOWER.rollerRadius + FOLLOWER.pinRadius + .00001) return 0;
+  const dy = tip[1] - py, dz = tip[2] - pz, d = Math.hypot(dy, dz), r = Math.hypot(FOLLOWER.y - py, FOLLOWER.z - pz);
+  const contact = FOLLOWER.rollerRadius + FOLLOWER.pinRadius, a = (r * r - contact * contact + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r * r - a * a));
+  const candidates = [-1, 1].map(sign => {
+    const y = py + a * dy / d - sign * h * dz / d, z = pz + a * dz / d + sign * h * dy / d;
+    let angle = Math.atan2(z - pz, y - py) - Math.atan2(FOLLOWER.z - pz, FOLLOWER.y - py);
+    if (angle > Math.PI) angle -= TAU; if (angle < -Math.PI) angle += TAU;
+    return -angle / .14;
+  }).filter(v => v >= -.00001);
+  return candidates.length ? Math.min(...candidates) : 0;
+}
 export function machinePose(score: DrumScore, runSeconds: number, reduced = false): MachinePose {
   const time = runSeconds - WIND_SECONDS;
+  const angle = drumAngle(score, runSeconds);
   const lanes = LANES.map(layer => {
     let load = 0, ring = 0, active = false, signal = false;
-    for (const { entry } of score.pins) {
+    for (const pin of score.pins) {
+      const { entry } = pin;
       if (entry.event.layer !== layer) continue;
       const age = time - entry.at, v = entry.event.velocity;
       // Pin loads the spring before its trailing edge releases at the onset.
-      if (age >= -.16 && age < 0) load = Math.max(load, v * (1 + age / .16) ** 2);
+      if (age >= -1 && age < 0) load = Math.max(load, pinLoad(pin, angle));
       if (age >= 0 && age < .5) {
         ring += v * Math.exp(-age * 13) * Math.sin(age * 65);
         active ||= age < .16; signal ||= entry.signal && age < .2;
@@ -44,7 +66,7 @@ export function machinePose(score: DrumScore, runSeconds: number, reduced = fals
     }
     return { load: reduced ? 0 : load, ring: reduced ? 0 : ring, active: !reduced && active, signal: !reduced && signal };
   });
-  return { angle: reduced ? 1.2 : drumAngle(score, runSeconds), progress: clamp(time / (score.specimen.duration || 1)),
+  return { angle: reduced ? 1.2 : angle, progress: reduced ? .7 : clamp(time / (score.specimen.duration || 1)),
     clutch: reduced ? 0 : smooth(runSeconds / .15), lanes };
 }
 export function reseedPose(seconds: number): { extension: number; index: number; clutch: number; install: boolean } {

@@ -1,95 +1,49 @@
 ---
-import { staticSpecimen, chamberInk } from '../../lib/inside-audbhida/model';
-import { buildMachine } from '../../lib/inside-audbhida/machine';
-
+import { staticSpecimen } from '../../lib/inside-audbhida/model';
+import { buildFigure } from '../../lib/inside-audbhida/figure';
 interface Props { seed?: string; preview?: boolean; }
 const { seed = '4C2A', preview = false } = Astro.props;
-const canonical = seed.toUpperCase().match(/^[0-9A-F]{4}$/) ? seed.toUpperCase() : '4C2A';
-// The server plate is the specimen paused mid-sequence — the no-JS and
-// first-paint truth of the same machine the controller will run.
+const canonical = /^[0-9A-F]{4}$/i.test(seed) ? seed.toUpperCase() : '4C2A';
 const still = staticSpecimen(canonical);
-const inkOption = { ink: chamberInk(still.garden, Infinity), bloomOpen: 0.85, growth: still.garden.nodes.length - 1 };
-const plate = buildMachine(still.specimen, 'wide', inkOption);
-const compactPlate = buildMachine(still.specimen, 'compact', inkOption);
-const events = still.specimen.events.length;
-const segments = still.garden.nodes.length - 1;
 ---
-
-<div class:list={['ia', { 'ia-preview': preview }]} data-ia-root data-seed={canonical} data-ia-state="idle">
-  <div class="ia-figure">
-    <div class="ia-stage-wrap">
-      <div class="ia-stage" data-ia-stage>
-        <div class="ia-plate ia-plate-wide" set:html={plate} />
-        <div class="ia-plate ia-plate-compact" set:html={compactPlate} />
-      </div>
-      {!preview && <p class="ia-note meta" data-ia-note aria-hidden="true"></p>}
-    </div>
+<figure class:list={['ia', { 'ia-preview': preview }]} data-ia-root data-seed={canonical} data-ia-state="idle">
+  {!preview && <div class="ia-caption meta"><span>03 / inside audbhida</span><span>a botanical music box</span></div>}
+  <div class="ia-stage" data-ia-stage>
+    <div class="ia-wide" set:html={buildFigure(still.specimen, 'wide', still.garden)} />
+    <div class="ia-compact" set:html={buildFigure(still.specimen, 'compact', still.garden)} />
   </div>
-
-  {!preview && <div class="ia-bench">
-    <div class="ia-controls">
-      <button class="quiet-button" type="button" data-ia-speed aria-pressed="false" disabled><span data-ia-speed-label>slow</span></button>
-      <button class="quiet-button" type="button" data-sound-toggle aria-pressed="false" disabled><span data-sound-label>sound</span></button>
-    </div>
-  </div>}
-
-  {!preview && <p class="visually-hidden" role="status" data-ia-status></p>}
-  {!preview && <noscript>
-    <p class="ia-noscript meta">
-      Static plate of seed {canonical}: {events} composed events, {segments} committed
-      segments of growth. JavaScript works the machine — pull the transport,
-      watch the tape pass the reader, hear the resonators, keep the ink record.
-    </p>
-  </noscript>}
-</div>
-
+  {!preview && <>
+    <figcaption class="ia-bench">
+      <p class="ia-hint meta">Wind the crank. Watch a pin become sound and ink.</p>
+      <div class="ia-controls">
+        <button class="quiet-button" type="button" data-ia-run disabled>wind</button>
+        <button class="quiet-button" type="button" data-ia-seed disabled>new seed</button>
+        <button class="quiet-button" type="button" data-sound-toggle aria-pressed="false" disabled><span data-sound-label>sound</span></button>
+        <button class="quiet-button" type="button" data-ia-speed aria-pressed="false" disabled>slow</button>
+      </div>
+      <p class="ia-readout meta" data-ia-readout>{canonical} · ready · {still.garden.nodes.length - 1} growth</p>
+    </figcaption>
+    <p class="visually-hidden" role="status" aria-live="polite" data-ia-status></p>
+    <noscript><p class="meta">Seed {canonical}, paused mid-record: {still.specimen.events.length} composed events and {still.garden.nodes.length - 1} segments of growth. JavaScript operates the machine; the paper above keeps the seeded specimen.</p></noscript>
+  </>}
+</figure>
 {!preview && <script>
-  import { mountInsideAudbhida } from '../../lib/inside-audbhida/controller';
+  import { mountInsideAudbhida } from '../../lib/inside-audbhida/music-box';
   import { onPageLoad } from '../../lib/page-lifecycle';
   onPageLoad(() => {
-    // Preview plates carry no controls and stay server-static.
-    const instruments = [...document.querySelectorAll<HTMLElement>('[data-ia-root]')]
-      .filter(root => root.querySelector('[data-sound-toggle]'))
+    const instances = [...document.querySelectorAll<HTMLElement>('[data-ia-root]')]
+      .filter(root => root.querySelector('[data-ia-run]'))
       .map(root => mountInsideAudbhida(root));
-    return () => instruments.forEach(instrument => instrument.dispose());
+    return () => instances.forEach(instance => instance.dispose());
   });
 </script>}
-
 <style>
-  .ia { max-width: 900px; margin: 0 auto; }
-  .ia-preview :global(svg.ia-machine) { pointer-events: none; }
-  .ia-figure { display: grid; grid-template-columns: 1fr; }
-  .ia-stage-wrap { position: relative; min-width: 0; }
-  .ia-stage { position: relative; touch-action: pan-y; }
-  .ia-plate { display: none; }
-  .ia-plate :global(svg.ia-machine) { width: 100%; height: auto; display: block; }
-  .ia-plate-wide { display: block; }
-  @media (max-width: 650px) {
-    .ia-plate-wide { display: none; }
-    .ia-plate-compact { display: block; }
-  }
-  .ia-note {
-    position: absolute; left: 0; bottom: -6px; margin: 0; min-height: 1.2em;
-    pointer-events: none; transition: opacity var(--fast) var(--ease-out);
-  }
-  .ia-bench { border-top: var(--line) solid var(--hairline); margin-top: 22px; padding-top: 14px; }
-  .ia-controls { display: flex; gap: 10px; justify-content: flex-end; }
-  .ia-noscript { margin: 18px 0 0; }
-  @media (max-width: 650px) {
-    .ia-controls { justify-content: flex-start; }
-  }
-  /* Live machine classes — applied by the controller, idle by default. */
-  .ia :global(.ia-machine [data-ia-region]) { outline: none; }
-  .ia :global(.ia-machine [data-ia-region]:focus-visible) { outline: 2px solid var(--signal); outline-offset: 5px; }
-  .ia :global(.ia-machine [data-ia-region="seed"]) { cursor: pointer; }
-  .ia :global(.ia-machine [data-ia-lever]) { cursor: pointer; }
-  .ia :global(.ia-machine [data-ia-lever]:focus-visible) { outline: 2px solid var(--signal); outline-offset: 5px; }
-  .ia :global(.ia-machine [data-ia-lever] .ia-lever-arm) { transition: transform 700ms var(--ease-out); transform-box: view-box; }
-  .ia :global(.ia-machine [data-ia-lever].ia-thrown .ia-lever-arm) { transform: rotate(-40deg); }
-  .ia :global(.ia-machine [data-motion="tine"]) { transition: outline-color 200ms var(--ease-out); }
-  .ia :global(.ia-machine [data-motion="tine"].ia-struck) { outline: 1px solid var(--signal); }
-  @media (prefers-reduced-motion: reduce) {
-    .ia :global(.ia-machine [data-motion="tine"]),
-    .ia :global(.ia-machine [data-ia-lever] .ia-lever-arm) { transition: none; }
-  }
+  .ia{max-width:1050px;margin:0 auto}.ia-caption{display:flex;justify-content:space-between;gap:20px;color:var(--soft);padding:0 10px}
+  .ia-stage{position:relative;touch-action:pan-y;min-width:0}.ia-compact{display:none}.ia-preview .ia-stage{pointer-events:none}
+  .ia-stage :global(svg){width:100%;height:auto;display:block}.ia-bench{border-top:1px solid var(--hairline);padding-top:16px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center}
+  .ia-hint{margin:0;color:var(--ink-soft);font-size:.72rem}.ia-controls{display:flex;flex-wrap:wrap;gap:8px}.ia-controls button{min-height:44px;min-width:44px;font-size:.75rem}
+  .ia-readout{margin:0;grid-column:1/-1;font-size:.68rem;color:var(--soft);font-variant-numeric:tabular-nums;min-height:1.5em}.ia-preview{margin:0}
+  @media(max-width:650px){.ia-wide{display:none}.ia-compact{display:block}.ia-caption{font-size:.6rem;padding:0;gap:12px}.ia-bench{grid-template-columns:1fr}.ia-controls{justify-content:flex-start}.ia-readout{font-size:.64rem}}
+  @media(prefers-contrast:more){.ia-stage :global(.ia-face-6){stroke:#343d34;stroke-width:1}}
+  @media(forced-colors:active){.ia-stage :global(path){stroke:CanvasText}.ia-stage :global(.ia-paper),.ia-stage :global(.ia-face){fill:Canvas}}
 </style>

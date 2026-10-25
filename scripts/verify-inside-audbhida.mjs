@@ -1,175 +1,73 @@
 import { chromium } from 'playwright';
-const BASE = process.env.IA_BASE ?? 'http://127.0.0.1:4321';
-const results = [];
-const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(ok ? 'PASS' : 'FAIL', name, detail); };
-
-const browser = await chromium.launch();
-
-// ---------- desktop full run ----------
-{
-  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
-  await page.goto(BASE + '/lab/inside-audbhida/');
-  await page.waitForSelector('svg.ia-machine[data-profile="wide"]');
-  const count = await page.evaluate(() => document.querySelectorAll('svg.ia-machine').length);
-  check('desktop uses the wide machine only', count === 1);
-  const regions = await page.evaluate(() => [...document.querySelectorAll('[data-ia-region]')].map(g => g.dataset.iaRegion));
-  check('wide machine carries the five assemblies', ['display','seed','tape','voice','bed'].every(r => regions.includes(r)) && !regions.some(r => ['clock','motif','form','fx'].includes(r)), regions.join(','));
-  const displayBefore = await page.evaluate(() => ({
-    seed: document.querySelector('[id$="-disp-seed"]').textContent,
-    event: document.querySelector('[id$="-disp-event"]').textContent,
-  }));
-  check('display shows the seed idle', /SEED 4C2A/.test(displayBefore.seed) && /E--/.test(displayBefore.event), JSON.stringify(displayBefore));
-  const chamber = await page.evaluate(() => ({
-    ink: document.querySelectorAll('[data-ia-inkhost] path').length,
-    growth: (/G(\d{3})/.exec(document.querySelector('[id$="-disp-growth"]').textContent) || [])[1],
-    header: document.querySelector('.inner-header p:last-of-type')?.textContent,
-    tints: {
-      rose: !!document.querySelector('[data-ia-region="voice"] [fill="#c6a4a6"]'),
-      amber: !!document.querySelector('[data-ia-region="voice"] [fill="#b58a4a"]'),
-      mint: !!document.querySelector('[data-ia-region="voice"] [fill="#a8c4ad"]'),
-    },
-  }));
-  check('chamber arrives with a paused ink record', chamber.ink > 30 && +chamber.growth > 30, `${chamber.ink} paths, growth ${chamber.growth}`);
-  check('header carries the music-box line', /music box/.test(chamber.header ?? ''), chamber.header);
-  check('voices carry identity tints', chamber.tints.rose && chamber.tints.amber && chamber.tints.mint, JSON.stringify(chamber.tints));
-  await page.click('svg.ia-machine');
-  let dotVisible = 0, struckSeen = 0, growth = new Set(), displayEvent = new Set();
-  for (let i = 0; i < 150; i++) {
-    const s = await page.evaluate(() => {
-      const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
-      return {
-        dot: svg.querySelector('[id$="-dot"]').getAttribute('opacity'),
-        struck: svg.querySelectorAll('.ia-struck').length,
-        growth: (/G(\d{3})/.exec(document.querySelector('[id$="-disp-growth"]').textContent) || [])[1],
-        disp: document.querySelector('[id$="-disp-event"]').textContent,
-        state: document.querySelector('[data-ia-root]').dataset.iaState,
-      };
-    });
-    if (s.dot === '1') dotVisible++;
-    struckSeen = Math.max(struckSeen, s.struck);
-    growth.add(s.growth); displayEvent.add(s.disp);
-    if (s.state !== 'running' && i > 20) break;
-    await page.waitForTimeout(80);
-  }
-  check('the narrator dot rides the chain', dotVisible > 20, `visible frames: ${dotVisible}`);
-  check('voices strike', struckSeen >= 1, `max ${struckSeen}`);
-  check('growth counter climbs', growth.size > 5, `${growth.size} values`);
-  check('display event line updates', displayEvent.size > 8, `${displayEvent.size} lines`);
-  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 45000 });
-  const fin = await page.evaluate(() => {
-    const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
-    return {
-      bloom: !!svg.querySelector('[id$="-bloom"]'),
-      growth: (/G(\d{3})/.exec(document.querySelector('[id$="-disp-growth"]').textContent) || [])[1],
-      status: document.querySelector('[data-ia-status]').textContent,
-      led: svg.querySelector('[id$="-led"]').getAttribute('opacity'),
-      disp: svg.querySelector('[id$="-disp-event"]').textContent,
-    };
-  });
-  check('closing bloom opens in the bay', fin.bloom);
-  check('completion announced and display settled', /complete/.test(fin.status) && fin.led === '0' && /E47/.test(fin.disp), fin.disp);
-  // keyboard
-  let regionFocused = null;
-  for (let i = 0; i < 14 && !regionFocused; i++) {
-    await page.keyboard.press('Tab');
-    regionFocused = await page.evaluate(() => document.activeElement.dataset?.iaRegion ? document.activeElement.dataset.iaRegion : null);
-  }
-  check('machine regions keyboard reachable', !!regionFocused, regionFocused);
-  await page.focus('[data-ia-region="seed"]');
-  const seedBefore = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(1200);
-  const seedAfter = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
-  check('keyboard new seed re-derives', seedBefore !== seedAfter && /^[0-9A-F]{4}$/.test(seedAfter), `${seedBefore} -> ${seedAfter}`);
-  // Shared sound consent: the bench exposes the site's own toggle.
-  const soundBtn = page.locator('[data-sound-toggle]');
-  check('bench carries the shared sound toggle', await soundBtn.count() === 1 && await soundBtn.isEnabled());
-  await soundBtn.click();
-  await page.waitForTimeout(400);
-  const soundOn = await page.evaluate(() => ({
-    pressed: document.querySelector('[data-sound-toggle]')?.getAttribute('aria-pressed'),
-    stored: sessionStorage.getItem('himu:sound'),
-  }));
-  check('sound consent enables through the shared model', soundOn.pressed === 'true' && soundOn.stored === 'on', JSON.stringify(soundOn));
-  await page.click('svg.ia-machine');
-  await page.waitForTimeout(1200);
-  const audioState = await page.evaluate(() => document.querySelector('[data-ia-root]')?.dataset.iaAudio);
-  check('running with consent schedules engine audio', audioState === 'on', audioState);
-  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 50000 });
-  const audioAfter = await page.evaluate(() => document.querySelector('[data-ia-root]')?.dataset.iaAudio);
-  check('audio ownership released after the run', audioAfter === 'off', audioAfter);
-  await page.close();
-}
-
-// ---------- silent run (no consent) ----------
-
-// ---------- URL seed ----------
-{
-  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
-  await page.goto(BASE + '/lab/inside-audbhida/?seed=73F2');
-  await page.waitForSelector('svg.ia-machine[data-profile="wide"]');
-  const seed = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
-  const marks = await page.evaluate(() => document.querySelectorAll('[id$="-tape"] rect, [id$="-tape"] circle').length);
-  check('URL seed honored', seed === '73F2', seed);
-  check('tape derives from seed', marks > 20, `${marks} marks`);
-  await page.close();
-}
-
-// ---------- reduced motion ----------
-{
-  const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' });
-  await page.goto(BASE + '/lab/inside-audbhida/');
-  await page.waitForSelector('svg.ia-machine[data-profile="wide"]');
-  await page.click('svg.ia-machine');
-  await page.waitForTimeout(2500);
-  const r1 = await page.evaluate(() => ({
-    state: document.querySelector('[data-ia-root]').dataset.iaState,
-    event: (/E(\d{2})/.exec(document.querySelector('[id$="-disp-event"]').textContent) || [])[1],
-    ink: document.querySelectorAll('[data-ia-inkhost] path').length,
-  }));
-  check('reduced motion: discrete progress', r1.state === 'running' && +r1.event > 0 && r1.ink > 0, JSON.stringify(r1));
-  const silent = await page.evaluate(() => document.querySelector('[data-ia-root]')?.dataset.iaAudio);
-  check('no consent keeps the run silent', silent !== 'on', silent);
-  await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 50000 });
-  const r2 = await page.evaluate(() => !!document.querySelector('[id$="-bloom"]'));
-  check('reduced motion: completes with bloom', r2);
-  await page.close();
-}
-
-// ---------- mobile ----------
-{
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await page.goto(BASE + '/lab/inside-audbhida/');
-  await page.waitForSelector('svg.ia-machine[data-profile="compact"]');
-  const profiles = await page.evaluate(() => [...document.querySelectorAll('svg.ia-machine')].map(m => m.dataset.profile));
-  const regions = await page.evaluate(() => [...document.querySelectorAll('[data-ia-region]')].map(g => g.dataset.iaRegion));
-  const touchAction = await page.evaluate(() => getComputedStyle(document.querySelector('.ia-stage')).touchAction);
-  check('mobile uses the compact machine', profiles.length === 1 && profiles[0] === 'compact');
-  check('compact keeps the conceptual path', ['display','seed','tape','voice','bed'].every(r => regions.includes(r)), regions.join(','));
-  check('page scroll stays native', touchAction === 'pan-y', touchAction);
-  const w = await page.evaluate(() => document.querySelector('svg.ia-machine').getBoundingClientRect().width);
-  check('compact machine fits viewport', w <= 390, `width ${Math.round(w)}`);
-  // The seed register intentionally reseeds. Target the tape rather than
-  // assuming the geometric center of every case layout is a run surface.
-  await page.tap('svg.ia-machine[data-profile="compact"] [data-ia-region="tape"]');
-  await page.waitForTimeout(1500);
-  const running = await page.evaluate(() => document.querySelector('[data-ia-root]').dataset.iaState);
-  check('tap starts the run on mobile', running === 'running');
-  await page.close();
-}
-
-// ---------- lab index preview ----------
-{
-  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
-  await page.goto(BASE + '/lab/');
-  const plates = await page.locator('.specimen-inside svg.ia-machine').count();
-  const controls = await page.locator('.specimen-inside button').count();
-  check('lab index shows a static preview', plates >= 1, `${plates} plates`);
-  check('preview has no live controls', controls === 0);
-  await page.close();
-}
-
-await browser.close();
-const failed = results.filter(r => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const origin=process.env.IA_BASE??'http://127.0.0.1:4325';
+const out='.qa/music-box';mkdirSync(out,{recursive:true});
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{});
+const results=[];const check=(name,ok,detail)=>{results.push({name,ok,detail});console.log(ok?'PASS':'FAIL',name,detail??'');assert.ok(ok,name);};
+const errors=[];
+const page=await browser.newPage({viewport:{width:1440,height:1100}});
+page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>{
+ window.mbAudit={contexts:0,frames:0,work:[]};
+ const Audio=window.AudioContext;window.AudioContext=class extends Audio{constructor(...args){super(...args);window.mbAudit.contexts++;}};
+ const raf=window.requestAnimationFrame.bind(window);
+ window.requestAnimationFrame=callback=>{const ours=new Error().stack.includes('music-box');return raf(t=>{const begin=performance.now();callback(t);if(ours){window.mbAudit.frames++;window.mbAudit.work.push(performance.now()-begin);}});};
+});
+const data=()=>page.locator('[data-ia-root]').evaluate(e=>({...e.dataset}));
+try{
+ await page.goto(origin+'/lab/inside-audbhida/');
+ const root=page.locator('[data-ia-root]'),run=page.locator('[data-ia-run]');
+ await run.waitFor({state:'visible'});await page.waitForTimeout(400);
+ check('idle needs no audio context',await page.evaluate(()=>window.mbAudit.contexts===0));
+ let before=await page.evaluate(()=>window.mbAudit.frames);await page.waitForTimeout(500);
+ check('idle has no instrument animation frames',await page.evaluate(n=>window.mbAudit.frames===n,before));
+ await root.screenshot({path:out+'/desktop-idle.png'});
+ await run.focus();await page.keyboard.press('Enter');await page.waitForTimeout(800);
+ let d=await data();check('keyboard winding reaches real events under one second',Number(d.fed)>0&&d.iaState==='running',d.fed);
+ check('winding remains silent without consent',await page.evaluate(()=>window.mbAudit.contexts===0));
+ await page.waitForTimeout(1300);await root.screenshot({path:out+'/desktop-running.png'});
+ await run.click();d=await data();const fed=d.fed,t=Number(d.runSeconds);
+ await page.waitForTimeout(500);let paused=await data();check('pause freezes progression without replay',paused.fed===fed&&paused.iaState==='paused');
+ before=await page.evaluate(()=>window.mbAudit.frames);await page.waitForTimeout(300);check('paused instrument has no animation frames',await page.evaluate(n=>window.mbAudit.frames===n,before));
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);
+ d=await data();check('resize preserves current event and run',d.fed===fed&&Number(d.runSeconds)>=t&&d.iaState==='paused');
+ check('all four lanes survive mobile layout',await root.locator('[data-tine]').count()===4);
+ check('mobile has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await root.screenshot({path:out+'/mobile-paused.png'});
+ await run.focus();await page.keyboard.press('s');check('focused S toggles half speed',await page.locator('[data-ia-speed]').getAttribute('aria-pressed')==='true');
+ await run.click();await page.waitForTimeout(300);
+ await page.evaluate(()=>document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:true})));await page.waitForTimeout(300);
+ const hidden=await data();await page.waitForTimeout(300);check('immersive artwork pauses this owner',hidden.iaState==='paused'&&(await data()).fed===hidden.fed);
+ await page.evaluate(()=>document.dispatchEvent(new CustomEvent('audbhida:visibility',{detail:false})));await page.waitForTimeout(300);check('return resumes the pending run',(await data()).iaState==='running');
+ await page.setViewportSize({width:1440,height:250});await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(600);
+ d=await data();check('offscreen stops the clock',d.iaState==='paused');
+ before=await page.evaluate(()=>window.mbAudit.frames);await page.waitForTimeout(400);check('offscreen has no instrument frames',await page.evaluate(n=>window.mbAudit.frames===n,before));
+ await page.setViewportSize({width:1440,height:1100});await root.scrollIntoViewIfNeeded();await page.waitForTimeout(400);check('onscreen resumes without resetting',Number((await data()).fed)>=Number(fed));
+ await run.click();
+ const oldSeed=(await data()).seed;await page.locator('[data-ia-seed]').click();
+ check('reseeding temporarily disables winding',await run.isDisabled());await page.waitForTimeout(1100);d=await data();
+ check('reseed installs a new idle score',d.seed!==oldSeed&&d.iaState==='idle'&&d.fed==='0');
+ await page.locator('[data-sound-toggle]').click();await page.waitForTimeout(900);
+ check('explicit sound consent creates one shared context',await page.evaluate(()=>window.mbAudit.contexts===1));
+ await run.click();await page.waitForTimeout(1100);d=await data();check('consented run owns sound',d.iaAudio==='on'&&Number(d.fed)>0);
+ await run.focus();await page.keyboard.press('Escape');check('Escape pauses and releases sound',(await data()).iaAudio==='off'&&(await data()).iaState==='paused');
+ await page.locator('[data-sound-toggle]').click();await page.waitForTimeout(100);
+ // A full deterministic run, advancing the browser clock with audio off.
+ const complete=await browser.newPage({viewport:{width:1440,height:1100}});await complete.clock.install();
+ await complete.goto(origin+'/lab/inside-audbhida/?seed=4C2A');await complete.locator('[data-ia-run]').click();await complete.clock.fastForward(32000);
+ const final=await complete.locator('[data-ia-root]').evaluate(e=>({...e.dataset}));
+ check('whole score completes with each original event exactly once',final.iaState==='complete'&&final.fed===final.events,final);
+ check('final paper has the closing bloom',await complete.locator('svg.ia-machine').getAttribute('data-bloom')==='true');
+ await complete.locator('[data-ia-root]').screenshot({path:out+'/complete.png'});await complete.close();
+ const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await reduced.clock.install();
+ await reduced.goto(origin+'/lab/inside-audbhida/');await reduced.locator('[data-ia-run]').click();await reduced.clock.fastForward(32000);
+ check('reduced-motion run completes discretely',await reduced.locator('[data-ia-root]').getAttribute('data-ia-state')==='complete');
+ await reduced.locator('[data-ia-root]').screenshot({path:out+'/reduced.png'});await reduced.close();
+ const nojs=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});await nojs.goto(origin+'/lab/inside-audbhida/');
+ check('no-JavaScript specimen and description remain',await nojs.locator('[data-ia-inkhost] .ia-ink').first().getAttribute('d')!=='M0 0'&&await nojs.locator('noscript').isVisible());
+ await nojs.locator('[data-ia-root]').screenshot({path:out+'/no-js.png'});await nojs.close();
+ // Lab preview stays static and has no controls of its own.
+ await page.goto(origin+'/lab/');check('Lab preview is static and has no playback controls',await page.locator('.ia-preview [data-ia-run]').count()===0&&await page.locator('.ia-preview').count()===1);
+ check('no browser exceptions',errors.length===0,errors);
+}finally{writeFileSync(out+'/browser-results.json',JSON.stringify({results,errors},null,2));await browser.close();}

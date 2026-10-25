@@ -45,7 +45,7 @@ node --test model.test.mjs
 node serve.mjs
 ```
 
-Edit `src/figures.mjs` for CableScope/Privacy Pi geometry and `src/slipper-scene.mjs` for Slipper Zero. The shared model is in `src/model.mjs`; Slipper's selection and inspection controls are in `src/slipper-controls.js`. CSS files live alongside the sources. `node build.mjs --slipper` regenerates only Slipper's figure exports, plus the gallery/manifest. Build output has no imports. `kit/` contains the MIT-licensed Anatomy drawing/audit tools used only at authoring time. Browser verification uses the parent repository's Playwright installation; consumers do not need it.
+Edit the scene modules in `src/`: `cable-scene.mjs`, `privacy-scene.mjs` and `slipper-scene.mjs`. Behavior lives in `model.mjs` and the corresponding `*-controls.js` files. CSS lives alongside them. Build flags `--cable`, `--privacy` and `--slipper` regenerate only that figure plus the gallery/manifest. Build output has no imports. `kit/` contains MIT-licensed Anatomy drawing/audit tools used only at authoring time. Browser verification uses the parent repository's Playwright installation; consumers do not need it.
 
 ## What the illustrations claim
 
@@ -88,6 +88,18 @@ The acquisition/processing sequence, signal markers, LEDs and plots consume the 
 Use `node build.mjs --cable` to regenerate only CableScope and the gallery/manifest. The three cable lengths and the full matched length are precomputed, including their actual cylinder geometry; the controller changes visibility and assembly transforms instead of rebuilding solids per frame. Each pose passes the physical audit with 69 solids. `verify-cable.mjs` exercises every load/distance combination, trace decomposition, protocol-stage order, replay, reduced motion and the shared vector inspection dialog. The main model suite now has 13 tests.
 
 This delivery changes only CableScope's figure exports. Slipper Zero and Privacy Pi exports remain byte-identical to the previous checkpoint. The portable ZIP and preview include all three figures.
+
+## Privacy Pi cutaway checkpoint
+
+Privacy Pi now shows one schematic Pi with case cutaway, CPU/heatsink, GPIO, storage, power, Ethernet and USB fittings. Pi-hole, Unbound, Privoxy and Tor appear as software overlays on the same host. This is an explanation of service ownership, not an exact circuit-board layout. Six attached labels have matching HTML component descriptions. The scene contains 60 audited solids.
+
+Two selectors exercise six combinations: permitted `garden.example` versus a synthetic blocked `ads.garden.example` lookup, and direct/Privoxy/Privoxy→Tor application routing. Allowed DNS proceeds through Unbound and receives the illustrative A answer `203.0.113.42`. Blocked DNS stops at Pi-hole, never reaches Unbound, and returns the explicitly chosen NULL-mode example `0.0.0.0` with NOERROR. The exact blocking mode configured by the original project is not asserted. See [Pi-hole blocking-mode documentation](https://docs.pi-hole.net/ftldns/blockingmode/).
+
+The later application request is **independent** and always goes to the permitted destination; the blocked DNS example is not a universal web-traffic kill switch. Direct mode bypasses the two proxy services. Privoxy/Tor routes apply only to requests configured to use the proxy, following the capabilities in the previously verified project configuration. See [Privoxy forwarding configuration](https://www.privoxy.org/user-manual/config.html). No WireGuard/default-VPN path is invented, and resolver upstream policy is not specified. Records are synthetic decoded fields, with reserved addresses/names; encrypted payloads and transport details are not fabricated.
+
+DNS policy, request/answer markers, the block badge, software indicators, records and the separate application request share a seven-second illustrative model. Canonical world-space route points are shared by geometry and behavior. Indicator timing uses the actual projected waypoint fractions of those paths. `window.anatomyFigure.state.query` is 0 (allowed) or 1 (blocked); the authoring model exports `PRIVACY_ROUTES`, `PRIVACY_MARKS` and `privacyFrame`. Input changes replace the current sequence. The shared inspection dialog provides zoom and keyboard/touch panning without a second renderer.
+
+Use `node build.mjs --privacy` to regenerate Privacy Pi plus the gallery/manifest. `verify-privacy.mjs` covers all six cases, policy gating, the independent application request, active labels at narrow widths, replay, rapid changes, reduced motion and inspection cleanup. The complete model suite has 17 passing tests. This checkpoint leaves CableScope and Slipper Zero exports byte-identical to the previous delivery.
 
 ## Files and license
 

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {frameFor,sourceTrace,LOADS,DURATION,PACKETS,packetWindow} from './src/model.mjs';
+import {frameFor,sourceTrace,LOADS,DURATION,PACKETS,packetWindow,privacyFrame,PRIVACY_MARKS} from './src/model.mjs';
 test('CableScope source voltage includes the signed reflection',()=>{
   for(const [load,level] of [[0,14],[1,46],[2,22],[3,30]])assert.ok(sourceTrace(6,load).endsWith(`89.00 ${level}.00`));
   assert.deepEqual(LOADS.map(x=>x.rho),[1,-1,.5,0]);
@@ -17,7 +17,7 @@ test('CableScope return time is twice relative distance travel',()=>{
 });
 test('Privacy DNS route remains independent of selected application path',()=>{
   for(const mode of ['direct','proxy','tor']){
-    const f=frameFor('privacy-pi',4,{mode});assert.deepEqual(f.paths,['dns',mode]);
+    const f=frameFor('privacy-pi',4,{mode});assert.deepEqual(f.paths,['dns-query','dns-resolve','dns-reply',mode]);
     assert.ok(f.leds.includes('filter')&&f.leds.includes('resolver'));
     assert.equal(f.dots.dns,undefined);assert.ok(f.dots[mode]>0);
   }
@@ -77,4 +77,25 @@ test('Cable acquisition, transport and processing follow a single ordered timeli
   assert.deepEqual([0,1,3.5,4.2,4.8,5.5].map(t=>frameFor('cablescope',t).stage),[0,1,2,3,4,5]);
   assert.deepEqual(frameFor('cablescope',3.4).traces,frameFor('cablescope',6).traces,'acquired waveform is complete before UART/processing');
   for(const load of [0,1,2,3]){assert.equal(frameFor('cablescope',5,{load}).result,'scan pending');assert.notEqual(frameFor('cablescope',6,{load}).result,'scan pending');}
+});
+test('Blocked DNS never reaches the resolver and returns the chosen NULL example',()=>{
+  for(let t=0;t<=7;t+=.1){const f=privacyFrame(t,{query:1,mode:'tor'});assert.equal(f.paths.includes('dns-resolve'),false);assert.equal(f.paths.includes('dns-reply'),false);assert.equal(f.leds.includes('resolver'),false);assert.equal(f.dots['dns-resolve'],undefined);}
+  assert.match(privacyFrame(7,{query:1}).dnsRecord,/NOERROR \/ A 0.0.0.0/);assert.match(privacyFrame(7,{query:1}).dnsRecord,/no Unbound/);
+  assert.equal(privacyFrame(7).blocked,false);assert.match(privacyFrame(7).dnsRecord,/203.0.113.42/);
+});
+test('DNS policy does not invent a universal application block or route change',()=>{
+  for(const mode of ['direct','proxy','tor'])for(const t of [0,.8,1.8,2.5,3.5,4.7,7]){
+    const allowed=privacyFrame(t,{mode}),blocked=privacyFrame(t,{mode,query:1});assert.equal(allowed.dots[mode],blocked.dots[mode]);assert.equal(allowed.appRecord,blocked.appRecord);assert.equal(allowed.appOutcome,blocked.appOutcome);
+  }
+  assert.equal(privacyFrame(7,{query:1}).appOutcome,'separate request complete');
+});
+test('Service indicators agree with their projected packet arrival points',()=>{
+  for(const [mode,key,led]of [['proxy','proxy','proxy'],['tor','torProxy','proxy'],['tor','tor','tor']]){
+    const at=3.1+2.7*PRIVACY_MARKS[key];assert.equal(privacyFrame(at-.001,{mode}).leds.includes(led),false);assert.equal(privacyFrame(at+.001,{mode}).leds.includes(led),true);
+  }
+  const at=1.5+.6*PRIVACY_MARKS.resolver;assert.equal(privacyFrame(at-.001).leds.includes('resolver'),false);assert.equal(privacyFrame(at+.001).leds.includes('resolver'),true);
+});
+test('Privacy replies finish before application playback and unsupported modes fall back',()=>{
+  assert.equal(privacyFrame(1.9,{query:1}).phase,'reply');assert.equal(privacyFrame(2.3,{query:1}).phase,'dns-complete');assert.equal(privacyFrame(2.3).phase,'reply');assert.equal(privacyFrame(3).phase,'dns-complete');assert.equal(privacyFrame(4).phase,'application');assert.equal(privacyFrame(7).phase,'complete');
+  assert.ok(privacyFrame(7,{mode:'vpn'}).paths.includes('direct'));assert.equal(privacyFrame(7,{mode:'vpn'}).paths.includes('vpn'),false);
 });

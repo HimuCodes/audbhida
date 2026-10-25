@@ -5,7 +5,7 @@
   const params=new URLSearchParams(location.search),id=root.dataset.anatomy;
   const duration=DURATION[id];
   const lifetime=new AbortController(),{signal}=lifetime;
-  let state={load:0,distance:.65,mode:'direct',omit:false,selected:null},time=duration,stopAt=duration,playing=false,visible=true,raf=0,last=0;
+  let state={load:0,distance:.65,mode:'direct',query:0,omit:false,selected:null},time=duration,stopAt=duration,playing=false,visible=true,raf=0,last=0;
   const output=root.querySelector('[data-status]'),play=root.querySelector('[data-play]'),loop=root.querySelector('[data-loop]');
   if(params.get('theme')==='dark')document.body.dataset.theme='dark';
   if(params.get('embed')==='1')document.body.classList.add('embedded');
@@ -26,7 +26,8 @@
       const point=path.getPointAtLength(path.getTotalLength()*fraction);
       attr(dot,'cx',point.x);attr(dot,'cy',point.y);attr(dot,'opacity',1);
       attr(tag,'x',point.x+9);attr(tag,'y',point.y-7);attr(tag,'opacity',1);
-      tag.textContent=id==='slipper-zero'?(frame.packet>=0?PACKETS[frame.packet].type:'PAIR'):id==='cablescope'?frame.labels[dot.dataset.dot]:dot.dataset.dot==='dns'?'DNS':state.mode==='direct'?'TLS':'CONNECT';
+      tag.textContent=id==='slipper-zero'?(frame.packet>=0?PACKETS[frame.packet].type:'PAIR'):frame.labels[dot.dataset.dot];
+      if(id==='privacy-pi'){attr(tag,'x',Math.max(8,Math.min(point.x+9,790-tag.getComputedTextLength())));attr(tag,'y',Math.max(18,Math.min(480,point.y-7)));}
       const length=path.getTotalLength(),direction=dot.dataset.dot==='outgoing'&&frame.status.startsWith('reflected')?-1:1;
       const points=Array.from({length:8},(_,i)=>path.getPointAtLength(Math.max(0,Math.min(length,length*fraction-direction*(7-i)*3))));
       attr(trail,'d',points.map((p,i)=>`${i?'L':'M'}${p.x} ${p.y}`).join(''));attr(trail,'opacity',.75);
@@ -43,14 +44,11 @@
       row.dataset.state=label.replace(' ','-');row.querySelector('[data-capture-state]').textContent=label;
     });
     paintSlipper(frame);
+    paintPrivacy(frame);
     if(id==='cablescope'){
       const rho=LOADS[state.load].rho,number=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(2);
       root.querySelector('[data-rho]').textContent=number(rho);root.querySelector('[data-voltage]').textContent=number(1+rho);
       root.querySelector('[data-arrival]').textContent=rho?state.distance.toFixed(2)+'×':'no return';
-    }
-    if(id==='privacy-pi'){
-      const route=state.mode==='direct'?'APPLICATION / TLS\n192.0.2.10 → 203.0.113.42:443\nDirect connection · encrypted application payload':state.mode==='proxy'?'APPLICATION / HTTP CONNECT\nclient → Privoxy :8118 → garden.example:443\nCONNECT garden.example:443 HTTP/1.1\nTLS tunnel · encrypted application payload':'APPLICATION / HTTP CONNECT + SOCKS\nclient → Privoxy :8118 → Tor SOCKS :9050\nCONNECT garden.example:443 HTTP/1.1\nTor circuit → destination :443 · encrypted payload';
-      root.querySelector('[data-route-record]').textContent='DNS / UDP\n192.0.2.10:53000 → 192.0.2.53:53\nid=0x4a21 · RD=1 · QTYPE=A · QNAME=garden.example\n\n'+route;
     }
     const fault=svg.querySelector('[data-fault]');
     if(fault){
@@ -78,6 +76,7 @@
   };
   // Slipper extensions
   // Cable extensions
+  // Privacy extensions
   play.addEventListener('click',()=>{if(playing){playing=false;cancel();paint();}else if(state.selected!==null){replay();}else{if(time>=duration)time=0;playing=!reduced.matches;if(reduced.matches)time=duration;paint();schedule();}},{signal});
   root.querySelector('[data-replay]').addEventListener('click',replay,{signal});
   root.querySelectorAll('[data-setting]').forEach(control=>control.addEventListener('change',()=>{

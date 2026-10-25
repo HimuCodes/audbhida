@@ -22,17 +22,23 @@ length poses (.30/.65/.90/1.00). Matched mode uses the full reference length and
 has no reflected return. Precomputed tube variants and assembly transforms
 keep input changes coherent without per-frame geometry generation.
 
-## Privacy Pi — two routing lanes
+## Privacy Pi — one host, two independent request paths
 
-The DNS lane and application/proxy lane remain separate. Standard uses
-Pi-hole/Unbound; proxy modes demonstrate direct Privoxy forwarding or Privoxy
-to Tor for proxy-aware applications. No claimed default WireGuard route.
-Parts: base, feet and corner screws; Pi enclosure, lid, four screws, Ethernet
-socket fittings and vents; DNS/filter and resolver stations, each with
-case, lid, screws and status window; proxy and Tor stations with the same
-construction; entry/exit jacks and caps; three-position selector and ruler.
-62 true solids. Dotted signal paths represent software routes.
-Software is represented as a physical switchboard, explicitly schematic.
+A schematic cutaway Pi hosts Pi-hole, Unbound, Privoxy and Tor as labeled
+software overlays. Allowed DNS reaches Unbound; the synthetic blocked ad query
+stops at Pi-hole and returns an explicitly chosen NULL-mode reply. A later,
+independent permitted application request follows direct, Privoxy or Privoxy/Tor
+routing. No unsupported VPN combination or universal DNS/application gate is drawn.
+
+Parts: common base/feet/screws; client case/lid/screws/browser panel; Pi case
+floor, three walls and back rim; four standoffs and board screws, PCB, CPU and
+four cooling fins, GPIO contact strip, power/Ethernet/two USB fittings, storage
+and identity plates; four labeled service overlays with indicators; DNS and
+HTTPS endpoint cases, lids, screws and status panels. 60 real recorded solids.
+Canonical route points drive both the drawing and projected indicator timings.
+Inputs are the DNS example and the application route. Records remain synthetic,
+with reserved addresses/names and no network calls. The shared native inspection
+dialog supports vector zoom, keyboard/touch panning and proper cleanup.
 
 ## Slipper Zero — an observation recorder
 

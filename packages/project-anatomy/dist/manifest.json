@@ -10,7 +10,7 @@
   {
     "id": "privacy-pi",
     "title": "Privacy Pi",
-    "parts": 62,
+    "parts": 60,
     "html": "privacy-pi.html",
     "svg": "privacy-pi.svg",
     "darkSvg": "privacy-pi-dark.svg"

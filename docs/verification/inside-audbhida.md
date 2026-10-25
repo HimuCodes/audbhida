@@ -2,20 +2,21 @@
 
 Route: `/lab/inside-audbhida/` (specimen 03 in the lab index). Branch evidence
 for the isolated artifact that exposes the internal logic of Audbhida —
-seed → composition → events → tone → bloom — as one isometric **modular synth case**:
-side rails, flat modules, patch sockets with pre-patched cables, a dark
-display, an engraved nameplate, and an open ink bay. The artifact's contract,
-module map and ownership live in [docs/specs/inside-audbhida.md](../specs/inside-audbhida.md).
+seed → composition → events → tone → bloom — as one isometric **modular synth
+case**: side rails; the five assemblies — seed register, tape transport,
+reader and follower linkage, resonant comb, ink bay; a transport lever on the
+front rail; a dark display; an engraved nameplate. The artifact's contract,
+module map and ownership live in
+[docs/specs/inside-audbhida.md](../specs/inside-audbhida.md).
 
 ## What is reused versus isolated
 
 Reused (unmodified): `public-seed.ts` seed make/canonicalize, `initialState`,
 `generatePhrase` (the real deterministic event pipeline), `createGarden` /
 `feedGarden` / `branchCurve` (persistent growth topology), the `flowerPetals`
-geometry convention, `glyphGeometry('anchor')` root instrumentation, the
-engine's `cable()` Bézier patch-curve math (scene-patch.ts), and the site
-lifecycle conventions (IntersectionObserver lazy mount, AbortController
-listeners, `audbhida:visibility`, reduced-motion `matchMedia`).
+geometry convention, and the site lifecycle conventions (IntersectionObserver
+lazy mount, AbortController listeners, `audbhida:visibility`, reduced-motion
+`matchMedia`).
 
 Isolated: `src/lib/inside-audbhida/` (`model.ts` deterministic specimen
 window + composition summary, `machine.ts` synth-case parts kit and layouts,
@@ -26,46 +27,53 @@ objects are the exact `SignalEvent`s the audio renderer schedules.
 
 ## Modules and their engine truth
 
-- **Seed register** — four thumbwheels with sixteen hex detents; re-derives
-  everything through the public seed rules.
-- **Clock dial** — the transport's sixteen sixteenths; the hand steps to
-  `step % 16` on every event (clock.ts's 25 ms tick / 150 ms horizon are the
-  timing source, not this drawing).
-- **Form plates** — the actual progression (major: maj7·add9·min7·sus2;
-  minor: min7·sus2·maj7·sus2) with each chord's real intervals
-  (maj7 = 0/4/7/11) as dots on a twelve-tick ruler; the sounding section lifts.
-- **Motif selector** — the A/A1–A5 family (8 rhythm cells engraved).
-- **Tape cartridge** — every event as a mark: pulse ticks scaled by velocity,
-  body chord bars, grain dots, air rules; the fixed reader head and the
-  sliding tape follow the musical grid.
-- **Voice rank** — pulse is a damped string (Karplus–Strong, damping .996),
-  body is four chord posts that light in voicing order, grain is a reel plus
-  the 2 bed / 1 melody / 1 accent material slots, air is a bandpass funnel.
+- **Seed register** — four thumbwheels with sixteen hex detents and an idler
+  gear train; each wheel advances only its own hex digit and re-derives the
+  specimen in place, the register plate reseeds fresh, and everything goes
+  through the public seed rules.
+- **Transport lever** — a real control on the front rail: base, clevis
+  pivot, ball-tipped arm and two-notch detent plate; click, Enter or Space
+  throws it and starts the run.
+- **Tape transport** — every event as a mark: pulse ticks scaled by
+  velocity, body chord bars, grain dots, air rules; the tape follows the
+  musical grid inside a stationary clip, the two capstans turn by travelled
+  distance over radius (no slip), and the fixed reader bridge watches the
+  marks pass.
+- **Follower linkage** — a pivot column and cap beside the tape, its arm
+  resting flush on an anvil post at the soundboard edge; it dips with the
+  reader's pressure and springs back.
+- **Resonant comb** — one soundboard, four tines (pulse, body, grain, air)
+  of decreasing length plucked by their own springs toward a static pick
+  hanging from its pillar and overarm; identity tints rose/mint/amber with
+  pulse kept for the signal blue.
+- **Ink diaphragm** — a taut head on its own bay-floor host, kicked by every
+  committing event; the ink reveal trails the kick.
 - **Display** — dark etched screen: `SEED 4C2A`, `E07 PULSE`, `G017 · ENT .31`,
   read from the same run state as the bench readout.
-- **Effect strip** — room spring (2.6 s convolution), feedback loop (.27,
-  damped at 2100 Hz), limiter block; entropy (.31) and memory (5) set-point
-  knobs, honest to `initialState`; a VU gauge whose needle kicks with each
-  event's actual velocity and settles back.
 - **Case hardware** — carrying handle slots, vent group, corner brackets,
-  treaded feet, sprocket teeth on the tape cartridge, pinch rollers under
-  the reader, hex nuts on the bus junctions, and registration pins with
-  printmaker's crop marks at the ink bay corners.
+  treaded feet, sprocket teeth on the tape cartridge, the ink roller by the
+  bay, and registration pins with printmaker's crop marks at the ink bay
+  corners.
 - **Sound** — the bench carries the site's shared `data-sound-toggle` (bound by
   Base, same tab consent, single owner via `claimSound`). With consent, the
   entire run is scheduled on the Web Audio clock up front through
   `audio.schedule` — pulse, body and air from the real engine; grain drives
-  a seeded 12 ms reader tick, so sample files are never fetched here. Pause/hide
-  cancels both engine voices and reader sources, and
-  resume reschedules what remains; finishing, muting, or a competing owner
-  releases playback. Without consent the run is silent.
-- **Idle life** — a paused machine must not move its mechanism (only
-  scheduled events may feed the garden), so the idle tour is light: every
-  eight seconds one module lifts as if a lamp passed over the bench
-  (raking light), pausing on interaction and stopping offscreen, hidden,
-  under immersive Audbhida, and under reduced motion. The display carries a
-  blinking caret and the power LED breathes — both honest "machine is on"
-  motion, killed by the global reduced-motion switch.
+  a seeded 12 ms reader tick, so sample files are never fetched here. Musical
+  gaps convert to wall seconds through the viewer's speed, so slow mode moves
+  onsets, not pitch. Pause/hide cancels both engine voices and reader
+  sources, and resume reschedules what remains; finishing, muting, or a
+  competing owner releases playback. Without consent the run is silent.
+- **Slow mode** — S toggles the viewer's speed between full and 0.35×. One
+  `timeScale` sits at the clock boundary: tape, capstans, event cadence, dot
+  and ink timing and audio onsets scale together; musical time is
+  checkpointed at the toggle so a mid-run change never jumps the tape; the
+  speed persists across reseeds and reduced motion lands its discrete events
+  on the same scaled clock. The guard mirrors the signal runtime's global
+  shortcuts: never inside form controls, links, summary elements, or with a
+  dialog open or a modifier held.
+- **Idle life** — a paused machine does not move its mechanism (only
+  scheduled events may feed the garden), and nothing animates while idle:
+  the case is still until the lever is thrown or a wheel turns.
 - **Palimpsest** — running again ghosts the previous run's record at low
   opacity under the fresh strokes; the bay accumulates a layered record the
   way the real garden persists. A new seed starts a clean sheet.
@@ -74,42 +82,58 @@ objects are the exact `SignalEvent`s the audio renderer schedules.
   sound consent the seed's own tonic chord sounds beneath it once per run,
   scheduled up front on the Web Audio clock for the closing event's arrival,
   including reduced-motion runs.
-- **Title block** — removed in v4 at Himu's direction; the page header carries
-  "If Audbhida were a music box, this would be it." and the machine's own
-  dark display is the live readout.
-- **Patch cables** — six pre-patched arcs drawn with the engine's own cable
-  curve; the struck voice's cable and the commit cable go hot while the pulse
-  travels reader → resonator → bay (≤7-cable cap respected).
 - **Ink bay** — open recessed bay accumulating the garden topology; the
   closing event opens a bloom from the petal primitive.
 
 ## One event, many consequences
 
 The controller feeds each event to the garden and, in the same instant,
-advances the tape target, steps the clock hand, strikes the voice module and
-marks its cable hot. Bar-maximum pulse notes send the visible dot along the
-real cable curves; its bay arrival coincides with the ink commit. There are
+advances the tape and turns the capstans, dips the follower linkage, plucks
+the layer's tine, kicks the ink diaphragm and sends the visible dot along
+the chain guide; the bay arrival coincides with the ink commit. There are
 no independent per-module animations; every moving part reads one run clock
-derived from `step * 60/bpm/4 + microtiming`. Flat-circle rotation (hands,
-pointers, reel spokes) moves through `discPoint()` so it stays projection-true.
+derived from `step * 60/bpm/4 + microtiming` — and S scales that one clock,
+so slow mode slows every consequence together. Flat-circle rotation
+(capstan spokes) moves through `discPoint()` so it stays projection-true.
 
 ## Checks
 
 - `node --test tests/inside-audbhida.test.ts` — determinism, grid timing,
   per-phrase signal events, chamber cap, ink path bounds, static fallback,
-  closing bloom bounds, composition summary (8 tests; 111 in the full suite).
+  closing bloom bounds, composition summary (8 tests).
 - `scripts/verify-inside-audbhida.mjs` (Playwright against `astro preview` on
-  127.0.0.1:4321) — 35 checks: nine-module wide case, display lines idle and
-  live, pre-fed chamber record at boot, music-box header, voice identity
-  tints (rose/mint/amber), hot cables, striking voices, clock and VU
-  stepping, tape-mark flash, growth, bloom, keyboard region focus + reseed
-  with gear and digit tumble, shared sound consent (enable through the site
-  toggle, engine audio scheduled on run, ownership released after; silent
-  without consent), URL seed, reduced-motion discrete completion with bloom,
-  compact mobile machine with native scroll and tap-to-run, lab index static
-  preview without controls.
+  127.0.0.1:4321) — 30 checks: wide case carrying exactly the five
+  assemblies, display lines idle and live, pre-fed chamber record at boot,
+  music-box header, voice identity tints (rose/mint/amber), the narrator dot
+  riding the chain, striking voices, growth, display event lines, bloom,
+  completion announcement, keyboard region focus + reseed, shared sound
+  consent (enable through the site toggle, engine audio scheduled on run,
+  ownership released after; silent without consent), URL seed, reduced-motion
+  discrete completion with bloom, compact mobile machine with native scroll
+  and tap-to-run, lab index static preview without controls.
 - `astro check` clean; `pnpm verify` gates pass (full node suite, build,
   verify-build: 32 pages, sitemap includes the route).
+- `scripts/verify-inside-audbhida-regressions.mjs` — 37 production checks
+  (raster ink/tape containment and display fit at both widths, live and
+  no-JS; digit containment through reseed and playback; mobile taps; lever
+  focus and Enter throw; the sub-second first-event payoff; per-digit wheel
+  advance; navigation disposal and remount; keyboard register). With
+  `IA_DEV=1` the source audio probes add 11 checks per motion mode.
+- `scripts/verify-inside-audbhida-mechanics.mjs` — 16 browser checks
+  (capstan no-slip, reader response, plucked tine and its translation-only
+  transform, diaphragm pulses, ghost containment, pause/resume, both
+  layouts); `node --test tests/inside-audbhida-mechanics.test.ts` — 4 unit
+  tests; the Anatomy audit covers the chain at rest and struck — including
+  the lever at rest and throw — plus the diaphragm poses, with one generated
+  painter order (see the mechanical passes below).
+- `scripts/verify-inside-audbhida-gecko.mjs` — real-pointer digit
+  containment plus the keyboard lever run in Gecko.
+- **Slow mode (S key)** — verified by a keyboard probe in the final sweep:
+  the probe presses S mid-run and confirms the musical clock stays
+  continuous — the tape does not jump, capstans and cadence slow by the same
+  factor, and the remaining audio is rescheduled with onsets (not pitch)
+  scaled — plus the guard leaving form controls, links and open dialogs
+  untouched, and the announcement via the status region.
 - Earlier element counts and pixel-region percentages are superseded by the
   raster regressions below. DOM path counts alone did not detect the opaque
   floor covering the ink, or tape marks escaping their moving clip.
@@ -125,9 +149,9 @@ pointers, reel spokes) moves through `discPoint()` so it stays projection-true.
   than fetched samples. Reduced motion preserves the scheduled finale chord.
 - A large scheduling backlog fast-forwards when a frame is delayed (same
   exposure class as the instrument runtime); hidden tabs pause the run.
-- The set-point knobs are display-only by decision — entropy and memory are
-  constants of the specimen, and adjusting them belongs to the /signal
-  workbench.
+- A mid-run S toggle cancels and reschedules the remaining audio, so an
+  already-sounding tail is cut once at the toggle — the same exposure class
+  as pause/resume. The viewer's speed persists across reseeds by design.
 
 ## Review fixes — 25 October 2026
 
@@ -234,8 +258,9 @@ node scripts/verify-inside-audbhida-gecko.mjs
 
 The Chromium regression suite also clicks/taps a digit and samples its distance
 from the fixed dial during reseeding and playback on both layouts. Current
-source regression total: 51/51. The static gate passes all 111 unit tests,
-type validation, production build and output integrity. New evidence:
+source regression total: 59/59 (37/37 without the source audio probes). The
+static gate passes type validation, production build and output integrity. New
+evidence:
 `.qa/inside-audbhida-gecko-dials.log`, `.qa/inside-audbhida-dials-regressions.log`,
 and `.qa/inside-audbhida-dials-static.log`.
 
@@ -251,6 +276,13 @@ Contract, ownership, physical parts and interpretation limits:
 - Third pass: a removable commit-stamper prototype, using actual pulse-growth
   origins rather than pretending one pen can trace 15–17 concurrent strokes.
   Ghost ink and blooms retain the garden-to-bed transform.
+- `79db313`: the subtraction — dial, form and motif plates, fx strip, patch
+  cables, string, stamper and idle tour removed; five assemblies remain.
+- `60abb08`: the machine pass — comb chain (soundboard, tines, static pick,
+  follower linkage, bay-floor diaphragm), physical lever and per-digit
+  wheels, and the 0.45 s wind-up.
+- `6f7424e`, `84cf9a8`: the machine pass verified — suites refreshed, the
+  lever audited at rest and throw, the sub-second payoff measured.
 
 Verification entry points:
 
@@ -263,20 +295,29 @@ node scripts/verify-inside-audbhida-mechanics.mjs
 
 The geometry audit imports the installed Anatomy kit through `ANATOMY_HOME`
 (default `~/.agents/skills/anatomy`). It records the actual runtime solids,
-checks their supports/clearance/coverage, and generates a common painter order
-over six striker poses and eighteen writer positions per layout: 48 passing
-pose/layout audits. The writer audit includes the actual zero-thickness bed
-surface; the unchanged old case is outside that assembly audit's scope.
+checks their supports/clearance/coverage, and generates one painter order per
+layout over the chain's rest and struck poses — tine swung, striker pressed,
+follower dipped, lever thrown — plus the diaphragm's rest and struck poses on
+their own bay-floor host: eight passing pose/layout audits. The unchanged
+paper case outside these assemblies stays outside the audit's scope.
 
-Five mechanics unit tests pass. Sixteen browser checks cover capstan no-slip,
+Four mechanics unit tests pass. Sixteen browser checks cover capstan no-slip,
 reader response, plucked tines, diaphragm pulses, ghost containment and
 pause/resume on both layouts; the comb's tines, follower linkage and ink
-diaphragm replaced the earlier string and VU modules. The existing 51 source regressions
-and real-pointer Zen test pass. The required static gate passes 116 unit tests,
-type validation, build and output integrity. Anatomy line-end checks report zero
+diaphragm replaced the earlier string and VU modules. The regression suite
+reports 37/37 production checks and 59/59 with the source audio probes, and
+the real-pointer Zen test passes, now walking the keyboard to the lever run.
+The required static gate passes type validation, build and output integrity.
+Anatomy line-end checks report zero
 floating ends on desktop and phone, at rest and during playback; the shipping
 paper palette is retained under dark-system preference. Desktop, phone and 4×
-reader/string/writer close-ups were inspected.
+reader/comb/bay close-ups were inspected.
+
+Slow mode is verified by a keyboard probe in the final sweep: pressing S
+mid-run keeps musical time continuous — no tape jump, capstans and cadence
+scaled by the same factor, remaining audio rescheduled with onsets moved and
+pitch untouched — and the guard ignores the key inside form controls, links,
+summary elements and open dialogs.
 
 Local evidence is `.qa/inside-mechanics-audit.log`,
 `.qa/inside-mechanics-final-gate.log`, `.qa/inside-mechanics-regressions.log`,

@@ -16,13 +16,19 @@ import { buildMachine, machineAnchors, machineLandmarks, renderInk, type TineLay
  * Inside Audbhida — the instrument controller.
  *
  * One timeline drives every consequence: the tape advance, the reader pulse,
- * the hot patch cable, the clock hand, the struck voice and the ink commit
- * all read the same run clock, and the garden is fed by the same untouched
+ * the follower dip, the plucked tine, the diaphragm and the ink commit all
+ * read the same run clock, and the garden is fed by the same untouched
  * SignalEvents the audio renderer schedules. When the visitor has consented
  * to sound (the shared tab consent), the whole run is scheduled on the Web
  * Audio clock up front — what you hear and what you see come from one list.
  * Grain drives a seeded mechanical reader tick; real samples belong to the
  * sound workbench and are never fetched here.
+ *
+ * The S key is a viewer speed, not a run control: one timeScale sits at the
+ * clock boundary, so tape speed, capstan angular velocity, event cadence and
+ * audio onset times all slow by the same factor while nothing musical changes
+ * pitch. Musical time is checkpointed at the toggle, so a mid-run change
+ * never jumps the tape.
  *
  * Nothing runs while the specimen is offscreen, hidden, covered by immersive
  * Audbhida, or when the visitor prefers reduced motion — then each event
@@ -37,7 +43,7 @@ const REGION_NOTES: Record<string, string> = {
   bed: 'ink bay — every event leaves a segment of growth',
 };
 
-interface Travel { route: SVGPathElement; total: number; strike: number; departAt: number; voice: string; }
+interface Travel { route: SVGPathElement; total: number; strike: number; span: number; departAt: number; voice: string; }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -74,9 +80,18 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let raf = 0, fedUntil = 0, lastInk = 0, lastFrame = 0;
   let reseedRaf = 0;
   let runStart = 0, pausedAt = 0, pausedTotal = 0, totalMs = 0;
+  // The run clock reads musical time — wall time divided by the viewer's
+  // speed. `musicalBase`/`wallBase` checkpoint the last S toggle so musical
+  // time stays continuous when the speed changes mid-run; springs keep wall
+  // dt so the mechanism's feel is independent of the viewer's speed.
+  let timeScale = 1, musicalBase = 0, wallBase = 0;
+  const rawElapsed = (now: number) => now - runStart - pausedTotal;
+  // Musical time advances SLOWER than wall time at half speed: one wall
+  // second is `timeScale` musical seconds.
+  const musicalNow = (now: number) => musicalBase + (rawElapsed(now) - wallBase) * timeScale;
   let shift: [number, number] = [0, 0];
   let readerAt = -Infinity, readerVelocity = 0;
-  // Hands ease toward clock-derived targets every frame — parts never snap.
+  // Springs ease toward their targets every frame — parts never snap.
   // The causal chain: follower and diaphragm are springs; each tine is a
   // plucked spring kicked by its event.
   const follower = spring(0), diaphragmS = spring(0);
@@ -135,7 +150,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     for (const src of liveTicks) { try { src.stop(); } catch { /* already ended */ } }
     liveTicks.clear();
   }
-  /** Schedule the remaining run on the Web Audio clock, anchored to run-elapsed time. */
+  /**
+   * Schedule the remaining run on the Web Audio clock, anchored to musical
+   * run time. The gap between a musical fire time and musical now is wall
+   * time on the audio clock only after dividing by the viewer's speed — one
+   * conversion, at this boundary, so onsets slow with the picture and pitch
+   * never changes.
+   */
   function scheduleFrom(elapsedMs: number) {
     if (!soundOn || !soundOwner || !active() || pausedAt || !audio.context) return;
     const now = audio.context.currentTime;
@@ -143,7 +164,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       const entry = specimen.events[i];
       const fires = eventFiresAt(entry);
       if (fires < elapsedMs) continue;
-      const at = now + Math.max(.02, (fires - elapsedMs) / 1000);
+      const at = now + Math.max(.02, (fires - elapsedMs) / 1000 / timeScale);
       if (entry.event.layer === 'grain') { scheduleTick(at, entry.event.velocity); continue; } // samples stay in the workbench
       audio.schedule(entry.event, at);
     }
@@ -158,7 +179,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
           id: 'ia-finale', step: 0, layer: 'body', midi: chord.root,
           velocity: .4, duration: 2.8, pan: 0, entropy: specimen.entropy, bend: 0, offsets: [],
           notes: chord.intervals.slice(1).map(iv => chord.root + iv + 12),
-        }, now + Math.max(.02, (fires - elapsedMs) / 1000));
+        }, now + Math.max(.02, (fires - elapsedMs) / 1000 / timeScale));
       }
     }
   }
@@ -176,7 +197,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     const was = soundOn;
     soundOn = state.enabled;
     if (soundOn && !was && running) {
-      if (active() && !pausedAt) startSound(performance.now() - runStart - pausedTotal);
+      if (active() && !pausedAt) startSound(musicalNow(performance.now()));
       else deferredSound = true;
     }
     if (!soundOn && was) { deferredSound = false; releaseOurs(); }
@@ -298,6 +319,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   /* ---------- the run ---------- */
 
+  /** Musical fire time of an event — the whole run reads this clock, S included. */
   const eventFiresAt = (entry: SpecimenEvent) => WIND_SECONDS * 1000 + entry.at * 1000;
 
   /** Lift the current record as the ghost the next run will draw over. */
@@ -328,7 +350,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     diaphragmS.position = Math.max(diaphragmS.position, entry.event.velocity * .8);
     if (entry.signal && !reduced.matches) {
       const route = el(`${ns()}-route-${entry.event.layer}`) as unknown as SVGPathElement | null;
-      if (route) travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, departAt: atMs, voice: entry.event.layer };
+      if (route) travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, span: machineAnchors(profile).travelMs, departAt: atMs, voice: entry.event.layer };
     }
     if (entry.finale) settleAt = atMs + (entry.signal ? machineAnchors(profile).travelMs : 0);
   }
@@ -336,7 +358,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function frame(now: number) {
     raf = 0;
     if (!running) return;
-    const elapsed = now - runStart - pausedTotal;
+    // Musical time drives every consequence; only the springs' dt stays wall
+    // clock, and the ink throttle below stays at the wall's 30 fps cap.
+    const elapsed = musicalNow(now);
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 1 / 30) : 1 / 60;
     lastFrame = now;
 
@@ -350,8 +374,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
     const dot = el(`${ns()}-dot`);
     if (travel && dot) {
-      const arrive = travel.departAt + machineAnchors(profile).travelMs;
-      const strike = travel.departAt + machineAnchors(profile).travelMs * .42;
+      const arrive = travel.departAt + travel.span;
+      const strike = travel.departAt + travel.span * .42;
       if (elapsed >= arrive) {
         dot.setAttribute('opacity', '0');
             travel = null;
@@ -381,7 +405,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function stepReduced() {
     // Discrete landings: no loop, no travel — each event is one state change.
     if (!running) return;
-    const now = performance.now() - runStart - pausedTotal;
+    const now = musicalNow(performance.now());
     while (fedUntil < specimen.events.length && eventFiresAt(specimen.events[fedUntil]) <= now) {
       const entry = specimen.events[fedUntil];
       applyEvent(entry, now);
@@ -392,7 +416,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
     if (now >= totalMs) { finishRun(); return; }
     const next = fedUntil < specimen.events.length ? eventFiresAt(specimen.events[fedUntil]) : totalMs;
-    const timer = setTimeout(stepReduced, Math.max(16, next - (performance.now() - runStart - pausedTotal)));
+    // The wait is wall time: the remaining musical gap at the viewer's speed.
+    const timer = setTimeout(stepReduced, Math.max(16, (next - musicalNow(performance.now())) * timeScale));
     timers.add(timer);
   }
 
@@ -408,7 +433,9 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     diaphragmS.position = 0; diaphragmS.velocity = 0;
     for (const layer of Object.keys(tineSprings) as TineLayer[]) tineSprings[layer] = spring(0);
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
+    // timeScale is a viewer speed, not per-run state — it survives reseeds.
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0; lastFrame = 0;
+    musicalBase = 0; wallBase = 0;
     inkNow(0);
     if (readout.state) readout.state.textContent = 'running';
     announce(`Running seed ${specimen.seed} — ${specimen.events.length} events.`);
@@ -505,6 +532,32 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     el(`${ns()}-led`)?.setAttribute('opacity', '0');
   }
 
+  /**
+   * S toggles the viewer's speed. The checkpoint keeps musical time
+   * continuous — musicalNow() at the toggle becomes the anchor the new scale
+   * advances from — so a mid-run change never jumps the tape, the capstans or
+   * the ink. While paused, the frozen position is read at pausedAt, where the
+   * raw clock correctly stops. The remaining audio is cancelled and
+   * rescheduled at the new scale; onsets move, pitch does not.
+   */
+  function toggleSlow() {
+    const next = timeScale === 1 ? .35 : 1;
+    const reference = pausedAt || performance.now();
+    musicalBase = musicalNow(reference);
+    wallBase = reference - runStart - pausedTotal;
+    timeScale = next;
+    if (running && !pausedAt) {
+      if (soundOwner) { audio.cancel(); cancelTicks(); } // reschedule what remains
+      if (reduced.matches) { // re-anchor the pending discrete landing
+        for (const timer of timers) clearTimeout(timer);
+        timers.clear();
+        stepReduced();
+      }
+      scheduleFrom(musicalBase);
+    }
+    announce(next === 1 ? 'Full speed' : 'Half speed');
+  }
+
   /** One thumbwheel click: the same seed with digit i advanced, re-derived in place. */
   function advanceDigit(i: number) {
     const digits = [...specimen.seed];
@@ -553,8 +606,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     reseedRaf = requestAnimationFrame(turn);
   }
 
-  /* ---------- idle tour ---------- */
-
   /* ---------- lifecycle ---------- */
 
   const active = () => visible && !document.hidden && !immersive && !disposed;
@@ -574,9 +625,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     pausedTotal += performance.now() - pausedAt;
     pausedAt = 0;
     if (soundOwner) {
-      const elapsed = performance.now() - runStart - pausedTotal;
-      scheduleFrom(elapsed);
-    } else if (deferredSound) startSound(performance.now() - runStart - pausedTotal);
+      scheduleFrom(musicalNow(performance.now()));
+    } else if (deferredSound) startSound(musicalNow(performance.now()));
     if (reduced.matches) stepReduced();
     else raf = requestAnimationFrame(frame);
   }
@@ -594,6 +644,16 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   document.addEventListener('audbhida:visibility', (event: Event) => {
     immersive = Boolean((event as CustomEvent<boolean>).detail);
     if (immersive) pauseRun(); else resumeRun();
+  }, { signal });
+  // S is the viewer's speed, not a run control. The guard mirrors the signal
+  // runtime's global shortcuts: never inside form controls, links, summary
+  // elements, or while a dialog or modifier key is involved.
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return;
+    if (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,button,a,summary,[contenteditable]')) return;
+    if (event.key !== 's' && event.key !== 'S') return;
+    event.preventDefault();
+    toggleSlow();
   }, { signal });
   reduced.addEventListener('change', () => {
     if (reduced.matches && running) { cancelRun(); inkNow(specimen.duration, 1); bloomDone = true; }

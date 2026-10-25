@@ -1,6 +1,6 @@
 import Ginti from './Ginti.astro';
 import Tracker from './Tracker.astro';
-import Reflectometer from './Reflectometer.astro';
+import Reflectometer from '../lab/anatomy/ReflectionBench.astro';
 import RadioLayers from './RadioLayers.astro';
 import CaptureFormats from './CaptureFormats.astro';
 import type { ArtifactName } from '../../data/artifacts';

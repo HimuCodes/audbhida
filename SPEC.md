@@ -182,6 +182,16 @@ JavaScript.
 
 `/made` contains five primary systems: CableScope, Nirvanagni, LoRaPwn, Ginti,
 and Slipper Zero. The original Ginti terminal and Nirvanagni tracker remain.
+CableScope's reflection bench replaces its earlier static trace study. A single
+normalised timeline drives pulse travel and the source-voltage trace from the
+same launch origin; load sets Γ and distance sets the return time. It stays
+silent, uses relative distance, and labels its output idealised. Wide project
+artifacts may occupy 940px while prose retains its existing measure. Controls
+and readouts move below narrow figures; no horizontal pan is needed to compare
+launch and return. Each enhanced figure owns and cancels its animation work on
+navigation, hidden tabs and departure from the viewport; reduced motion settles
+immediately. Server-rendered figures and disabled controls remain meaningful
+when enhancement is unavailable.
 Three quieter side quests link to verified no-HAL STM32, Privacy Pi and
 Especially Safe material. Metrics retain their source and workload context;
 unconfirmed CableScope results and Nirvanagni claims remain excluded.

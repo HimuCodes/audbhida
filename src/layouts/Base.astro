@@ -4,6 +4,7 @@ import 'lenis/dist/lenis.css';
 import { identity } from '../data/identity';
 import ViewportFocus from '../components/base/ViewportFocus.astro';
 import BrandMark from '../components/base/BrandMark.astro';
+import WebAnalytics from '../components/base/WebAnalytics.astro';
 import { motionEasing, motionDuration } from '../lib/motion';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/page-navigation.css';
@@ -54,6 +55,7 @@ const pageMotion = {
       });
     </script>
     <ClientRouter fallback="swap"/>
+    <WebAnalytics/>
   </head>
   <body data-optics={lensEnabled ? '' : undefined}>
     <a class="skip" href="#main">skip to content</a>

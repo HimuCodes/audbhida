@@ -1,0 +1,61 @@
+---
+import '../../../styles/anatomy-plates.css';
+import {CONTEXT_SOURCES,MODES,MODE_KEYS,contextFor} from '../../../lib/anatomy/dirac';
+const initial=MODES.completion,context=contextFor('completion');
+---
+<figure class="plate dirac-bridge artifact" data-dirac aria-label="Dirac editor request and response">
+  <header class="plate-head"><h3>Between editor and model</h3><span>a request goes out / a result returns</span></header>
+  <div class="plate-body plate-wide">
+    <div class="plate-controls" role="group" aria-label="Dirac request example">{MODE_KEYS.map(key=><button type="button" data-mode={key} aria-pressed={key==='completion'} disabled>{MODES[key].label}</button>)}</div>
+    <div class="bridge-labels"><span>editor</span><span>Dirac / context</span><span>provider</span></div>
+    <svg class="bridge-drawing" viewBox="0 0 360 106" role="img" aria-label="The editor sends a request through Dirac to a provider, then receives the result">
+      <rect x="30" y="15" width="60" height="50" rx="3" class="device"/><path d="M38 25H82M38 37H66M38 47H76" class="code-line"/>
+      <rect x="145" y="15" width="70" height="50" rx="3" class="device"/><path d="M157 25H203M157 37H191M157 49H203" class="context-line"/>
+      <rect x="270" y="15" width="60" height="50" rx="3" class="device"/><path d="M280 27H320M280 39H320M280 51H320" class="code-line"/>
+      <path d="M90 40H145M215 40H270" class="request-wire"/>
+      <path d="M300 65V90H60V65" class="return-wire"/>
+      <path data-request-path d="M90 40H270" fill="none" stroke="none"/>
+      <circle data-request-dot r="3" cx="90" cy="40" class="signal-dot" display="none"/>
+      <circle data-response-dot r="3" cx="300" cy="65" class="signal-dot" display="none"/>
+    </svg>
+    <div class="context-packet"><p class="drawing-title">context included in this example</p><ul>{CONTEXT_SOURCES.map(source=><li data-context={source} class:list={[{included:context.includes(source)}]}>{source}</li>)}</ul></div>
+    <dl class="plate-readout"><dt>request</dt><dd data-method>{initial.method}</dd><dt>result type</dt><dd data-result-type>{initial.result}</dd></dl>
+    <div class="provider-response"><span>example response / no provider call</span><pre data-response>{initial.response}</pre></div>
+    <p class="plate-hint" data-request-status aria-live="polite">Example response returned to the editor.</p>
+  </div>
+  <figcaption>The server builds a request from document state and the editor’s action. Completion sends prefix/suffix context; hover sends a line; editing commands send a selected range and query, with diagnostics when supplied. These are fixed examples of verified request shapes, not live model responses. <span class="fallback-only">Enable JavaScript to compare requests.</span></figcaption>
+</figure>
+<script>
+  import {onPageLoad} from '../../../lib/page-lifecycle';
+  import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
+  import {MODES,contextFor,type DiracMode} from '../../../lib/anatomy/dirac';
+  onPageLoad(()=>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-dirac]').forEach(root=>{
+      let mode:DiracMode='completion';
+      const request=root.querySelector<SVGCircleElement>('[data-request-dot]')!,response=root.querySelector<SVGCircleElement>('[data-response-dot]')!;
+      const returnPath=root.querySelector<SVGPathElement>('.return-wire')!;
+      const animation=createPlateAnimation(root,p=>{
+        request.setAttribute('display',p<.5?'inline':'none');response.setAttribute('display',p>=.5&&p<1?'inline':'none');
+        request.setAttribute('cx',String(90+180*Math.min(1,p*2)));
+        const point=returnPath.getPointAtLength(returnPath.getTotalLength()*Math.max(0,(p-.5)*2));
+        response.setAttribute('cx',String(point.x));response.setAttribute('cy',String(point.y));
+        if(p===0||p===1){root.querySelector('[data-response]')!.textContent=p===1?MODES[mode].response:'…';root.querySelector('[data-request-status]')!.textContent=p===1?'Example response returned to the editor.':'Sending the example request…';}
+      });
+      root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+        mode=button.dataset.mode as DiracMode;
+        const spec=MODES[mode],context=contextFor(mode);
+        root.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+        root.querySelectorAll<HTMLElement>('[data-context]').forEach(el=>el.classList.toggle('included',context.includes(el.dataset.context!)));
+        root.querySelector('[data-method]')!.textContent=spec.method;root.querySelector('[data-result-type]')!.textContent=spec.result;
+        animation.run(650);
+      },{signal:animation.signal}));
+      animation.settle();root.querySelectorAll<HTMLButtonElement>('button').forEach(el=>el.disabled=false);root.classList.add('js-ready');disposers.push(()=>animation.dispose());
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .bridge-labels{display:flex;justify-content:space-between;font:11px/1.7 var(--font-mono);color:var(--ink-soft);padding-inline:8%}.bridge-drawing{height:150px!important}.device{fill:var(--paper-2);stroke:var(--ink-soft)}.code-line{stroke:var(--ink-soft);fill:none;stroke-width:.8}.context-line,.request-wire{stroke:var(--signal);fill:none;stroke-width:1}.return-wire{stroke:var(--ink-soft);fill:none;stroke-width:1}.signal-dot{fill:var(--signal)}.context-packet ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.context-packet li{padding:7px 10px;border:1px solid var(--hairline);font:11px/1.6 var(--font-mono);color:var(--ink-soft)}.context-packet li.included{border-color:var(--signal);color:var(--ink);background:var(--paper-2)}.provider-response{border-left:2px solid var(--signal);padding:12px 16px;background:var(--paper-2);min-width:0}.provider-response span{font:11px/1.7 var(--font-mono);color:var(--ink-soft)}.provider-response pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0;font:12px/1.8 var(--font-mono)}
+  @container(max-width:719px){.bridge-drawing{height:125px!important}.provider-response pre{font-size:11px}}
+</style>

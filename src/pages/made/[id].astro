@@ -1,19 +1,32 @@
 ---
-import { getCollection, render } from 'astro:content';
+import {getCollection,render} from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/project-diagrams.css';
 import CollectionNav from '../../components/base/CollectionNav.astro';
-import { artifactComponents } from '../../components/artifacts/registry';
-import { comparePrimaryProjects } from '../../lib/project-order';
+import {artifactComponents} from '../../components/artifacts/registry';
+import {artifactLayout} from '../../data/artifacts';
+import {comparePrimaryProjects} from '../../lib/project-order';
 export async function getStaticPaths(){return (await getCollection('projects')).map(entry=>({params:{id:entry.id},props:{entry}}));}
 const {entry}=Astro.props;
+if(entry.id==='auralis')return Astro.redirect('/sound/#auralis');
 const {Content}=await render(entry);
-const Artifact=entry.data.artifact ? artifactComponents[entry.data.artifact] : undefined;
-const projects=(await getCollection('projects')).sort(comparePrimaryProjects);
-const projectIndex=projects.findIndex(project=>project.id===entry.id);
-const previous=projects[projectIndex-1], next=projects[projectIndex+1];
+const Artifact=entry.data.artifact?artifactComponents[entry.data.artifact]:undefined;
+const Technical=entry.data.technicalArtifact?artifactComponents[entry.data.technicalArtifact]:undefined;
+const allProjects=await getCollection('projects');
+const projects=allProjects.filter(project=>project.id!=='auralis').sort(comparePrimaryProjects),projectIndex=projects.findIndex(project=>project.id===entry.id);
+const previous=projects[projectIndex-1],next=projects[projectIndex+1];
+const related=entry.data.relatedProjects.map(id=>{const project=allProjects.find(p=>p.id===id);if(!project||id===entry.id)throw new Error(`Invalid related project ${id} in ${entry.id}`);return project;});
 ---
-<Base title={`${entry.data.title} / himu`} description={entry.data.description}><header class="inner-header"><a class="text-link meta" href="/made/">← made</a><p class="eyebrow" style="margin-top:45px">{entry.data.year} / {entry.data.tags.join(' · ')}</p><h1>{entry.data.title}</h1><p>{entry.data.description}</p></header><div class="prose project-copy"><Content/></div>{Artifact && <><div style="max-width:650px;margin-top:55px"><Artifact/></div></>}{entry.data.links.length>0 && <nav class="cluster meta evidence" aria-label="Project evidence">{entry.data.links.map(link=><a class="text-link" href={link.href}>{link.label} <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a>)}</nav>}<CollectionNav kind="project" label="Made projects" class="record-nav" index={{href:"/made/",label:"made"}} previous={previous && {href:`/made/${previous.id}/`,title:previous.data.title}} next={next && {href:`/made/${next.id}/`,title:next.data.title}}/></Base>
+<Base title={`${entry.data.title} / himu`} description={entry.data.description}>
+  <header class="inner-header"><a class="text-link meta" href="/made/">← made</a><p class="eyebrow" style="margin-top:45px">{entry.data.year && <>{entry.data.year} / </>}{entry.data.tags.join(' · ')}</p><h1>{entry.data.title}</h1><p>{entry.data.description}</p></header>
+  <div class="prose project-overview">{entry.data.overview.map(paragraph=><p>{paragraph}</p>)}</div>
+  {Artifact&&<div class="artifact-slot primary-figure" data-primary-figure data-layout={artifactLayout(entry.data.artifact!)}><Artifact/></div>}
+  <div class="prose project-copy"><Content/></div>
+  {Technical&&<details class="technical-study"><summary>Technical study <span class="meta">a flat view of the mechanism</span></summary><div class="artifact-slot" data-layout={artifactLayout(entry.data.technicalArtifact!)}><Technical/></div></details>}
+  {entry.data.links.length>0&&<nav class="cluster meta evidence" aria-label="Project evidence">{entry.data.links.map(link=><a class="text-link" href={link.href}>{link.label} <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a>)}</nav>}
+  {related.length>0&&<nav class="related-work" aria-label="Related projects"><h2>Related work</h2><ul>{related.map(project=><li><a class="text-link" href={project.id==='auralis'?'/sound/#auralis':`/made/${project.id}/`}>{project.data.title}</a><p>{project.data.description}</p></li>)}</ul></nav>}
+  <CollectionNav kind="project" label="Made projects" class="record-nav" index={{href:'/made/',label:'made'}} previous={previous&&{href:`/made/${previous.id}/`,title:previous.data.title}} next={next&&{href:`/made/${next.id}/`,title:next.data.title}}/>
+</Base>
 <style>
-  .project-copy :global(pre){font-family:var(--font-mono);font-size:.82rem;line-height:1.75;background:var(--paper-2)!important;padding:24px;overflow:auto;margin:36px 0;max-width:100%}.project-copy :global(table){border-collapse:collapse;width:100%;font-size:.9rem;margin:32px 0}.project-copy :global(th),.project-copy :global(td){text-align:left;border-bottom:1px solid var(--hairline);padding:14px 12px 14px 0;vertical-align:top}.project-copy :global(a){text-decoration:underline;overflow-wrap:anywhere}.project-copy :global(li){margin-bottom:14px}.evidence{margin-top:55px;gap:24px}
+  .artifact-slot{max-width:650px;margin-block:45px 65px}.artifact-slot[data-layout=wide]{max-width:940px}.project-overview{margin-bottom:35px}.project-copy{margin-top:55px}.technical-study{max-width:940px;margin-top:65px;border-block:1px solid var(--hairline);padding:20px 0}.technical-study>summary{cursor:pointer;min-height:44px;font-size:1rem;display:list-item;list-style-position:inside}.technical-study summary .meta{display:inline-block;margin-left:12px;color:var(--ink-soft)}.technical-study>summary:focus-visible{outline:2px solid var(--signal);outline-offset:6px}.technical-study .artifact-slot{margin-block:15px 25px}.evidence{margin-top:35px;gap:24px}.related-work{max-width:650px;margin-top:65px}.related-work h2{font-size:1.3rem;font-weight:500}.related-work ul{list-style:none;padding:0}.related-work li{margin:24px 0}.related-work p{font-size:.9rem;color:var(--ink-soft);margin-top:8px}.project-copy :global(pre){font-family:var(--font-mono);font-size:.82rem;line-height:1.75;background:var(--paper-2)!important;padding:24px;overflow:auto;max-width:100%}.project-copy :global(table){border-collapse:collapse;width:100%;font-size:.9rem;margin:32px 0}.project-copy :global(th),.project-copy :global(td){text-align:left;border-bottom:1px solid var(--hairline);padding:14px 12px 14px 0}.project-copy :global(a){text-decoration:underline;overflow-wrap:anywhere}.project-copy :global(li){margin-bottom:14px}
 </style>

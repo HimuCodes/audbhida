@@ -1,0 +1,85 @@
+---
+import '../../../styles/anatomy-plates.css';
+import { AIR_PATHS, PACKETS, captureState } from '../../../lib/anatomy/air-to-capture';
+const done=captureState(1);
+---
+<figure class="plate air-capture artifact" data-capture aria-label="Slipper Zero packet observation and capture">
+  <header class="plate-head"><h3>Air → capture</h3><span>synthetic traffic / historical output</span></header>
+  <div class="plate-body plate-wide">
+    <div class="capture-layout">
+      <div>
+        <div class="air-labels"><span>access point</span><span>client</span></div>
+        <svg class="air-view" viewBox="0 0 440 290" role="img" aria-label="An ESP32 observes a synthetic wireless exchange">
+          <path d="M56 96V50M47 58H65M47 66H65M47 74H65M46 96H66" class="mast"/>
+          <rect x="392" y="76" width="28" height="20" rx="2" class="station"/>
+          {AIR_PATHS.map(p=><path d={`M${p.p0.x} ${p.p0.y}Q${p.c.x} ${p.c.y} ${p.p1.x} ${p.p1.y}`} class="air-path"/>)}
+          <path d="M236 32V200" class="observation"/>
+          {PACKETS.map((_,i)=><rect data-packet={i} x="-5" y="-4" width="10" height="8" rx="2" class="packet" display="none"/>)}
+          <rect x="192" y="200" width="96" height="58" rx="2" class="pcb"/>
+          {[0,1,2,3,4,5,6,7].map(i=><circle cx={200+i*12} cy="200" r="2" class="pad"/>)}
+          <path d="M198 216h4v-8h4v8h4v-8h4v8h4v-8h4" class="antenna"/>
+          <rect x="230" y="206" width="40" height="24" class="can"/>
+          <path d="M224 258v-4h26v8h-26v-4" class="usb"/>
+          <circle cx="198" cy="252" r="3" class="pad"/><circle cx="282" cy="252" r="3" class="pad"/>
+          <path d="M288 230h36v40h32" class="output-wire"/>
+          <circle cx="356" cy="270" r="3" class="pad"/>
+        </svg>
+        <p class="plate-hint">ESP32 / passive observation</p>
+      </div>
+      <div class="capture-files">
+        <div class="file-name">capture.pcap <span data-count>{done.observedCount} frames</span></div>
+        <ol class="packet-log" aria-label="Captured frames">{PACKETS.map((packet,i)=><li data-log={i} class="captured"><span>{String(i+1).padStart(2,'0')}</span><strong>{packet.kind}</strong><span data-log-state>captured</span></li>)}</ol>
+        <div class="extract-path" aria-hidden="true">↓ matched exchange + known network metadata</div>
+        <div class="handshake-output"><span>handshake.hccapx</span><strong data-handshake>ready / M1 + M2</strong></div>
+      </div>
+    </div>
+    <div class="capture-actions">
+      <div class="plate-controls"><button type="button" data-observe disabled>observe again ↻</button><label class="omit-label"><input type="checkbox" data-omit disabled/> omit M2</label></div>
+      <p class="plate-hint" data-capture-status aria-live="polite">4 frames captured; the illustrated message pair is complete.</p>
+    </div>
+  </div>
+  <figcaption>Observation records traffic; extraction needs a usable exchange. Here a synthetic matched M1/M2 pair and known network metadata produce the historical HCCAPX output. A lone EAPOL frame does not suffice. This is a fixed educational sequence, not a capture tool. <span class="fallback-only">Enable JavaScript to replay or omit the second message.</span></figcaption>
+</figure>
+<script>
+  import {onArtifactPageLoad as onPageLoad} from '../../../lib/page-lifecycle';
+  import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
+  import {PACKETS,captureState,packetAt,SEQUENCE_MS} from '../../../lib/anatomy/air-to-capture';
+  onPageLoad('[data-capture]', () =>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-capture]').forEach(root=>{
+      const omit=root.querySelector<HTMLInputElement>('[data-omit]')!;
+      const groups=Array.from(root.querySelectorAll<SVGRectElement>('[data-packet]'));
+      const rows=Array.from(root.querySelectorAll<HTMLElement>('[data-log]'));
+      let lastCount=-1;
+      const animation=createPlateAnimation(root,p=>{
+        const state=captureState(p,omit.checked);
+        groups.forEach((el,i)=>{
+          const packet=packetAt(i,p),missing=omit.checked&&PACKETS[i].kind==='EAPOL M2';
+          el.setAttribute('display',packet.visible&&!missing&&p<1?'inline':'none');
+          el.setAttribute('transform',`translate(${packet.x} ${packet.y})`);
+        });
+        rows.forEach((row,i)=>{
+          const captured=state.pcapTicks.includes(PACKETS[i].kind);
+          row.classList.toggle('captured',captured);
+          row.querySelector('[data-log-state]')!.textContent=captured?'captured':omit.checked&&i===3?'omitted':'waiting';
+        });
+        root.querySelector('[data-count]')!.textContent=`${state.observedCount} frames`;
+        root.querySelector('[data-handshake]')!.textContent=state.hccapxReady?'ready / M1 + M2':'waiting / incomplete pair';
+        if(lastCount!==state.observedCount||p===1){
+          root.querySelector('[data-capture-status]')!.textContent=p===1?`${state.observedCount} frames captured; ${state.hccapxReady?'the illustrated message pair is complete.':'M2 is missing; no extraction.'}`:'observing the synthetic exchange…';
+          lastCount=state.observedCount;
+        }
+      });
+      const run=()=>{lastCount=-1;animation.run(SEQUENCE_MS);};
+      root.querySelector<HTMLButtonElement>('[data-observe]')!.addEventListener('click',run,{signal:animation.signal});
+      omit.addEventListener('change',run,{signal:animation.signal});
+      animation.settle();root.querySelectorAll<HTMLButtonElement|HTMLInputElement>('button,input').forEach(el=>el.disabled=false);
+      root.classList.add('js-ready');disposers.push(()=>animation.dispose());
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .capture-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px}.air-labels{display:flex;justify-content:space-between;font:11px var(--font-mono);color:var(--ink-soft)}.air-view{height:260px!important}.mast,.antenna{stroke:var(--ink-soft);fill:none;stroke-width:1}.station,.pcb{fill:var(--paper-2);stroke:var(--ink-soft)}.air-path{fill:none;stroke:var(--hairline);stroke-width:1;stroke-dasharray:3 5}.observation{stroke:var(--signal);stroke-width:1;stroke-dasharray:2 4}.packet{fill:var(--signal)}.pad{fill:var(--surface);stroke:var(--ink-soft);stroke-width:.8}.can,.usb{fill:var(--surface);stroke:var(--ink-soft)}.output-wire{fill:none;stroke:var(--signal);stroke-width:1}.capture-files{padding-top:12px;font:12px/1.7 var(--font-mono)}.file-name{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--hairline)}.file-name span{color:var(--ink-soft)}.packet-log{list-style:none;padding:0;margin:0}.packet-log li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--hairline);color:var(--ink-soft)}.packet-log strong{font-weight:400}.packet-log li.captured strong{color:var(--ink)}.packet-log li.captured > span:first-child{color:var(--signal)}.extract-path{padding:18px 0;color:var(--ink-soft);font-size:10px}.handshake-output{display:grid;gap:8px;padding:14px;border-left:2px solid var(--signal);background:var(--paper-2)}.handshake-output strong{font-weight:400}.capture-actions{display:flex;align-items:center;flex-wrap:wrap;gap:20px 32px}.omit-label{display:flex;align-items:center;gap:10px;min-height:44px}.omit-label input{width:18px;height:18px;accent-color:var(--signal)}
+  @container(max-width:719px){.capture-layout{grid-template-columns:1fr;gap:24px}.air-view{height:200px!important}.capture-files{font-size:11px}.extract-path{font-size:10px}.capture-actions{display:grid;gap:14px}}
+</style>

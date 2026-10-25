@@ -11,12 +11,14 @@ links:
   - label: project source
     href: https://github.com/HimuCodes/Slipper-Zero
   - label: paper / IEEE Xplore
-    href: https://doi.org/10.1109/GCWOT63882.2024.10805625
+    href: https://ieeexplore.ieee.org/document/10805625
+overview:
+  - "Before the LoRa work in Avignon, there was an ESP32 and a lot of Wi-Fi traffic to understand."
+  - "Slipper Zero was an early wireless-security research prototype: a small platform for studying packet capture and common Wi-Fi attack and defence workflows in controlled testing."
+  - "I co-authored the Slipper Zero paper, published in IEEE Xplore and presented at the Global Conference on Wireless and Optical Technologies (GCWOT 2024) in Málaga, Spain."
+technicalArtifact: capture-study
+relatedProjects: ["lorapwn","privacy-pi"]
 ---
-Before the LoRa work in Avignon, there was an ESP32 and a lot of Wi-Fi traffic to understand.
-
-Slipper Zero was an early wireless-security research prototype: a small platform for studying packet capture and common Wi-Fi attack and defence workflows in controlled testing.
-
 ## What the prototype did
 
 - Captured PMKIDs and WPA/WPA2 handshakes, including passive capture.
@@ -32,8 +34,9 @@ The repository credits Flipper Zero, Marauder by JustCallMeKoko, and risinek's E
 
 ## The paper
 
-**Slipper Zero: Exploring Wi-Fi Security Vulnerabilities and Attack Implementations on ESP32 Microcontrollers** was presented at GCWOT 2024 and published in IEEE Xplore.
+I co-authored **Slipper Zero: Exploring Wi-Fi Security Vulnerabilities and Attack Implementations on ESP32 Microcontrollers**, published in IEEE Xplore and presented at the Global Conference on Wireless and Optical Technologies (GCWOT 2024) in Málaga, Spain.
 
 DOI: [10.1109/GCWOT63882.2024.10805625](https://doi.org/10.1109/GCWOT63882.2024.10805625).
 
 This was an early part of the wireless-security thread that later led to [LoRaPwn](/made/lorapwn/).
+

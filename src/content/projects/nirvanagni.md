@@ -5,11 +5,11 @@ description: We taught a camera to see fire and tell a machine where to point wa
 tags: [vision, controls, plc]
 artifact: tracker
 status: project
+overview:
+  - "Light → information → motion."
+  - "A camera locates the fire. Its position becomes information a machine can act on. Nirvanagni / Project F.L.A.M.E. connected that vision pipeline to an industrial control system during my embedded-systems work at Pravideon in 2024–2025."
+relatedProjects: ["pid-vision","cablescope"]
 ---
-Light → information → motion.
-
-A camera locates the fire. Its position becomes information a machine can act on. Nirvanagni / Project F.L.A.M.E. connected that vision pipeline to an industrial control system during my embedded-systems work at Pravideon in 2024–2025.
-
 ## Closing the loop
 
 <figure class="project-flow">
@@ -29,6 +29,7 @@ The useful part was the connection between the two halves: a detected location h
 
 ## A small study of the same relationship
 
-The interactive study below lets you move a target through that loop. It illustrates the relationship between position and control output; it does not run the camera model or connect to hardware.
+The interactive study lets you move a detected target, inspect its grid offset and control command, and watch the head respond. Inside the central deadband, each axis holds its current pose. The angles and brief follow lag are illustrative; the study does not run the camera model or connect to hardware.
 
 I keep it here because moving a target makes that relationship easier to see than a list of components does.
+

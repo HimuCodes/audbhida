@@ -1,0 +1,122 @@
+---
+import '../../../styles/anatomy-plates.css';
+import { headAngles, formatOffset, gridOffset, plcOutput } from '../../../lib/anatomy/light-to-motion';
+const initial = {x:77.5,y:25};
+const pose = headAngles(initial.x,initial.y);
+const {gx,gy} = gridOffset(initial.x,initial.y);
+const ticks = [-42,-21,0,21,42].map(deg=>{const r=deg*Math.PI/180;return {x1:44+20*Math.sin(r),y1:116-20*Math.cos(r),x2:44+24*Math.sin(r),y2:116-24*Math.cos(r)};});
+---
+<figure class="plate light-motion artifact" data-nlm aria-label="Nirvanagni position and control study">
+  <header class="plate-head"><h3>Light → motion</h3><span>position becomes a command</span></header>
+  <div class="plate-body plate-wide">
+    <div class="vision-and-head">
+      <div>
+        <p class="drawing-title">camera / detected position</p>
+        <div class="nlm-field" role="group" aria-label="Camera field; tap to place the target">
+          <span class="crosshair" aria-hidden="true"></span><span class="zone" aria-hidden="true"></span>
+          <button class="nlm-target" type="button" aria-label="Fire target. Arrow keys move; Home centres." style={`left:${initial.x}%;top:${initial.y}%`} disabled>
+            <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C16 10 23 12 22 20C21 32 2 31 2 20C2 14 8 11 8 7C12 12 14 15 14 18C18 12 12 8 12 1Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+      <div>
+        <p class="drawing-title">head / illustrative pan + tilt</p>
+        <svg class="head-view" viewBox="0 0 240 190" role="img" aria-label="Suppression head follows the command" data-turret>
+          <path d="M24 158H216" class="ground"/>
+          <rect x="72" y="148" width="96" height="10" rx="2" class="metal"/>
+          <circle cx="82" cy="153" r="2" class="bolt"/><circle cx="158" cy="153" r="2" class="bolt"/>
+          <rect x="102" y="117" width="36" height="31" class="metal"/><ellipse cx="120" cy="117" rx="18" ry="5" class="metal"/>
+          <path d="M108 120V101Q120 91 132 101V120" class="yoke"/>
+          <circle cx="120" cy="104" r="5" class="pivot"/>
+          <g data-tilt transform={`rotate(${pose.tilt} 120 104)`}>
+            <rect x="119" y="98" width="66" height="12" rx="3" class="metal"/>
+            <path d="M146 98v12M169 98v12" class="ring"/>
+            <rect x="183" y="94" width="8" height="20" rx="2" class="dark-metal"/>
+            <path d="M191 98 206 94V114L191 110Z" class="metal"/>
+            <path d="M207 104h22" class="direction"/>
+          </g>
+          <circle cx="44" cy="116" r="24" class="dial"/>
+          {ticks.map(tick=><line x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} class="tick"/>)}
+          <path data-pan-needle d="M44 116V96" transform={`rotate(${pose.pan} 44 116)`} class="needle"/>
+          <circle cx="44" cy="116" r="2.5" class="pivot"/>
+        </svg>
+        <div class="pose-readout" aria-hidden="true"><span>pan <b data-pan>{pose.pan.toFixed(1)}°</b></span><span>tilt <b data-tilt-value>{pose.tilt.toFixed(1)}°</b></span></div>
+      </div>
+    </div>
+    <ol class="control-chain" aria-label="Position to motion">
+      <li><span>camera position</span><strong data-position>{initial.x.toFixed(1)}% / {initial.y.toFixed(1)}%</strong></li>
+      <li><span>grid offset</span><strong data-gdd>{formatOffset(gx,gy)}</strong></li>
+      <li><span>PLC command</span><strong data-pdd>{plcOutput(initial.x,initial.y)}</strong></li>
+      <li><span>head response</span><strong data-sdd>tracking</strong></li>
+    </ol>
+    <div class="aim-controls">
+      <label>Horizontal position <input type="range" min="6" max="94" step="0.5" value={initial.x} data-aim-x disabled/></label>
+      <label>Vertical position <input type="range" min="8" max="92" step="0.5" value={initial.y} data-aim-y disabled/></label>
+    </div>
+    <p class="plate-hint">Tap the field, drag the flame, or use its arrow keys. Home centres the target. The sliders offer the same controls.</p>
+    <p class="sr-only" data-announcement aria-live="polite"></p>
+  </div>
+  <figcaption>A detected location becomes a grid offset, then a command to the PLC. Each axis holds inside the central deadband. The head’s angles and short follow lag illustrate that relationship; they are not measured hardware behavior. <span class="fallback-only">Enable JavaScript to move the target.</span></figcaption>
+</figure>
+<script>
+  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { createPlateAnimation } from '../../../lib/anatomy/plate-lifecycle';
+  import { clampPos, gridOffset, headAngles, commandedPose, formatOffset, plcOutput, isHolding, type HeadPose } from '../../../lib/anatomy/light-to-motion';
+  onPageLoad(()=>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-nlm]').forEach(root=>{
+      const find=<T extends Element>(s:string)=>root.querySelector<T>(s)!;
+      const field=find<HTMLElement>('.nlm-field'), target=find<HTMLButtonElement>('.nlm-target');
+      const horizontal=find<HTMLInputElement>('[data-aim-x]'),vertical=find<HTMLInputElement>('[data-aim-y]');
+      let x=77.5,y=25,pose=headAngles(x,y),from={...pose},destination={...pose};
+      let pointerId:number|null=null;
+      const paint=(value:HeadPose)=>{
+        pose=value;
+        find<SVGGElement>('[data-tilt]').setAttribute('transform',`rotate(${pose.tilt} 120 104)`);
+        find<SVGPathElement>('[data-pan-needle]').setAttribute('transform',`rotate(${pose.pan} 44 116)`);
+        find<HTMLElement>('[data-pan]').textContent=`${pose.pan.toFixed(1)}°`;
+        find<HTMLElement>('[data-tilt-value]').textContent=`${pose.tilt.toFixed(1)}°`;
+      };
+      const animation=createPlateAnimation(root,p=>{
+        const eased=1-(1-p)**3;
+        paint({pan:from.pan+(destination.pan-from.pan)*eased,tilt:from.tilt+(destination.tilt-from.tilt)*eased});
+        find<HTMLElement>('[data-sdd]').textContent=isHolding(x,y)?'holding':p<1?'following command':'tracking';
+      });
+      const move=(nx:number,ny:number)=>{
+        ({x,y}=clampPos(nx,ny));
+        target.style.left=`${x}%`;target.style.top=`${y}%`;
+        horizontal.value=String(x);vertical.value=String(y);
+        const {gx,gy}=gridOffset(x,y);
+        const command=plcOutput(x,y);
+        find<HTMLElement>('[data-position]').textContent=`${x.toFixed(1)}% / ${y.toFixed(1)}%`;
+        find<HTMLElement>('[data-gdd]').textContent=formatOffset(gx,gy);
+        find<HTMLElement>('[data-pdd]').textContent=command;
+        find<HTMLElement>('[data-announcement]').textContent=`${formatOffset(gx,gy)}. ${command}.`;
+        from={...pose};destination=commandedPose(x,y,pose);
+        animation.run(180);
+      };
+      const pointer=(e:PointerEvent|MouseEvent)=>{const box=field.getBoundingClientRect();move((e.clientX-box.left)/box.width*100,(e.clientY-box.top)/box.height*100);};
+      target.addEventListener('pointerdown',e=>{pointerId=e.pointerId;target.setPointerCapture(e.pointerId);target.focus({preventScroll:true});},{signal:animation.signal});
+      target.addEventListener('pointermove',e=>{if(pointerId===e.pointerId)pointer(e);},{signal:animation.signal});
+      const release=()=>{if(pointerId!==null&&target.hasPointerCapture(pointerId))target.releasePointerCapture(pointerId);pointerId=null;};
+      target.addEventListener('pointerup',release,{signal:animation.signal});
+      target.addEventListener('pointercancel',release,{signal:animation.signal});
+      field.addEventListener('click',e=>{if(!target.contains(e.target as Node)){pointer(e);target.focus({preventScroll:true});}},{signal:animation.signal});
+      target.addEventListener('keydown',e=>{
+        const steps:Record<string,[number,number]>={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]};
+        if(steps[e.key]){e.preventDefault();const [dx,dy]=steps[e.key];move(x+dx,y+dy);}
+        if(e.key==='Home'){e.preventDefault();move(50,50);}
+      },{signal:animation.signal});
+      horizontal.addEventListener('input',()=>move(Number(horizontal.value),y),{signal:animation.signal});
+      vertical.addEventListener('input',()=>move(x,Number(vertical.value)),{signal:animation.signal});
+      animation.settle();
+      [target,horizontal,vertical].forEach(el=>el.disabled=false);root.classList.add('js-ready');
+      disposers.push(()=>{release();animation.dispose();});
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .vision-and-head{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}.nlm-field{position:relative;height:230px;touch-action:pan-y;background:linear-gradient(var(--hairline) 1px,transparent 1px),linear-gradient(90deg,var(--hairline) 1px,transparent 1px);background-size:20% 25%;border:1px solid var(--hairline)}.crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}.crosshair::before,.crosshair::after{content:'';position:absolute;background:var(--ink-soft)}.crosshair::before{width:1px;height:18px;left:8px}.crosshair::after{width:18px;height:1px;top:8px}.zone{position:absolute;left:50%;top:50%;width:15%;height:20%;transform:translate(-50%,-50%);border:1px dashed var(--ink-soft);opacity:.4}.nlm-target{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:10px;border:0;color:var(--ink);cursor:grab;touch-action:none;background:transparent}.nlm-target:active{cursor:grabbing}.nlm-target svg{width:24px;height:30px}.head-view{height:210px!important}.ground{stroke:var(--hairline);fill:none}.metal{fill:var(--paper-2);stroke:var(--ink-soft);stroke-width:1}.dark-metal{fill:var(--ink);stroke:var(--ink)}.yoke{stroke:var(--ink-soft);fill:var(--paper-2);stroke-width:3}.bolt,.pivot{fill:var(--surface);stroke:var(--ink-soft);stroke-width:.8}.ring{stroke:var(--ink-soft)}.direction{stroke:var(--signal);stroke-width:1.2;fill:none}.dial{fill:var(--surface);stroke:var(--hairline)}.tick{stroke:var(--ink-soft);stroke-width:.8}.needle{stroke:var(--signal);fill:none;stroke-width:1.8}.pose-readout{display:flex;justify-content:center;gap:24px;font:11px/1.7 var(--font-mono);color:var(--ink-soft)}.pose-readout b{font-weight:400;color:var(--ink)}.control-chain{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 0 0;margin:0;border-top:1px solid var(--hairline);gap:20px}.control-chain li{min-width:0}.control-chain span{display:block;font:11px/1.7 var(--font-mono);color:var(--ink-soft);margin-bottom:6px}.control-chain strong{display:block;font:12px/1.6 var(--font-mono);overflow-wrap:anywhere}.aim-controls{display:grid;grid-template-columns:1fr 1fr;gap:28px}.aim-controls label{font-size:.8rem;color:var(--ink-soft)}.aim-controls input{display:block}
+  @container(max-width:719px){.vision-and-head{grid-template-columns:1fr;gap:24px}.nlm-field{height:190px}.head-view{height:180px!important}.control-chain{grid-template-columns:1fr 1fr;gap:22px 16px}.aim-controls{grid-template-columns:1fr;gap:12px}}
+</style>

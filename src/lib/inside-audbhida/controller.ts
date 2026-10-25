@@ -85,6 +85,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   // time stays continuous when the speed changes mid-run; springs keep wall
   // dt so the mechanism's feel is independent of the viewer's speed.
   let timeScale = 1, musicalBase = 0, wallBase = 0;
+  const speedButton = root.querySelector<HTMLButtonElement>('[data-ia-speed]');
+  try { if (sessionStorage.getItem('himu:ia-slow') === '1') timeScale = .5; } catch { /* private mode */ }
+  function syncSpeedButton() {
+    if (!speedButton) return;
+    speedButton.setAttribute('aria-pressed', String(timeScale !== 1));
+    speedButton.querySelector<HTMLElement>('[data-ia-speed-label]')!.textContent = timeScale === 1 ? 'slow' : 'full speed';
+  }
   const rawElapsed = (now: number) => now - runStart - pausedTotal;
   // Musical time advances SLOWER than wall time at half speed: one wall
   // second is `timeScale` musical seconds.
@@ -417,7 +424,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (now >= totalMs) { finishRun(); return; }
     const next = fedUntil < specimen.events.length ? eventFiresAt(specimen.events[fedUntil]) : totalMs;
     // The wait is wall time: the remaining musical gap at the viewer's speed.
-    const timer = setTimeout(stepReduced, Math.max(16, (next - musicalNow(performance.now())) * timeScale));
+    const timer = setTimeout(stepReduced, Math.max(16, (next - musicalNow(performance.now())) / timeScale));
     timers.add(timer);
   }
 
@@ -541,7 +548,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
    * rescheduled at the new scale; onsets move, pitch does not.
    */
   function toggleSlow() {
-    const next = timeScale === 1 ? .35 : 1;
+    const next = timeScale === 1 ? .5 : 1;
+    try { sessionStorage.setItem('himu:ia-slow', next === 1 ? '' : '1'); } catch { /* private mode */ }
     const reference = pausedAt || performance.now();
     musicalBase = musicalNow(reference);
     wallBase = reference - runStart - pausedTotal;
@@ -555,14 +563,21 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       }
       scheduleFrom(musicalBase);
     }
-    announce(next === 1 ? 'Full speed' : 'Half speed');
+    announce(next === 1 ? 'Full speed' : 'Slow speed');
+    syncSpeedButton();
   }
 
   /** One thumbwheel click: the same seed with digit i advanced, re-derived in place. */
   function advanceDigit(i: number) {
     const digits = [...specimen.seed];
     digits[i] = ((parseInt(digits[i]!, 16) + 1) % 16).toString(16).toUpperCase();
-    reseed(digits.join(''), `Seed digit ${i + 1} advanced — seed ${digits.join('')} is re-derived.`);
+    reseed(digits.join(''), `Seed digit ${i + 1} is now ${digits[i]} — seed ${digits.join('')} is re-derived.`);
+    // The rebuild replaced the DOM node; return focus and refresh its label.
+    const wheel = svgOf().querySelector<SVGGElement>(`#${ns()}-wheel-${i}`);
+    if (wheel) {
+      wheel.setAttribute('aria-label', `hex digit ${i + 1} of the seed — now ${digits[i]}; tap or press Enter to advance`);
+      wheel.focus({ preventScroll: true });
+    }
   }
 
   function reseed(seed: string, note?: string) {
@@ -633,6 +648,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   // The sound button follows the shared tab consent; Base binds its toggle.
   root.querySelector<HTMLButtonElement>('[data-sound-toggle]')?.removeAttribute('disabled');
+  if (speedButton) {
+    speedButton.removeAttribute('disabled');
+    speedButton.addEventListener('click', toggleSlow, { signal });
+    syncSpeedButton();
+  }
 
   const intersection = new IntersectionObserver(entries => {
     visible = entries.some(entry => entry.isIntersecting);

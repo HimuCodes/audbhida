@@ -180,11 +180,17 @@ function seedModule(specimen: Specimen, L: MachineLayout, ns: string) {
   const digits = specimen.seed.split('');
   const step = (m.w - 34) / 3;
   const r = 11;
+  // Hit pads carry each thumbwheel toward a full touch target where the
+  // register's pitch allows it: the wide plate renders above unit scale, so
+  // r+9 lands past 44 px at the 900 px layout. On compact the wheels sit
+  // 39 user units apart — r+8 is the largest circle that never reaches a
+  // neighbour, which is as far as the pitch permits.
+  const hitPad = profileOf(L) === 'compact' ? 8 : 9;
   let wheels = '';
   for (let i = 0; i < 4; i++) {
     const cx = m.x + 17 + i * step, cy = m.y + 22;
     const ticks = Array.from({ length: 16 }, (_, t) => discTick(cx, cy, z + 5, t / 16 * Math.PI * 2, r - (t % 4 === 0 ? 4.5 : 3), r)).join('');
-    wheels += `<g id="${ns}-wheel-${i}" tabindex="0" role="button" aria-label="hex digit ${i + 1} of the seed — tap or press Enter to advance">${disc(cx, cy, z + 5, r + 3.5, T.recess, HAIR)}${disc(cx, cy, z + 5, r, T.top, EDGE)}${ticks}
+    wheels += `<g id="${ns}-wheel-${i}" tabindex="0" role="button" aria-label="hex digit ${i + 1} of the seed — now ${digits[i]}; tap or press Enter to advance"><circle cx="${px(cx, cy).toFixed(1)}" cy="${py(cx, cy, z + 5).toFixed(1)}" r="${(r + hitPad).toFixed(1)}" fill="#000" fill-opacity="0"/>${disc(cx, cy, z + 5, r + 3.5, T.recess, HAIR)}${disc(cx, cy, z + 5, r, T.top, EDGE)}${ticks}
       <g transform="translate(${px(cx, cy).toFixed(1)} ${py(cx, cy, z + 5).toFixed(1)})"><g class="ia-wheel-rot"><text x="0" y="${(r * .38).toFixed(1)}" text-anchor="middle" font-size="${(r * 1.1).toFixed(1)}" fill="${T.ink}" class="ia-digit" data-digit="${digits[i]}">${digits[i]}</text></g></g>
       <path d="M${px(cx, cy).toFixed(1)} ${(py(cx, cy, z + 5) - r * .5 - 5).toFixed(1)}V${(py(cx, cy, z + 5) - r * .5 - 2).toFixed(1)}" stroke="${T.accent}" stroke-width="1.6"/>
     </g>`;
@@ -542,5 +548,38 @@ function leverAssembly(kit: ReturnType<typeof leverParts>, minX: number, minY: n
     else if (!armSvg) head += svg;
     else tail += svg;
   }
-  return `<g data-ia-lever tabindex="0" role="button" aria-label="run the specimen (Enter)">${head}<g class="ia-lever-arm" style="transform-origin:${ox}px ${oy}px">${armSvg}</g>${tail}</g>`;
+  // The hit pad grows from the kit's own projected bounds. partSvg() emits raw
+  // user space — the svg root carries no transform — so the rect is absolute
+  // user space too: the lever solids anchor it, never the viewBox corner.
+  let hx0 = Infinity, hx1 = -Infinity, hy0 = Infinity, hy1 = -Infinity;
+  const grow = (sx: number, sy: number) => {
+    if (sx < hx0) hx0 = sx;
+    if (sx > hx1) hx1 = sx;
+    if (sy < hy0) hy0 = sy;
+    if (sy > hy1) hy1 = sy;
+  };
+  for (const p of kit) {
+    if (p.kind === 'box') {
+      for (const [x, y] of [[p.x, p.y], [p.x + p.w, p.y], [p.x, p.y + p.d], [p.x + p.w, p.y + p.d]] as const) {
+        grow(px(x, y), py(x, y, p.z));
+        grow(px(x, y), py(x, y, p.z + p.h));
+      }
+    } else {
+      // A projected disc spans ±r around its projected centre; its height is
+      // dominated by the z column it stands on.
+      const cx = px(p.x, p.y);
+      grow(cx - p.r, py(p.x, p.y, p.z));
+      grow(cx + p.r, py(p.x, p.y, p.z));
+      grow(cx - p.r, py(p.x, p.y, p.z + p.h));
+      grow(cx + p.r, py(p.x, p.y, p.z + p.h));
+    }
+  }
+  // The compact plate sits near half scale (~743 user units across ~346 CSS
+  // px at a 390 px layout), so its pad carries the target to the 44 px touch
+  // minimum; the wide plate renders above unit scale and 12 units is enough.
+  // leverParts offsets the kit by caseRect.w > 450 ? 90 : 54 — the base's
+  // world x says which machine this is.
+  const pad = kit[0].x < 60 ? 38 : 12;
+  const hit = `<rect x="${(hx0 - pad).toFixed(1)}" y="${(hy0 - pad).toFixed(1)}" width="${(hx1 - hx0 + pad * 2).toFixed(1)}" height="${(hy1 - hy0 + pad * 2).toFixed(1)}" fill="#000" fill-opacity="0"/>`;
+  return `<g data-ia-lever tabindex="0" role="button" aria-label="run the specimen (Enter)">${hit}${head}<g class="ia-lever-arm" style="transform-origin:${ox}px ${oy}px">${armSvg}</g>${tail}</g>`;
 }

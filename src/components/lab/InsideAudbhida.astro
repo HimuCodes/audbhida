@@ -28,6 +28,7 @@ const segments = still.garden.nodes.length - 1;
 
   {!preview && <div class="ia-bench">
     <div class="ia-controls">
+      <button class="quiet-button" type="button" data-ia-speed aria-pressed="false" disabled><span data-ia-speed-label>slow</span></button>
       <button class="quiet-button" type="button" data-sound-toggle aria-pressed="false" disabled><span data-sound-label>sound</span></button>
     </div>
   </div>}
@@ -88,6 +89,7 @@ const segments = still.garden.nodes.length - 1;
   .ia :global(.ia-machine [data-motion="tine"]) { transition: outline-color 200ms var(--ease-out); }
   .ia :global(.ia-machine [data-motion="tine"].ia-struck) { outline: 1px solid var(--signal); }
   @media (prefers-reduced-motion: reduce) {
-    .ia :global(.ia-machine [data-motion="tine"]) { transition: none; }
+    .ia :global(.ia-machine [data-motion="tine"]),
+    .ia :global(.ia-machine [data-ia-lever] .ia-lever-arm) { transition: none; }
   }
 </style>

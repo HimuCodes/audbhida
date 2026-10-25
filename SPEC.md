@@ -180,14 +180,13 @@ Home has exactly one Audbhida entry, a silent live Canvas
 in its Lab section. The full controls belong at `/signal`. Navigation and useful content work without
 JavaScript.
 
-`/made` contains five primary systems: CableScope, Nirvanagni, LoRaPwn, Ginti,
-and Slipper Zero. The original Ginti terminal remains. Nirvanagni's project
+`/made` contains the eleven projects listed in the unified catalog below. The original Ginti terminal remains. Nirvanagni's project
 study separates detected position, grid offset, PLC command and displayed
 head pose; each axis holds its current pose inside the illustrative deadband.
 Tap placement, target-only dragging, arrow keys and labelled range controls
 offer equivalent input. Ordinary touch scrolling stays native. Its head angles
 and brief follow lag are illustrative, never reported hardware measurements.
-CableScope's reflection bench replaces its earlier static trace study. A single
+CableScope's secondary reflection bench supplements its primary Anatomy figure. A single
 normalised timeline drives pulse travel and the source-voltage trace from the
 same launch origin; load sets Γ and distance sets the return time. It stays
 silent, uses relative distance, and labels its output idealised. Wide project
@@ -204,16 +203,13 @@ reported research metrics remain separate. Slipper Zero's synthetic capture
 requires the illustrated matched M1/M2 pair plus assumed known metadata before
 showing historical HCCAPX extraction. Neither figure performs radio operations.
 
-The silent Auralis study lives in Sound's existing lineage section. Its raw
+The silent Auralis study lives on its Made page, linked from Sound's lineage section. Its raw
 cellular row is its final onset row: every lit cell starts exactly one note,
 without hidden additions or truncation. Native selectors and numbered step
 buttons work by keyboard. All ten flat project figures can be reviewed at
 `/lab/project-anatomy/` in development only; the dynamic route returns no
-production paths and has no navigation/sitemap entry. Privacy Pi, P&ID Vision,
-Samsara, Selene and Dirac remain on that development surface until supporting
-public project content exists. No new Made pages are created.
-Three quieter side quests link to verified no-HAL STM32, Privacy Pi and
-Especially Safe material. Metrics retain their source and workload context;
+production paths and has no navigation/sitemap entry. Privacy Pi, P&ID Vision, Samsara, Selene and Dirac have public Made pages with supporting content.
+Quieter side quests retain verified no-HAL STM32 and Especially Safe material. Metrics retain their source and workload context;
 unconfirmed CableScope results and Nirvanagni claims remain excluded.
 
 `/sound` places the two known 2025 releases and five explicitly mapped tracks
@@ -573,6 +569,8 @@ content migration. Stop at the v0.9.6 PR for human visual review; do not merge.
 
 Made contains eleven explicitly ordered projects: CableScope, Privacy Pi, Slipper Zero, Nirvanagni, LoRaPwn, Ginti, P&ID Vision, Selene, Dirac, Samsara and Auralis. Unknown future projects follow this catalog. Dates remain optional. Each record supplies an overview before its primary figure, then a story and limitations, optional closed technical study, evidence and validated related-project links.
 
-CableScope, Privacy Pi and Slipper Zero use the portable package's shared server renderer and root-owned controller natively in Astro. Primary figures start paused; initiating another figure pauses the current owner. Flat alternatives initialize on first opening, settle on closing, and retain selection. Navigation disposes page resources. Standalone exports consume the same renderer/controller. Only six static SVGs and the portable ZIP are public downloads; the HTML review gallery remains development-only.
+CableScope, Privacy Pi and Slipper Zero use the portable package's shared server renderer and root-owned controller natively in Astro. Primary figures start paused; initiating another figure pauses the current owner. Flat alternatives initialize on first opening, settle on closing, and retain selection. Navigation disposes page resources. Standalone exports consume the same renderer/controller. Exports and the ZIP remain internal authoring tools, with no public download offering. The HTML review gallery remains development-only.
 
 Auralis's full silent figure lives on its Made page; Sound retains its lineage section and contextual link. Homepage, Ginti, Memory, Audbhida and audio consent behavior remain unchanged. Topic relationships are not claims of historical lineage.
+
+The three updated Anatomy figures remain primary for CableScope, Privacy Pi and Slipper Zero, with their flat technical views secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida remains a separate, deferred Lab centerpiece.

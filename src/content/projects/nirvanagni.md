@@ -29,7 +29,7 @@ The useful part was the connection between the two halves: a detected location h
 
 ## A small study of the same relationship
 
-The study below lets you move a detected target, inspect its grid offset and control command, and watch the head respond. Inside the central deadband, each axis holds its current pose. The angles and brief follow lag are illustrative; the study does not run the camera model or connect to hardware.
+The interactive study lets you move a detected target, inspect its grid offset and control command, and watch the head respond. Inside the central deadband, each axis holds its current pose. The angles and brief follow lag are illustrative; the study does not run the camera model or connect to hardware.
 
 I keep it here because moving a target makes that relationship easier to see than a list of components does.
 

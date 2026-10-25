@@ -12,3 +12,7 @@ Branch: `codex/unified-project-site`, based on completed shareable figures at `c
 Fresh integration captures cover initial light-mode page states. Detailed touch gestures, intermediate 4× mechanism captures and physical line checks are inherited from the previously verified figure package; they were not all repeated in native context during this fast delivery. Native focus/zoom, responsive controls, lifecycle and fallback behavior were rechecked directly.
 
 Preview: `http://127.0.0.1:4420/made/`. Reproduce with Node 24: `node scripts/verify.mjs`, then `astro preview --host 127.0.0.1 --port 4420` and `node scripts/verify-unified-projects.mjs`. Portable tests: `node --test packages/project-anatomy/model.test.mjs packages/project-anatomy/render.test.mjs` and `node packages/project-anatomy/verify-browser.mjs` with its local server running.
+
+## Launch cleanup, 25 October 2026
+
+The updated Anatomy figures remain primary for CableScope, Privacy Pi and Slipper Zero; flat technical views remain secondary. The historical download statement above is superseded: public SVG downloads, ZIP and package promotion are removed. Package source and internal exports remain available for authoring. Nirvanagni now says "interactive study" without a misleading spatial reference. SPEC catalog paragraphs now agree with the eleven published projects and Auralis placement.

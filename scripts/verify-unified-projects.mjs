@@ -11,6 +11,7 @@ try{
   await page.setViewportSize({width,height:1000});await page.goto(`${base}/made/${id}/`);await page.evaluate(()=>document.fonts.ready);
   await page.addStyleTag({content:'.viewport-focus{display:none!important}'});
   assert.equal(await page.locator('[data-primary-figure]').count(),1,id);
+  assert.equal(await page.locator('.figure-downloads, .figure-package').count(),0,id+' has no distribution promotion');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${id} fits ${width}`);
   assert.deepEqual(await page.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id).filter((id,i,all)=>all.indexOf(id)!==i)),[],`${id} unique IDs`);
   const figure=page.locator('[data-primary-figure]');await figure.scrollIntoViewIfNeeded();await figure.screenshot({path:`${out}/${id}-${width}.png`});
@@ -35,6 +36,7 @@ try{
  await page.goto(`${base}/made/privacy-pi/`);await page.locator('[data-native-project]').scrollIntoViewIfNeeded();await page.locator('[data-replay]').first().click();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});assert.equal(await page.locator('[data-native-project]').getAttribute('data-phase'),'paused');
  assert.deepEqual(errors,[]);
  const sitemap=await (await fetch(base+'/sitemap.xml')).text();for(const id of ids)assert.ok(sitemap.includes(`/made/${id}/`));assert.ok(!sitemap.includes('project-svgs'));
- for(const file of ['/downloads/project-anatomy.zip','/figures/cablescope.svg','/figures/privacy-pi-dark.svg','/figures/slipper-zero.svg'])assert.equal((await fetch(base+file)).status,200);
- console.log('Eleven production pages × four widths; unique IDs, paused native figures, technical coordination, inspection, packet replay, reduced motion, client navigation, no-JS and downloads passed.');
+ assert.equal(await page.locator('.figure-downloads, .figure-package').count(),0);
+ for(const file of ['/downloads/project-anatomy.zip','/figures/cablescope.svg','/figures/privacy-pi-dark.svg','/figures/slipper-zero.svg'])assert.equal((await fetch(base+file)).status,404);
+ console.log('Eleven production pages × four widths; unique IDs, paused native figures, technical coordination, inspection, packet replay, reduced motion, client navigation, no-JS and absence of public figure downloads passed.');
 }finally{await browser.close();}

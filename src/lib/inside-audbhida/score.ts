@@ -1,4 +1,5 @@
 import { WIND_SECONDS, type Specimen, type SpecimenEvent, type VoiceKind } from './model.ts';
+import { genevaIndex } from './donor-motion.ts';
 
 export const TAU = Math.PI * 2;
 export const LANES: readonly VoiceKind[] = ['pulse', 'body', 'grain', 'air'];
@@ -48,7 +49,7 @@ export function machinePose(score: DrumScore, runSeconds: number, reduced = fals
 }
 export function reseedPose(seconds: number): { extension: number; index: number; clutch: number; install: boolean } {
   return { extension: seconds < .3 ? 1 - smooth((seconds - .12) / .18) : smooth((seconds - .58) / .18),
-    index: TAU / 4 * smooth((seconds - .3) / .18), clutch: seconds < .15 ? 1 - smooth(seconds / .15) : smooth((seconds - .76) / .09),
+    index: genevaIndex((seconds - .3) / .18), clutch: seconds < .15 ? 1 - smooth(seconds / .15) : smooth((seconds - .76) / .09),
     install: seconds >= .48 };
 }
 

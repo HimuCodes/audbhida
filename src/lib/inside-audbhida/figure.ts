@@ -1,0 +1,154 @@
+import { fitProjection, type Projection } from './vendor/iso-kit.ts';
+import { chamberInk, closingBloom, staticSpecimen, type Specimen } from './model.ts';
+import type { GardenState } from '../signal/garden.ts';
+import { drumScore, machinePose, pinPoint, DRUM, LANE_X, TAU, clamp, type DrumScore, type MachinePose } from './score.ts';
+import { add, mul, dot, view, f, outline, project, partSvg, partPaths, staticParts, movingParts, springPoints, tinePoints, paperPoint, type V, type Part } from './geometry.ts';
+import { releaseEnvelope } from './donor-motion.ts';
+
+export type MachineProfile = 'wide' | 'compact';
+export const FIGURE_CSS = `
+.ia-machine{display:block;width:100%;height:auto;overflow:visible;--ia-edge:#5e605e;--ia-s0:#c9ccca;--ia-s1:#d8dbd7;--ia-s2:#e5e7e3;--ia-s3:#f0f1ed}
+.ia-machine path,.ia-machine circle,.ia-machine line{vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.ia-face{stroke:none;fill-rule:evenodd}.ia-face-0{fill:#eef0ec}.ia-face-1{fill:var(--ia-s0)}.ia-face-2{fill:var(--ia-s1)}.ia-face-3{fill:var(--ia-s2)}.ia-face-4{fill:var(--ia-s3)}.ia-face-5{fill:#fafaf6}.ia-face-6{fill:none;stroke:var(--ia-edge);stroke-width:.65}.ia-face-7{fill:none;stroke:#a4a9a3;stroke-width:.45}
+[data-material=base]{--ia-s0:#d5d6ce;--ia-s1:#dedfd7;--ia-s2:#e8e8df;--ia-s3:#efefe6;--ia-edge:#9b9d94}[data-material=base] .ia-face-5{fill:#f1f1e9}
+[data-material=dark]{--ia-s0:#5c625e;--ia-s1:#727873;--ia-s2:#8c938b;--ia-s3:#a8afa5;--ia-edge:#414b44}[data-material=dark] .ia-face-0,[data-material=dark] .ia-face-5{fill:#858e84}
+[data-material=bright]{--ia-s0:#b5bbb6;--ia-s1:#cdd3cd;--ia-s2:#e3e8e0;--ia-s3:#f6f7f1}
+.ia-spring{fill:none;stroke:#7c857c;stroke-width:.8}.ia-tine{fill:#d2d9d0;stroke:#657264;stroke-width:.65}.ia-screw{fill:#8f988d;stroke:#f6f7ef;stroke-width:.35}
+.ia-pin-stem{fill:#aeb8a6;stroke:#626e5a;stroke-width:.45}.ia-pin-head{fill:#f1f4e8;stroke:#6c795f;stroke-width:.5}.ia-pin[data-signal] .ia-pin-head{fill:#315bd6;stroke:#315bd6}
+[data-lane][data-active] .ia-tine{fill:#d4ddd9;stroke:#315bd6}[data-lane][data-signal] .ia-face-6{stroke:#315bd6;stroke-width:.9}
+.ia-paper{fill:#fffdf5;stroke:#cbcbbf;stroke-width:.6}.ia-paper-edge{fill:#e6e3d5;stroke:#b3b4a9;stroke-width:.5}.ia-ink{fill:none;stroke:#454e42;stroke-width:.8}.ia-leaves{fill:#879c79;fill-opacity:.18;stroke:#6c8562;stroke-width:.6}.ia-dots{fill:#55664b;stroke:none}.ia-bloom{fill:#315bd6;fill-opacity:.13;stroke:#315bd6;stroke-width:.7}
+.ia-detail{fill:none;stroke:#9da595;stroke-width:.5}.ia-engraving{fill:#6c7567;font:8px 'IBM Plex Mono',monospace;letter-spacing:1px}.ia-crank-hit{fill:transparent;stroke:none;cursor:pointer}
+`;
+export function projection(profile: MachineProfile): Projection {
+  const compact = profile === 'compact';
+  return fitProjection([[-119, -62, -7], [98, -62, -7], [-98, 112, 0], [98, 112, 0], [-80, -24, 122], [80, -24, 122], [-63, compact ? 158 : 173, 44], [63, compact ? 158 : 173, 44]],
+    compact ? 650 : 900, compact ? 590 : 620, { pad: compact ? 22 : 34, azimuth: 50, elevation: 35 });
+}
+const partDepth = (p: Part, P: Projection) => dot(p.kind === 'box' ? [p.x + p.w / 2, p.y + p.d / 2, p.z + p.h / 2] : mul(add(p.a, p.b), .5), view(P));
+export function paperOutline(progress: number, profile: MachineProfile, P: Projection, underside = false): string {
+  const compact = profile === 'compact';
+  return outline([...Array.from({ length: 33 }, (_, i) => paperPoint(i / 32 * 1000, 0, progress, compact, underside)),
+    ...Array.from({ length: 33 }, (_, i) => paperPoint((32 - i) / 32 * 1000, 500, progress, compact, underside))], P, true);
+}
+/** Warp the unchanged chamber's cubic/quadratic ink onto the material surface. */
+function warpPath(d: string, map: (x: number, y: number) => [number, number]): string {
+  const tokens = d.match(/[MCQZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? [];
+  let i = 0, x = 0, y = 0, out = '';
+  const point = (px: number, py: number) => { const q = map(px, py); return `${f(q[0])} ${f(q[1])}`; };
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    if (cmd === 'M') { x = +tokens[i++]; y = +tokens[i++]; out += 'M' + point(x, y); }
+    else if (cmd === 'C') {
+      const a = +tokens[i++], b = +tokens[i++], c = +tokens[i++], e = +tokens[i++], tx = +tokens[i++], ty = +tokens[i++];
+      for (let k = 1; k <= 7; k++) { const t = k / 7, u = 1 - t; out += 'L' + point(u ** 3 * x + 3 * u * u * t * a + 3 * u * t * t * c + t ** 3 * tx, u ** 3 * y + 3 * u * u * t * b + 3 * u * t * t * e + t ** 3 * ty); }
+      x = tx; y = ty;
+    } else if (cmd === 'Q') {
+      const a = +tokens[i++], b = +tokens[i++], tx = +tokens[i++], ty = +tokens[i++];
+      for (let k = 1; k <= 5; k++) { const t = k / 5, u = 1 - t; out += 'L' + point(u * u * x + 2 * u * t * a + t * t * tx, u * u * y + 2 * u * t * b + t * t * ty); } x = tx; y = ty;
+    } else if (cmd === 'Z') out += 'Z';
+  }
+  return out;
+}
+export function paperInk(specimen: Specimen, garden: GardenState, at: number, progress: number, profile: MachineProfile, P: Projection, reduced = false): string[] {
+  const ink = chamberInk(garden, at, .9, reduced), map = (x: number, y: number) => project(paperPoint(x, y, progress, profile === 'compact'), P);
+  const stems = ink.strokes.map(s => warpPath(s.d, map)).join(''), leaves = ink.leaves.map(d => warpPath(d, map)).join('');
+  let dots = '';
+  for (const leaf of garden.leaves) if (leaf.born <= at && leaf.kind === 'spore') {
+    const node = garden.nodes[leaf.node], q = map(node.x + Math.cos(leaf.angle) * leaf.length, node.y + Math.sin(leaf.angle) * leaf.length);
+    dots += `M${f(q[0] - .65)} ${f(q[1])}a.65 .65 0 1 0 1.3 0a.65 .65 0 1 0-1.3 0`;
+  }
+  const bloom = closingBloom(specimen, garden);
+  let flower = '';
+  if (bloom && at >= bloom.born) {
+    const node = garden.nodes[bloom.node], open = reduced ? 1 : clamp((at - bloom.born) / 1.4), r = bloom.radius * open;
+    for (let k = 0; k < bloom.petals; k++) {
+      const a = k * TAU / bloom.petals, b = a + TAU / bloom.petals;
+      flower += 'M' + map(node.x, node.y).map(f).join(' ') + 'Q' + map(node.x + Math.cos(a) * r * 2, node.y + Math.sin(a) * r * 2).map(f).join(' ') + ' ' + map(node.x + Math.cos((a + b) / 2) * r, node.y + Math.sin((a + b) / 2) * r).map(f).join(' ') + 'Q' + map(node.x + Math.cos(b) * r * 2, node.y + Math.sin(b) * r * 2).map(f).join(' ') + ' ' + map(node.x, node.y).map(f).join(' ') + 'Z';
+    }
+  }
+  return [stems, leaves, dots, flower];
+}
+
+/** Debounce's pin stems/heads, projected on a barrel with true front occlusion. */
+export function pinPaths(score: DrumScore, i: number, angle: number, P: Projection, extension = 1): { stem: string; head: string; visible: boolean } {
+  const pin = score.pins[i], a = pin.angle + angle, normal: V = [0, Math.cos(a), Math.sin(a)];
+  const root = pinPoint(pin, angle, 0), tip = pinPoint(pin, angle, extension), side: V = [1.05, 0, 0];
+  const head = project(tip, P), radius = Math.max(.65, P.scale * .68);
+  return { stem: outline([add(root, mul(side, -.5)), add(root, mul(side, .5)), add(tip, side), add(tip, mul(side, -1))], P, true),
+    head: `M${f(head[0] - radius)} ${f(head[1])}a${f(radius)} ${f(radius * .75)} 0 1 0 ${f(radius * 2)} 0a${f(radius)} ${f(radius * .75)} 0 1 0-${f(radius * 2)} 0`,
+    visible: extension > .02 && dot(normal, view(P)) > .06 };
+}
+const pinSvg = (score: DrumScore, angle: number, P: Projection) => score.pins.map((pin, i) => { const d = pinPaths(score, i, angle, P); return `<g class="ia-pin" data-pin="${i}" data-event="${pin.entry.index}" data-layer="${pin.entry.event.layer}" visibility="${d.visible ? 'visible' : 'hidden'}"><path class="ia-pin-stem" d="${d.stem}"/><path class="ia-pin-head" d="${d.head}"/></g>`; }).join('');
+
+function details(P: Projection): string {
+  let out = '';
+  // Each line is a real closed groove, seam, knurl or fastener on its host.
+  for (const x of [-77, 77]) for (const z of [24, 46, 68]) out += `<path class="ia-detail" d="${outline([[x - 4, -35, z], [x + 4, -35, z], [x + 4, -7, z]], P)}"/>`;
+  for (let k = 0; k < 16; k++) {
+    const a = k * TAU / 16;
+    out += `<path class="ia-detail" d="${outline([[68.1, DRUM.y + Math.cos(a) * 27, DRUM.z + Math.sin(a) * 27], [68.1, DRUM.y + Math.cos(a) * 29.5, DRUM.z + Math.sin(a) * 29.5]], P)}"/>`;
+  }
+  return out;
+}
+export function buildFigure(specimen: Specimen, profile: MachineProfile, garden?: GardenState): string {
+  const P = projection(profile), score = drumScore(specimen), still = garden ?? staticSpecimen(specimen.seed).garden;
+  const pose = machinePose(score, .45 + specimen.duration * .7), staticList = staticParts();
+  const paper = paperOutline(pose.progress, profile, P), under = paperOutline(pose.progress, profile, P, true);
+  const strokes = paperInk(specimen, still, specimen.duration, pose.progress, profile, P);
+  const parts = [...staticList, ...movingParts(pose.lanes, pose.angle)].sort((a, b) => partDepth(a, P) - partDepth(b, P));
+  // Paper lies on the bed; moving assemblies are reserved in the same slots
+  // as the static figure. Only their paths/attributes change during a run.
+  const base = parts.filter(p => p.id === 'plinth' || p.id.startsWith('foot-') || p.id === 'paper-bed');
+  const rest = parts.filter(p => !base.includes(p));
+  const xmlns = 'http://www.w3.org/2000/svg';
+  const stage = rest.map(p => {
+    let s = partSvg(p, P, !staticList.some(q => q.id === p.id));
+    if (p.id === 'lane-ring-34' || p.id === 'drum') s += p.id === 'drum' ? `<g data-pins>${pinSvg(score, pose.angle, P)}</g>` : '';
+    return s;
+  }).join('');
+  const laneArt = LANE_X.map((_, i) => `<g data-lane="${i}"><path data-spring="${i}" class="ia-spring" d="${outline(springPoints(i), P)}"/><path data-tine="${i}" class="ia-tine" d="${outline(tinePoints(i, 0, 0), P, true)}"/></g>`).join('');
+  const seed = project([54, -22, 122], P), crank = project([-105, -22, 100], P);
+  return `<svg xmlns="${xmlns}" class="ia-machine" data-profile="${profile}" viewBox="0 0 ${profile === 'wide' ? 900 : 650} ${profile === 'wide' ? 620 : 590}" role="img" aria-label="A botanical music box. Four followers read a pinned drum and release sound and ink onto curling paper. Seed ${specimen.seed}."><style>${FIGURE_CSS}</style><defs><clipPath id="ia-${profile}-sheet"><path data-paper-clip d="${paper}"/></clipPath></defs>
+  <ellipse cx="${f(project([0, 30, -7], P)[0])}" cy="${f(project([0, 30, -7], P)[1])}" rx="${profile === 'wide' ? 285 : 207}" ry="38" fill="#747b6d" opacity=".045"/>
+  ${base.map(p => partSvg(p, P)).join('')}
+  <path data-paper-under class="ia-paper-edge" d="${under}"/><path data-paper class="ia-paper" d="${paper}"/>
+  <g data-ia-inkhost clip-path="url(#ia-${profile}-sheet)">${['ia-ink', 'ia-leaves', 'ia-dots', 'ia-bloom'].map((c, i) => `<path class="${c}" data-ink="${i}" d="${strokes[i] || 'M0 0'}"/>`).join('')}</g>
+  ${stage}${laneArt}${details(P)}
+  <text class="ia-engraving" data-seed-engraving x="${f(seed[0])}" y="${f(seed[1])}">${specimen.seed}</text>
+  <g data-crank tabindex="-1" aria-hidden="true"><ellipse class="ia-crank-hit" cx="${f(crank[0])}" cy="${f(crank[1])}" rx="${profile === 'wide' ? 38 : 30}" ry="48"/></g></svg>`;
+}
+
+export function bindFigure(svg: SVGSVGElement, profile: MachineProfile, score: DrumScore) {
+  const P = projection(profile), parts = new Map<string, SVGPathElement[]>();
+  svg.querySelectorAll<SVGGElement>('[data-moving]').forEach(g => parts.set(g.dataset.part!, [...g.querySelectorAll<SVGPathElement>('[data-face]')]));
+  const pins = [...svg.querySelectorAll<SVGGElement>('[data-pin]')].map(g => ({ g, stem: g.children[0], head: g.children[1] }));
+  const tines = [...svg.querySelectorAll<SVGPathElement>('[data-tine]')], springs = [...svg.querySelectorAll<SVGPathElement>('[data-spring]')], lanes = [...svg.querySelectorAll<SVGGElement>('[data-lane]')];
+  const ink = [...svg.querySelectorAll<SVGPathElement>('[data-ink]')], sheet = svg.querySelector('[data-paper]')!, clip = svg.querySelector('[data-paper-clip]')!, under = svg.querySelector('[data-paper-under]')!;
+  let lastProgress = -1, lastInk = -Infinity;
+  return {
+    draw(pose: MachinePose, extension = 1, reseedAngle = 0) {
+      for (const p of movingParts(pose.lanes, pose.angle + reseedAngle, pose.clutch)) {
+        const paths = parts.get(p.id)!;
+        partPaths(p, P).forEach((d, i) => paths[i].setAttribute('d', d || 'M0 0'));
+      }
+      pins.forEach((p, i) => {
+        const d = pinPaths(score, i, pose.angle + reseedAngle, P, extension);
+        p.g.setAttribute('visibility', d.visible ? 'visible' : 'hidden'); p.stem.setAttribute('d', d.stem); p.head.setAttribute('d', d.head);
+        const lane = pose.lanes[score.pins[i].lane]; p.g.toggleAttribute('data-signal', lane.signal && lane.active);
+      });
+      pose.lanes.forEach((p, i) => { tines[i].setAttribute('d', outline(tinePoints(i, p.load, p.ring), P, true)); springs[i].setAttribute('d', outline(springPoints(i, p.load), P)); lanes[i].toggleAttribute('data-active', p.active); lanes[i].toggleAttribute('data-signal', p.signal); });
+      // Rotation is tied to actual travelled material distance, like Walkman.
+      svg.dataset.rollerAngle = String(pose.progress * 28 / 2);
+      svg.dataset.angle = String(pose.angle); svg.dataset.progress = String(pose.progress);
+      if (Math.abs(lastProgress - pose.progress) > .0001) { const d = paperOutline(pose.progress, profile, P); sheet.setAttribute('d', d); clip.setAttribute('d', d); under.setAttribute('d', paperOutline(pose.progress, profile, P, true)); lastProgress = pose.progress; }
+    },
+    ink(specimen: Specimen, garden: GardenState, at: number, progress: number, reduced = false, force = false) {
+      if (!force && at - lastInk < 1 / 30) return;
+      lastInk = at;
+      paperInk(specimen, garden, at, progress, profile, P, reduced).forEach((d, i) => ink[i].setAttribute('d', d || 'M0 0'));
+      const age = at - specimen.duration;
+      svg.dataset.bloom = String(age >= 0 && !!closingBloom(specimen, garden));
+      svg.dataset.bloomEnvelope = String(releaseEnvelope(age, 1.4, 50));
+    },
+  };
+}

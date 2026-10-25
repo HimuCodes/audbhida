@@ -17,6 +17,7 @@ try{
       await page.waitForFunction(()=>window.anatomyFigure);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${id} fits ${width}`);
       assert.equal(await page.locator('button:disabled,select:disabled,input:disabled').count(),0);
+      assert.ok(await page.locator('.component-label').count()>=4);assert.ok(await page.locator('.component-key strong').count()>=4);
       await page.screenshot({path:new URL(`${id}-${width}.png`,out).pathname.slice(1),fullPage:true});
     }
     await page.setViewportSize({width:1100,height:950});
@@ -35,6 +36,12 @@ try{
   await page.selectOption('[data-setting=load]','1');await page.selectOption('[data-setting=distance]','0.3');
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!anatomyFigure.state.playing&&anatomyFigure.state.time===6);assert.match(await page.locator('[data-status]').textContent(),/recorded/);
   await page.goto(`${base}/slipper-zero.html`);await page.locator('[data-setting=omit]').check();assert.match(await page.locator('[data-status]').textContent(),/no usable/);assert.equal(await page.locator('[data-ready]').getAttribute('opacity'),'.1'.replace(/^\./,'0.'));
+  assert.equal(await page.locator('[data-packet-row="3"]').getAttribute('data-state'),'not-received');
+  await page.locator('[data-packet-row="0"] summary').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('[data-packet-row="0"]').getAttribute('open'),'');assert.match(await page.locator('[data-packet-row="0"] dl').textContent(),/0x0080/);
+  await page.locator('[data-setting=omit]').uncheck();await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('[data-replay]').click();await page.waitForTimeout(650);
+  assert.ok(Number(await page.locator('[data-beacon]').getAttribute('opacity'))>0);assert.equal(await page.locator('[data-flight=air]').textContent(),'BEACON');assert.equal(await page.locator('[data-trail=air]').getAttribute('opacity'),'0.75');
+  await page.locator('.record-panel').screenshot({path:new URL('slipper-packet-inspector.png',out).pathname.slice(1)});
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!anatomyFigure.state.playing);
   await page.goto(`${base}/privacy-pi.html`);await page.selectOption('[data-setting=mode]','tor');assert.equal(await page.locator('[data-path=direct]').getAttribute('opacity'),'0');assert.equal(await page.locator('[data-path=tor]').getAttribute('opacity'),'0.22');
   await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('[data-replay]').click();await page.waitForTimeout(200);
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
@@ -46,6 +53,9 @@ try{
   const failureContext=await browser.newContext();await failureContext.addInitScript(()=>{window.IntersectionObserver=class{constructor(){throw new Error('deliberate initialization failure');}};});const failed=await failureContext.newPage();await failed.goto(`${base}/cablescope.html`);assert.equal(await failed.locator('[data-play]').isDisabled(),true);assert.match(await failed.locator('[data-status]').textContent(),/recorded/);await failureContext.close();
   const offline=await browser.newPage();for(const id of ids){await offline.goto(new URL(`dist/${id}.html`,import.meta.url).href);await offline.waitForFunction(()=>window.anatomyFigure);assert.equal(await offline.locator('[data-play]').isEnabled(),true);}await offline.close();
   await page.goto(`${base}/`);await page.waitForTimeout(800);for(const frame of page.frames().slice(1))assert.ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const slipperEmbed=page.locator('iframe').nth(2);await slipperEmbed.scrollIntoViewIfNeeded();const embedded=await (await slipperEmbed.elementHandle()).contentFrame();await embedded.waitForFunction(()=>window.anatomyFigure);await page.waitForTimeout(200);
+  const closedHeight=await slipperEmbed.evaluate(el=>el.getBoundingClientRect().height);await embedded.locator('[data-packet-row="0"] summary').click();await page.waitForFunction(h=>document.querySelectorAll('iframe')[2].getBoundingClientRect().height>h,closedHeight);
+  await embedded.locator('[data-packet-row="0"] summary').click();await page.waitForFunction(h=>document.querySelectorAll('iframe')[2].getBoundingClientRect().height<=h,closedHeight);
   await page.screenshot({path:new URL('gallery.png',out).pathname.slice(1),fullPage:true});
   const detailContext=await browser.newContext({viewport:{width:1100,height:950},deviceScaleFactor:4});const detail=await detailContext.newPage();
   for(const id of ids)for(const theme of ['light','dark']){await detail.goto(`${base}/${id}.html?theme=${theme}`);await detail.locator('svg').screenshot({path:new URL(`${id}-${theme}-4x.png`,out).pathname.slice(1)});}await detailContext.close();

@@ -57,6 +57,14 @@ These are explanatory instruments, not exact device CAD or measured experiment o
 
 Source references checked against the project implementations during preparation: Privacy Pi `45f1a984a1a9d714cce17d5be22d444dbe647a9c`; Slipper Zero `de490c75` (`attack_handshake.c`). The source-repository verification notes are retained in the website's `docs/verification/project-svgs.md`.
 
+## Component labels and packet inspectors
+
+Every instrument has attached SVG component labels and a matching HTML guide that stays readable on narrow screens. The labels are included in the static SVG exports too. Moving signal heads have short cobalt trails and type labels. Slipper Zero's beacon ring and four packet journeys share the exact arrival times used by the capture log and recorder paper.
+
+Slipper Zero's native expandable rows show a beacon, probe request, EAPOL M1 and EAPOL M2. They include source/destination addresses, SSID/channel, beacon interval, key-information flags, replay counters, and nonce/MIC field descriptions. These are **synthetic decoded records**, not fabricated raw packet dumps; cryptographic bytes are omitted and no valid MIC is calculated. Discovery frames never satisfy the matched-pair output gate. Omitting M2 marks it as not received and prevents output.
+
+Field naming/layout was checked against Wireshark's primary references: [IEEE 802.11 fields](https://www.wireshark.org/docs/dfref/w/wlan.html), [802.1X/EAPOL](https://www.wireshark.org/docs/dfref/e/eapol.html), and [RSNA EAPOL-Key](https://www.wireshark.org/docs/dfref/w/wlan_rsna_eapol.html). Key-information examples also follow the [Wireshark SharkFest WPA2 dissection](https://sharkfest.wireshark.org/retrospective/sfeu/presentations16eu/08.pdf). Privacy Pi uses reserved documentation addresses and `garden.example`; its route inspector changes with the selected application mode. CableScope's inspector derives Γ, final source voltage and relative round-trip timing from the same selected state as the drawing.
+
 ## Contents / license
 
 `dist/`: three animated HTML figures, six SVG stills, gallery, autoheight helper, and manifest. `src/`: editable scene, model, runtime, CSS. `build.mjs`, `serve.mjs`, and `model.test.mjs`: dependency-free authoring/preview tools. `kit/`: original drawing helpers with their upstream MIT notice. See `LICENSE` and `kit/LICENSE`; preserve both when redistributing source.

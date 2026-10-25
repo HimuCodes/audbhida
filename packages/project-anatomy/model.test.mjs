@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {frameFor,sourceTrace,LOADS,DURATION} from './src/model.mjs';
+import {frameFor,sourceTrace,LOADS,DURATION,PACKETS} from './src/model.mjs';
 test('CableScope source voltage includes the signed reflection',()=>{
   for(const [load,level] of [[0,14],[1,46],[2,22],[3,30]])assert.ok(sourceTrace(6,load).endsWith(`89.00 ${level}.00`));
   assert.deepEqual(LOADS.map(x=>x.rho),[1,-1,.5,0]);
@@ -29,4 +29,14 @@ test('Slipper requires the illustrated pair before output',()=>{
 });
 test('All stills have deterministic completed states',()=>{
   for(const [id,duration]of Object.entries(DURATION))assert.deepEqual(frameFor(id,duration),frameFor(id,Infinity));
+});
+test('Each packet travels before its corresponding capture row appears',()=>{
+  for(const [index,packet]of PACKETS.entries()){
+    const airborne=frameFor('slipper-zero',packet.at-.7),recording=frameFor('slipper-zero',packet.at-.2),captured=frameFor('slipper-zero',packet.at);
+    assert.equal(airborne.packet,index);assert.ok(airborne.dots.air>=0);assert.equal(airborne.rows[index],false);
+    assert.equal(recording.packet,index);assert.ok(recording.dots.capture>=0);assert.equal(recording.rows[index],false);assert.equal(captured.rows[index],true);
+  }
+  assert.equal(frameFor('slipper-zero',5.2,{omit:true}).packet,-1);
+  assert.equal(PACKETS[2].source,PACKETS[3].destination);assert.equal(PACKETS[2].destination,PACKETS[3].source);
+  assert.match(PACKETS[0].destination,/^ff(:ff){5}$/);
 });

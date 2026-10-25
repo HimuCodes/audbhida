@@ -19,14 +19,37 @@
     });
     svg.querySelectorAll('[data-dot]').forEach(dot=>{
       const fraction=frame.dots[dot.dataset.dot],path=svg.querySelector(`[data-path="${dot.dataset.dot}"]`);
-      if(fraction===undefined||!path){attr(dot,'opacity',0);return;}
+      const trail=svg.querySelector(`[data-trail="${dot.dataset.dot}"]`);
+      const tag=svg.querySelector(`[data-flight="${dot.dataset.dot}"]`);
+      if(fraction===undefined||!path){attr(dot,'opacity',0);attr(trail,'opacity',0);attr(tag,'opacity',0);return;}
       const point=path.getPointAtLength(path.getTotalLength()*fraction);
       attr(dot,'cx',point.x);attr(dot,'cy',point.y);attr(dot,'opacity',1);
+      attr(tag,'x',point.x+9);attr(tag,'y',point.y-7);attr(tag,'opacity',1);
+      tag.textContent=id==='slipper-zero'?(frame.packet>=0?PACKETS[frame.packet].type:'PAIR'):id==='cablescope'?(frame.status.startsWith('reflected')?'RETURN':'STEP'):dot.dataset.dot==='dns'?'DNS':state.mode==='direct'?'TLS':'CONNECT';
+      const length=path.getTotalLength(),direction=frame.status.startsWith('reflected')?-1:1;
+      const points=Array.from({length:8},(_,i)=>path.getPointAtLength(Math.max(0,Math.min(length,length*fraction-direction*(7-i)*3))));
+      attr(trail,'d',points.map((p,i)=>`${i?'L':'M'}${p.x} ${p.y}`).join(''));attr(trail,'opacity',.75);
       dot.classList.toggle('negative',!!frame.negative);
     });
     svg.querySelectorAll('[data-led]').forEach(led=>led.classList.toggle('on',frame.leds.includes(led.dataset.led)));
     svg.querySelectorAll('[data-paper-row]').forEach(row=>attr(row,'opacity',frame.rows?.[Number(row.dataset.paperRow)]?1:.1));
     svg.querySelectorAll('[data-ready]').forEach(mark=>attr(mark,'opacity',frame.ready?1:.1));
+    const beacon=svg.querySelector('[data-beacon]');
+    attr(beacon,'opacity',frame.beacon===null||frame.beacon===undefined?0:1-frame.beacon);
+    if(frame.beacon!==null&&frame.beacon!==undefined)beacon?.querySelectorAll('ellipse').forEach((el,i)=>{attr(el,'rx',12+frame.beacon*48+i*12);attr(el,'ry',6+frame.beacon*24+i*6);});
+    root.querySelectorAll('[data-packet-row]').forEach(row=>{
+      const i=Number(row.dataset.packetRow),label=frame.rows?.[i]?'captured':state.omit&&i===3?'not received':frame.packet===i?'in transit':'pending';
+      row.dataset.state=label.replace(' ','-');row.querySelector('[data-capture-state]').textContent=label;
+    });
+    if(id==='cablescope'){
+      const rho=LOADS[state.load].rho,number=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(2);
+      root.querySelector('[data-rho]').textContent=number(rho);root.querySelector('[data-voltage]').textContent=number(1+rho);
+      root.querySelector('[data-arrival]').textContent=rho?state.distance.toFixed(2)+'×':'no return';
+    }
+    if(id==='privacy-pi'){
+      const route=state.mode==='direct'?'APPLICATION / TLS\n192.0.2.10 → 203.0.113.42:443\nDirect connection · encrypted application payload':state.mode==='proxy'?'APPLICATION / HTTP CONNECT\nclient → Privoxy :8118 → garden.example:443\nCONNECT garden.example:443 HTTP/1.1\nTLS tunnel · encrypted application payload':'APPLICATION / HTTP CONNECT + SOCKS\nclient → Privoxy :8118 → Tor SOCKS :9050\nCONNECT garden.example:443 HTTP/1.1\nTor circuit → destination :443 · encrypted payload';
+      root.querySelector('[data-route-record]').textContent='DNS / UDP\n192.0.2.10:53000 → 192.0.2.53:53\nid=0x4a21 · RD=1 · QTYPE=A · QNAME=garden.example\n\n'+route;
+    }
     const fault=svg.querySelector('[data-fault]');
     if(fault){
       const delta=228*(state.distance-.65),x=Number(fault.dataset.unitX)*delta,y=Number(fault.dataset.unitY)*delta;
@@ -63,8 +86,8 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else schedule();},{signal});
   window.addEventListener('pagehide',cancel,{signal});window.addEventListener('pageshow',schedule,{signal});
   reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;time=duration;cancel();paint();}},{signal});
-  const height=()=>{if(parent!==window)parent.postMessage({type:'anatomy:height',height:Math.ceil(document.documentElement.scrollHeight)},'*');};
-  const resize=new ResizeObserver(height);resize.observe(document.body);
+  const height=()=>{if(parent!==window)parent.postMessage({type:'anatomy:height',height:Math.ceil(root.getBoundingClientRect().height)},'*');};
+  const resize=new ResizeObserver(height);resize.observe(root);
   paint();root.classList.add('enhanced');
   root.querySelectorAll('button,input,select').forEach(el=>el.disabled=false);
   if(params.get('autoplay')==='1')replay();

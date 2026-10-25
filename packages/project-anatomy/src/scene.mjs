@@ -47,7 +47,11 @@ export class Scene {
   }
   signal(id,points){
     const screen=points.map(p=>this.at(p));
-    this.overlay.push(`<path data-path="${id}" d="${k.pathOf(screen)}" class="signal-route"/><circle data-dot="${id}" r="3" cx="${screen[0][0]}" cy="${screen[0][1]}" class="signal-dot" opacity="0"/>`);
+    this.overlay.push(`<path data-path="${id}" d="${k.pathOf(screen)}" class="signal-route"/><path data-trail="${id}" d="${k.pathOf(screen)}" class="signal-trail" opacity="0"/><circle data-dot="${id}" r="3" cx="${screen[0][0]}" cy="${screen[0][1]}" class="signal-dot" opacity="0"/><text data-flight="${id}" class="flight-label" opacity="0"></text>`);
+  }
+  label(number,text,point,x,y,w=155){
+    const p=this.at(point),end=[x+w/2,y+12];
+    this.overlay.push(`<g class="component-label"><path d="M${p}L${end}"/><circle cx="${p[0]}" cy="${p[1]}" r="2.2"/><rect x="${x}" y="${y}" width="${w}" height="24" rx="4"/><text x="${x+8}" y="${y+16}">${number} · ${text}</text></g>`);
   }
   finish(label){
     const {items}=A.settle(this.R,this.P,{step:.75});

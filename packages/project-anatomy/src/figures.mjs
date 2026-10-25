@@ -30,6 +30,11 @@ export function cablescope(){
   s.box('selector.legend',{x:126,y:90,w:39,d:9,r:1},0,.6,{tone:'hi'});
   s.signal('outgoing',[[-110,35,11],[118,35,11]]);
   s.signal('return',[[118,35,11],[-110,35,11]]);
+  s.label(1,'Pulse generator',[-140,-58,25],30,62);
+  s.label(2,'Launch terminal',[-140,35,15],5,219);
+  s.label(3,'Relative fault / rail',[0,87,4],210,472,180);
+  s.label(4,'Load termination',[143,35,15],620,411,170);
+  s.label(5,'Source-voltage scope',[85,-45,31],600,172,190);
   const result=s.finish('CableScope isometric reflection bench: pulse generator, test cable, relative distance rail and source-voltage scope.');
   return {...result,id:'cablescope',title:'CableScope',subtitle:'The cable answers back.',caption:'An idealised reflection bench. Load determines reflection polarity and amplitude; relative distance determines return time. The scope writes incident voltage plus reflection. No measured scan is implied.',legend:['Pulse console','Coax / relative fault position','Source-voltage trace'],controls:'cable'};
 }
@@ -43,7 +48,8 @@ export function privacyPi(){
   const stations=[[-130,-70,'filter'],[-45,-70,'resolver'],[-130,33,'proxy'],[-45,33,'tor']];
   for(const [x,y,name]of stations){
     const z=s.enclosure(name,x,y,55,44,15);
-    panel(s,name+'.window',x+9,y+9,37,20,z,`<path d="M4 15H33M4 10H26M4 5H30" class="printed"/><circle data-led="${name}" cx="31" cy="5" r="2" class="indicator"/>`);
+    const stationName={filter:'PI-HOLE',resolver:'UNBOUND',proxy:'PRIVOXY',tor:'TOR'}[name];
+    panel(s,name+'.window',x+9,y+9,37,20,z,`<text x="3" y="8" class="engraving" font-size="4.3">${stationName}</text><path d="M4 15H33M4 11H21" class="printed"/><circle data-led="${name}" cx="31" cy="5" r="2" class="indicator"/>`);
   }
   for(const [x,y]of [[-170,-52],[42,-52],[-170,52],[42,52]]){
     s.box(`jack.${x}.${y}`,{x,y,w:12,d:14,r:1},0,7,{tone:'mid'});
@@ -54,13 +60,18 @@ export function privacyPi(){
   s.signal('direct',[[-164,59,10],[48,59,10]]);
   s.signal('proxy',[[-164,59,10],[-103,59,18],[48,59,10]]);
   s.signal('tor',[[-164,59,10],[-103,59,18],[-18,59,18],[48,59,10]]);
+  s.label(1,'Pi-hole / DNS filter',[-103,-48,17],5,150,180);
+  s.label(2,'Unbound / resolver',[-18,-48,17],285,62,180);
+  s.label(3,'Privoxy / web proxy',[-103,55,17],5,332,180);
+  s.label(4,'Tor / optional exit',[-18,55,17],275,472,180);
+  s.label(5,'Raspberry Pi host',[123,-59,19],620,285,170);
   const result=s.finish('Privacy Pi isometric switchboard, with independent DNS and application/proxy lanes.');
   return {...result,id:'privacy-pi',title:'Privacy Pi',subtitle:'Two lanes. Different jobs.',caption:'Software routes drawn as a physical switchboard. DNS filtering/resolution is independent of application traffic. Privoxy can forward proxy-aware requests directly or through Tor. This does not claim a working default VPN route.',legend:['Pi-hole → Unbound / DNS','Privoxy → optional Tor / proxy-aware requests','Pi enclosure / routing selector'],controls:'privacy'};
 }
 
 export function slipperZero(){
   const s=new Scene('slipper-zero');s.basePlate();
-  const ap=s.enclosure('access-point',-170,-87,65,50,23);
+  const ap=s.enclosure('access-point',-170,-87,65,50,23,{label:'802.11 / CH 6'});
   s.round('ap.antenna',-155,-72,2,ap,36,{tone:'mid'});
   for(let i=0;i<3;i++)s.box(`ap.led.${i}`,{x:-139+i*8,y:-79,w:3,d:3,r:.5},ap,.5,{tone:'hi'});
   const board={x:-145,y:5,w:100,d:65,r:3};
@@ -74,7 +85,7 @@ export function slipperZero(){
   s.box('reset.switch',{x:-64,y:55,w:8,d:5,r:1},9,2,{tone:'hi'});
   s.box('clock.crystal',{x:-115,y:55,w:12,d:5,r:1},9,1.4,{tone:'mid'});
   const recorder=s.enclosure('recorder',-5,-88,165,82,17);
-  panel(s,'recorder.paper',20,-78,100,56,recorder,'<path data-paper-row="0" d="M7 9H82" class="printed"/><path data-paper-row="1" d="M7 20H68" class="printed"/><path data-paper-row="2" d="M7 31H86" class="printed"/><path data-paper-row="3" d="M7 42H75" class="printed"/>');
+  panel(s,'recorder.paper',20,-78,100,56,recorder,['BEACON / CH 6','PROBE / garden-lab','EAPOL / M1 / replay 1','EAPOL / M2 / replay 1'].map((label,i)=>`<g data-paper-row="${i}"><text x="7" y="${9+i*12}" class="engraving" font-size="4.2">${label}</text><path d="M7 ${12+i*12}H86" class="printed"/></g>`).join(''));
   for(const x of [6,136]){
     s.round(`roller.${x}`,x,-47,4,recorder,5,{tone:'mid'});
     s.screw(x,-47,recorder+5);
@@ -84,6 +95,12 @@ export function slipperZero(){
   s.signal('air',[[-145,-50,ap+6],[-130,-15,43],[-90,35,18]]);
   s.signal('capture',[[-45,35,12],[-12,35,12],[10,-35,recorder+2]]);
   s.signal('extract',[[130,-28,recorder+2],[155,0,12],[125,53,tray+3]]);
+  const beacon=s.at([-145,-60,ap+2]);
+  s.overlay.push(`<g data-beacon transform="translate(${beacon})" opacity="0"><ellipse rx="14" ry="7" class="beacon-ring"/><ellipse rx="24" ry="12" class="beacon-ring outer"/></g>`);
+  s.label(1,'Wi-Fi access point',[-140,-60,25],20,60,175);
+  s.label(2,'ESP32 / observer',[-90,37,16],5,310,165);
+  s.label(3,'PCAP capture recorder',[70,-45,19],585,165,205);
+  s.label(4,'Matched-pair output',[90,55,9],470,472,200);
   const result=s.finish('Slipper Zero isometric ESP32 observer and capture recorder. A synthetic message pair completes a historical handshake output.');
   return {...result,id:'slipper-zero',title:'Slipper Zero',subtitle:'From the air to an inspectable file.',caption:'A synthetic wireless exchange becomes capture rows. The illustrated matched M1/M2 pair and assumed known network metadata permit historical HCCAPX extraction; a lone EAPOL frame does not. No live wireless capture or provider calls.',legend:['Access point → ESP32 observer','Capture recorder / four synthetic frames','Matched M1 + M2 → historical output'],controls:'slipper'};
 }

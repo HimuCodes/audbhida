@@ -1,6 +1,12 @@
 export const LOADS=[{name:'open',rho:1},{name:'short',rho:-1},{name:'3× Z₀',rho:.5},{name:'matched',rho:0}];
 export const MODES=['direct','proxy','tor'];
 export const DURATION={cablescope:6,'privacy-pi':7,'slipper-zero':8};
+export const PACKETS=[
+  {at:1.2,type:'BEACON',source:'02:00:00:00:00:10',destination:'ff:ff:ff:ff:ff:ff',info:'SSID garden-lab · channel 6',fields:[['Frame control','0x0080 · management / beacon'],['BSSID','02:00:00:00:00:10'],['Beacon interval','100 TU · 102.4 ms'],['Tagged parameters','SSID: garden-lab; DS channel: 6'],['Layout','MAC header 24 B | timestamp 8 B | interval 2 B | capabilities 2 B | tagged parameters']]},
+  {at:2.5,type:'PROBE REQ',source:'02:00:00:00:00:20',destination:'ff:ff:ff:ff:ff:ff',info:'Client searches for garden-lab',fields:[['Frame control','0x0040 · management / probe request'],['BSSID','ff:ff:ff:ff:ff:ff'],['Tagged parameters','SSID: garden-lab; supported rates'],['Purpose','Discovery only; not handshake key material']]},
+  {at:4,type:'EAPOL M1',source:'02:00:00:00:00:10',destination:'02:00:00:00:00:20',info:'AP → client · ANonce · replay 1',fields:[['EAPOL','Version 2 | type 3 (Key) | descriptor 2 (RSN)'],['Key information','0x008a · pairwise=1, ACK=1, MIC=0, descriptor version=2'],['Replay counter','0x0000000000000001 · 64 bits'],['Nonce','ANonce · 32 bytes (synthetic; omitted here)'],['MIC','Not set in M1']]},
+  {at:5.5,type:'EAPOL M2',source:'02:00:00:00:00:20',destination:'02:00:00:00:00:10',info:'Client → AP · SNonce + MIC · replay 1',fields:[['EAPOL','Version 2 | type 3 (Key) | descriptor 2 (RSN)'],['Key information','0x010a · pairwise=1, ACK=0, MIC=1, descriptor version=2'],['Replay counter','0x0000000000000001 · matches illustrated M1'],['Nonce','SNonce · 32 bytes (synthetic; omitted here)'],['MIC','16-byte field · cryptographic value not calculated'],['Output gate','Matching AP/client + replay counter + known SSID + both illustrated messages']]}
+];
 const clamp=(v)=>Math.min(1,Math.max(0,v));
 export function sourceTrace(time,load=0,distance=.65){
   const rho=LOADS[load].rho,launch=.6,arrival=launch+2*1.4*distance,x=3+86*clamp(time/6);
@@ -22,7 +28,8 @@ export function frameFor(id,time,{load=0,distance=.65,mode='direct',omit=false}=
     const dns=clamp((t-.4)/1.8),web=clamp((t-2.8)/2.2),active=MODES.includes(mode)?mode:'direct';
     return {paths:['dns',active],dots:{...(t>=.4&&dns<1?{dns}:{}),...(t>=2.8&&web<1?{[active]:web}:{})},leds:[...(dns>.3?['filter']:[]),...(dns>.65?['resolver']:[]),...(web>.25&&active!=='direct'?['proxy']:[]),...(web>.65&&active==='tor'?['tor']:[])],status:t<.4?'two independent lanes':dns<1?'DNS query → Pi-hole → Unbound':t<2.8?'DNS response available':web<1?active==='tor'?'proxy-aware request → Privoxy → Tor':active==='proxy'?'proxy-aware request → Privoxy → internet':'application request → internet':'DNS and application request complete'};
   }
-  const arrivals=[1.2,2.5,4,5.5],rows=arrivals.map((at,i)=>t>=at&&!(omit&&i===3)),count=rows.filter(Boolean).length,ready=rows[2]&&rows[3]&&t>=6.5;
-  const air=clamp((t-.4)/1.2),capture=clamp((t-1)/1.2),extract=clamp((t-6)/.8);
-  return {rows,count,ready,leds:[...(rows[2]?['m1']:[]),...(rows[3]?['m2']:[])],dots:{...(t>=.4&&air<1?{air}:{}),...(t>=1&&capture<1?{capture}:{}),...(!omit&&t>=6&&extract<1?{extract}:{})},status:ready?'4 frames / matched M1 + M2 / output ready':t>=6.5?'3 frames / M2 absent / no usable output':`${count} of ${omit?3:4} frames captured`};
+  const rows=PACKETS.map(({at},i)=>t>=at&&!(omit&&i===3)),count=rows.filter(Boolean).length,ready=rows[2]&&rows[3]&&t>=6.5;
+  const packet=PACKETS.findIndex(({at},i)=>!(omit&&i===3)&&t>=at-.9&&t<at);
+  const phase=packet>=0?(t-(PACKETS[packet].at-.9))/.9:null,extract=clamp((t-6)/.8);
+  return {rows,count,ready,packet,beacon:packet===0?phase:null,leds:[...(rows[2]?['m1']:[]),...(rows[3]?['m2']:[])],dots:{...(phase!==null&&phase<.5?{air:phase*2}:{}),...(phase!==null&&phase>=.5?{capture:(phase-.5)*2}:{}),...(!omit&&t>=6&&extract<1?{extract}:{})},status:ready?'4 frames / matched M1 + M2 / output ready':t>=6.5?'3 frames / M2 absent / no usable output':packet>=0?`${PACKETS[packet].type} → observer → recorder / ${count} captured`:`${count} of ${omit?3:4} frames captured`};
 }

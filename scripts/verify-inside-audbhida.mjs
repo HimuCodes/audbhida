@@ -25,7 +25,7 @@ const browser = await chromium.launch();
     header: document.querySelector('.inner-header p:last-of-type')?.textContent,
     tints: {
       rose: !!document.querySelector('[data-ia-region="voice"] [fill="#c6a4a6"]'),
-      amber: !!document.querySelector('[data-ia-region="voice"] [stroke="#b58a4a"]'),
+      amber: !!document.querySelector('[data-ia-region="voice"] [fill="#b58a4a"]'),
       mint: !!document.querySelector('[data-ia-region="voice"] [fill="#a8c4ad"]'),
     },
   }));

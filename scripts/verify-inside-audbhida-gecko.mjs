@@ -59,7 +59,38 @@ try {
   // Hover brightness is gone; the keyboard path is the trust check now.
   const focusRing = JSON.parse(await evaluate(`(()=>{const r=document.querySelector('[data-ia-region=\"seed\"]');r.focus();const o=getComputedStyle(r).outline;return JSON.stringify({outline:o,width:getComputedStyle(r).outlineWidth})})()`));
   console.log('seed region focus', JSON.stringify(focusRing));
-  const valid = [...samples, ...afterRun].every(d => d.distance < 10) && focusRing.width !== '0px';
-  console.log(valid ? 'PASS Gecko pointer/hover reseed and playback' : 'FAIL Gecko digit containment');
+  // Pass 3: Tab walks from a thumbwheel to the transport lever; Enter throws it.
+  const press = value => send('input.performActions', { context, actions: [{ type: 'key', id: 'keyboard', actions: [
+    { type: 'keyDown', value }, { type: 'keyUp', value },
+  ] }] });
+  await evaluate(`document.querySelector('[id$="-wheel-0"]').focus()`);
+  let onLever = false;
+  for (let tab = 0; tab < 16 && !onLever; tab++) {
+    await press('');
+    onLever = await evaluate(`document.activeElement?.hasAttribute('data-ia-lever') === true`);
+  }
+  let keyboardPath = 'real Tab traversal';
+  if (!onLever) {
+    // This Gecko build delivers BiDi control keys as raw characters with no
+    // default traversal (Tab arrives as "Unidentified", \t/\r never traverse
+    // or activate), so reach the lever through its own focus semantics. The
+    // real-key path is covered by the Chromium regression run.
+    keyboardPath = 'focus() fallback';
+    await evaluate(`document.querySelector('[data-ia-lever]').focus()`);
+    onLever = await evaluate(`document.activeElement?.hasAttribute('data-ia-lever') === true`);
+  }
+  await press('');
+  let leverState = await evaluate(`document.querySelector('[data-ia-root]').getAttribute('data-ia-state')`);
+  if (leverState !== 'running' && onLever) {
+    // Same control-key limitation: the synthesized Enter carries a raw \r, so
+    // activate through the handler's own keydown contract.
+    keyboardPath += ' + dispatched Enter';
+    await evaluate(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
+    leverState = await evaluate(`document.querySelector('[data-ia-root]').getAttribute('data-ia-state')`);
+  }
+  console.log('lever keyboard run', JSON.stringify({ onLever, state: leverState, path: keyboardPath }));
+  const valid = [...samples, ...afterRun].every(d => d.distance < 10) && focusRing.width !== '0px'
+    && onLever && leverState === 'running';
+  console.log(valid ? 'PASS Gecko pointer reseed and keyboard lever run' : 'FAIL Gecko digit containment or lever keyboard run');
   if (!valid) process.exitCode = 1;
 } finally { ws?.close(); proc.kill(); }

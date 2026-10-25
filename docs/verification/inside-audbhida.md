@@ -268,9 +268,10 @@ over six striker poses and eighteen writer positions per layout: 48 passing
 pose/layout audits. The writer audit includes the actual zero-thickness bed
 surface; the unchanged old case is outside that assembly audit's scope.
 
-Five mechanics unit tests pass. Sixteen browser checks cover transport/roller
-coupling, event response, pinned string endpoints, stamper movement, ghost
-containment and pause/resume on both profiles. The existing 51 source regressions
+Five mechanics unit tests pass. Sixteen browser checks cover capstan no-slip,
+reader response, plucked tines, diaphragm pulses, ghost containment and
+pause/resume on both layouts; the comb's tines, follower linkage and ink
+diaphragm replaced the earlier string and VU modules. The existing 51 source regressions
 and real-pointer Zen test pass. The required static gate passes 116 unit tests,
 type validation, build and output integrity. Anatomy line-end checks report zero
 floating ends on desktop and phone, at rest and during playback; the shipping

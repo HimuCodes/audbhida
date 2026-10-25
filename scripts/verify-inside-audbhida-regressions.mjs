@@ -120,6 +120,25 @@ try {
             await page.locator('[data-ia-root]').getAttribute('data-ia-state') === 'idle'
             && seed !== await page.locator('[id$="-disp-seed"]').textContent());
         }
+        // Pass 3: the transport lever is a real control, and a wheel click
+        // advances only its own digit instead of reseeding fresh.
+        const lever = page.locator('[data-ia-lever]');
+        const leverReady = await lever.evaluate(node => {
+          node.focus();
+          return document.activeElement === node
+            && node.getAttribute('role') === 'button'
+            && node.getAttribute('tabindex') === '0';
+        });
+        check(`${label}: transport lever present and focusable`, leverReady);
+        await page.keyboard.press('Enter');
+        check(`${label}: lever Enter starts the run`, await page.locator('[data-ia-root]').getAttribute('data-ia-state') === 'running');
+        const seedLine = page.locator('[id$="-disp-seed"]');
+        const beforeWheel = await seedLine.textContent();
+        await page.locator('[id$="-wheel-0"] .ia-digit').click();
+        const afterWheel = await seedLine.textContent();
+        const expectedDigit = ((parseInt(beforeWheel[5], 16) + 1) % 16).toString(16).toUpperCase();
+        check(`${label}: wheel click advances only its own digit`,
+          afterWheel === `SEED ${expectedDigit}${beforeWheel.slice(6)}`, `${beforeWheel} -> ${afterWheel}`);
         await page.click('svg.ia-machine');
         await page.waitForTimeout(3500);
         check(`${label}: digits stay on dials during playback`, await digitDistance() < 10);

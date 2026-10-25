@@ -13,21 +13,31 @@ try {
       tape: document.querySelector('[id$="-tape"]').getAttribute('transform'),
       angle: Number(document.querySelector('[data-ia-capstan]').dataset.angle),
       reader: Number(document.querySelector('[id$="-reader-eye"]').getAttribute('opacity')),
-      string: document.querySelector('[data-ia-string]').getAttribute('d'),
+      tine: document.querySelector('[data-part-id$="-tine-pulse"]').getAttribute('transform'),
+      follower: document.querySelector('[data-motion="follower"]').getAttribute('transform'),
+      dia: document.querySelector('[data-motion="diaphragm"]').getAttribute('opacity'),
     }));
     await page.waitForTimeout(1800);
     const a = await read();
-    let lit = false;
-    const strings = new Set();
-    for (let i = 0; i < 30; i++) { const s = await read(); lit ||= s.reader > .45; strings.add(s.string); await page.waitForTimeout(25); }
+    let lit = false, plucked = false;
+    const tines = new Set(), dias = new Set();
+    for (let i = 0; i < 30; i++) {
+      const s = await read();
+      lit ||= s.reader > .45;
+      if (s.tine && s.tine !== 'translate(-0.00 0.00)' && !s.tine.includes('-0.00')) plucked = true;
+      tines.add(s.tine); dias.add(s.dia);
+      await page.waitForTimeout(25);
+    }
     const b = await read();
     const xy = state => [...state.tape.matchAll(/-?[\d.]+/g)].map(m => +m[0]);
     const aa = xy(a), bb = xy(b);
     check(`${width}: capstans turn without tape slip`, Math.abs(Math.hypot(bb[0] - aa[0], bb[1] - aa[1]) - Math.abs(b.angle - a.angle) * 3.5) < .1);
     check(`${width}: reader responds to passing events`, lit);
-    check(`${width}: pulse deforms the string`, strings.size > 2);
-    const ends = d => { const n = [...d.matchAll(/-?[\d.]+/g)].map(m => +m[0]); return JSON.stringify([n[0], n[1], n.at(-2), n.at(-1)]); };
-    check(`${width}: string endpoints stay on their anchors`, new Set([...strings].map(ends)).size === 1);
+    check(`${width}: plucked tine moves along its axis`, tines.size > 2 && plucked);
+    await page.waitForTimeout(1600);
+    check(`${width}: tine transform is translation-only`, await page.evaluate(() =>
+      /translate\(/.test(document.querySelector('[data-part-id$="-tine-pulse"]').getAttribute('transform') || '')));
+    check(`${width}: diaphragm pulses with commits`, dias.size > 2);
       const ghostOk = await page.evaluate(() => {
         const ghost = document.querySelector('.ia-ghost'), floor = document.querySelector('[data-ia-bay-floor]');
         if (!ghost || !floor) return false;

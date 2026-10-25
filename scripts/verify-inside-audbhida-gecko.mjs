@@ -39,7 +39,7 @@ try {
     if (r.type !== 'success') throw Error(JSON.stringify(r));
     return r.result.value;
   };
-  await evaluate('new Promise(r=>{const t=setInterval(()=>{if(document.querySelector("[data-ia-run]")?.disabled===false){clearInterval(t);r()}},50)})');
+  await evaluate('new Promise(r=>{const t=setInterval(()=>{if(document.querySelector("[data-sound-toggle]")?.disabled===false){clearInterval(t);r()}},50)})');
   const [x, y] = JSON.parse(await evaluate(`(()=>{const e=document.querySelector('.ia-digit');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return JSON.stringify([Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)])})()`));
   await send('input.performActions', { context, actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [
     { type: 'pointerMove', x, y, origin: 'viewport' }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 },
@@ -51,12 +51,15 @@ try {
     samples.push(...JSON.parse(await read()));
   }
   console.log('pointer-click max distance', Math.max(...samples.map(d => d.distance)));
-  await evaluate('document.querySelector("[data-ia-run]").click()');
+  await evaluate('document.querySelector("[data-sound-toggle]").click()');
   await new Promise(r => setTimeout(r, 500));
   const afterRun = JSON.parse(await read()); console.log('after run', afterRun);
   const shot = await send('browsingContext.captureScreenshot', { context, origin: 'viewport' });
   writeFileSync('.qa/inside-audbhida-review/gecko-dials.png', Buffer.from(shot.data, 'base64'));
-  const valid = samples.some(d => d.filter !== 'none') && [...samples, ...afterRun].every(d => d.distance < 10);
+  // Hover brightness is gone; the keyboard path is the trust check now.
+  const focusRing = JSON.parse(await evaluate(`(()=>{const r=document.querySelector('[data-ia-region=\"seed\"]');r.focus();const o=getComputedStyle(r).outline;return JSON.stringify({outline:o,width:getComputedStyle(r).outlineWidth})})()`));
+  console.log('seed region focus', JSON.stringify(focusRing));
+  const valid = [...samples, ...afterRun].every(d => d.distance < 10) && focusRing.width !== '0px';
   console.log(valid ? 'PASS Gecko pointer/hover reseed and playback' : 'FAIL Gecko digit containment');
   if (!valid) process.exitCode = 1;
 } finally { ws?.close(); proc.kill(); }

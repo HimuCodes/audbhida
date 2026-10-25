@@ -13,7 +13,7 @@ export const mechanicalOrder: Record<string, Record<string, number>> = {
     "bearing-bolt--1--1": 0,
     "bearing-bolt--1-1": 0,
     "bridge-foot-1": 0.06,
-    "bridge-post-1": 0.08,
+    "bridge-post-1": 0.1,
     "foot-bolt-a-1": 0.08,
     "foot-bolt-b-1": 0.08,
     "bearing-foot-1": 0.04,
@@ -46,21 +46,7 @@ export const mechanicalOrder: Record<string, Record<string, number>> = {
     "striker-pillar": 0.06,
     "striker-overarm": 0.08,
     "striker-stem": 0.06,
-    "striker-tip": 0.04,
-    "writer-foot-0-0": 0.02,
-    "writer-post-0-0": 0.04,
-    "writer-foot-0-1": 0.02,
-    "writer-post-0-1": 0.04,
-    "writer-rail-0": 0.06,
-    "writer-foot-1-0": 0.02,
-    "writer-post-1-0": 0.04,
-    "writer-foot-1-1": 0.02,
-    "writer-post-1-1": 0.04,
-    "writer-rail-1": 0.1,
-    "writer-bridge": 0.12000000000000001,
-    "writer-carriage": 0.14,
-    "writer-stem": 0.08,
-    "writer-tip": 0.06
+    "striker-tip": 0.04
   },
   "compact": {
     "bridge-foot--1": 0.06,
@@ -108,20 +94,6 @@ export const mechanicalOrder: Record<string, Record<string, number>> = {
     "striker-pillar": 0.06,
     "striker-overarm": 0.08,
     "striker-stem": 0.06,
-    "striker-tip": 0.04,
-    "writer-foot-0-0": 0.02,
-    "writer-post-0-0": 0.04,
-    "writer-foot-0-1": 0.02,
-    "writer-post-0-1": 0.04,
-    "writer-rail-0": 0.06,
-    "writer-foot-1-0": 0.02,
-    "writer-post-1-0": 0.04,
-    "writer-foot-1-1": 0.02,
-    "writer-post-1-1": 0.04,
-    "writer-rail-1": 0.06,
-    "writer-bridge": 0.08,
-    "writer-carriage": 0.1,
-    "writer-stem": 0.04,
-    "writer-tip": 0.02
+    "striker-tip": 0.04
   }
 };

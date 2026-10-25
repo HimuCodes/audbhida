@@ -62,7 +62,7 @@ try {
       const page = await browser.newPage({ viewport: { width, height: 900 }, javaScriptEnabled,
         hasTouch: width === 390, isMobile: width === 390 });
       await page.goto(BASE + '/lab/inside-audbhida/');
-      if (javaScriptEnabled) await page.waitForSelector('[data-ia-run]:enabled');
+      if (javaScriptEnabled) await page.waitForSelector('[data-sound-toggle]:enabled');
       else await page.locator('.ia-plate:not([style]) svg').first().waitFor({ state: 'attached' });
       // The server provides both profiles; rasterize the displayed profile only.
       await page.evaluate(() => document.querySelectorAll('.ia-plate').forEach(plate => {
@@ -120,7 +120,7 @@ try {
             await page.locator('[data-ia-root]').getAttribute('data-ia-state') === 'idle'
             && seed !== await page.locator('[id$="-disp-seed"]').textContent());
         }
-        await page.click('[data-ia-run]');
+        await page.click('svg.ia-machine');
         await page.waitForTimeout(3500);
         check(`${label}: digits stay on dials during playback`, await digitDistance() < 10);
         const moving = await pixels(page);
@@ -131,9 +131,9 @@ try {
   }
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(BASE + '/lab/inside-audbhida/');
-  await page.waitForSelector('[data-ia-run]:enabled');
+  await page.waitForSelector('[data-sound-toggle]:enabled');
   for (let visit = 1; visit <= 2; visit++) {
-    await page.click('[data-ia-run]');
+    await page.click('svg.ia-machine');
     await page.waitForTimeout(1400);
     await page.evaluate(() => { window.oldSpecimen = document.querySelector('[data-ia-root]'); });
     await page.locator('.inner-header a').click();
@@ -142,8 +142,8 @@ try {
       !window.oldSpecimen.isConnected && window.oldSpecimen.dataset.iaState === 'idle'));
     await page.locator('a[href="/lab/inside-audbhida/"]').first().click();
     await page.waitForURL('**/lab/inside-audbhida/');
-    await page.waitForSelector('[data-ia-run]:enabled');
-    check(`navigation ${visit}: controls remounted`, await page.locator('[data-ia-run]').isEnabled());
+    await page.waitForSelector('[data-sound-toggle]:enabled');
+    check(`navigation ${visit}: controls remounted`, await page.locator('[data-sound-toggle]').isEnabled());
   }
   const seed = await page.locator('[id$="-disp-seed"]').textContent();
   await page.focus('[data-ia-region="seed"]');
@@ -173,7 +173,7 @@ try {
         };
       });
       await sound.goto(BASE + '/lab/inside-audbhida/');
-      await sound.waitForSelector('[data-ia-run]:enabled');
+      await sound.waitForSelector('[data-sound-toggle]:enabled');
       await sound.evaluate(async () => {
         const { audio } = await import('/src/lib/signal/audio.ts');
         const schedule = audio.schedule.bind(audio), cancel = audio.cancel.bind(audio);
@@ -185,7 +185,7 @@ try {
       });
       await sound.click('[data-sound-toggle]');
       await sound.waitForFunction(() => document.querySelector('[data-sound-toggle]').getAttribute('aria-pressed') === 'true');
-      await sound.click('[data-ia-run]');
+      await sound.click('svg.ia-machine');
       const initial = await sound.evaluate(() => ({
         ticks: window.audioProbe.ticks.length,
         samples: window.audioProbe.ticks[0]?.samples,
@@ -234,9 +234,9 @@ try {
       await sound.evaluate(() => window.dropSound());
       await sound.locator('a[href="/lab/inside-audbhida/"]').first().click();
       await sound.waitForURL('**/lab/inside-audbhida/');
-      await sound.waitForSelector('[data-ia-run]:enabled');
+      await sound.waitForSelector('[data-sound-toggle]:enabled');
       const before = await sound.evaluate(() => window.audioProbe.ticks.length);
-      await sound.click('[data-ia-run]');
+      await sound.click('svg.ia-machine');
       check(`${reducedMotion}: seeded tick repeats across mounts`, await sound.evaluate(({ before, samples }) =>
         JSON.stringify(window.audioProbe.ticks[before]?.samples) === JSON.stringify(samples), { before, samples: initial.samples }));
       await sound.close();

@@ -1,7 +1,7 @@
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
 import { discPoint } from './machine.ts';
 import { stream } from '../signal/prng.ts';
-import { transportStep, capstanAngle, readerPressure, stringPose, writerPlan, writerPose } from './mechanics.ts';
+import { transportStep, capstanAngle, readerPressure, stringPose } from './mechanics.ts';
 import { partSvg } from './parts.ts';
 import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
@@ -9,7 +9,7 @@ import {
   chamberInk, createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState,
   REVEAL_SECONDS, SETTLE_SECONDS, WIND_SECONDS, type Specimen, type SpecimenEvent,
 } from './model.ts';
-import { buildMachine, machineAnchors, machineLandmarks, renderInk, stringPath, strikerParts, writerHardware, writerTranslation, type MachineProfile } from './machine.ts';
+import { buildMachine, machineAnchors, machineLandmarks, renderInk, stringPath, strikerParts, type MachineProfile } from './machine.ts';
 
 /**
  * Inside Audbhida — the instrument controller.
@@ -30,25 +30,15 @@ import { buildMachine, machineAnchors, machineLandmarks, renderInk, stringPath, 
 
 const REGION_NOTES: Record<string, string> = {
   display: 'display — seed, current event and growth, read from the run',
-  seed: 'seed register — one of 65,536 seeds; tap to re-derive',
-  clock: 'clock dial — the transport\'s sixteen sixteenths',
-  motif: 'motif selector — the seed\'s family of related melodies',
-  tape: 'composition tape — the seed read as two phrases of events',
-  voice: 'voice rank — pulse, body, grain, air resonators',
-  form: 'form plates — the progression and its chord intervals',
-  fx: 'effect strip — room, feedback and limiter on the shared path',
-  bed: 'ink bay — the stamper visits accented pulse origins; the garden grows from the shared events',
+  seed: 'seed register — one of 65,536 seeds; tap a wheel or the plate to re-derive',
+  tape: 'tape transport — the seed read as two phrases of events',
+  voice: 'resonators — pulse, body, grain, air',
+  bed: 'ink bay — every event leaves a segment of growth',
 };
 
 interface Travel { route: SVGPathElement; total: number; strike: number; departAt: number; voice: string; }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
-/** Hands wrap forward like real clockwork: the eased angle never sweeps back a full turn. */
-const wrapForward = (current: number, next: number, turn = Math.PI * 2) => {
-  while (next < current - turn / 2) next += turn;
-  while (next > current + turn / 2) next -= turn;
-  return next;
-};
 
 export interface InsideAudbhida { dispose(): void; }
 
@@ -64,14 +54,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let profile: MachineProfile = narrow.matches ? 'compact' : 'wide';
   let specimen: Specimen = deriveSpecimen(publicSeed(new URLSearchParams(location.search).get('seed') ?? root.dataset.seed ?? ''));
   let garden = createSpecimenGarden(specimen);
-  let commits = writerPlan(specimen), lastWriterLift = 4;
   const ns = () => (profile === 'wide' ? 'iaw' : 'iac');
 
   const stage = root.querySelector<HTMLElement>('[data-ia-stage]')!;
   const note = root.querySelector<HTMLElement>('[data-ia-note]')!;
   const status = root.querySelector<HTMLElement>('[data-ia-status]')!;
-  const runButton = root.querySelector<HTMLButtonElement>('[data-ia-run]')!;
-  const seedButton = root.querySelector<HTMLButtonElement>('[data-ia-seed]')!;
   // Live values live on the machine's own display; these DOM mirrors are optional.
   const readout = {
     seed: root.querySelector<HTMLElement>('[data-ia-r-seed]'),
@@ -90,10 +77,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let readerAt = -Infinity, readerVelocity = 0;
   let pulse: SpecimenEvent | undefined, pulseAt = 0, lastLift = 6;
   // Hands ease toward clock-derived targets every frame — parts never snap.
-  const vuRest = () => machineLandmarks(profile).vu?.rest ?? -150 * Math.PI / 180;
-  const handState = { clock: 0, sub: 0, vu: vuRest(), reel: 0 };
-  const handTarget = { clock: 0, sub: 0, vu: vuRest(), reel: 0 };
-  let vuHoldUntil = 0;
+  const reelState = { angle: 0 };
+  const reelTarget = { angle: 0 };
   let travel: Travel | null = null;
   let settleAt = 0, bloomDone = false;
   let ghostInk = '';
@@ -279,14 +264,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     host.innerHTML = ghost + renderInk(specimen, profile, chamberInk(garden, at, REVEAL_SECONDS, reduced.matches), bloomOpen);
   }
 
-  function setHand(id: string, cx: number, cy: number, angle: number, radius: number) {
-    const line = svgOf().querySelector<SVGLineElement>(`#${ns()}-${id}`);
-    if (!line) return;
-    const [dx, dy] = discPoint(angle, radius);
-    line.setAttribute('x2', (cx + dx).toFixed(1));
-    line.setAttribute('y2', (cy + dy).toFixed(1));
-  }
-
   /* ---------- the run ---------- */
 
   const eventFiresAt = (entry: SpecimenEvent) => WIND_SECONDS * 1000 + entry.at * 1000;
@@ -308,40 +285,19 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (entry.event.layer === 'pulse') { pulse = entry; pulseAt = atMs; }
     updateReadout(entry);
     const svg = svgOf(), n = ns();
-    // Hands receive their clock-derived targets here; updateHands eases them.
-    handTarget.clock = wrapForward(handState.clock, (entry.event.step % 16) / 16 * Math.PI * 2);
-    handTarget.sub = wrapForward(handState.sub, ((entry.phrase * 4 + Math.floor(entry.event.step / 16)) % 8) / 8 * Math.PI * 2);
-    handTarget.vu = vuRest() + entry.event.velocity * 2.1;
-    vuHoldUntil = atMs + 420;
-    // The struck voice reacts; its cable goes hot.
+    // The struck voice reacts — the one remaining per-voice feedback.
     const resonator = el(`${n}-res-${entry.event.layer}`);
     if (resonator) {
       resonator.classList.add('ia-struck');
       const timer = setTimeout(() => { resonator.classList.remove('ia-struck'); timers.delete(timer); }, 520);
       timers.add(timer);
     }
-    if (entry.event.layer === 'grain') handTarget.reel += Math.PI / 5;
-    if (entry.event.layer === 'body') {
-      const bar = Math.floor(entry.event.step / 16);
-      const section = Math.floor(((entry.phrase * 4 + bar) % specimen.bars) / (specimen.bars / 4)) % 4;
-      svg.querySelectorAll<SVGElement>('[id$="-chord-0"],[id$="-chord-1"],[id$="-chord-2"],[id$="-chord-3"]')
-        .forEach(plate => plate.classList.toggle('ia-active', plate.getAttribute('data-chord') === String(section)));
-    }
+    if (entry.event.layer === 'grain') reelTarget.angle += Math.PI / 5;
     if (entry.signal && !reduced.matches) {
       const route = el(`${n}-route-${entry.event.layer}`) as unknown as SVGPathElement | null;
-      if (route) {
-        for (const cable of svg.querySelectorAll<SVGElement>(`[data-cable="${entry.event.layer}"],[data-cable="commit"]`)) cable.classList.add('ia-hot');
-        travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, departAt: atMs, voice: entry.event.layer };
-      }
+      if (route) travel = { route, total: route.getTotalLength(), strike: route.getTotalLength() * .42, departAt: atMs, voice: entry.event.layer };
     }
     if (entry.finale) settleAt = atMs + (entry.signal ? machineAnchors(profile).travelMs : 0);
-    // The event's own tape mark flashes as it passes the reader.
-    const mark = svg.querySelector<SVGElement>(`[data-event="${entry.index}"]`);
-    if (mark) {
-      mark.classList.add('ia-now');
-      const timer = setTimeout(() => { mark.classList.remove('ia-now'); timers.delete(timer); }, 620);
-      timers.add(timer);
-    }
   }
 
   function frame(now: number) {
@@ -357,7 +313,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
     updateTransport(elapsed);
     updateString(elapsed);
-    updateWriter(elapsed);
     updateHands(elapsed, dt);
 
     // One dot, two legs: reader to resonator socket (strike), socket to bay (commit).
@@ -367,8 +322,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       const strike = travel.departAt + machineAnchors(profile).travelMs * .42;
       if (elapsed >= arrive) {
         dot.setAttribute('opacity', '0');
-        for (const cable of svgOf().querySelectorAll<SVGElement>('.ia-hot')) cable.classList.remove('ia-hot');
-        travel = null;
+            travel = null;
       } else {
         const leg = elapsed < strike
           ? smooth(Math.min(1, Math.max(0, (elapsed - travel.departAt) / (strike - travel.departAt)))) * travel.strike
@@ -401,7 +355,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       applyEvent(entry, now);
       updateTransport(now);
       updateString(now);
-      updateWriter(now);
       updateHands(now, 1 / 60);
       inkNow(entry.at, entry.finale ? 1 : 0);
       updateReadout(entry);
@@ -415,20 +368,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function run() {
     if (running || disposed || !active()) return;
     running = true;
-    lastTouch = performance.now();
-    clearRake();
     captureGhost();
     fedUntil = 0;
     if (garden.nodes.length > 1) garden = createSpecimenGarden(specimen);
     travel = null; settleAt = 0; bloomDone = false; deferredSound = false;
     readerAt = -Infinity; readerVelocity = 0;
     pulse = undefined; lastLift = -1;
-    lastWriterLift = -1;
-    handState.clock = handTarget.clock = 0;
-    handState.sub = handTarget.sub = 0;
-    handState.vu = handTarget.vu = vuRest();
-    handState.reel = handTarget.reel = 0;
-    vuHoldUntil = 0;
+    reelState.angle = reelTarget.angle = 0;
     totalMs = WIND_SECONDS * 1000 + specimen.duration * 1000 + SETTLE_SECONDS * 1000;
     runStart = performance.now(); pausedAt = 0; pausedTotal = 0; lastInk = 0; lastFrame = 0;
     inkNow(0);
@@ -472,73 +418,29 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
   }
 
-  function updateWriter(elapsed: number) {
-    const pose = writerPose(commits, elapsed / 1000 - WIND_SECONDS, reduced.matches);
-    const delta = writerTranslation(profile, pose);
-    for (const group of svgOf().querySelectorAll<SVGGElement>('[data-writer-motion]')) {
-      const [x, y] = group.dataset.writerMotion === 'writer-v' ? delta.bridge : delta.carriage;
-      group.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
-    }
-    if (Math.abs(lastWriterLift - pose.lift) > .04 || pose.lift === 4 && lastWriterLift !== 4) {
-      for (const part of writerHardware(profile, pose.lift).filter(p => p.motion === 'writer-tip')) {
-        const host = el(`${ns()}-${part.name}`);
-        if (host) host.innerHTML = partSvg(part);
-      }
-      lastWriterLift = pose.lift;
-    }
-    const writer = svgOf().querySelector<SVGGElement>('[data-ia-writer]');
-    if (writer) writer.dataset.commit = String(pose.commit);
-    el(`${ns()}-writer-eye`)?.setAttribute('opacity', String(.25 + .75 * pose.pressure));
-  }
-
-  /**
-   * Every hand eases toward its clock-derived target: exponential follow for
-   * the dials, asymmetric ballistics for the VU (quick attack, slow release).
-   * Reduced motion jumps straight to the target, as the skill requires.
-   */
+  /** The grain reel eases toward its clock-derived rotation; parts never snap. */
   function updateHands(elapsed: number, dt: number) {
     const landmarks = machineLandmarks(profile);
     const calm = reduced.matches;
-    // Exponential settle for small steps, motor-limited sweep for big ones:
-    // a hand covering several sixteenths moves at dial-motor speed, never a
-    // distance-proportional lurch.
-    const follow = (angle: number, target: number, tau: number, maxRate: number) => {
-      if (calm) return target;
-      const eased = angle + (target - angle) * (1 - Math.exp(-dt / tau));
-      const cap = maxRate * dt;
-      const step = eased - angle;
-      return Math.abs(step) > cap ? angle + Math.sign(step) * cap : eased;
-    };
-    handState.clock = follow(handState.clock, handTarget.clock, .1, 5);
-    handState.sub = follow(handState.sub, handTarget.sub, .16, 3);
-    if (landmarks.vu) {
-      if (elapsed > vuHoldUntil) handTarget.vu = landmarks.vu.rest;
-      const rising = handTarget.vu > handState.vu;
-      handState.vu = follow(handState.vu, handTarget.vu, rising ? .08 : .5, rising ? 6 : 3);
-      setHand('vu-needle', landmarks.vu.x, landmarks.vu.y, handState.vu, 11);
-    }
-    handState.reel = follow(handState.reel, handTarget.reel, .12, 6);
-    if (landmarks.clock) setHand('clock-hand', landmarks.clock.x, landmarks.clock.y, handState.clock, 12);
-    if (landmarks.sub) setHand('sub-hand', landmarks.sub.x, landmarks.sub.y, handState.sub, 6);
-    const l = landmarks.reel;
-    if (l) {
-      const spokes = svgOf().querySelectorAll<SVGLineElement>('.ia-reel-spoke');
-      spokes.forEach((spoke, s) => {
-        const [dx, dy] = discPoint((s === 0 ? 0 : Math.PI / 2) + handState.reel, 10);
-        spoke.setAttribute('x2', (l.x + dx).toFixed(1));
-        spoke.setAttribute('y2', (l.y + dy).toFixed(1));
-        spoke.setAttribute('x1', (l.x - dx).toFixed(1));
-        spoke.setAttribute('y1', (l.y - dy).toFixed(1));
-      });
-    }
+    if (!landmarks.reel) return;
+    if (calm) reelState.angle = reelTarget.angle;
+    else reelState.angle += (reelTarget.angle - reelState.angle) * (1 - Math.exp(-dt / .12));
+    const spokes = svgOf().querySelectorAll<SVGLineElement>('.ia-reel-spoke');
+    spokes.forEach((spoke, s) => {
+      const [dx, dy] = discPoint((s === 0 ? 0 : Math.PI / 2) + reelState.angle, 10);
+      spoke.setAttribute('x2', (landmarks.reel!.x + dx).toFixed(1));
+      spoke.setAttribute('y2', (landmarks.reel!.y + dy).toFixed(1));
+      spoke.setAttribute('x1', (landmarks.reel!.x - dx).toFixed(1));
+      spoke.setAttribute('y1', (landmarks.reel!.y - dy).toFixed(1));
+    });
   }
+
 
   function finishRun() {
     running = false;
     cancelAnimationFrame(raf); raf = 0;
     releaseOurs();
     el(`${ns()}-dot`)?.setAttribute('opacity', '0');
-    for (const cable of svgOf().querySelectorAll<SVGElement>('.ia-hot')) cable.classList.remove('ia-hot');
     el(`${ns()}-led`)?.setAttribute('opacity', '0');
     if (!bloomDone) { inkNow(specimen.duration + SETTLE_SECONDS, 1); bloomDone = true; }
     if (readout.state) readout.state.textContent = 'idle';
@@ -566,7 +468,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function newSeed() {
     cancelRun();
     specimen = deriveSpecimen(freshSeed());
-    commits = writerPlan(specimen); lastWriterLift = 4;
     fedUntil = 0; bloomDone = false;
     tickBuffer = null;
     ghostInk = ''; // a new seed starts a clean sheet
@@ -607,27 +508,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
 
   /* ---------- idle tour ---------- */
 
-  // A paused machine must not move its mechanism (only scheduled events may
-  // feed the garden), so the idle tour is raking light: one module at a time
-  // lifts, the way a museum lamp passes over a specimen. It pauses on
-  // interaction and resumes a few seconds after the last touch.
-  const RAKE_ORDER = ['seed', 'clock', 'motif', 'tape', 'voice', 'form', 'fx', 'bed', 'display'];
-  let rakeIndex = 0, lastTouch = 0;
-  const clearRake = () => {
-    for (const region of svgOf().querySelectorAll<SVGElement>('[data-ia-region].ia-rake')) region.classList.remove('ia-rake');
-  };
-  const rake = () => {
-    clearRake();
-    if (!active() || running || reduced.matches || performance.now() - lastTouch < 3600) return;
-    const name = RAKE_ORDER[rakeIndex++ % RAKE_ORDER.length];
-    svgOf().querySelector(`[data-ia-region="${name}"]`)?.classList.add('ia-rake');
-  };
-  const rakeTimer = setInterval(rake, 8000);
-  const touch = () => { lastTouch = performance.now(); clearRake(); };
-  for (const name of ['pointermove', 'pointerdown', 'focusin', 'keydown', 'wheel']) {
-    root.addEventListener(name, touch, { signal, passive: true });
-  }
-
   /* ---------- lifecycle ---------- */
 
   const active = () => visible && !document.hidden && !immersive && !disposed;
@@ -654,10 +534,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     else raf = requestAnimationFrame(frame);
   }
 
-  runButton.addEventListener('click', () => run(), { signal });
-  seedButton.addEventListener('click', () => newSeed(), { signal });
-  runButton.disabled = false;
-  seedButton.disabled = false;
   // The sound button follows the shared tab consent; Base binds its toggle.
   root.querySelector<HTMLButtonElement>('[data-sound-toggle]')?.removeAttribute('disabled');
 
@@ -700,7 +576,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     cancelTicks();
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
-    clearInterval(rakeTimer);
     intersection.disconnect();
     unsubscribeSound();
     lifetime.abort();

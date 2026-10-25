@@ -28,8 +28,6 @@ const segments = still.garden.nodes.length - 1;
 
   {!preview && <div class="ia-bench">
     <div class="ia-controls">
-      <button class="quiet-button" type="button" data-ia-seed disabled>new seed</button>
-      <button class="quiet-button ia-run" type="button" data-ia-run disabled>run the specimen</button>
       <button class="quiet-button" type="button" data-sound-toggle aria-pressed="false" disabled><span data-sound-label>sound</span></button>
     </div>
   </div>}
@@ -38,8 +36,8 @@ const segments = still.garden.nodes.length - 1;
   {!preview && <noscript>
     <p class="ia-noscript meta">
       Static plate of seed {canonical}: {events} composed events, {segments} committed
-      segments of growth. JavaScript runs the sequence — new seed, tape advance,
-      resonators and the closing bloom.
+      segments of growth. JavaScript works the machine — pull the transport,
+      watch the tape pass the reader, hear the resonators, keep the ink record.
     </p>
   </noscript>}
 </div>
@@ -50,7 +48,7 @@ const segments = still.garden.nodes.length - 1;
   onPageLoad(() => {
     // Preview plates carry no controls and stay server-static.
     const instruments = [...document.querySelectorAll<HTMLElement>('[data-ia-root]')]
-      .filter(root => root.querySelector('[data-ia-run]'))
+      .filter(root => root.querySelector('[data-sound-toggle]'))
       .map(root => mountInsideAudbhida(root));
     return () => instruments.forEach(instrument => instrument.dispose());
   });
@@ -83,19 +81,6 @@ const segments = still.garden.nodes.length - 1;
   .ia :global(.ia-machine [data-ia-region]) { outline: none; }
   .ia :global(.ia-machine [data-ia-region]:focus-visible) { outline: 2px solid var(--signal); outline-offset: 5px; }
   .ia :global(.ia-machine [data-ia-region="seed"]) { cursor: pointer; }
-  .ia :global(.ia-machine [data-cable]) { transition: stroke var(--fast) var(--ease-out), stroke-opacity var(--fast) var(--ease-out); }
-  .ia :global(.ia-machine [data-cable].ia-hot) { stroke: var(--signal); stroke-opacity: .85; }
-  .ia :global(.ia-machine [data-event]) { transition: fill var(--fast) var(--ease-out); }
-  .ia :global(.ia-machine [data-event].ia-now) { fill: var(--signal); }
-  /* Idle life: raking light across the modules; power LED and caret breathe. */
-  .ia :global(.ia-machine [data-ia-region]) { transition: filter 400ms var(--ease-out); }
-  .ia :global(.ia-machine [data-ia-region]:hover),
-  .ia :global(.ia-machine [data-ia-region]:focus-visible) { filter: brightness(1.035); }
-  .ia :global(.ia-machine [data-ia-region].ia-rake) { filter: brightness(1.05); }
-  .ia :global(.ia-machine .ia-caret) { animation: ia-blink 2.4s steps(2, jump-none) infinite; }
-  .ia :global(.ia-machine [id$="-led"]) { animation: ia-breathe 4.6s ease-in-out infinite; }
-  @keyframes ia-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-  @keyframes ia-breathe { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
   .ia :global(.ia-machine .ia-struck [data-ia-band]) { fill-opacity: .22; transition: fill-opacity 320ms var(--ease-out); }
   .ia :global(.ia-machine [data-ia-band]) { transition: fill-opacity 320ms var(--ease-out); }
   .ia :global(.ia-machine [data-ia-post] ellipse) { transition: fill 200ms var(--ease-out); }
@@ -103,12 +88,7 @@ const segments = still.garden.nodes.length - 1;
   .ia :global(.ia-machine .ia-struck [data-ia-post]:nth-of-type(2) ellipse) { transition-delay: 55ms; }
   .ia :global(.ia-machine .ia-struck [data-ia-post]:nth-of-type(3) ellipse) { transition-delay: 110ms; }
   .ia :global(.ia-machine .ia-struck [data-ia-post]:nth-of-type(4) ellipse) { transition-delay: 165ms; }
-  .ia :global(.ia-machine [id$="-chord-0"] rect, .ia :global(.ia-machine [id$="-chord-1"] rect),
-    .ia :global(.ia-machine [id$="-chord-2"] rect), .ia :global(.ia-machine [id$="-chord-3"] rect)) { transition: fill var(--fast) var(--ease-out); }
-  .ia :global(.ia-machine [id$="-chord-0"].ia-active rect, .ia :global(.ia-machine [id$="-chord-1"].ia-active rect),
-    .ia :global(.ia-machine [id$="-chord-2"].ia-active rect), .ia :global(.ia-machine [id$="-chord-3"].ia-active rect)) { fill: var(--paper-2); }
   @media (prefers-reduced-motion: reduce) {
-    .ia :global(.ia-machine [data-cable]),
     .ia :global(.ia-machine [data-ia-post] ellipse) { transition: none; }
   }
 </style>

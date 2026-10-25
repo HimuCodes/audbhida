@@ -1,6 +1,6 @@
 import { chamberInk, createSpecimenGarden, type Specimen } from './model.ts';
 import { stream } from '../signal/prng.ts';
-import { partSvg, transportParts, resonatorParts, writerParts, writerPoint, projectPart } from './parts.ts';
+import { partSvg, transportParts, resonatorParts, projectPart } from './parts.ts';
 import { stringDisplacement } from './mechanics.ts';
 import { mechanicalOrder } from './mechanical-order.ts';
 
@@ -14,12 +14,10 @@ import { mechanicalOrder } from './mechanical-order.ts';
  * reserved for whatever the current event is doing — the reader cursor, the
  * hot cable, the lit resonator, the display's event line.
  *
- * Every module embodies a real part of the engine: the clock dial is the
- * scheduler's sixteen sixteenths, the form plates carry the actual
- * progression and chord intervals, the motif knob holds the A/A1–A5 family,
- * the pulse voice is a damped string, the grain reel shows the material slot
- * caps, the display reports the run, and the ink bay accumulates the same
- * garden topology the live instrument grows.
+ * The machine is one causal chain: seed register -> tape transport -> reader
+ * -> voices -> ink bay. The tape transport is the protagonist; everything else
+ * is instrumentation. The display reports the run and the ink bay accumulates
+ * the same garden topology the live instrument grows.
  *
  * Flat circles are drawn as their exact projected ellipse — rx = r·K,
  * ry = r/2 — with ticks placed parametrically; the controller moves hands
@@ -63,7 +61,6 @@ const T = {
 const EDGE = `stroke="${T.ink}" stroke-opacity=".16"`;
 const HAIR = `stroke="${T.ink}" stroke-opacity=".09"`;
 const ENGRAVE = `stroke="${T.ink}" stroke-opacity=".2"`;
-const CABLE = `stroke="${T.ink}" stroke-opacity=".38"`;
 const MONO = `font-family="'IBM Plex Mono',monospace"`;
 
 export interface MachineLayout {
@@ -90,22 +87,16 @@ export const WIDE: MachineLayout = {
   modules: {
     display: { x: 30, y: 20, w: 126, d: 72 },
     seed: { x: 30, y: 100, w: 126, d: 74 },
-    clock: { cx: 62, cy: 216, r: 21 },
-    motif: { cx: 141, cy: 216, r: 12 },
-    tape: { x: 170, y: 20, w: 54, d: 272 },
-    bus: { x: 232, y: 28, w: 20, d: 256 },
+    tape: { x: 170, y: 20, w: 74, d: 272 },
     voices: [
-      { x: 260, y: 20, w: 112, d: 66 },
-      { x: 260, y: 94, w: 112, d: 64 },
-      { x: 260, y: 166, w: 112, d: 52 },
-      { x: 260, y: 226, w: 112, d: 58 },
+      { x: 258, y: 20, w: 110, d: 66 },
+      { x: 258, y: 94, w: 110, d: 64 },
+      { x: 258, y: 166, w: 110, d: 52 },
+      { x: 258, y: 226, w: 110, d: 58 },
     ],
     bay: { x: 380, y: 20, w: 108, d: 192 },
-    form: { x: 380, y: 222, w: 108, d: 74 },
-    fx: { x: 30, y: 294, w: 330, d: 16 },
-    knobs: [[252, 302], [278, 302]],
   },
-  bridge: { x: 197, y: 156 },
+  bridge: { x: 207, y: 156 },
   travelMs: 900,
 };
 
@@ -164,16 +155,6 @@ const socket = (x: number, y: number, z: number, ns: string, id?: string) =>
     <ellipse rx="4.6" ry="2.7" fill="${T.deep}" ${EDGE}/><ellipse rx="2.1" ry="1.3" fill="${T.ink}" fill-opacity=".55"/>
   </g>`;
 
-/** Engine cable(): cubic arc between two sockets, sag from a seeded bend. */
-function cableD(a: [number, number, number], b: [number, number, number], bend: number, absolute = false) {
-  const [ax, ay, az] = a, [bx, by, bz] = b;
-  const c1x = ax + (bx - ax) * .1 + bend, c1y = ay + (by - ay) * .5;
-  const c2x = bx - (bx - ax) * .1 - bend, c2y = by - (by - ay) * .5;
-  return absolute
-    ? `M${P(ax, ay, az)}C${P(c1x, c1y, az)} ${P(c2x, c2y, bz)} ${P(bx, by, bz)}`
-    : `C${P(c1x, c1y, az)} ${P(c2x, c2y, bz)} ${P(bx, by, bz)}`;
-}
-
 /* ---------- modules ---------- */
 
 function displayModule(specimen: Specimen, L: MachineLayout, ns: string, growth: number) {
@@ -192,7 +173,6 @@ function displayModule(specimen: Specimen, L: MachineLayout, ns: string, growth:
       <text id="${ns}-disp-seed" x="9" y="${y1}" font-size="${fs}" letter-spacing="${spacing}" fill="${T.screenText}" ${MONO}>SEED ${specimen.seed}</text>
       <text id="${ns}-disp-event" x="9" y="${y2}" font-size="${fs}" letter-spacing="${spacing}" fill="${T.screenAccent}" ${MONO}>E-- ·-----</text>
       <text id="${ns}-disp-growth" x="9" y="${y3}" font-size="${fs2}" letter-spacing="${spacing2}" fill="${T.screenText}" fill-opacity=".82" ${MONO}>G${String(growth).padStart(3, '0')} · ${big ? '' : 'ENT '}${specimen.entropy.toFixed(2).replace(/^0/, '')}</text>
-      <rect id="${ns}-caret" class="ia-caret" x="9" y="${y1 + 3}" width="6" height="2.2" fill="${T.screenAccent}"/>
     </g>`;
   // At phone scale a flat face cannot hold three readable rows. A small
   // upright housing keeps the type on a real face, with its base on the plate.
@@ -228,36 +208,6 @@ function seedModule(specimen: Specimen, L: MachineLayout, ns: string) {
   return slab(m.x, m.y, m.w, m.d, z, 5).all + wheels + gears +
     screw(m.x + 7, m.y + 7, z + 5) + screw(m.x + m.w - 7, m.y + m.d - 7, z + 5) +
     socket(m.x + m.w + 6, m.y + m.d / 2, z + 5, ns);
-}
-
-function clockModule(L: MachineLayout, ns: string) {
-  const c = L.modules.clock!, z = L.case.h;
-  const ticks = Array.from({ length: 16 }, (_, t) => discTick(c.cx, c.cy, z, t / 16 * Math.PI * 2, c.r - (t % 4 === 0 ? 7 : 4), c.r)).join('');
-  const [hx, hy] = discPoint(0, c.r - 9);
-  // Sub-dial: which bar of the form is sounding (eight bars per form).
-  const scx = c.cx + 33, scy = c.cy - 15, sr = 9;
-  const subTicks = Array.from({ length: 8 }, (_, t) => discTick(scx, scy, z, t / 8 * Math.PI * 2, sr - 2.5, sr, .6)).join('');
-  const [sx2, sy2] = discPoint(0, sr - 3);
-  return disc(c.cx, c.cy, z, c.r + 6, T.mid, EDGE) + disc(c.cx, c.cy, z, c.r, T.top, EDGE) + ticks +
-    `<line id="${ns}-clock-hand" data-r="${c.r - 9}" x1="${px(c.cx, c.cy).toFixed(1)}" y1="${py(c.cx, c.cy, z).toFixed(1)}" x2="${(px(c.cx, c.cy) + hx).toFixed(1)}" y2="${(py(c.cx, c.cy, z) + hy).toFixed(1)}" stroke="${T.accent}" stroke-width="1.6"/>` +
-    `<circle cx="${px(c.cx, c.cy).toFixed(1)}" cy="${py(c.cx, c.cy, z).toFixed(1)}" r="2.2" fill="${T.ink}" fill-opacity=".7"/>` +
-    disc(scx, scy, z, sr, T.recess, HAIR) + subTicks +
-    `<line id="${ns}-sub-hand" data-r="${sr - 3}" x1="${px(scx, scy).toFixed(1)}" y1="${py(scx, scy, z).toFixed(1)}" x2="${(px(scx, scy) + sx2).toFixed(1)}" y2="${(py(scx, scy, z) + sy2).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".6" stroke-width="1.1"/>` +
-    socket(c.cx + c.r + 14, c.cy + 12, z, ns);
-}
-
-function motifModule(specimen: Specimen, L: MachineLayout, ns: string) {
-  const mo = L.modules.motif!, z = L.case.h;
-  const r = stream(specimen.seed, 'ia-motif');
-  const turn = (-140 + r() * 280) * Math.PI / 180;
-  // Outer ring: the family's eight rhythm cells; inner knob: the member.
-  const cells = Array.from({ length: 8 }, (_, t) => discTick(mo.cx, mo.cy, z, t / 8 * Math.PI * 2, mo.r + 5, mo.r + 8, .6)).join('');
-  const detents = Array.from({ length: 6 }, (_, t) => discTick(mo.cx, mo.cy, z, (-140 + t * 56) * Math.PI / 180, mo.r - 5, mo.r - 2, .6)).join('');
-  const [tx, ty] = discPoint(turn, mo.r - 6);
-  return disc(mo.cx, mo.cy, z, mo.r + 9, T.recess, HAIR) + cells +
-    disc(mo.cx, mo.cy, z, mo.r, T.mid, EDGE) + disc(mo.cx, mo.cy, z, mo.r - 4, T.top, HAIR) + detents +
-    `<line id="${ns}-motif-pointer" data-r="${mo.r - 6}" x1="${px(mo.cx, mo.cy).toFixed(1)}" y1="${py(mo.cx, mo.cy, z).toFixed(1)}" x2="${(px(mo.cx, mo.cy) + tx).toFixed(1)}" y2="${(py(mo.cx, mo.cy, z) + ty).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".55" stroke-width="1.4"/>` +
-    socket(mo.cx + 42, mo.cy, z, ns);
 }
 
 /** The tape cartridge: events sprocketed along its length; the head rides fixed. */
@@ -356,73 +306,6 @@ export function strikerParts(profile: MachineProfile, lift: number) {
   return resonatorParts(L.modules.voices[0], L.case.h + 5, lift).filter(p => p.name === 'striker-stem' || p.name === 'striker-tip');
 }
 
-function formModule(specimen: Specimen, L: MachineLayout, ns: string) {
-  const f = L.modules.form!, z = L.case.h;
-  let out = slab(f.x, f.y, f.w, f.d, z, 5).all;
-  // Four stacked plates: the progression, each with its real chord intervals.
-  specimen.composition.progression.forEach((chord, i) => {
-    const x = f.x + 8, y = f.y + 10 + i * 16;
-    const w = f.w - 16, ruler = w - 16;
-    const dots = chord.intervals.map(iv => disc(x + 8 + iv / 14 * ruler, y, z + 5, 1.8, iv === 0 ? T.accent : T.ink, iv === 0 ? '' : 'fill-opacity=".62"')).join('');
-    const ticks = Array.from({ length: 13 }, (_, t) =>
-      `<path d="M${P(x + 8 + t / 12 * ruler, y, z + 5)}L${P(x + 8 + t / 12 * ruler, y, z + 6.6)}" stroke="${T.ink}" stroke-opacity=".14" stroke-width=".6"/>`).join('');
-    out += topPlate([x, y, z + 5], `<g id="${ns}-chord-${i}" data-chord="${i}">
-      <rect x="0" y="-6" width="${w}" height="12" rx="1.5" fill="${T.top}" ${EDGE}/>
-    </g>`) + ticks + dots;
-  });
-  return out;
-}
-
-/** Small flat hex nut, as used on the bus junctions. */
-function hexNut(x: number, y: number, z: number, r: number) {
-  const pts = Array.from({ length: 6 }, (_, i) => {
-    const [dx, dy] = discPoint(i / 6 * Math.PI * 2, r);
-    return `${(px(x, y) + dx).toFixed(1)} ${(py(x, y, z) + dy).toFixed(1)}`;
-  }).join('L');
-  return `<path d="M${pts}Z" fill="${T.lo}" ${HAIR}/>` + disc(x, y, z, r * .4, T.deep);
-}
-
-function fxStrip(specimen: Specimen, L: MachineLayout, ns: string) {
-  const f = L.modules.fx!, z = L.case.h, cy = f.y + f.d / 2;
-  // One chain, every free end on a terminal post: spring → lead → loop. No
-  // line stops in mid-air, and the spring's lead continues flush from its coil.
-  const jack = (x: number, y = cy) => disc(x, y, z + 4, 1.2, T.deep);
-  const springStart = f.x + 22, springEnd = springStart + 5 * 6 * K;
-  const spring = jack(springStart) +
-    `<path d="M${P(springStart, cy, z + 4)}q${3 * K} -3 ${6 * K} 0t${6 * K} 0t${6 * K} 0t${6 * K} 0t${6 * K} 0" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
-    `<path d="M${P(springEnd, cy, z + 4)}L${P(f.x + 64, cy, z + 4)}" ${ENGRAVE} stroke-width=".9"/>` + jack(f.x + 64);
-  const loop = jack(f.x + 104) +
-    `<path d="M${P(f.x + 104, cy, z + 4)}L${P(f.x + 122, cy, z + 4)}a${5 * K} ${2.5} 0 0 1 0 -10L${P(f.x + 92, cy - 10, z + 4)}" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
-    `<path d="M${P(f.x + 96, cy - 5, z + 4)}l${4 * K} 2 -${4 * K} 2" fill="none" ${ENGRAVE} stroke-width=".9"/>` +
-    jack(f.x + 92, cy - 10);
-  const limiter = topPlate([f.x + 158, cy, z + 4], `<rect x="0" y="-6" width="22" height="12" rx="1.5" fill="${T.lo}" ${HAIR}/>`) +
-    `<path d="M${P(f.x + 159, cy, z + 4)}L${P(f.x + 179, cy, z + 4)}" stroke="${T.ink}" stroke-opacity=".3" stroke-width="1.2"/>`;
-  // VU gauge: needle kicks with event velocity, settles back by itself.
-  const vx = f.x + 288, vr = 11;
-  const arc = Array.from({ length: 7 }, (_, i) => {
-    const a = (-150 + i * 26) * Math.PI / 180;
-    const [dx, dy] = discPoint(a, vr + 2);
-    return `${i ? 'L' : 'M'}${(px(vx, cy) + dx).toFixed(1)} ${(py(vx, cy, z + 4) + dy).toFixed(1)}`;
-  }).join('');
-  const vuTicks = [-150, -98, -46].map(deg => {
-    const a = deg * Math.PI / 180;
-    const [x0, y0] = discPoint(a, vr - 1), [x1, y1] = discPoint(a, vr + 1);
-    return `<path d="M${(px(vx, cy) + x0).toFixed(1)} ${(py(vx, cy, z + 4) + y0).toFixed(1)}L${(px(vx, cy) + x1).toFixed(1)} ${(py(vx, cy, z + 4) + y1).toFixed(1)}" ${ENGRAVE} stroke-width=".8"/>`;
-  }).join('');
-  const [rx0, ry0] = discPoint(-150 * Math.PI / 180, vr);
-  const knobs = (L.modules.knobs ?? []).map(([x, y], i) => {
-    const turns = i === 0 ? (-140 + .31 * 280) * Math.PI / 180 : (-140 + 5 / 8 * 280) * Math.PI / 180;
-    const detents = Array.from({ length: 9 }, (_, t) => discTick(x, y, z, (-140 + t * 35) * Math.PI / 180, 10, 12)).join('');
-    const [tx, ty] = discPoint(turns, 5.5);
-    return disc(x, y, z, 8, T.mid, EDGE) + disc(x, y, z, 5.5, T.top, HAIR) + detents +
-      `<line id="${ns}-${i === 0 ? 'knob-ent' : 'knob-mem'}" x1="${px(x, y).toFixed(1)}" y1="${py(x, y, z).toFixed(1)}" x2="${(px(x, y) + tx).toFixed(1)}" y2="${(py(x, y, z) + ty).toFixed(1)}" stroke="${T.ink}" stroke-opacity=".55" stroke-width="1.2"/>`;
-  }).join('');
-  return slab(f.x, f.y, f.w, f.d, z, 4).all + spring + loop + limiter + knobs +
-    `<path d="${arc}" fill="none" ${HAIR}/>` + vuTicks + hexNut(vx, cy, z + 4, 3) +
-    `<line id="${ns}-vu-needle" data-r="${vr}" x1="${px(vx, cy).toFixed(1)}" y1="${py(vx, cy, z + 4).toFixed(1)}" x2="${(px(vx, cy) + rx0).toFixed(1)}" y2="${(py(vx, cy, z + 4) + ry0).toFixed(1)}" stroke="${T.accent}" stroke-width="1.2"/>` +
-    screw(f.x + 6, cy, z + 4) + screw(f.x + f.w - 78, cy, z + 4);
-}
-
 /* ---------- bay, ink, nameplate ---------- */
 
 function inkBay(L: MachineLayout) {
@@ -488,26 +371,6 @@ export function renderInk(specimen: Specimen, profile: MachineProfile, ink: Retu
   return `<g id="${ns}-ink" transform="${m}">${strokes}${leaves}${spores}${buds}${bloom}</g>`;
 }
 
-export function writerHardware(profile: MachineProfile, lift = 4) {
-  const L = profile === 'wide' ? WIDE : COMPACT;
-  return writerParts(L.modules.bay, profile === 'wide', L.case.h - 3, { x: 65, y: 280 }, lift);
-}
-export function writerTranslation(profile: MachineProfile, point: { x: number; y: number }) {
-  const L = profile === 'wide' ? WIDE : COMPACT, vertical = profile === 'wide';
-  const base = writerPoint(L.modules.bay, vertical, { x: 65, y: 280 });
-  const next = writerPoint(L.modules.bay, vertical, point);
-  const bridge = projectPart(vertical ? 0 : next.x - base.x, vertical ? next.y - base.y : 0);
-  return { bridge, carriage: projectPart(next.x - base.x, next.y - base.y) };
-}
-function writerMachine(profile: MachineProfile): string {
-  const ns = profile === 'wide' ? 'iaw' : 'iac', order = mechanicalOrder[profile] ?? {};
-  return `<g data-ia-writer>${writerHardware(profile).sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0)).map(p => {
-    let art = partSvg(p);
-    if (p.kind === 'box' && p.name === 'writer-carriage') art += disc(p.x + p.w / 2, p.y + p.d / 2, p.z + p.h + .1, 1, T.accent, `id="${ns}-writer-eye" opacity=".25"`);
-    return `<g id="${ns}-${p.name}"${p.motion ? ` data-writer-motion="${p.motion}"` : ''}>${art}</g>`;
-  }).join('')}</g>`;
-}
-
 function inkTip(ink: ReturnType<typeof chamberInk>): { x: number; y: number } | undefined {
   const last = ink.strokes.at(-1);
   if (!last) return;
@@ -524,55 +387,6 @@ function nameplate(L: MachineLayout) {
 }
 
 /* ---------- cables ---------- */
-
-function patchCables(specimen: Specimen, L: MachineLayout, ns: string): { visible: string; guide: string } {
-  const z = L.case.h + 5;
-  const t = L.modules.tape, vertical = t.w < t.d;
-  const voices = ['pulse', 'body', 'grain', 'air'] as const;
-  const bend = (id: string, scale: number) => (stream(specimen.seed, 'ia-cable', id)() - .5) * scale;
-  const voiceSocket = (i: number): [number, number, number] => {
-    const m = L.modules.voices[i], cy = m.y + m.d / 2;
-    return [m.x - 6, cy, z];
-  };
-  const tapeSocket: [number, number, number] = vertical ? [t.x + t.w / 2, t.y + t.d - 8, z] : [L.bridge.x, L.bridge.y + 13, z];
-  let visible = '', guides: { voice: string; d: string }[] = [];
-  const bay = L.modules.bay;
-  if (L.modules.bus) {
-    const bus = L.modules.bus;
-    const busAt = (y: number): [number, number, number] => [bus.x + bus.w / 2, y, z];
-    const busBottom = busAt(bus.y + bus.d - 5), busTop = busAt(bus.y + 8);
-    visible += `<path id="${ns}-cable-tape" d="${cableD(tapeSocket, busBottom, bend('tape', 24), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
-    voices.forEach((voice, i) => {
-      visible += `<path id="${ns}-cable-${voice}" data-cable="${voice}" d="${cableD(busAt(bus.y + 30 + i * 66), voiceSocket(i), bend(voice, 14), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
-    });
-    const bedSocket: [number, number, number] = [bay.x - 5, bay.y + bay.d / 2, z];
-    visible += `<path id="${ns}-cable-commit" data-cable="commit" d="${cableD(busTop, bedSocket, bend('commit', -90), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
-    voices.forEach((voice, i) => {
-      const via = voiceSocket(i), at = busAt(bus.y + 30 + i * 66);
-      guides.push({
-        voice,
-        d: cableD(tapeSocket, busBottom, bend('tape', 24), true).replace(/^M[^C]+/, 'M' + P(tapeSocket[0], tapeSocket[1], z)) +
-          `L${P(at[0], at[1], z)}` +
-          cableD(at, via, bend(voice, 14)) +
-          `L${P(busTop[0], busTop[1], z)}` +
-          cableD(busTop, bedSocket, bend('commit', -90)),
-      });
-    });
-  } else {
-    const bedSocket: [number, number, number] = [bay.x + bay.w / 2, bay.y - 5, z];
-    voices.forEach((voice, i) => {
-      const via = voiceSocket(i), b = bend(voice, 18) + 8;
-      visible += `<path id="${ns}-cable-${voice}" data-cable="${voice}" d="${cableD(tapeSocket, via, b, true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
-      guides.push({ voice, d: cableD(tapeSocket, via, b, true) + `L${P(bedSocket[0], bedSocket[1], z)}` });
-    });
-    const commitFrom: [number, number, number] = [L.modules.voices[1].x + 44, L.modules.voices[1].y + L.modules.voices[1].d + 6, z];
-    visible += `<path id="${ns}-cable-commit" data-cable="commit" d="${cableD(commitFrom, bedSocket, bend('commit', -40), true)}" fill="none" ${CABLE} stroke-width="1.5"/>`;
-  }
-  const guidePaths = guides.map(g => `<path id="${ns}-route-${g.voice}" data-voice="${g.voice}" d="${g.d}" fill="none" stroke="none"/>`).join('');
-  return { visible, guide: `<g id="${ns}-routes">${guidePaths}</g>` };
-}
-
-/* ---------- assembly ---------- */
 
 export interface MachineOptions {
   /** Pre-fed garden ink for the static plate; empty chamber when omitted. */
@@ -622,18 +436,8 @@ export interface MachineLandmarks {
 
 export function machineLandmarks(profile: MachineProfile): MachineLandmarks {
   const L = profile === 'wide' ? WIDE : COMPACT, z = L.case.h;
-  const out: MachineLandmarks = {};
-  if (L.modules.clock) {
-    out.clock = { x: px(L.modules.clock.cx, L.modules.clock.cy), y: py(L.modules.clock.cx, L.modules.clock.cy, z) };
-    out.sub = { x: px(L.modules.clock.cx + 33, L.modules.clock.cy - 15), y: py(L.modules.clock.cx + 33, L.modules.clock.cy - 15, z) };
-  }
-  if (L.modules.fx) {
-    const vx = L.modules.fx.x + 288, vy = L.modules.fx.y + L.modules.fx.d / 2;
-    out.vu = { x: px(vx, vy), y: py(vx, vy, z + 4), rest: -150 * Math.PI / 180 };
-  }
   const grainVoice = L.modules.voices[2];
-  out.reel = { x: px(grainVoice.x + 26, grainVoice.y + grainVoice.d / 2), y: py(grainVoice.x + 26, grainVoice.y + grainVoice.d / 2, z + 5) };
-  return out;
+  return { reel: { x: px(grainVoice.x + 26, grainVoice.y + grainVoice.d / 2), y: py(grainVoice.x + 26, grainVoice.y + grainVoice.d / 2, z + 5) } };
 }
 
 export function buildMachine(specimen: Specimen, profile: MachineProfile, options: MachineOptions = {}): string {
@@ -664,22 +468,10 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
 
   const display = displayModule(specimen, L, ns, options.growth ?? 0);
   const seed = seedModule(specimen, L, ns);
-  const clock = L.modules.clock ? clockModule(L, ns) : '';
-  const motif = L.modules.motif ? motifModule(specimen, L, ns) : '';
   const tape = tapeModule(specimen, L, ns);
-  const bus = L.modules.bus
-    ? slab(L.modules.bus.x, L.modules.bus.y, L.modules.bus.w, L.modules.bus.d, c.h, 5).all +
-      [0, 1, 2, 3].map(i => socket(L.modules.bus!.x + L.modules.bus!.w / 2, L.modules.bus!.y + 30 + i * 66, c.h + 5, ns, `bus-${i}`) +
-        hexNut(L.modules.bus!.x + L.modules.bus!.w / 2, L.modules.bus!.y + 30 + i * 66, c.h + 5, 5)).join('') +
-      socket(L.modules.bus!.x + L.modules.bus!.w / 2, L.modules.bus!.y + 8, c.h + 5, ns, 'bus-top') +
-      socket(L.modules.bus!.x + L.modules.bus!.w / 2, L.modules.bus!.y + L.modules.bus!.d - 5, c.h + 5, ns, 'bus-bottom')
-    : '';
   const voices = voiceModules(L, ns);
-  const form = L.modules.form ? formModule(specimen, L, ns) : '';
-  const fx = L.modules.fx ? fxStrip(specimen, L, ns) : '';
-  const order = (mechanicalOrder as Record<string, Record<string, number>>)[profile] ?? {};
   const readerParts = transportParts(L.modules.tape, L.bridge, c.h + 6);
-  const reader = `<g id="${ns}-reader">${readerParts.sort((a, b) => (order[a.name] ?? 0) - (order[b.name] ?? 0)).map(part => {
+  const reader = `<g id="${ns}-reader">${readerParts.map(part => {
     let art = partSvg(part);
     if (part.name === 'reader-window') art += `<path id="${ns}-reader-eye" d="${poly([[L.bridge.x - 1, L.bridge.y - 1, c.h + 18.5], [L.bridge.x + 1, L.bridge.y - 1, c.h + 18.5], [L.bridge.x + 1, L.bridge.y + 1, c.h + 18.5], [L.bridge.x - 1, L.bridge.y + 1, c.h + 18.5]])}" fill="${T.accent}" opacity=".35"/>`;
     if (part.kind === 'round' && part.name.startsWith('capstan-hub')) {
@@ -698,6 +490,21 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
       cap(y0) + cap(y1);
   })();
 
+  // The one mechanical chain, as invisible guides the narrator dot follows:
+  // reader shoe -> voice socket -> bay floor. Sound and growth read the same route.
+  const chainGuides = (() => {
+    const voices = ['pulse', 'body', 'grain', 'air'] as const;
+    const z = c.h + 5;
+    const readerSocket: [number, number, number] = [L.bridge.x, L.bridge.y + 13, z];
+    return '<g id="' + ns + '-routes">' + voices.map((voice, i) => {
+      const m = L.modules.voices[i], cy = m.y + m.d / 2;
+      const via: [number, number, number] = [m.x - 6, cy, z];
+      const bed: [number, number, number] = [L.modules.bay.x + L.modules.bay.w / 2, L.modules.bay.y + L.modules.bay.d / 2, c.h + 4];
+      const d = 'M' + P(readerSocket[0], readerSocket[1], z) + 'L' + P(via[0], via[1], z) + 'L' + P(bed[0], bed[1], c.h + 4);
+      return '<path id="' + ns + '-route-' + voice + '" data-voice="' + voice + '" d="' + d + '" fill="none" stroke="none"/>';
+    }).join('') + '</g>';
+  })();
+
   const body = [
     shadow,
     feet,
@@ -707,20 +514,14 @@ export function buildMachine(specimen: Specimen, profile: MachineProfile, option
     wallLeft.all, wallRight.all,
     `<g data-ia-region="display">${display}</g>`,
     `<g data-ia-region="seed">${seed}</g>`,
-    clock ? `<g data-ia-region="clock">${clock}</g>` : '',
-    motif ? `<g data-ia-region="motif">${motif}</g>` : '',
     `<g data-ia-region="tape">${tape}${reader}</g>`,
-    bus,
     `<g data-ia-region="voice">${voices}</g>`,
-    form ? `<g data-ia-region="form">${form}</g>` : '',
-    fx ? `<g data-ia-region="fx">${fx}</g>` : '',
-    `<g data-ia-region="bed">${bay.far}${bay.floor}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${writerMachine(profile)}${bay.pins}${roller}${bay.near}</g>`,
-    patchCables(specimen, L, ns).visible,
+    `<g data-ia-region="bed">${bay.far}${bay.floor}<g data-ia-inkhost>${renderInk(specimen, profile, ink, options.bloomOpen ?? 0)}</g>${bay.pins}${roller}${bay.near}</g>`,
     railFront.all,
     handles,
     brackets,
     nameplate(L),
-    patchCables(specimen, L, ns).guide,
+    chainGuides,
     `<g id="${ns}-dot" opacity="0"><circle r="2.6" fill="${T.accent}"/><circle r="5.4" fill="none" stroke="${T.accent}" stroke-opacity=".35"/></g>`,
   ].join('');
 

@@ -13,7 +13,7 @@ const browser = await chromium.launch();
   const count = await page.evaluate(() => document.querySelectorAll('svg.ia-machine').length);
   check('desktop uses the wide machine only', count === 1);
   const regions = await page.evaluate(() => [...document.querySelectorAll('[data-ia-region]')].map(g => g.dataset.iaRegion));
-  check('wide machine carries all nine modules', ['display','seed','clock','motif','tape','voice','form','fx','bed'].every(r => regions.includes(r)), regions.join(','));
+  check('wide machine carries the five assemblies', ['display','seed','tape','voice','bed'].every(r => regions.includes(r)) && !regions.some(r => ['clock','motif','form','fx'].includes(r)), regions.join(','));
   const displayBefore = await page.evaluate(() => ({
     seed: document.querySelector('[id$="-disp-seed"]').textContent,
     event: document.querySelector('[id$="-disp-event"]').textContent,
@@ -32,37 +32,28 @@ const browser = await chromium.launch();
   check('chamber arrives with a paused ink record', chamber.ink > 30 && +chamber.growth > 30, `${chamber.ink} paths, growth ${chamber.growth}`);
   check('header carries the music-box line', /music box/.test(chamber.header ?? ''), chamber.header);
   check('voices carry identity tints', chamber.tints.rose && chamber.tints.amber && chamber.tints.mint, JSON.stringify(chamber.tints));
-  await page.click('[data-ia-run]');
-  let dotVisible = 0, hotSeen = false, struckSeen = 0, growth = new Set(), handMoved = new Set(), displayEvent = new Set(), vuMoved = new Set(), flashSeen = 0;
+  await page.click('svg.ia-machine');
+  let dotVisible = 0, struckSeen = 0, growth = new Set(), displayEvent = new Set();
   for (let i = 0; i < 150; i++) {
     const s = await page.evaluate(() => {
       const svg = document.querySelector('svg.ia-machine[data-profile="wide"]');
       return {
         dot: svg.querySelector('[id$="-dot"]').getAttribute('opacity'),
-        hot: svg.querySelectorAll('.ia-hot').length,
         struck: svg.querySelectorAll('.ia-struck').length,
         growth: (/G(\d{3})/.exec(document.querySelector('[id$="-disp-growth"]').textContent) || [])[1],
-        hand: svg.querySelector('[id$="-clock-hand"]').getAttribute('x2'),
-        vu: svg.querySelector('[id$="-vu-needle"]').getAttribute('x2'),
         disp: document.querySelector('[id$="-disp-event"]').textContent,
         state: document.querySelector('[data-ia-root]').dataset.iaState,
       };
     });
     if (s.dot === '1') dotVisible++;
-    if (s.hot > 0) hotSeen = true;
     struckSeen = Math.max(struckSeen, s.struck);
-    growth.add(s.growth); handMoved.add(s.hand); displayEvent.add(s.disp); vuMoved.add(s.vu);
-    flashSeen = Math.max(flashSeen, await page.evaluate(() => document.querySelectorAll('[data-event].ia-now').length));
+    growth.add(s.growth); displayEvent.add(s.disp);
     if (s.state !== 'running' && i > 20) break;
     await page.waitForTimeout(80);
   }
-  check('traveling pulse rides the cables', dotVisible > 20, `visible frames: ${dotVisible}`);
-  check('patch cables go hot during travel', hotSeen);
+  check('the narrator dot rides the chain', dotVisible > 20, `visible frames: ${dotVisible}`);
   check('voices strike', struckSeen >= 1, `max ${struckSeen}`);
   check('growth counter climbs', growth.size > 5, `${growth.size} values`);
-  check('clock hand steps', handMoved.size >= 5, `${handMoved.size} positions (events share sixteenths)`);
-  check('VU needle kicks with velocity', vuMoved.size >= 4, `${vuMoved.size} positions`);
-  check('current tape mark flashes', flashSeen >= 1, `max ${flashSeen}`);
   check('display event line updates', displayEvent.size > 8, `${displayEvent.size} lines`);
   await page.waitForFunction(() => document.querySelector('[data-ia-root]').dataset.iaState === 'idle', null, { timeout: 45000 });
   const fin = await page.evaluate(() => {
@@ -84,18 +75,12 @@ const browser = await chromium.launch();
     regionFocused = await page.evaluate(() => document.activeElement.dataset?.iaRegion ? document.activeElement.dataset.iaRegion : null);
   }
   check('machine regions keyboard reachable', !!regionFocused, regionFocused);
-  await page.focus('[data-ia-seed]');
+  await page.focus('[data-ia-region="seed"]');
   const seedBefore = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
   await page.keyboard.press('Enter');
   await page.waitForTimeout(1200);
   const seedAfter = await page.evaluate(() => document.querySelector('[id$="-disp-seed"]').textContent.replace('SEED ', ''));
-  const knobs = await page.evaluate(() => ({
-    ent: document.querySelector('[id$="-knob-ent"]') !== null,
-    mem: document.querySelector('[id$="-knob-mem"]') !== null,
-    motif: document.querySelector('[id$="-motif-pointer"]') !== null,
-  }));
   check('keyboard new seed re-derives', seedBefore !== seedAfter && /^[0-9A-F]{4}$/.test(seedAfter), `${seedBefore} -> ${seedAfter}`);
-  check('set-point knobs and motif pointer exist', knobs.ent && knobs.mem && knobs.motif);
   // Shared sound consent: the bench exposes the site's own toggle.
   const soundBtn = page.locator('[data-sound-toggle]');
   check('bench carries the shared sound toggle', await soundBtn.count() === 1 && await soundBtn.isEnabled());
@@ -106,7 +91,7 @@ const browser = await chromium.launch();
     stored: sessionStorage.getItem('himu:sound'),
   }));
   check('sound consent enables through the shared model', soundOn.pressed === 'true' && soundOn.stored === 'on', JSON.stringify(soundOn));
-  await page.click('[data-ia-run]');
+  await page.click('svg.ia-machine');
   await page.waitForTimeout(1200);
   const audioState = await page.evaluate(() => document.querySelector('[data-ia-root]')?.dataset.iaAudio);
   check('running with consent schedules engine audio', audioState === 'on', audioState);
@@ -135,7 +120,7 @@ const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(BASE + '/lab/inside-audbhida/');
   await page.waitForSelector('svg.ia-machine[data-profile="wide"]');
-  await page.click('[data-ia-run]');
+  await page.click('svg.ia-machine');
   await page.waitForTimeout(2500);
   const r1 = await page.evaluate(() => ({
     state: document.querySelector('[data-ia-root]').dataset.iaState,
@@ -178,7 +163,7 @@ const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(BASE + '/lab/');
   const plates = await page.locator('.specimen-inside svg.ia-machine').count();
-  const controls = await page.locator('.specimen-inside [data-ia-run]').count();
+  const controls = await page.locator('.specimen-inside button').count();
   check('lab index shows a static preview', plates >= 1, `${plates} plates`);
   check('preview has no live controls', controls === 0);
   await page.close();

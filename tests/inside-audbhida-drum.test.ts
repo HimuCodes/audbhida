@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deriveSpecimen, WIND_SECONDS } from '../src/lib/inside-audbhida/model.ts';
-import { drumScore, drumAngle, pinPoint, pinLoad, releaseAngle, machinePose, reseedPose, ScoreClock, FOLLOWER, DRUM, RESEED_SECONDS, TAU } from '../src/lib/inside-audbhida/score.ts';
+import { drumScore, drumAngle, pinPoint, pinLoad, releaseAngle, scorePose, reseedPose, ScoreClock, FOLLOWER, DRUM, RESEED_SECONDS, TAU } from '../src/lib/inside-audbhida/score.ts';
 import { linkage } from '../src/lib/inside-audbhida/geometry.ts';
 
 test('every original event reaches the contact meridian at its exact onset', () => {
@@ -20,14 +20,25 @@ test('simultaneous voices release together, while anticipation never commits an 
   const score = drumScore(deriveSpecimen('4C2A'));
   const first = score.pins.filter(p => p.entry.at === 0);
   assert.ok(first.length >= 1);
-  const before = machinePose(score, WIND_SECONDS - .001), onset = machinePose(score, WIND_SECONDS);
+  const before = scorePose(score, WIND_SECONDS - .001), onset = scorePose(score, WIND_SECONDS);
   for (const pin of first) {
     assert.ok(before.lanes[pin.lane].load > 0);
     assert.equal(onset.lanes[pin.lane].load, 0);
     assert.equal(onset.lanes[pin.lane].active, true);
   }
-  assert.ok(machinePose(score, WIND_SECONDS + 2, true).lanes.every(l => !l.active && l.load === 0 && l.ring === 0));
-  assert.equal(machinePose(score, 0, true).progress, machinePose(score, 20, true).progress);
+  assert.ok(scorePose(score, WIND_SECONDS + 2, true).lanes.every(l => !l.active && l.load === 0 && l.ring === 0));
+  assert.equal(scorePose(score, 0, true).progress, scorePose(score, 20, true).progress);
+});
+
+test('indexed drum origins preserve every contact time without rewinding the physical register',()=>{
+  const specimen=deriveSpecimen('4C2A');
+  for(const origin of [Math.PI/2,7.2,40]){
+    const score=drumScore(specimen,origin);
+    assert.ok(Math.abs(drumAngle(score,0)-(origin-.12))<1e-9);
+    for(const pin of score.pins){const tip=pinPoint(pin,drumAngle(score,WIND_SECONDS+pin.entry.at));
+      assert.ok(Math.abs(Math.hypot(tip[1]-FOLLOWER.y,tip[2]-FOLLOWER.z)-FOLLOWER.rollerRadius-FOLLOWER.pinRadius)<1e-8);
+    }
+  }
 });
 
 test('loaded rollers stay on the driving pin and stronger pins produce greater lift', () => {
@@ -55,6 +66,10 @@ test('reseeding retracts before the score swap, then raises pins and locks', () 
   assert.equal(reseedPose(.58).extension, 0);
   assert.equal(reseedPose(RESEED_SECONDS).extension, 1);
   assert.equal(reseedPose(RESEED_SECONDS).clutch, 1);
+  const score=drumScore(deriveSpecimen('4C2A'));
+  for(const pin of score.pins)for(let angle=0;angle<TAU;angle+=.05){
+    assert.equal(pinLoad(pin,angle,0),0,'buried pin heads cannot lift a reader');
+  }
 });
 test('clock switches, pauses and speed changes cannot jump or replay musical time', () => {
   let perf = 10, audio = 100;

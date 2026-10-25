@@ -18,9 +18,10 @@ async function setup(page) {
   await page.waitForFunction(() => !document.querySelector('[data-ia-run]').disabled);
   return page.evaluate(async () => {
     window.dispatchEvent(new PageTransitionEvent('pagehide'));
-    const [model, score, figure] = await Promise.all([
+    const [model, score, figure, dynamics] = await Promise.all([
       import('/src/lib/inside-audbhida/model.ts'), import('/src/lib/inside-audbhida/score.ts'),
       import('/src/lib/inside-audbhida/figure.ts'),
+      import('/src/lib/inside-audbhida/kinetics.ts'),
     ]);
     const specimen = model.deriveSpecimen('4C2A'), drum = score.drumScore(specimen);
     const svg = document.querySelector('.ia-machine'), profile = svg.dataset.profile;
@@ -28,12 +29,12 @@ async function setup(page) {
     window.capturePose = time => {
       const garden = model.createSpecimenGarden(specimen), state = model.specimenState(specimen.seed);
       for (const entry of specimen.events) if (entry.at + model.WIND_SECONDS <= time) model.feedSpecimenEvent(garden, entry, state);
-      const pose = score.machinePose(drum, time);
+      const pose = dynamics.mechanicalPose(drum, time);
       drawing.draw(pose); drawing.ink(specimen, garden, Math.max(0, time - model.WIND_SECONDS), pose.progress, false, true);
       return svg.outerHTML;
     };
     let peak = { load: 0, time: 0, lane: 0 };
-    for (let time = .45; time < specimen.duration + .45; time += .01) score.machinePose(drum, time).lanes.forEach((p, lane) => {
+    for (let time = .45; time < specimen.duration + .45; time += .01) score.scorePose(drum, time).lanes.forEach((p, lane) => {
       if (p.load > peak.load) peak = { load: p.load, time, lane };
     });
     return { events: specimen.events.map(e => ({ index: e.index, at: e.at, layer: e.event.layer })), duration: specimen.duration, peak };
@@ -49,9 +50,9 @@ async function lines(page, phase) {
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   const specimen = await setup(page), frames = [];
-  for (const event of specimen.events) {
-    const svg = await page.evaluate(time => window.capturePose(time), .45 + event.at - .035);
-    frames.push({ label: `${event.index} · ${event.layer} · ${event.at.toFixed(3)}s`, svg });
+  for (const event of specimen.events) for(const offset of [-.035,0]) {
+    const svg = await page.evaluate(time => window.capturePose(time), .45 + event.at + offset);
+    frames.push({ label: `${event.index} · ${event.layer} · ${offset<0?'contact':'release'} · ${event.at.toFixed(3)}s`, svg });
   }
   for (const [phase, time] of [['lift', specimen.peak.time], ['release', .45 + specimen.events[4].at], ['complete', .45 + specimen.duration + 2.6]]) {
     await page.evaluate(time => window.capturePose(time), time);
@@ -70,10 +71,15 @@ try {
   for (const [name, selector, width, height] of [
     ['roller-contact-4x', `[data-part="reader-roller-${specimen.peak.lane}"]`, 160, 175],
     ['sound-ink-linkage-4x', `[data-part="joint-tail-${specimen.peak.lane}"]`, 180, 240],
+    ['comb-4x',`[data-tine="${specimen.peak.lane}"]`,180,150],
+    ['winding-4x','[data-part="winding-ratchet"]',160,180],
+    ['paper-slot-4x','[data-part="feed-wheel"]',200,160],
   ]) {
     // Empty face placeholders contribute (0,0) to a group's SVG bounds.
     // Measure the opaque end cap itself for a crop of the actual joint.
-    const box = await close.locator(selector + ' [data-face="5"]').boundingBox();
+    if(name==='winding-4x')await close.evaluate(()=>window.capturePose(.15));
+    else await close.evaluate(time=>window.capturePose(time),specimen.peak.time);
+    const box = await close.locator(selector.includes('data-tine')?selector:selector + ' [data-face="5"]').boundingBox();
     await close.screenshot({ path: `${out}/${name}.png`, clip: { x: box.x - width / 2 + box.width / 2, y: box.y - 25, width, height } });
   }
   await close.close();

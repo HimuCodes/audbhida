@@ -14,7 +14,7 @@ const still = staticSpecimen(canonical);
   </div>
   {!preview && <>
     <figcaption class="ia-bench">
-      <p class="ia-hint meta">Wind the crank. Watch a pin become sound and ink.</p>
+      <p class="ia-hint meta">Drag the crank to wind. Click to pause or resume.</p>
       <div class="ia-controls">
         <button class="quiet-button" type="button" data-ia-run disabled>wind</button>
         <button class="quiet-button" type="button" data-ia-seed disabled>new seed</button>
@@ -38,7 +38,7 @@ const still = staticSpecimen(canonical);
   });
 </script>}
 <style>
-  .ia{max-width:1050px;margin:0 auto}.ia-caption{display:flex;justify-content:space-between;gap:20px;color:var(--soft);padding:0 10px}
+  .ia{max-width:900px;margin:0 auto}.ia-caption{display:flex;justify-content:space-between;gap:20px;color:var(--soft);padding:0 10px}
   .ia-stage{position:relative;touch-action:pan-y;min-width:0}.ia-compact{display:none}.ia-preview .ia-stage{pointer-events:none}
   .ia-stage :global(svg){width:100%;height:auto;display:block}.ia-bench{border-top:1px solid var(--hairline);padding-top:16px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center}
   .ia-hint{margin:0;color:var(--ink-soft);font-size:.72rem}.ia-controls{display:flex;flex-wrap:wrap;gap:8px}.ia-controls button{min-height:44px;min-width:44px;font-size:.75rem}

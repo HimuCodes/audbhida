@@ -2,9 +2,12 @@ import { audio } from '../signal/audio.ts';
 import { claimSound, releaseSound, soundState, subscribeSound } from '../signal/session.ts';
 import { freshSeed, publicSeed } from '../signal/public-seed.ts';
 import { stream } from '../signal/prng.ts';
-import { createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState, staticSpecimen, WIND_SECONDS, SETTLE_SECONDS, type SpecimenEvent } from './model.ts';
+import { createSpecimenGarden, deriveSpecimen, feedSpecimenEvent, specimenState, WIND_SECONDS, SETTLE_SECONDS, type SpecimenEvent } from './model.ts';
 import { buildFigure, bindFigure, type MachineProfile } from './figure.ts';
-import { drumScore, machinePose, reseedPose, RESEED_SECONDS, ScoreClock } from './score.ts';
+import { drumScore, reseedPose, RESEED_SECONDS, ScoreClock, clamp, pinLoad } from './score.ts';
+import { Kinetics, mechanicalPose, WIND_ANGLE } from './kinetics.ts';
+import { smoothBetween } from './donor-motion.ts';
+import { followInput } from './reference-motion.ts';
 
 export interface InsideAudbhida { dispose(): void; }
 const mounted = new WeakMap<HTMLElement, InsideAudbhida>();
@@ -20,13 +23,17 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   const status = root.querySelector<HTMLElement>('[data-ia-status]')!;
   let profile: MachineProfile = narrow.matches ? 'compact' : 'wide';
   let specimen = deriveSpecimen(publicSeed(new URLSearchParams(location.search).get('seed') ?? root.dataset.seed ?? '4C2A'));
-  let score = drumScore(specimen), garden = staticSpecimen(specimen.seed).garden;
+  let score = drumScore(specimen), garden = createSpecimenGarden(specimen), kinetics = new Kinetics(score);
   let state = specimenState(specimen.seed);
   let figure: ReturnType<typeof bindFigure>;
   let mode: 'idle' | 'running' | 'paused' | 'complete' | 'reseeding' = 'idle';
   let visible = false, immersive = false, disposed = false, wantsRun = false, moving = false, ownsSound = false;
   let fed = 0, frameId = 0, timer = 0, reseedFrame = 0, soundOn = soundState().enabled;
   let installed = false, pendingSeed = '', reseedAt = 0;
+  let crankLifetime = new AbortController(), gestureFrame = 0;
+  let parkedCrank = 0, windStart = 0, windTarget = WIND_ANGLE;
+  let cancelCrankGesture=()=>{};
+  let reseedBaseAngle=0,reseedPaper=0,pendingOrigin=0;
   const perf = () => performance.now() / 1000;
   const clock = new ScoreClock(perf);
   const ticks = new Set<AudioBufferSourceNode>();
@@ -41,8 +48,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     runButton.textContent = mode === 'running' ? 'pause' : mode === 'paused' ? 'resume' : mode === 'complete' ? 'wind again' : 'wind';
     runButton.disabled = seedButton.disabled = mode === 'reseeding';
     slowButton.disabled = mode === 'reseeding';
-    slowButton.setAttribute('aria-pressed', String(clock.rate === .5));
-    slowButton.textContent = clock.rate === .5 ? 'full speed' : 'slow';
+    slowButton.setAttribute('aria-pressed', String(clock.rate === .2));
+    slowButton.textContent = clock.rate === .2 ? 'full speed' : 'slow';
     readout.textContent = `${specimen.seed} · ${mode === 'idle' ? 'ready' : mode === 'reseeding' ? 'changing seed' : `${fed} / ${specimen.events.length}${entry ? ' · ' + entry.event.layer : ''}`} · ${garden.nodes.length - 1} growth`;
   }
   function stopFrames() { cancelAnimationFrame(frameId); frameId = 0; clearTimeout(timer); timer = 0; }
@@ -96,12 +103,16 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (last) updateControls(last);
   }
   function draw(time: number, force = false) {
-    const pose = machinePose(score, time, reduced.matches);
+    const pose = kinetics.advanceTo(time, reduced.matches);
+    pose.crankAngle = mode === 'idle' ? parkedCrank : reduced.matches ? windTarget : windStart + (windTarget - windStart) * smoothBetween(0,.3,time);
+    if(time>=.3&&mode!=='idle')parkedCrank=windTarget;
     figure.draw(pose);
     figure.ink(specimen, garden, Math.max(0, time - WIND_SECONDS), pose.progress, reduced.matches, force);
     root.dataset.runSeconds = String(time);
   }
   function renderStage() {
+    cancelCrankGesture();
+    crankLifetime.abort();crankLifetime = new AbortController();cancelAnimationFrame(gestureFrame);gestureFrame=0;
     stage.innerHTML = buildFigure(specimen, profile, garden);
     figure = bindFigure(stage.querySelector<SVGSVGElement>('svg')!, profile, score);
     bindCrank();
@@ -129,12 +140,13 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (!active() || !wantsRun || moving) return;
     clock.resume(); moving = true; mode = 'running'; startAudio(); updateControls(); tick();
   }
-  function toggleRun() {
+  function toggleRun(woundFrom?: number) {
     if (mode === 'reseeding') return;
     if (moving) { wantsRun = false; pause(); announce('Paused. Wind again to resume.'); return; }
     if (mode !== 'paused') {
       garden = createSpecimenGarden(specimen); state = specimenState(specimen.seed); fed = 0;
-      clock.start(0); clock.pause(); renderStage(); draw(0, true);
+      kinetics.reset(score);windStart=woundFrom??parkedCrank;windTarget=parkedCrank+WIND_ANGLE;
+      clock.start(0); clock.pause(); renderStage(); mode='paused';draw(0, true);
     }
     wantsRun = true; resume(); announce(`Running seed ${specimen.seed}. ${specimen.events.length} events. Sound ${soundOn ? 'enabled' : 'off'}.`);
   }
@@ -143,13 +155,14 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (moving) consume(clock.read());
     const hadSound = ownsSound;
     if (hadSound) stopAudio();
-    clock.speed(clock.rate === 1 ? .5 : 1);
+    clock.speed(clock.rate === 1 ? .2 : 1);
     if (hadSound) startAudio();
-    updateControls(); announce(clock.rate === .5 ? 'Half speed. Pitch is unchanged.' : 'Full speed.');
+    updateControls(); announce(clock.rate === .2 ? 'One fifth speed. Pitch is unchanged.' : 'Full speed.');
     if (moving) { stopFrames(); tick(); }
   }
   function installSeed() {
-    specimen = deriveSpecimen(pendingSeed); score = drumScore(specimen); state = specimenState(specimen.seed);
+    specimen = deriveSpecimen(pendingSeed); score = drumScore(specimen,pendingOrigin); state = specimenState(specimen.seed);
+    kinetics.reset(score);
     garden = createSpecimenGarden(specimen); fed = 0; tickBuffer = undefined; installed = true;
     clock.start(0); clock.pause(); renderStage(); updateControls();
     const url = new URL(location.href); url.searchParams.set('seed', specimen.seed); history.replaceState(history.state, '', url);
@@ -164,39 +177,83 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (!active()) { finishReseed(); return; }
     const t = perf() - reseedAt, p = reseedPose(t);
     if (p.install && !installed) installSeed();
-    const pose = machinePose(score, 0); pose.clutch = p.clutch;
-    figure.draw(pose, p.extension, p.index);
+    const pose = mechanicalPose(score, 0); pose.clutch = p.clutch;pose.crankAngle=parkedCrank;
+    if(!installed){pose.angle=reseedBaseAngle+p.index;pose.progress=reseedPaper;}
+    pose.lanes=pose.lanes.map((lane,i)=>({...lane,ring:0,active:false,signal:false,
+      load:Math.max(0,...score.pins.filter(pin=>pin.lane===i).map(pin=>pinLoad(pin,pose.angle,p.extension)))}));
+    figure.draw(pose, p.extension);
     if (t >= RESEED_SECONDS) finishReseed(); else reseedFrame = requestAnimationFrame(reseedTick);
   }
   function newSeed() {
     if (mode === 'reseeding') return;
+    const current=mechanicalPose(score,mode==='idle'?0:clock.read());
+    reseedBaseAngle=current.angle;reseedPaper=current.progress;pendingOrigin=current.angle+Math.PI/2+.12;
+    cancelCrankGesture();
     wantsRun = false; pause(); stopAudio(); stopFrames(); mode = 'reseeding';
+    cancelAnimationFrame(gestureFrame);gestureFrame=0;
     pendingSeed = freshSeed(); installed = false; reseedAt = perf(); updateControls(); announce('Changing seed.');
     if (reduced.matches || !active()) finishReseed(); else reseedTick();
   }
   function visibility() {
+    if(!active())cancelCrankGesture();
     if (mode === 'reseeding' && !active()) finishReseed();
     if (!active()) pause(); else resume();
   }
   function bindCrank() {
     const hit = stage.querySelector<SVGGElement>('[data-crank]')!;
-    let start: { x: number; y: number; id: number } | undefined;
-    hit.addEventListener('pointerdown', event => { if (event.button !== 0) return; start = { x: event.clientX, y: event.clientY, id: event.pointerId }; hit.setPointerCapture(event.pointerId); }, options);
-    hit.addEventListener('pointerup', event => {
-      if (!start || start.id !== event.pointerId) return;
-      const dx = Math.abs(event.clientX - start.x), dy = Math.abs(event.clientY - start.y); start = undefined;
-      if (hit.hasPointerCapture(event.pointerId)) hit.releasePointerCapture(event.pointerId);
-      if (dy > 30 && dy > dx * 1.5) return;
-      runButton.focus({ preventScroll: true }); toggleRun();
-    }, options);
-    hit.addEventListener('pointercancel', () => { start = undefined; }, options);
+    const o={signal:crankLifetime.signal};
+    let start: { x:number;y:number;id:number;drag:boolean;base:number;target:number;angle:number;last:number;returning:boolean } | undefined;
+    cancelCrankGesture=()=>{
+      if(!start)return;
+      if(hit.hasPointerCapture(start.id))hit.releasePointerCapture(start.id);
+      cancelAnimationFrame(gestureFrame);gestureFrame=0;start=undefined;delete root.dataset.winding;
+      if(mode==='idle'||mode==='complete'){
+        const pose=mechanicalPose(score,mode==='complete'?endTime():0,reduced.matches);pose.crankAngle=parkedCrank;figure.draw(pose);
+      }
+    };
+    const preview=()=>{
+      gestureFrame=0;if(!start||!active())return;
+      const now=perf(),dt=Math.min(.05,Math.max(0,now-start.last));start.last=now;
+      start.angle=reduced.matches?start.target:followInput(start.angle,start.target,dt,start.returning ? .03 : .04);
+      if(Math.abs(start.angle-start.target)<.001)start.angle=start.target;
+      const pose=mechanicalPose(score,mode==='complete'?endTime():0,reduced.matches);pose.crankAngle=start.angle;
+      figure.draw(pose);root.dataset.winding=String((start.angle-start.base)/WIND_ANGLE);
+      if(start.returning&&start.angle===start.target){start=undefined;delete root.dataset.winding;return;}
+      if(start.angle!==start.target)gestureFrame=requestAnimationFrame(preview);
+    };
+    const redraw=()=>{if(!gestureFrame)preview();};
+    const cancel=()=>{if(!start)return;if(mode!=='idle'&&mode!=='complete'){start=undefined;return;}start.target=start.base;start.returning=true;redraw();};
+    hit.addEventListener('pointerdown',event=>{
+      if(event.button!==0||mode==='reseeding')return;
+      cancelAnimationFrame(gestureFrame);gestureFrame=0;
+      start={x:event.clientX,y:event.clientY,id:event.pointerId,drag:false,base:parkedCrank,target:parkedCrank,angle:parkedCrank,last:perf(),returning:false};
+    },o);
+    window.addEventListener('pointermove',event=>{
+      if(!start||start.id!==event.pointerId||start.returning)return;
+      const dx=event.clientX-start.x,dy=event.clientY-start.y;
+      if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)*1.5){cancel();return;}
+      if(mode!=='idle'&&mode!=='complete')return;
+      if(!start.drag&&Math.abs(dx)>=6){start.drag=true;hit.setPointerCapture(event.pointerId);}
+      if(!start.drag)return;
+      start.target=Math.max(start.target,start.base+clamp(dx/90)*WIND_ANGLE);redraw();
+    },o);
+    window.addEventListener('pointerup',event=>{
+      if(!start||start.id!==event.pointerId)return;
+      if(hit.hasPointerCapture(event.pointerId))hit.releasePointerCapture(event.pointerId);
+      if(start.returning)return;
+      const intent=start.target-start.base,from=start.angle,drag=start.drag;
+      if(drag&&intent<WIND_ANGLE/2){cancel();return;}
+      cancelAnimationFrame(gestureFrame);gestureFrame=0;start=undefined;delete root.dataset.winding;
+      runButton.focus({preventScroll:true});toggleRun(drag?from:undefined);
+    },o);
+    window.addEventListener('pointercancel',cancel,o);
   }
   runButton.disabled = seedButton.disabled = slowButton.disabled = false;
-  runButton.addEventListener('click', toggleRun, options); seedButton.addEventListener('click', newSeed, options); slowButton.addEventListener('click', toggleSlow, options);
+  runButton.addEventListener('click', () => toggleRun(), options); seedButton.addEventListener('click', newSeed, options); slowButton.addEventListener('click', toggleSlow, options);
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable]'))) return;
     if (event.key.toLowerCase() === 's') { event.preventDefault(); toggleSlow(); }
-    else if (event.key === 'Escape' && moving) { wantsRun = false; pause(); announce('Paused.'); }
+    else if (event.key === 'Escape') { cancelCrankGesture();if(moving){wantsRun = false; pause(); announce('Paused.');} }
   }, options);
   const unsubscribe = subscribeSound(sound => {
     const changed = soundOn !== sound.enabled; soundOn = sound.enabled;
@@ -208,17 +265,19 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   intersection.observe(stage);
   document.addEventListener('visibilitychange', visibility, options);
   document.addEventListener('audbhida:visibility', event => { immersive = Boolean((event as CustomEvent<boolean>).detail); visibility(); }, options);
-  reduced.addEventListener('change', () => { if (mode === 'reseeding') finishReseed(); if (moving) { stopFrames(); tick(); } else draw(mode === 'idle' ? WIND_SECONDS + specimen.duration * .7 : clock.read(), true); }, options);
+  reduced.addEventListener('change', () => { if (mode === 'reseeding') finishReseed(); if (moving) { stopFrames(); tick(); } else draw(mode === 'idle' ? 0 : clock.read(), true); }, options);
   narrow.addEventListener('change', () => {
     profile = narrow.matches ? 'compact' : 'wide'; renderStage();
-    draw(mode === 'idle' ? WIND_SECONDS + specimen.duration * .7 : clock.read(), true);
+    draw(mode === 'idle' ? 0 : clock.read(), true);
   }, options);
   window.addEventListener('pagehide', event => { if (event.persisted) pause(); else dispose(); }, options);
   window.addEventListener('pageshow', event => { if (event.persisted) visibility(); }, options);
-  renderStage(); draw(WIND_SECONDS + specimen.duration * .7, true); updateControls();
+  renderStage(); draw(0, true); updateControls();
   function dispose() {
     if (disposed) return; disposed = true; wantsRun = false;
+    cancelCrankGesture();
     clock.pause(); moving = false; stopFrames(); cancelAnimationFrame(reseedFrame); reseedFrame = 0;
+    crankLifetime.abort();cancelAnimationFrame(gestureFrame);gestureFrame=0;
     stopAudio(); intersection.disconnect(); unsubscribe(); lifetime.abort(); mounted.delete(root);
   }
   const instance = { dispose }; mounted.set(root, instance); return instance;

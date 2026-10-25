@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { linkage, movingParts, staticParts, partPaths, paperPoint, length, sub } from '../src/lib/inside-audbhida/geometry.ts';
 import { buildFigure, projection, pinPaths } from '../src/lib/inside-audbhida/figure.ts';
 import { deriveSpecimen } from '../src/lib/inside-audbhida/model.ts';
-import { drumScore, machinePose, TAU } from '../src/lib/inside-audbhida/score.ts';
+import { drumScore, scorePose, TAU } from '../src/lib/inside-audbhida/score.ts';
+import { WIND_ANGLE } from '../src/lib/inside-audbhida/kinetics.ts';
 test('four-bar couplers stay connected at fixed lengths over the complete stroke', () => {
   for (let i = 0; i < 4; i++) for (let load = 0; load <= 1; load += .025) {
     const l = linkage(i, { load, ring: 0, active: false, signal: false });
@@ -21,20 +22,22 @@ test('paper joins the curl continuously and remains above its bed', () => {
   assert.ok(length(sub(paperPoint(x - .001, 250, 0), paperPoint(x + .001, 250, 0))) < .001);
 });
 
-test('crank and drum share the direct axle rotation', () => {
+test('one-way winder parks while the feed wheel follows the six-to-one drive', () => {
   const lanes = Array.from({ length: 4 }, () => ({ load: 0, ring: 0, active: false, signal: false }));
   for (let angle = 0; angle < TAU; angle += .1) {
     const pin = movingParts(lanes, angle).find(p => p.id === 'crank-pin');
     assert.ok(pin?.kind === 'round');
-    assert.ok(Math.abs(pin.a[1] - (-22 + Math.sin(angle) * 18)) < 1e-10);
-    assert.ok(Math.abs(pin.a[2] - (87 + Math.cos(angle) * 18)) < 1e-10);
+    assert.ok(Math.abs(pin.a[1] - (-22 + Math.sin(WIND_ANGLE) * 18)) < 1e-10);
+    assert.ok(Math.abs(pin.a[2] - (75 + Math.cos(WIND_ANGLE) * 18)) < 1e-10);
+    const wheel=movingParts(lanes,angle).find(p=>p.id==='feed-wheel');assert.ok(wheel?.kind==='round');
+    assert.equal(wheel.angle,angle*6);
   }
 });
 test('all structural solids and moving poses produce finite Anatomy geometry', () => {
   const score = drumScore(deriveSpecimen('4C2A')), P = projection('wide');
   const ids = staticParts().map(p => p.id); assert.equal(new Set(ids).size, ids.length);
   for (const t of [0, .449, .45, 1, 10, 28]) {
-    const pose = machinePose(score, t);
+    const pose = scorePose(score, t);
     for (const part of [...staticParts(), ...movingParts(pose.lanes, pose.angle)]) for (const d of partPaths(part, P)) assert.ok(!/NaN|Infinity|undefined/.test(d), part.id);
   }
   assert.ok(staticParts().length >= 40);

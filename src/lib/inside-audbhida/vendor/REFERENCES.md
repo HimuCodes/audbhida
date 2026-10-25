@@ -7,6 +7,17 @@ figure.json files were checked for license overrides on 25 October 2026.
 
 ## Included code
 
+- @entity / [Film Projector](https://github.com/wheresryan22/anatomy-community/blob/main/figures/entity/film-projector/src/build.mjs),
+  blob `2255e426408bdb6d35aef625a0a2babb1933a3f3`: `left`, `arc` and the
+  distance/radius transport relationship are adapted as `pulleyTangents`,
+  `circularArc`, the closed belt and the six-to-one paper drive. Only the fixed
+  feed-wheel geometry is used; the donor's film model and clock are excluded.
+- @lior-pesoa / [Enigma I](https://github.com/wheresryan22/anatomy-community/blob/main/figures/lior-pesoa/enigma-i/src/build.mjs),
+  blob `bb7ab0f9adb0a5fe3c789eb8dd5030b22ffa2498`: opaque case/deck segments,
+  recessed compartment construction and `ringPoint`/facing projection are
+  adapted to the cutaway body and moving drum register. Its exponential key
+  response agrees with the Debounce input follower below. No cipher UI is used.
+
 - Ryan / [Anatomy](https://github.com/wheresryan22/anatomy): `kit/iso-kit.ts`,
   `kit/iso-kit.mjs` and `kit/lathe.mjs`, supplied by the installed Anatomy skill.
   The compiled core and lathe are unmodified copies. The drum, end plates,

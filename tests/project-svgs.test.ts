@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TERMINATIONS, FAULT_POSITIONS, TRAVEL, TRACE, benchFrame, markerX, traceDrawX, settledTracePath } from '../src/lib/anatomy/reflection-bench.ts';
 import { clampPos, gridOffset, commandedPose, plcOutput, headAngles } from '../src/lib/anatomy/light-to-motion.ts';
+import {symbolDurationMs,symbolRamp} from '../src/lib/anatomy/below-abstraction.ts';
+import {captureState} from '../src/lib/anatomy/air-to-capture.ts';
 
 test('one launch origin drives cable travel, source trace and return marker', () => {
   assert.equal(traceDrawX(0), TRACE.xLaunch);
@@ -32,4 +34,18 @@ test('the settled source voltage is incident plus reflection, and matched has no
     assert.ok(settledTracePath(key,1).endsWith(`${TRACE.xEnd.toFixed(1)} ${level.toFixed(1)}`));
   }
   for(let i=0;i<=100;i++) assert.equal(benchFrame('matched',.3,i/100).returning,null);
+});
+test('LoRa symbol time doubles per SF bit on the same fixed bandwidth and plot axis',()=>{
+  assert.equal(symbolDurationMs(7),1.024);
+  assert.equal(symbolDurationMs(8),2*symbolDurationMs(7));
+  assert.equal(symbolDurationMs(9),4*symbolDurationMs(7));
+  assert.notEqual(symbolRamp(7),symbolRamp(9));
+});
+test('a single EAPOL message cannot produce the illustrated handshake extraction',()=>{
+  assert.deepEqual(captureState(0).pcapTicks,[]);
+  assert.equal(captureState(.6).hccapxReady,false);
+  assert.ok(captureState(.6).pcapTicks.includes('EAPOL M1'));
+  assert.equal(captureState(1).hccapxReady,true);
+  assert.equal(captureState(1,true).hccapxReady,false);
+  assert.equal(captureState(1,true).observedCount,3);
 });

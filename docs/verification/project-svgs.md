@@ -34,3 +34,24 @@ The original flat head is refined rather than replaced with a new machine.
 is a finite 180ms easing, never a claim about hardware latency. Tests exercise
 both axes at the deadband threshold, clamping, keyboard and range controls,
 held-pose stability, native scrolling outside the draggable target and no-JS.
+
+## Radio and capture
+
+LoRaPwn retains the five research depths in a supported cutaway, with an
+independent schematic frequency/time sweep. SF7/8/9 share a 125 kHz bandwidth
+and a fixed time axis: 1.024/2.048/4.096 ms. These describe modulation, not
+research performance. Semtech AN1200.86, [LoRa and LoRaWAN](https://www.semtech.com/uploads/technology/LoRa/lora-and-lorawan.pdf),
+is the primary reference. Reported energy and firmware results remain separate
+and correctly scoped in a native disclosure.
+
+Slipper Zero's `attack_handshake.c` at public commit `de490c75` forwards captured
+EAPOL-Key data to PCAP and handshake serializers. The figure's synthetic M1/M2
+pair models a usable exchange with known network metadata; omitting M2 leaves
+extraction unavailable. This is an educational simplification, not a full
+serializer. [Hashcat's historical HCCAPX format](https://hashcat.net/wiki/doku.php?id=hccapx)
+documents message pairs and both nonces. The figure does not advise use of this
+historical format in current tooling.
+
+Five model tests and production browser checks pass for all four projects,
+including native depth selection, fixed-bandwidth SF changes and incomplete
+versus complete capture. Four-width before/after captures are retained locally.

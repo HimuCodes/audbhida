@@ -83,6 +83,23 @@ try {
     assert.ok(await plain.locator('[data-nlm] [data-aim-x]').isDisabled());
     assert.match(await plain.locator('[data-pdd]').textContent(),/PAN RIGHT \+ TILT UP/);
     await plain.close();
+    if(!pilots){
+      await page.goto(origin+'/made/lorapwn/');
+      const radio=page.locator('[data-stack]');await radio.scrollIntoViewIfNeeded();
+      await radio.locator('[data-depth]').selectOption('3');
+      assert.match(await radio.locator('[data-s-code]').textContent(),/HAL/);
+      await radio.locator('[data-sf="7"]').focus();await page.keyboard.press('Enter');
+      assert.equal(await radio.locator('[data-symbol-time]').textContent(),'1.024 ms');
+      await radio.locator('[data-sf="8"]').click();
+      assert.equal(await radio.locator('[data-symbol-time]').textContent(),'2.048 ms');
+      await page.goto(origin+'/made/slipper-zero/');
+      const capture=page.locator('[data-capture]');await capture.scrollIntoViewIfNeeded();
+      await capture.locator('[data-omit]').check();await page.waitForTimeout(2800);
+      assert.match(await capture.locator('[data-handshake]').textContent(),/incomplete/);
+      assert.equal(await capture.locator('.packet-log .captured').count(),3);
+      await capture.locator('[data-omit]').uncheck();await page.waitForTimeout(2800);
+      assert.match(await capture.locator('[data-handshake]').textContent(),/M1 \+ M2/);
+    }
     assert.deepEqual(errors,[]);assert.deepEqual(audio,[]);
     console.log('PASS: SVG pilots, responsive composition, causal controls, keyboard, reduced motion, hidden-tab settlement and no-JS.');
   }

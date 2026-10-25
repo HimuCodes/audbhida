@@ -197,6 +197,21 @@ launch and return. Each enhanced figure owns and cancels its animation work on
 navigation, hidden tabs and departure from the viewport; reduced motion settles
 immediately. Server-rendered figures and disabled controls remain meaningful
 when enhancement is unavailable.
+
+LoRaPwn's supported schematic cutaway retains five research depths, with a
+fixed-bandwidth SF7/8/9 frequency/time study. Symbol duration follows 2^SF/BW;
+reported research metrics remain separate. Slipper Zero's synthetic capture
+requires the illustrated matched M1/M2 pair plus assumed known metadata before
+showing historical HCCAPX extraction. Neither figure performs radio operations.
+
+The silent Auralis study lives in Sound's existing lineage section. Its raw
+cellular row is its final onset row: every lit cell starts exactly one note,
+without hidden additions or truncation. Native selectors and numbered step
+buttons work by keyboard. All ten flat project figures can be reviewed at
+`/lab/project-anatomy/` in development only; the dynamic route returns no
+production paths and has no navigation/sitemap entry. Privacy Pi, P&ID Vision,
+Samsara, Selene and Dirac remain on that development surface until supporting
+public project content exists. No new Made pages are created.
 Three quieter side quests link to verified no-HAL STM32, Privacy Pi and
 Especially Safe material. Metrics retain their source and workload context;
 unconfirmed CableScope results and Nirvanagni claims remain excluded.

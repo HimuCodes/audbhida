@@ -55,3 +55,70 @@ historical format in current tooling.
 Five model tests and production browser checks pass for all four projects,
 including native depth selection, fixed-bandwidth SF changes and incomplete
 versus complete capture. Four-width before/after captures are retained locally.
+
+## Smaller figures and source verification
+
+- Privacy Pi: `privacy-modes.json` and `privacy-mode.sh`, public commit
+  `45f1a984a1a9d714cce17d5be22d444dbe647a9c`. Standard already enables Pi-hole
+  and Unbound. Enhanced enables Privoxy and WireGuard; paranoid enables Tor
+  forwarding for the proxy. DNS and proxy-aware web requests are separate lanes.
+  The maximum-mode VPN routing case is a stub, and DNS mode wiring also has
+  unresolved implementation details. No default-VPN or universal Tor routing
+  guarantee is drawn. Resolver upstream policy stays outside this illustration.
+- P&ID: the existing synthetic source sheet now yields named flow connections
+  and the instrument's sensing relationship. Both required endpoints must be
+  recognized before a relationship appears. Output focus/pointer selection
+  highlights the corresponding source symbol or line.
+- Samsara: original project stage vocabulary and idempotent behavior retained.
+  Reruns keep all seven environment layers while checking them; the run counter
+  advances on further reruns. One HTML stage row contains its result.
+- Selene: public `bytecode.rs`, `parse.rs` and `vm.rs` at `17105ac9f317152b6f57cd20ac0c243d1fddc117`.
+  The supported string-call example uses GetGlobal, LoadConst and Call, not
+  invented ADD/STORE instructions. The parser emits bytecode directly; the
+  call tree is explicitly explanatory. Indexed slots survive Call, matching
+  the checked VM; output text omits its Rust debug wrapper.
+- Dirac: the owner's connected private source at `c1108044` was checked, using
+  the root implementation rather than its separate helix-assist folder. No
+  private code or repository link is published. Completion sends document
+  prefix/suffix and language; hover uses the current line; commands use the
+  selected range/query and supplied diagnostics. Examples are authored fixtures
+  and never call a provider. Unsupported “explain” mode was removed.
+- Auralis: the original deterministic cellular study remains an illustration
+  inspired by the historical project, not a claim to run its original engine.
+  No notes are topped up or truncated. The final rhythm and note onset sets
+  agree for every rule and scale. A sparse rule remains sparse. Native selectors
+  and numbered step buttons link each onset to its note; there is no audio.
+
+The development gallery is a dynamic Astro route with an empty production
+getStaticPaths result. Made/Lab navigation and sitemap are unchanged. Only the
+four existing project artifacts and Sound's existing Auralis lineage publish
+the new figures; the other five await their own supporting content.
+
+## Final verification
+
+- `pnpm verify`: 114 unit tests pass, Astro reports zero errors/warnings (six
+  existing audit-script hints), production builds 31 pages, and static integrity
+  verifies 622 local links/assets and the unchanged Signal source baselines.
+- `pnpm test:browser`: production smoke passes Home/layout, shared sound
+  consent, Audbhida, Memory expansion, mobile and no-JavaScript behavior.
+- `pnpm test:svgs`: four project integrations plus Ginti and Sound, at 1440,
+  768, 390 and 320px; causal input, native keyboard operation, reduced-motion
+  changes, hidden tabs, disposal/re-entry, blocked scripts and no-JS.
+- `pnpm test:svgs:gallery`: all ten development figures, including the five
+  unpublished smaller projects, paired source/output selection and exact
+  Auralis onset agreement. Real touch input verifies target capture and native
+  scrolling through the blank Nirvanagni field.
+- With `ANATOMY_SKILL` pointing at the installed skill, the gallery command
+  runs its `LINE_ENDS` checker over the nine applicable mechanical/connector
+  drawings. All report zero unresolved ends. Musical plots, RF sketches and
+  intentionally printed marks are outside that physical connector check.
+
+Four-times close-ups were inspected for all ten mechanisms. They caught a
+small generator/cable gap and an unintended opaque fill at the P&ID outlet;
+both were corrected. Ruler ticks now root at the scale line. Before images
+from main and the original SVG branch, normal/mid-flight/phone captures,
+line-check images and 4× details live under `.verification/project-svgs/`.
+They are local review artifacts, excluded from the build and Git.
+
+The homepage source, Ginti implementation, audio engine, Signal engine,
+production navigation and sitemap source have no changes in this branch.

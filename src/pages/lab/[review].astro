@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReflectionBench from '../../components/lab/anatomy/ReflectionBench.astro';
+import LightToMotion from '../../components/lab/anatomy/LightToMotion.astro';
+import BelowAbstraction from '../../components/lab/anatomy/BelowAbstraction.astro';
+import AirToCapture from '../../components/lab/anatomy/AirToCapture.astro';
+import PrivacyPi from '../../components/lab/anatomy/PrivacyPi.astro';
+import ReadingDrawing from '../../components/lab/anatomy/ReadingDrawing.astro';
+import Samsara from '../../components/lab/anatomy/Samsara.astro';
+import Selene from '../../components/lab/anatomy/Selene.astro';
+import Dirac from '../../components/lab/anatomy/Dirac.astro';
+import RulesBecomeMusic from '../../components/lab/anatomy/RulesBecomeMusic.astro';
+// Astro requires matching static paths during development too. Production
+// returns none: no gallery document, public navigation or sitemap entry.
+export function getStaticPaths(){return import.meta.env.DEV?[{params:{review:'project-anatomy'}}]:[];}
+const figures=[
+  {id:'cablescope',name:'CableScope',Figure:ReflectionBench},
+  {id:'nirvanagni',name:'Nirvanagni',Figure:LightToMotion},
+  {id:'lorapwn',name:'LoRaPwn',Figure:BelowAbstraction},
+  {id:'slipper-zero',name:'Slipper Zero',Figure:AirToCapture},
+  {id:'privacy-pi',name:'Privacy Pi',Figure:PrivacyPi},
+  {id:'pid-vision',name:'P&ID Vision',Figure:ReadingDrawing},
+  {id:'samsara',name:'Samsara',Figure:Samsara},
+  {id:'selene',name:'Selene',Figure:Selene},
+  {id:'dirac',name:'Dirac',Figure:Dirac},
+  {id:'auralis',name:'Auralis',Figure:RulesBecomeMusic},
+];
+---
+<Base title="SVG review / himu" description="Development-only project figure review.">
+  <header class="inner-header"><p class="eyebrow">development only</p><h1>Project figures.</h1><p>One input, one understandable consequence.</p></header>
+  <nav class="review-index" aria-label="Figure review">{figures.map(item=><a href={`#${item.id}`}>{item.name}</a>)}</nav>
+  {figures.map(({id,name,Figure})=><section id={id} class="review-entry"><h2>{name}</h2><Figure/></section>)}
+</Base>
+<style>
+  .review-index{display:flex;flex-wrap:wrap;gap:16px 24px;font-size:.85rem;max-width:940px}.review-entry{max-width:940px;margin-block:120px;scroll-margin-top:100px}.review-entry h2{font-size:1.4rem;font-weight:400}
+</style>

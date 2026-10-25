@@ -1,0 +1,51 @@
+---
+import '../../../styles/anatomy-plates.css';
+import { PI_MODES,PI_MODE_KEYS,DNS_PATH,lanePath } from '../../../lib/anatomy/privacy-pi';
+const initial=PI_MODES.standard;
+---
+<figure class="plate privacy-route artifact" data-pi aria-label="Privacy Pi separate DNS and application routes">
+  <header class="plate-head"><h3>Route this</h3><span>DNS is not application traffic</span></header>
+  <div class="plate-body plate-wide">
+    <div class="plate-controls" role="group" aria-label="Privacy Pi configuration">{PI_MODE_KEYS.map(key=><button type="button" data-mode={key} aria-pressed={key==='standard'} disabled>{PI_MODES[key].label}</button>)}</div>
+    <div class="network-lane"><p class="drawing-title">name lookup / shared filtering and resolver chain</p>
+      <svg viewBox="0 0 360 48" preserveAspectRatio="none" aria-hidden="true"><path d={lanePath(DNS_PATH.length)} class="route"/>{DNS_PATH.map((_,i)=><circle cx={30+i*100} cy="24" r="4" class="port"/>)}</svg>
+      <ol class="route-nodes">{DNS_PATH.map(label=><li>{label}</li>)}</ol>
+    </div>
+    <div class="network-lane"><p class="drawing-title">application traffic / selected route</p>
+      <svg viewBox="0 0 360 48" preserveAspectRatio="none" aria-hidden="true"><path d={lanePath(initial.traffic.length)} class="route" data-route/><g data-ports>{initial.traffic.map((_,i)=><circle cx={30+i*300/(initial.traffic.length-1)} cy="24" r="4" class="port"/>)}</g><circle data-packet cx="30" cy="24" r="3" class="packet" display="none"/></svg>
+      <ol class="route-nodes" data-traffic>{initial.traffic.map(label=><li>{label}</li>)}</ol>
+    </div>
+    <dl class="plate-readout"><dt>configuration</dt><dd data-r-mode>{initial.label}</dd><dt>enabled services</dt><dd data-services>{initial.services.join(' · ')}</dd></dl>
+    <p class="plate-hint" data-route-note aria-live="polite">{initial.note}</p>
+  </div>
+  <figcaption>Pi-hole and Unbound handle DNS separately from application requests. The proxy route applies to applications configured to use Privoxy. This drawing shows supported configuration relationships; resolver upstream policy and a default VPN route are not simulated. <span class="fallback-only">Enable JavaScript to compare configurations.</span></figcaption>
+</figure>
+<script>
+  import {onPageLoad} from '../../../lib/page-lifecycle';
+  import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
+  import {PI_MODES,lanePath,type PiMode} from '../../../lib/anatomy/privacy-pi';
+  onPageLoad(()=>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-pi]').forEach(root=>{
+      const packet=root.querySelector<SVGCircleElement>('[data-packet]')!;
+      const animation=createPlateAnimation(root,p=>{packet.setAttribute('cx',String(30+300*p));packet.setAttribute('display',p<1?'inline':'none');});
+      root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+        const mode=PI_MODES[button.dataset.mode as PiMode];
+        root.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+        root.querySelector('[data-route]')!.setAttribute('d',lanePath(mode.traffic.length));
+        root.querySelector('[data-traffic]')!.replaceChildren(...mode.traffic.map(label=>{const li=document.createElement('li');li.textContent=label;return li;}));
+        root.querySelector('[data-ports]')!.replaceChildren(...mode.traffic.map((_,i)=>{const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');circle.setAttribute('cx',String(30+i*300/(mode.traffic.length-1)));circle.setAttribute('cy','24');circle.setAttribute('r','4');circle.classList.add('port');return circle;}));
+        root.querySelector('[data-r-mode]')!.textContent=mode.label;
+        root.querySelector('[data-services]')!.textContent=mode.services.join(' · ');
+        root.querySelector('[data-route-note]')!.textContent=mode.note;
+        animation.run(650);
+      },{signal:animation.signal}));
+      root.querySelectorAll<HTMLButtonElement>('button').forEach(el=>el.disabled=false);root.classList.add('js-ready');disposers.push(()=>animation.dispose());
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .network-lane svg{height:48px!important}.route{stroke:var(--signal);stroke-width:1.2;fill:none}.port,.network-lane :global(.port){fill:var(--surface);stroke:var(--ink-soft);stroke-width:1}.packet{fill:var(--signal)}.route-nodes{display:flex;justify-content:space-between;list-style:none;padding:0;margin:0;gap:10px;font:12px/1.7 var(--font-mono)}.route-nodes li,.route-nodes :global(li){flex:1;text-align:center;overflow-wrap:anywhere;max-width:110px}.route-nodes li:first-child{text-align:left}.route-nodes li:last-child{text-align:right}
+  @container(max-width:719px){.route-nodes{font-size:11px;gap:8px}}
+</style>

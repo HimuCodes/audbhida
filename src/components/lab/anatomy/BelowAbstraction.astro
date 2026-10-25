@@ -12,6 +12,7 @@ const initial = STACK_LAYERS[4];
         <svg class="cutaway" viewBox="0 0 320 220" aria-hidden="true">
           <path d="M24 16H296V204H24Z" class="case"/>
           <path d="M36 28V192M284 28V192" class="support"/>
+          {[[36,28],[36,192],[284,28],[284,192]].map(([x,y])=><circle cx={x} cy={y} r="2" class="screw"/>)}
           {[0,1,2,3,4].map(i=><g data-layer={i} class:list={['layer',{selected:i===4}]}><path d={`M36 ${40+i*30}H284v12H36Z`} class="board"/>{[0,1,2,3,4,5].map(n=><path d={`M${50+n*40} ${43+i*30}v6`} class="contact"/>)}</g>)}
           {[[30,22],[290,22],[30,198],[290,198]].map(([x,y])=><circle cx={x} cy={y} r="2.5" class="screw"/>)}
           <path d="M104 190H216V202H104Z" class="transceiver"/>

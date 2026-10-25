@@ -28,6 +28,8 @@
     "test:cinematic": "node scripts/verify-cinematic.mjs",
     "test:mobile-nav": "node scripts/verify-mobile-navigation.mjs",
     "test:projects": "node scripts/verify-project-artifacts.mjs",
+    "test:svgs": "node scripts/verify-project-svgs.mjs",
+    "test:svgs:gallery": "node scripts/verify-project-svgs.mjs --gallery",
     "audit:performance": "node scripts/audit-site-performance.mjs",
     "audit:effects": "node scripts/audit-motion-memory.mjs",
     "audit:memory": "node scripts/audit-memory-lifecycle.mjs",

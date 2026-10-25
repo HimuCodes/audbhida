@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 const before = process.argv.includes('--before');
 const pilots = process.argv.includes('--pilots');
 const gallery = process.argv.includes('--gallery');
+if(!before&&!gallery){await import('./verify-unified-projects.mjs');process.exit(0);}
 const origin = 'http://127.0.0.1:4403';
 const out = `.verification/project-svgs/${before ? 'before' : 'after'}`;
 await mkdir(out, { recursive: true });

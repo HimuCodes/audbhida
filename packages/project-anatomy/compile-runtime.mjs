@@ -6,6 +6,7 @@ export async function compileRuntime(){
   source=source.replace('(() => {', 'export function mountProjectFigure(root, {onActivate = () => {}} = {}) {').replace("  const root=document.querySelector('[data-anatomy]'),svg=root.querySelector('svg');","  const svg=root.querySelector('svg');");
   source=source.replace("  if(params.get('theme')==='dark')document.body.dataset.theme='dark';","  if(params.get('theme')==='dark')root.dataset.theme='dark';").replace("  if(params.get('embed')==='1')document.body.classList.add('embedded');","  if(params.get('embed')==='1')root.classList.add('embedded');");
   source=source.replace('window.anatomyFigure={','return {').replace(/\}\)\(\);\s*$/,'}');
+  source=source.replace("if(params.get('autoplay')==='1')replay();","if(!root.hasAttribute('data-native-project')&&params.get('autoplay')==='1')replay();");
   source=source.replace('  let state=', '  const resources=[];\n  try {\n  let state=');
   source=source.replace('observer.observe(root);','observer.observe(root);resources.push(()=>observer.disconnect());').replace('resize.observe(root);','resize.observe(root);resources.push(()=>resize.disconnect());');
   source=source.replace("  paint();root.classList.add('enhanced');", "  root.querySelectorAll('[data-setting]').forEach(el=>{const value=state[el.dataset.setting];if(el.type==='checkbox')el.checked=!!value;else el.value=String(value);});root.querySelectorAll('[data-packet-row]').forEach(el=>el.open=false);loop.checked=false;\n  paint();root.classList.add('enhanced');");

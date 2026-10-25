@@ -569,3 +569,10 @@ and measures isolated 60–70-second animation-frame profiles.
 No infrastructure, R2, Workers, new musical engine, MIDI, microphone, accounts,
 cloud saving, canonical-domain cutover, Made/Notes redesign or unapproved
 content migration. Stop at the v0.9.6 PR for human visual review; do not merge.
+# Unified project catalog (October 2026)
+
+Made contains eleven explicitly ordered projects: CableScope, Privacy Pi, Slipper Zero, Nirvanagni, LoRaPwn, Ginti, P&ID Vision, Selene, Dirac, Samsara and Auralis. Unknown future projects follow this catalog. Dates remain optional. Each record supplies an overview before its primary figure, then a story and limitations, optional closed technical study, evidence and validated related-project links.
+
+CableScope, Privacy Pi and Slipper Zero use the portable package's shared server renderer and root-owned controller natively in Astro. Primary figures start paused; initiating another figure pauses the current owner. Flat alternatives initialize on first opening, settle on closing, and retain selection. Navigation disposes page resources. Standalone exports consume the same renderer/controller. Only six static SVGs and the portable ZIP are public downloads; the HTML review gallery remains development-only.
+
+Auralis's full silent figure lives on its Made page; Sound retains its lineage section and contextual link. Homepage, Ginti, Memory, Audbhida and audio consent behavior remain unchanged. Topic relationships are not claims of historical lineage.

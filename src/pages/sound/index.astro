@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import RulesBecomeMusic from '../../components/lab/anatomy/RulesBecomeMusic.astro';
 import AudbhidaPortal from '../../components/signal/AudbhidaPortal.astro';
 import Track from '../../components/base/Track.astro';
 import { getCollection, render } from 'astro:content';
@@ -18,7 +17,7 @@ const generated=sounds.filter(entry=>entry.data.kind==='generated');
     <div class="single"><div class="single-content"><p class="eyebrow">a single</p>{tracks.filter(track=>!track.data.releaseId).map(track=><Track title={track.data.title} src={track.data.preview!}/>)}</div></div>
     <p class="meta catalog"><a class="text-link" href={links.soundcloud.tracks.href}>{links.soundcloud.tracks.label} <span class="meta">{links.soundcloud.tracks.type.toLowerCase()}</span> <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a></p>
   </section>
-  <section class="lineage" id="auralis" aria-labelledby="auralis-title"><div class="prose"><p class="eyebrow">the same question, later</p><h2 id="auralis-title">Auralis → Audbhida</h2><p>In 2024, Pranav Karawale and I built Auralis during Buildspace S5: Rust, music theory, and procedural composition. I worked on the procedural generator; Pranav worked on the cellular-automata side.</p><p>Audbhida, in 2026, follows that interest through repeating motifs, Web Audio, and a structure that grows from the musical events. I've apparently been trying to make computers compose music for a while.</p></div><RulesBecomeMusic/></section>
+  <section class="lineage" id="auralis" aria-labelledby="auralis-title"><div class="prose"><p class="eyebrow">the same question, later</p><h2 id="auralis-title">Auralis → Audbhida</h2><p>In 2024, Pranav Karawale and I built Auralis during Buildspace S5: Rust, music theory, and procedural composition. I worked on the procedural generator; Pranav worked on the cellular-automata side.</p><p>Audbhida, in 2026, follows that interest through repeating motifs, Web Audio, and a structure that grows from the musical events. I've apparently been trying to make computers compose music for a while.</p></div><p class="meta"><a class="text-link" href="/made/auralis/">inspect the Auralis phrase study <span aria-hidden="true">→</span></a></p></section>
   <section class="workbench" aria-labelledby="workbench-title"><h2 class="eyebrow" id="workbench-title">workbench</h2>
     <div class="fragments"><h3>two textures from Oddity</h3><Track title="Afters" src="/audio/oddity/afters.mp3"/><Track title="Grain Freeze" src="/audio/oddity/grain-freeze.mp3"/></div>
     {await Promise.all(generated.map(async entry=>{const {Content}=await render(entry);return <article class="generated"><h2>{entry.data.title}</h2><div class="prose"><Content/></div>{entry.data.kind==='generated' && <AudbhidaPortal seed={entry.data.seed}/>}</article>;}))}

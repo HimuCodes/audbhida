@@ -422,8 +422,9 @@ const paintCable=frame=>{
     root.querySelectorAll('[data-setting="distance"]').forEach(el=>el.disabled=state.load===3);
     replay();
   },{signal}));
-  const observer=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible)cancel();else schedule();});observer.observe(root);resources.push(()=>observer.disconnect());
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else schedule();},{signal});
+  const settle=()=>{playing=false;time=stopAt;cancel();paint();};
+  const observer=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible)settle();else schedule();});observer.observe(root);resources.push(()=>observer.disconnect());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)settle();else schedule();},{signal});
   window.addEventListener('pagehide',cancel,{signal});window.addEventListener('pageshow',schedule,{signal});
   reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;time=stopAt;cancel();paint();}},{signal});
   const height=()=>{if(parent!==window)parent.postMessage({type:'anatomy:height',height:Math.ceil(root.getBoundingClientRect().height)},'*');};
@@ -431,7 +432,7 @@ const paintCable=frame=>{
   root.querySelectorAll('[data-setting]').forEach(el=>{const value=state[el.dataset.setting];if(el.type==='checkbox')el.checked=!!value;else el.value=String(value);});root.querySelectorAll('[data-packet-row]').forEach(el=>el.open=false);loop.checked=false;
   paint();root.classList.add('enhanced');
   root.querySelectorAll('button,input,select').forEach(el=>el.disabled=false);
-  if(params.get('autoplay')==='1')replay();
+  if(!root.hasAttribute('data-native-project')&&params.get('autoplay')==='1')replay();
   return {replay,pause(){playing=false;cancel();paint();},get state(){return {...state,time,playing};},destroy(){playing=false;cancel();closeInspection();observer.disconnect();resize.disconnect();lifetime.abort();}};
   } catch(error) {lifetime.abort();resources.forEach(dispose=>dispose());root.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);throw error;}
 }

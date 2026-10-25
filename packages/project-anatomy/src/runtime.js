@@ -85,8 +85,9 @@
     root.querySelectorAll('[data-setting="distance"]').forEach(el=>el.disabled=state.load===3);
     replay();
   },{signal}));
-  const observer=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible)cancel();else schedule();});observer.observe(root);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else schedule();},{signal});
+  const settle=()=>{playing=false;time=stopAt;cancel();paint();};
+  const observer=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible)settle();else schedule();});observer.observe(root);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)settle();else schedule();},{signal});
   window.addEventListener('pagehide',cancel,{signal});window.addEventListener('pageshow',schedule,{signal});
   reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;time=stopAt;cancel();paint();}},{signal});
   const height=()=>{if(parent!==window)parent.postMessage({type:'anatomy:height',height:Math.ceil(root.getBoundingClientRect().height)},'*');};

@@ -1,15 +1,18 @@
 import {readFile} from 'node:fs/promises';
 import {ISO_CSS} from './kit/iso-kit.mjs';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
 const root=new URL('./',import.meta.url),cache=new Map();
-export async function figureStyles(id){
-  if(cache.has(id))return cache.get(id);
+export async function figureStyles(id,sourceRoot=root){
+  const key=id+sourceRoot.href;if(cache.has(key))return cache.get(key);
   const files=['style.css','refinements.css','content.css','slipper.css',...(id==='cablescope'?['cable.css']:id==='privacy-pi'?['privacy.css']:[])];
-  let css=ISO_CSS+'\n'+(await Promise.all(files.map(f=>readFile(new URL('src/'+f,root),'utf8')))).join('\n');
+  let css=ISO_CSS+'\n'+(await Promise.all(files.map(f=>readFile(new URL('src/'+f,sourceRoot),'utf8')))).join('\n');
   css=css.replaceAll('.figure-header h1','.figure-header :is(h1,h2,h3)').replaceAll('body.iso[data-theme=light]','.iso[data-theme=light]').replaceAll('body[data-theme=dark]','.iso[data-theme=dark]');
-  cache.set(id,css);return css;
+  cache.set(key,css);return css;
 }
 export async function nativeFigureStyles(id){
-  let css=(await figureStyles(id)).replace(/\/\*[\s\S]*?\*\//g,'').replace(/@keyframes[^{}]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'');
+  // Astro relocates server modules into dist; source CSS remains build-time input.
+  let css=(await figureStyles(id,pathToFileURL(resolve('packages/project-anatomy')+'/'))).replace(/\/\*[\s\S]*?\*\//g,'').replace(/@keyframes[^{}]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'');
   css=css.replace(/([^{}]+)\{/g,(all,header)=>{
     if(header.trim().startsWith('@'))return all;
     return header.split(/,(?![^()]*\))/).map(part=>{

@@ -104,3 +104,8 @@ Use `node build.mjs --privacy` to regenerate Privacy Pi plus the gallery/manifes
 ## Files and license
 
 `dist/`: three animated HTML figures, six SVG stills, gallery, autoheight helper, and manifest. `src/`: editable scene, model, runtime, CSS. `build.mjs`, `serve.mjs`, and `model.test.mjs`: dependency-free authoring/preview tools. `kit/`: original drawing helpers with their upstream MIT notice. See `LICENSE` and `kit/LICENSE`; preserve both when redistributing source.
+# Shared native integration
+
+The site and portable HTML now share `src/render.mjs`, `styles.mjs` and `src/mount.mjs`. `mountProjectFigure(root, {onActivate})` owns its root and returns replay, pause, state and destroy methods. Only standalone documents expose `window.anatomyFigure`; native consumers retain their own controller. Native figures ignore the standalone autoplay query and start completed/paused. Astro initializes optional flat studies on first opening and coordinates playback through figure ownership events.
+
+From the repository root, `node scripts/prepare-project-figures.mjs` rebuilds exports, copies six stills to `public/figures/`, and writes `public/downloads/project-anatomy.zip`. The ZIP includes clean package source, licenses, offline standalone figures and its local review gallery; that HTML gallery is not a public site route. Regeneration requires Node 24 and no new dependencies. Native production browser checks are in `scripts/verify-unified-projects.mjs`.

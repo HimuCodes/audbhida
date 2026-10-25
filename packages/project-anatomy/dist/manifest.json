@@ -1,0 +1,26 @@
+[
+  {
+    "id": "cablescope",
+    "title": "CableScope",
+    "parts": 54,
+    "html": "cablescope.html",
+    "svg": "cablescope.svg",
+    "darkSvg": "cablescope-dark.svg"
+  },
+  {
+    "id": "privacy-pi",
+    "title": "Privacy Pi",
+    "parts": 62,
+    "html": "privacy-pi.html",
+    "svg": "privacy-pi.svg",
+    "darkSvg": "privacy-pi-dark.svg"
+  },
+  {
+    "id": "slipper-zero",
+    "title": "Slipper Zero",
+    "parts": 62,
+    "html": "slipper-zero.html",
+    "svg": "slipper-zero.svg",
+    "darkSvg": "slipper-zero-dark.svg"
+  }
+]

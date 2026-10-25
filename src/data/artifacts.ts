@@ -1,6 +1,6 @@
 export interface ArtifactDefinition { label: string; layout?: 'compact' | 'wide' }
 export const artifactDefinitions = {
-  tracker: { label: 'Fire tracking control loop' },
+  tracker: { label: 'Fire tracking control loop', layout: 'wide' },
   terminal: { label: 'Word counter' },
   reflectometer: { label: 'Cable reflection study', layout: 'wide' },
   radio: { label: 'LoRaPwn research layers' },

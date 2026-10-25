@@ -181,7 +181,12 @@ in its Lab section. The full controls belong at `/signal`. Navigation and useful
 JavaScript.
 
 `/made` contains five primary systems: CableScope, Nirvanagni, LoRaPwn, Ginti,
-and Slipper Zero. The original Ginti terminal and Nirvanagni tracker remain.
+and Slipper Zero. The original Ginti terminal remains. Nirvanagni's project
+study separates detected position, grid offset, PLC command and displayed
+head pose; each axis holds its current pose inside the illustrative deadband.
+Tap placement, target-only dragging, arrow keys and labelled range controls
+offer equivalent input. Ordinary touch scrolling stays native. Its head angles
+and brief follow lag are illustrative, never reported hardware measurements.
 CableScope's reflection bench replaces its earlier static trace study. A single
 normalised timeline drives pulse travel and the source-voltage trace from the
 same launch origin; load sets Γ and distance sets the return time. It stays

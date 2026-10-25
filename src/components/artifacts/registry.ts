@@ -1,5 +1,5 @@
 import Ginti from './Ginti.astro';
-import Tracker from './Tracker.astro';
+import Tracker from '../lab/anatomy/LightToMotion.astro';
 import Reflectometer from '../lab/anatomy/ReflectionBench.astro';
 import RadioLayers from './RadioLayers.astro';
 import CaptureFormats from './CaptureFormats.astro';

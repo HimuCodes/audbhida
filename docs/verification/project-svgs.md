@@ -21,3 +21,16 @@ Before/after screenshots at 1440/768/390/320 and a mid-flight capture are in
 matched-load disabling, relative return timing, replay, live reduced-motion
 changes, hidden-tab settlement, no-JS and no audio requests. Astro check has
 zero errors/warnings (six pre-existing audit-script hints).
+
+## Nirvanagni
+
+Concept: detected position becomes a grid offset, a per-axis PLC command and
+head motion. Parts: camera field, target, deadband, crosshair, head base,
+mounting bolts, pedestal, yoke, pivot, barrel, flange, nozzle, pan dial and
+needle. The camera/grid/command chain stays in HTML at readable phone sizes.
+The original flat head is refined rather than replaced with a new machine.
+
+`commandedPose` latches each held axis at its displayed position. Visual follow
+is a finite 180ms easing, never a claim about hardware latency. Tests exercise
+both axes at the deadband threshold, clamping, keyboard and range controls,
+held-pose stability, native scrolling outside the draggable target and no-JS.

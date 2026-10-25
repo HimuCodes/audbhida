@@ -21,6 +21,8 @@ try {
     for (const id of ids) {
       await page.goto(origin + '/made/' + id + '/');
       await page.evaluate(() => document.fonts.ready);
+      // Keep the site's fixed viewport veil out of isolated figure captures.
+      await page.addStyleTag({content:'.viewport-focus{display:none!important}'});
       const figure = page.locator('.artifact').first();
       await figure.scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
@@ -61,13 +63,25 @@ try {
       const nlm=page.locator('[data-nlm]');await nlm.scrollIntoViewIfNeeded();
       await nlm.locator('.nlm-target').focus();await page.keyboard.press('Home');
       assert.match(await nlm.locator('[data-pdd]').textContent(),/HOLD/);
+      const pan=await nlm.locator('[data-pan]').textContent();
+      await page.waitForTimeout(240);
+      assert.equal(await nlm.locator('[data-pan]').textContent(),pan,'held axis does not drift');
       await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');
       assert.match(await nlm.locator('[data-pdd]').textContent(),/PAN RIGHT/);
+      await nlm.locator('[data-aim-y]').fill('10');
+      assert.match(await nlm.locator('[data-pdd]').textContent(),/TILT UP/);
+      await page.waitForTimeout(240);
+      await nlm.screenshot({path:`${out}/nirvanagni-command.png`});
+      assert.equal(await nlm.locator('.nlm-field').evaluate(el=>getComputedStyle(el).touchAction),'pan-y');
+      assert.equal(await nlm.locator('.nlm-target').evaluate(el=>getComputedStyle(el).touchAction),'none');
     }
     const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
     await plain.goto(origin+'/made/cablescope/');
     assert.ok(await plain.locator('[data-bench] [data-trace]').isVisible());
     assert.ok(await plain.locator('[data-term="open"]').isDisabled());
+    await plain.goto(origin+'/made/nirvanagni/');
+    assert.ok(await plain.locator('[data-nlm] [data-aim-x]').isDisabled());
+    assert.match(await plain.locator('[data-pdd]').textContent(),/PAN RIGHT \+ TILT UP/);
     await plain.close();
     assert.deepEqual(errors,[]);assert.deepEqual(audio,[]);
     console.log('PASS: SVG pilots, responsive composition, causal controls, keyboard, reduced motion, hidden-tab settlement and no-JS.');

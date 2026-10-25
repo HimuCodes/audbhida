@@ -6,7 +6,7 @@ export const LANES: readonly VoiceKind[] = ['pulse', 'body', 'grain', 'air'];
 export const LANE_X = [-51, -17, 17, 51] as const;
 export const DRUM = { y: -22, z: 75, radius: 31, half: 68 } as const;
 export const FOLLOWER = { y: 10, z: 90, pivotY: 36, pivotZ: 74, rollerRadius: 4, pinRadius: .7 } as const;
-export const TRANSPORT = { radius: 3, ratio: 6, travel: 36 * Math.PI, exit: 114, curlRadius: 160, leader: 18 } as const;
+export const TRANSPORT = { radius: 3, ratio: 6, travel: 36 * Math.PI, exit: 114, flat: 64, curlRadius: 160, leader: 18 } as const;
 export const RESEED_SECONDS = .85;
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const smooth = (x: number) => { const t = clamp(x); return t * t * (3 - 2 * t); };

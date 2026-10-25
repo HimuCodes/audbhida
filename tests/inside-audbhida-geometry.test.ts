@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { linkage, movingParts, staticParts, partPaths, paperPoint, length, sub } from '../src/lib/inside-audbhida/geometry.ts';
 import { buildFigure, projection, pinPaths } from '../src/lib/inside-audbhida/figure.ts';
 import { deriveSpecimen } from '../src/lib/inside-audbhida/model.ts';
-import { drumScore, scorePose, TAU } from '../src/lib/inside-audbhida/score.ts';
+import { drumScore, scorePose, TAU, TRANSPORT } from '../src/lib/inside-audbhida/score.ts';
 import { WIND_ANGLE } from '../src/lib/inside-audbhida/kinetics.ts';
 test('four-bar couplers stay connected at fixed lengths over the complete stroke', () => {
   for (let i = 0; i < 4; i++) for (let load = 0; load <= 1; load += .025) {
@@ -18,8 +18,15 @@ test('paper joins the curl continuously and remains above its bed', () => {
   for (const progress of [0, .3, .7, 1]) for (let x = 0; x <= 1000; x += 10) {
     const p = paperPoint(x, 250, progress); assert.ok(p[2] >= 14); assert.ok(p.every(Number.isFinite));
   }
-  const x = (117 - 36) / .12;
-  assert.ok(length(sub(paperPoint(x - .001, 250, 0), paperPoint(x + .001, 250, 0))) < .001);
+  const x = (TRANSPORT.leader + TRANSPORT.travel - TRANSPORT.flat) / TRANSPORT.travel * 1000;
+  assert.ok(length(sub(paperPoint(x - .001, 250, 1), paperPoint(x + .001, 250, 1))) < .001);
+  assert.ok(Math.abs(paperPoint(x, 250, 1)[1] - TRANSPORT.exit - TRANSPORT.flat) < 1e-8);
+  // The completed print must face the camera all the way to its leading edge.
+  // An earlier, immediate curl folded over the bloom in screen projection.
+  for (let material = 0; material <= 1000; material += 5) {
+    const a = Math.max(0, TRANSPORT.leader + TRANSPORT.travel - material * TRANSPORT.travel / 1000 - TRANSPORT.flat) / TRANSPORT.curlRadius;
+    assert.ok(-Math.sin(a) * Math.sin(50 * Math.PI / 180) * Math.cos(35 * Math.PI / 180) + Math.cos(a) * Math.sin(35 * Math.PI / 180) > .25);
+  }
 });
 
 test('one-way winder parks while the feed wheel follows the six-to-one drive', () => {

@@ -73,13 +73,15 @@ try {
     ['sound-ink-linkage-4x', `[data-part="joint-tail-${specimen.peak.lane}"]`, 180, 240],
     ['comb-4x',`[data-tine="${specimen.peak.lane}"]`,180,150],
     ['winding-4x','[data-part="winding-ratchet"]',160,180],
-    ['paper-slot-4x','[data-part="feed-wheel"]',200,160],
+    ['paper-slot-4x','[data-part="slot-upper"]',240,200],
   ]) {
     // Empty face placeholders contribute (0,0) to a group's SVG bounds.
     // Measure the opaque end cap itself for a crop of the actual joint.
     if(name==='winding-4x')await close.evaluate(()=>window.capturePose(.15));
     else await close.evaluate(time=>window.capturePose(time),specimen.peak.time);
-    const box = await close.locator(selector.includes('data-tine')?selector:selector + ' [data-face="5"]').boundingBox();
+    const target=close.locator(selector.includes('data-tine')?selector:selector + ' [data-face="5"]');
+    await target.evaluate(el=>el.scrollIntoView({block:'center',inline:'center'}));await close.waitForTimeout(350);
+    const box = await target.boundingBox();
     await close.screenshot({ path: `${out}/${name}.png`, clip: { x: box.x - width / 2 + box.width / 2, y: box.y - 25, width, height } });
   }
   await close.close();

@@ -343,7 +343,7 @@ export function tinePoints(i: number, load: number, ring: number): V[] {
 /** Material coordinates are advected over a flat bed into a cylindrical curl. */
 export function paperPoint(x: number, y: number, progress: number, _compact = false, underside = false): V {
   const distance = TRANSPORT.leader + clamp(progress) * TRANSPORT.travel - x * TRANSPORT.travel / 1000;
-  const s = Math.max(0, distance), a = s / TRANSPORT.curlRadius;
-  return [-63 + y * .252, TRANSPORT.exit + (distance <= 0 ? distance : TRANSPORT.curlRadius * Math.sin(a)),
-    14 + (distance <= 0 ? 0 : TRANSPORT.curlRadius * (1 - Math.cos(a))) - (underside ? .55 : 0)];
+  const s = Math.max(0, distance - TRANSPORT.flat), a = s / TRANSPORT.curlRadius;
+  return [-63 + y * .252, TRANSPORT.exit + (distance <= TRANSPORT.flat ? distance : TRANSPORT.flat + TRANSPORT.curlRadius * Math.sin(a)),
+    14 + (distance <= TRANSPORT.flat ? 0 : TRANSPORT.curlRadius * (1 - Math.cos(a))) - (underside ? .55 : 0)];
 }

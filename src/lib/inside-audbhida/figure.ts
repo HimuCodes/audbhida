@@ -26,7 +26,7 @@ export const FIGURE_CSS = `
 `;
 export function projection(profile: MachineProfile): Projection {
   const compact = profile === 'compact';
-  return fitProjection([[-125, -56, -7], [106, -56, -7], [-98, 114, 0], [106, 114, 0], [-80, -24, 110], [80, -24, 110], [-63, 234, 66], [63, 234, 66]],
+  return fitProjection([[-125, -56, -7], [106, -56, -7], [-98, 114, 0], [106, 114, 0], [-80, -24, 110], [80, -24, 110], [-63, 250, 32], [63, 250, 32]],
     compact ? 650 : 900, compact ? 650 : 660, { pad: compact ? 16 : 26, azimuth: 50, elevation: 35 });
 }
 export function paperOutline(progress: number, profile: MachineProfile, P: Projection, underside = false): string {

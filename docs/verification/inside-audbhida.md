@@ -1,86 +1,105 @@
-# Inside Audbhida — verification
+# Inside Audbhida — tactile music-box verification
 
-25 October 2026. Branch: `codex/inside-audbhida-music-box`.
-Route: `/lab/inside-audbhida/`; inactive specimen preview: `/lab/`.
-The current contract is [inside-audbhida.md](../specs/inside-audbhida.md).
+26 October 2026. Branch: `codex/inside-audbhida-tactile`, based on the pushed
+music-box branch. Route: `/lab/inside-audbhida/`. Static preview: `/lab/`.
+Contract: [inside-audbhida.md](../specs/inside-audbhida.md).
 
-## Preserved engine and causal mechanism
+## Preserved truth
 
-The original `model.ts` and shared `src/lib/signal/` files are unchanged. The
-existing deterministic fixture tests pass. The two-phrase specimen, original
-SignalEvent references, garden cap, seeded bloom, tab consent, grain ticks and
-finale voicing remain authoritative.
+The original specimen model and shared `src/lib/signal/` files are unchanged.
+The two-phrase composition, original SignalEvent objects, garden topology/cap,
+seeded bloom, shared tab consent, grain ticks and finale voicing remain in use.
+A full 4C2A run commits all 47 events exactly once, produces 169 growth segments
+and finishes with the seeded bloom. The drum still makes one score revolution.
+The six-to-one drive makes six radius-3 feed-roller revolutions, yielding 36 pi
+(113.1) world units of material travel.
 
-There is one pin per original event, with four axial voice lanes. The pin's
-trailing contact releases at the scheduled onset. Tests check every pin for
-six fixture seeds, simultaneous release, seated roller contact throughout lift,
-velocity response, fixed four-bar/slider lengths, reseed stages, and a clock
-that retains its checkpoint across audio/monotonic sources and speed changes.
-A complete browser run of 4C2A feeds all 47 original events once and finishes
-with 169 growth segments and the closing flower.
+The score adapter calibrates each pin's trailing release against the actual
+radius-4 reader. Tests cover six fixture seeds and arbitrary indexed drum
+origins. Reseeding advances the physical index, installs the new pin phases
+without rewinding the register, and resets paper while disengaged. Fully
+retracted pin heads sit under the shell and cannot lift a follower.
 
-The renderer reuses its SVG nodes. Rigid joints translate their existing shaded
-solids; bending links update paths. The cylindrical shell stays static, pins
-project around its actual axis and disappear on the far hemisphere. A measured
-global painter order and a locally ordered crank use the same solid coordinates
-as the renderer. Hidden axle, clutch and plunger runs stay inside their housings.
-Contacts darken in neutral graphite; branches, leaves, spores and bloom use blue
-ink. There are no blue contact outlines or red diagnostic rings in the figure.
+## Executed gates
 
-## Executed checks
+- `node scripts/verify.mjs`: 126 unit tests pass; Astro/type validation reports
+  zero errors and zero warnings; production build creates 32 pages; output
+  integrity verifies 638 local links/assets. Existing editor hints remain
+  informational.
+- `node scripts/verify-inside-audbhida.mjs`: 49 browser checks/measurements pass
+  with no browser exceptions. These cover live crank following, short-wind
+  cancellation, interrupted-wind cancellation, release-to-start, silent winding,
+  native keyboard activation, parked crank, 6:1 transport, 0.2x inspection,
+  pause/resume, live mute/unmute, ownership handoff, resize, offscreen/hidden-tab/
+  immersive checkpoints, completion, reduced motion, static Lab preview,
+  no-JavaScript output and real route cleanup.
+- A frozen browser clock checks the reseed sequence at 200, 340, 540 and 940 ms:
+  the existing drum/paper stay in place during disengagement, buried pins leave
+  all readers unloaded, new paper installs while disengaged, and the indexed
+  angle stays continuous when the new score locks.
+- A real mobile touch sequence verifies vertical scrolling over the crank
+  without winding. Native buttons and the mobile crank retain 44 px targets.
+  The 390 px layout retains all four lanes and has no horizontal overflow.
+- `node scripts/audit-inside-audbhida-mechanics.mjs --write`: 219 structural
+  parts across 178 poses pass with zero unsupported parts, sunk/intersecting
+  solids or painter-order failures. Poses include a full drum revolution,
+  winding, full follower travel, disengagement, startup and every fixture
+  contact/release. Return-spring endpoints are seated on their actual mounts.
+- `node scripts/capture-inside-audbhida.mjs`: 94 contact/release captures,
+  completed desktop/mobile paper and 4x crops of winding, reader, comb,
+  sound/ink linkage and paper slot. Anatomy's line checker reports zero floating
+  ends: 213 lines at lift, 214 at release/completion and 213 at 390 px lift.
+- `node scripts/verify-audio.mjs`: ten existing stereo samples decode; full
+  source playback survives a short event gate; three fixture mixes and their
+  recording/pulse stems remain finite, audible and under the existing peak
+  limit. No shared audio or sample source changed.
 
-- `node scripts/verify.mjs`: 121 unit tests pass; Astro reports zero errors and
-  zero warnings; production build produces 32 pages; 638 local links/assets pass
-  output integrity. Existing JavaScript/editor hints are informational.
-- `node scripts/verify-inside-audbhida.mjs`: keyboard wind, first events within
-  one second, explicit sound consent, silent winding, pause/resume, half speed,
-  mute/unmute mid-run, sound ownership handoff, Escape, reseed lockout, resize,
-  immersive/offscreen/hidden-tab checkpoints, disposal, complete score, reduced
-  motion, no-JavaScript specimen, static Lab preview, and no browser exceptions.
-- `node scripts/verify-audio.mjs`: ten existing stereo samples decode; full-source
-  playback survives a short event gate; three fixture mixes and their recording/
-  pulse stems remain finite, audible and below the existing peak limit. No shared
-  audio or sample files changed.
-- `node scripts/audit-inside-audbhida-mechanics.mjs --write`: 185 structural solids
-  across 147 poses pass with zero unsupported parts, sunk/intersecting solids or
-  painter-order failures. The revolution, every event contact/release, full-stroke
-  and disengaged clutch poses drive the
-  actual Anatomy support, intersection and ray-cast painter-order checks. The
-  resulting keys live in `depth-order.ts`; no hand-tuned ordering exemptions.
-- `node scripts/capture-inside-audbhida.mjs`: captures all 47 incoming contacts,
-  desktop/mobile finished paper and 4× roller/linkage crops. Anatomy's line-end
-  check passes in lift, release, completion and 390 px lift: 184 lines per view,
-  zero floating ends. The desktop rest check also passes with zero floating ends.
+Analytic response tests replay 30, 60 and 120 fps, long frame gaps and repeated
+checkpoints. Their poses and event counts match stateless reconstruction.
+Fixed-length four-bar/slider tests cover the full stroke. Tangent tests verify
+that both belt spans meet both pulley circles. Desktop and mobile use the same
+paper coordinates. The leading root is visible at the beginning of transport.
+The flat exit meets its radius-160 curl continuously after 64 world units.
+The completed sheet's surface normal faces the camera throughout its length,
+preventing the leading curl from folding over the blue closing bloom.
 
-The browser instrumentation counts zero instrument animation frames while idle,
-paused or offscreen. Reduced motion uses discrete event timers and keeps the
-paper and drum still. The compact drawing retains all four voice lanes, has no
-horizontal overflow at 390 px, preserves vertical touch scrolling and uses native
-controls with minimum 44 px targets.
+The instrument requests zero animation frames while idle, paused or offscreen.
+Reduced motion uses discrete event timers and keeps machine and paper still.
+Local Edge development measurements were approximately 4.8 ms median and
+10.8 ms p95 for instrument callbacks; one-time score installation peaked higher.
+These figures describe this local run rather than a cross-device guarantee.
 
-Measured instrument callback work after geometry reuse was about 4.9 ms median
-and 11.2 ms at the 95th percentile in the local Edge development run. These are
-local measurements, not a device-independent performance guarantee; one-time
-score installation may take longer than a steady frame.
+## Geometry and source evidence
 
-## Evidence and repeatability
+The renderer builds static geometry once and reuses existing SVG nodes. Rigid
+joints translate; only changing links, wheel apertures, pins and sheet projection
+update geometry. The crank and audit share one local ordering function. The
+ratchet's near axial plane paints in front of the winding arm.
 
-Generated evidence is intentionally Git-ignored under `.qa/music-box/`:
-`browser-results.json`, `browser.log`, `mechanical-audit.json`,
-`mechanical-audit.log`, `contact-capture.json`, `all-event-contacts.png`,
-`roller-contact-4x.png`, `sound-ink-linkage-4x.png`, `desktop-idle.png`,
-`desktop-running.png`, `complete.png`, `mobile-paused.png`, `reduced.png`,
-`no-js.png`, `static-gate.log` and `audio-preservation.log`.
-The shared audio script writes `.verification/audio.json` and its normal fixture
-WAVs. Capture helper readouts are not controller-state evidence; use the live
-browser suite's completion capture and event counts for that purpose.
+The physical audit includes hidden continuous shafts and the complete belt;
+the drawing contains only exposed runs and near pulley wraps. The handwheel is
+one cast extrusion with three apertures. No hand ordering exemptions are used.
+Ray measurements can be reused only for geometry equal within 1e-8 world units
+and an identical shape/camera fingerprint; the audit still checks every pose.
 
-The browser/capture scripts accept `IA_BASE` (default `http://127.0.0.1:4325`)
-and `PLAYWRIGHT_CHANNEL`. Windows verification used installed Edge (`msedge`).
-The mechanical/capture scripts resolve the installed Anatomy skill from
-`ANATOMY_HOME` or `%USERPROFILE%/.agents/skills/anatomy`. They require that kit
-for its actual audit and line-end implementation; the shipped site does not.
+Actual donor code, authors, source paths and blob revisions are recorded in
+[the vendor source record](../../src/lib/inside-audbhida/vendor/REFERENCES.md).
+The original MIT notice remains adjacent. Film Projector supplies tangent/arc
+and transport adaptations; Enigma supplies case/deck and surface projection;
+Debounce supplies input/strike helpers; Jukebox supplies phase sequencing.
+Donor clocks, tours and dashboards are excluded.
 
-The historical tape/module renderer, controller, parts, order table and their
-machinery-specific tests/scripts have been removed. Behavioral checks replace
-those assertions. No unrelated working-tree files are included in these changes.
+Generated evidence is Git-ignored under `.qa/` and `.qa/music-box/`:
+`tactile-static.log`, `tactile-browser.log`, `tactile-order-full.log`,
+`tactile-captures.log`, `tactile-audio.log`, `browser-results.json`,
+`mechanical-audit.json`, `contact-capture.json`, `all-event-contacts.png`,
+`desktop-idle.png`, `desktop-running.png`, `complete.png`, `mobile-paused.png`,
+`reduced.png`, `no-js.png` and the five 4x crop PNGs. Capture-helper readouts
+are not controller-state evidence; the browser suite records actual completion.
+Shared audio evidence remains under `.verification/`.
+
+Browser scripts accept `IA_BASE` (default `http://127.0.0.1:4325`) and
+`PLAYWRIGHT_CHANNEL`. Windows used installed Edge (`msedge`). Audit/capture
+scripts resolve Anatomy through `ANATOMY_HOME` or
+`%USERPROFILE%/.agents/skills/anatomy`. The shipped site has no dependency on
+the installed skill. Unrelated working-tree files are preserved.

@@ -1,88 +1,101 @@
-# Inside Audbhida — a botanical music box
+# Inside Audbhida — a compact, tactile music box
 
-25 October 2026. `/lab/inside-audbhida/` is a finite, manually wound specimen
-of the shared Audbhida engine. The Lab index shows its server-rendered still.
+26 October 2026. The finite music-box specimen lives at `/lab/inside-audbhida/`.
+The Lab index keeps a server-rendered, inactive specimen. The implementation
+branch is `codex/inside-audbhida-tactile`, based on the pushed music-box branch.
 
-## The object
+## Object and construction
 
-One horizontal pinned drum drives four followers: pulse, body, grain and air.
-Each follower loads a return spring. Release excites a cantilever tine and
-returns the linked ink plunger to the paper. Rollers feed the same sheet over
-a flat bed and into a gentle cylindrical curl.
+The horizontal pinned barrel and four axial voice lanes remain. Its axle is
+12 world units lower, with larger radius-4 reader rollers, thicker follower arms,
+shorter ink stems and a common front guide plate. Stepped cast walls replace
+the freestanding posts. One broad opening exposes the readers, return springs,
+comb and the split into sound and ink. Bearing pockets, a real lower-roller
+channel and a recessed front paper slot give the body thickness.
 
-Off-white paper, graphite construction and four-tone Anatomy solids carry the
-machine. Darker neutral contact shading supports the motion. All botanical
-ink is cobalt blue: branches, leaves, spores and the closing flower. There are
-no coloured contact rings, debug markers, instrumentation panels or idle tour.
-The only engraving in the drawing is the seed. The four native controls are
-wind/pause/resume, new seed, sound and slow.
+The left one-way winder has a 24-tooth ratchet and a seated spring pawl. The
+ratchet's rim projects beyond its barrel housing so its teeth remain visible.
+The crank parks after winding. On the right, one cast three-spoke feed wheel
+turns with the feed rollers. A recessed belt connects unequal pulleys at 6:1.
+The SVG omits hidden shaft runs and far pulley wraps; their continuous physical
+solids remain in the audit. The handwheel is one extrusion with three apertures,
+not three independent rods crossing an opaque hub.
 
-Construction includes bearing retainers with fitted screws, shaft collars,
-forked roller mounts, pivot caps, seated return springs, slotted fasteners,
-knurled crank grip, comb clamp, plunger glands and paper guides. Detail belongs
-to the mechanism; no extra explanatory modules are added.
+Off-white surfaces, fine graphite edges and neutral recess/contact shading
+carry the object. All botanical ink is #315bd6. No coloured contact rings,
+diagnostic markers, new panels, labels or extra control buttons are added.
+The fixed camera remains 50 degrees azimuth and 35 degrees elevation.
 
-## Truth and timing
+## Truth, response and transport
 
-`model.ts` remains the original deterministic two-phrase specimen window over
-`generatePhrase`, composition, material selection and the persistent garden.
-Its SignalEvents are unchanged. Garden caps and the closing bloom remain seeded.
+`model.ts`, original SignalEvents, composition, garden, reveal and seeded bloom
+remain unchanged. Every event retains one pin. Radius-aware trailing contact
+calibrates release to the original onset. Contact and the four-bar/slider solver
+keep the roller, follower, rocker and plunger connected; they are not separate
+spring simulations. Springs retain six turns and follow their actual mounts.
 
-The score adapter places one physical pin per original event. Musical position
-maps to angle over one revolution. Height follows event velocity; four axial
-lanes follow event layer. The pin phase is calibrated to its trailing contact
-edge, accounting for the roller/head radii, so release coincides with the
-original onset rather than the centre of an arbitrary flash. The follower pose
-is solved from circle contact; the four-bar coupler and slider linkage retain
-fixed lengths. Sound, tine release and garden feeding read the same clock.
+The pure score pose contains musical position and contact constraints. Kinetics
+adds the winding/clutch phases and bounded tine response. Its cursor admits each
+timestamped release once. Closed-form damped responses reconstruct identically
+across frame rates or skipped frames; musical time is never replaced by capped
+frame deltas. Static rendering, live geometry and audits use the same evaluator.
 
-Body/pulse events grow or reinforce branches, grain adds leaves/spores, and air
-changes wind. A plunger does not manufacture a branch for an event whose actual
-garden consequence is different. The four-tine comb explains event voices; it
-is not a claim to reproduce every synthesis stage physically.
+Original events enter sound and the garden at their original scheduled onsets.
+Pulse/body grow or reinforce branches, grain adds leaves/spores, and air changes
+wind. The nib admits an event into the medium; it does not trace every branch or
+fabricate growth for an air event. The comb explains the four voices without
+claiming that four metal tines reproduce every synthesis stage.
 
-Startup retains the 450 ms lead-in. The final event sounds the original finale
-voicing without the old route delay. The seeded bloom opens during the existing
-2.6-second settle. The finished paper stays visible and the animation stops.
+Radius-3 feed rollers make six turns per complete barrel revolution: total
+travel is 36 pi (approximately 113.1) world units. The front starts with an
+18-unit blank leader. Garden material coordinates put the root toward the
+leading portion, allowing early blue growth to emerge. A 64-unit flat exit run
+joins the radius-160 upward curl. Its completed leading edge bends about 24
+degrees, keeping the entire print and bloom facing the fixed camera.
+Desktop and compact profiles use identical transport geometry and proportions.
 
-## Interaction and lifecycle
+## Interaction
 
-Wind once by native button, crank click or deliberate drag. Activate again to
-pause/resume. S toggles half speed while focus is within the artifact; Escape
-pauses. Slow mode changes time, not pitch. Winding never grants audio consent.
+The four controls remain wind/pause/resume, new seed, sound and slow. A button
+wind makes a 120-degree stroke during the existing 450 ms lead-in. The stroke
+finishes at 300 ms; the clutch engages from 300 to 440 ms. First events keep
+their original 450 ms offset at normal speed.
 
-One checkpointed clock uses Web Audio time while this instrument owns sound,
-with a monotonic silent fallback. Consent remains tab-local and shared with
-the existing site. Ownership handoff cancels this instrument's voices and tick
-sources. The existing grain ticks and closing chord are retained; no recording
-bank is downloaded by this artifact.
+While ready or complete, horizontal crank dragging follows input with a 40 ms
+response. Ninety CSS pixels maps to 120 degrees; release at or beyond 60 degrees
+commits a run. A shorter drag returns without starting the musical clock.
+Vertical gestures retain native scrolling. During playback, a crank click toggles
+pause/resume; dragging never scrubs the score. Space/Enter activate native
+controls, focused S toggles 1x/0.2x, and Escape pauses. Slow changes scheduling
+and mechanical progression together without changing pitch.
 
-Reseeding takes 850 ms: disengage, retract, index using the donor Geneva relation,
-dwell/install, raise, lock. Controls prevent repeat activation during that action.
-The new seed is ready for a new winding; the current URL's seed is replaced in
-place without creating an extra history entry.
+Winding never grants sound consent. Tab-local consent, single ownership, grain
+ticks and finale voicing use the existing shared engine. Muting or changing owners
+checkpoints the clock and cancels owned sources. Audio scheduling does not use
+animation frames. The final event schedules the original closing chord.
 
-Offscreen, hidden-tab and immersive-artwork states pause the run. Return resumes
-its checkpoint without replaying garden events. Resizing reprojects the same
-run. Reduced motion keeps the machine still and reveals discrete event results
-without a render loop. Disposal releases all owned resources before Astro swaps.
-No JavaScript retains the seeded still and text. The Lab preview has no controller.
+New seed retains the 850 ms disengage/retract/index/install/raise/lock sequence
+and replaces the URL seed without a history entry. Repeat activation is blocked.
+At completion the drum/feed stop, the seeded flower opens during the original
+2.6-second settle, and the finished paper remains with no running frame loop.
 
-## Implementation and sources
+Hidden tabs, offscreen placement and immersive artwork pause and resume the
+checkpoint. Resizing preserves events and playback. Reduced motion keeps both
+machine and paper still, revealing discrete garden updates. Disposal cancels
+frames, timers, audio, observers, subscriptions and the current crank's pointer
+listeners. No JavaScript retains a seeded printed specimen and ordinary links.
 
-The internal modules separate the unchanged specimen model, pure score/clock,
-donor motion helpers, physical geometry, SVG figure and mounted controller.
-Static geometry is built once. Moving parts update existing path nodes; unchanged
-parts are skipped. Ink is reprojected at up to 30 Hz in material coordinates.
-Hidden shaft and plunger runs are clipped at their housings, not painted through
-front walls. The continuous physical axle is retained by the mechanical audit.
+## Reference code and rendering
 
-The actual Anatomy `lathe` and `frameAlong` code builds round bodies. Debounce's
-pin-medium model, the Geneva kinematics and Polaroid envelopes are adapted for
-this instrument. Jukebox's phased sequence and Typewriter/Walkman mechanisms
-inform the release and feed. Exact sources, blob revisions, authors and retained
-MIT notices are in `src/lib/inside-audbhida/vendor/REFERENCES.md` and `LICENSE`.
+The original Anatomy lathe remains in use. Actual MIT source adaptations include
+Film Projector's tangent/arc and transport code, Enigma's case/deck construction
+and ring projection, Debounce's input follower/strike helpers, and Jukebox's
+explicit mechanical phases. Donor clocks, tours and dashboards are excluded.
+Exact authors, paths, revisions and notices are in the adjacent vendor record.
 
-The retired tape/module renderer, controller, geometry, order table and tests
-have been removed. The shared `src/lib/signal/` engine, Memory, hero, sound session
-and site shell are consumed without modification.
+Static solids are built once. The live figure reuses nodes, translates rigid
+joints and updates only changing geometry. Garden paths are projected into sheet
+material coordinates at up to 30 Hz. There is one renderer. Mechanical support,
+intersections and painter order are checked against actual shapes; every exposed
+texture line belongs to its host. Verification evidence and commands are recorded
+in [the verification record](../verification/inside-audbhida.md).

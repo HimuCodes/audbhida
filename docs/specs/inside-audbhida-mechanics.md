@@ -1,25 +1,29 @@
 # Inside Audbhida — mechanical construction
 
-The botanical barrel replaces the historical tape/plotter mechanism. The current
-behaviour contract is [inside-audbhida.md](inside-audbhida.md).
+The tactile music-box contract is [inside-audbhida.md](inside-audbhida.md).
 
-- Drum and bearings use Anatomy's original axis-based lathe geometry. Annular
-  lane bands show their visible hemisphere and opaque solids hide rear pins.
-- Every original event has a pin. Phase is measured at the last roller contact,
-  not at a decorative indicator. The actual contact determines follower lift.
-- Four-bar links are solved by circle intersection. Rods end at joint surfaces;
-  they do not penetrate the pivot caps. Separate fork arms support each roller.
-- Return coils are connected between fixed anchor caps and the moving tail.
-- The rocker shares the tine and ink consequences. Plunger shafts disappear
-  inside their glands; the sliding clutch disappears inside its counterbore.
-- Paper moves over its bed into a cylindrical curl. Existing garden paths are
-  sampled and projected onto that same surface. Roller angle follows distance/radius.
-- Anatomy's ray casts determine painter order over the sampled poses. The crank
-  has a local depth order as it rotates; the fixed camera never changes.
-- Colour belongs to the ink. Contacts use darker graphite shading, without blue
-  rings, red markers or added explanatory UI.
-
-The audit records the actual solid endpoints, radii and profiles used by the
-renderer. A hidden continuous axle is included for physical support, while only
-its exposed runs are drawn. This distinction prevents the sort solver from
-painting an axle through the drum and bearing housings.
+- Stepped cast cheeks, an inset deck and split front guide plate surround one
+  continuous reader/comb opening. Actual pockets clear both paper rollers and
+  their bearings. The base retains a channel beneath the lower roller.
+- The drum and fitted round parts use Anatomy's axis-based lathe. Larger readers
+  lift from actual pin contact; their trailing contact determines release phase.
+- Four-bar couplers retain fixed lengths. Guided ink stems stop on the sheet;
+  their hidden portions are omitted inside glands. Return coils join real mounts.
+- A one-way winder carries a toothed wheel outside its housing silhouette and
+  a pivoted spring pawl. It parks after the 120-degree winding stroke.
+- One cast, three-aperture handwheel and radius-3 feed rollers turn at six times
+  barrel speed. Unequal-pulley tangents and sampled arcs construct the belt.
+  Far wrap surfaces are occluded by the pulley body rather than drawn through it.
+- Feed displacement equals roller angle times radius. A short leader advances
+  across a 64-unit flat exit before the continuous radius-160 curl; actual garden
+  paths retain material coordinates. The complete sheet stays camera-facing.
+- Physical audits include continuous hidden shafts and the complete belt.
+  The renderer uses only their exposed runs. The handwheel's rim, hub and tapered
+  spokes are components of one cast extrusion with one coherent front face.
+- Tine response is analytic in musical time. Rigid links remain constrained;
+  neither frame rate nor separate spring targets can detach a joint.
+- Ray-cast constraints generate drawing order. Equivalent solid snapshots can
+  reuse measurements only within 1e-8 world units, below the .2 audit tolerance.
+  The crank group changes its local depth order when it turns.
+- Colour belongs to the botanical ink. Contact surfaces shade in graphite;
+  there are no blue outlines, red rings or on-drawing explanation panels.

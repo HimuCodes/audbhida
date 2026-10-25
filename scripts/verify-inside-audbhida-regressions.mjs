@@ -55,6 +55,20 @@ async function pixels(page) {
   });
 }
 
+// Sub-second payoff: the event readout shows `E-- ·-----` while idle and
+// `E00 -----` the moment a run starts; record indexes are one-based, so the
+// first real event is the first nonzero two-digit index. Poll to 1.2s and
+// return the latency from run start, or null if no event landed.
+async function firstEventMs(page, startedAt) {
+  const line = page.locator('[id$="-disp-event"]');
+  for (let waited = 0; waited <= 1200; waited += 100) {
+    const match = /E(\d{2})/.exec(await line.textContent());
+    if (match && Number(match[1]) > 0) return Date.now() - startedAt;
+    if (waited < 1200) await page.waitForTimeout(100);
+  }
+  return null;
+}
+
 const browser = await chromium.launch();
 try {
   for (const width of [1366, 390]) {
@@ -130,8 +144,22 @@ try {
             && node.getAttribute('tabindex') === '0';
         });
         check(`${label}: transport lever present and focusable`, leverReady);
+        const throwStartedAt = Date.now();
         await page.keyboard.press('Enter');
         check(`${label}: lever Enter starts the run`, await page.locator('[data-ia-root]').getAttribute('data-ia-state') === 'running');
+        // The payoff must be sub-second: the first specimen event lands on the
+        // display within 1s of the throw. Retry once near the bound before failing.
+        const firstAttempt = await firstEventMs(page, throwStartedAt);
+        let payoff = firstAttempt, payoffDetail = `${firstAttempt ?? '>1200'} ms after running`;
+        if (payoff === null || payoff > 1000) {
+          await page.locator('[data-ia-region="seed"]').click();
+          await page.locator('[data-ia-lever]').evaluate(node => node.focus());
+          const retriedAt = Date.now();
+          await page.keyboard.press('Enter');
+          payoff = await firstEventMs(page, retriedAt);
+          payoffDetail = `${payoff ?? '>1200'} ms after running (retry; first attempt ${firstAttempt ?? '>1200'} ms)`;
+        }
+        check(`${label}: first event lands within 1s of the throw`, payoff !== null && payoff <= 1000, payoffDetail);
         const seedLine = page.locator('[id$="-disp-seed"]');
         const beforeWheel = await seedLine.textContent();
         await page.locator('[id$="-wheel-0"] .ia-digit').click();

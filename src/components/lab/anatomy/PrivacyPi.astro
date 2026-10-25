@@ -21,10 +21,10 @@ const initial=PI_MODES.standard;
   <figcaption>Pi-hole and Unbound handle DNS separately from application requests. The proxy route applies to applications configured to use Privoxy. This drawing shows supported configuration relationships; resolver upstream policy and a default VPN route are not simulated. <span class="fallback-only">Enable JavaScript to compare configurations.</span></figcaption>
 </figure>
 <script>
-  import {onPageLoad} from '../../../lib/page-lifecycle';
+  import {onArtifactPageLoad as onPageLoad} from '../../../lib/page-lifecycle';
   import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
   import {PI_MODES,lanePath,type PiMode} from '../../../lib/anatomy/privacy-pi';
-  onPageLoad(()=>{
+  onPageLoad('[data-pi]', () =>{
     const disposers:Array<()=>void>=[];
     document.querySelectorAll<HTMLElement>('[data-pi]').forEach(root=>{
       const packet=root.querySelector<SVGCircleElement>('[data-packet]')!;

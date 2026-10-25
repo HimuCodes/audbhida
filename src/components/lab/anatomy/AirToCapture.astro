@@ -41,10 +41,10 @@ const done=captureState(1);
   <figcaption>Observation records traffic; extraction needs a usable exchange. Here a synthetic matched M1/M2 pair and known network metadata produce the historical HCCAPX output. A lone EAPOL frame does not suffice. This is a fixed educational sequence, not a capture tool. <span class="fallback-only">Enable JavaScript to replay or omit the second message.</span></figcaption>
 </figure>
 <script>
-  import {onPageLoad} from '../../../lib/page-lifecycle';
+  import {onArtifactPageLoad as onPageLoad} from '../../../lib/page-lifecycle';
   import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
   import {PACKETS,captureState,packetAt,SEQUENCE_MS} from '../../../lib/anatomy/air-to-capture';
-  onPageLoad(()=>{
+  onPageLoad('[data-capture]', () =>{
     const disposers:Array<()=>void>=[];
     document.querySelectorAll<HTMLElement>('[data-capture]').forEach(root=>{
       const omit=root.querySelector<HTMLInputElement>('[data-omit]')!;

@@ -64,10 +64,10 @@ const terms = Object.keys(TERMINATIONS) as TerminationKey[];
   <figcaption>Send a pulse, then inspect what returns. Load sets the reflection; distance sets its delay. This is an idealised source-voltage trace, not a measured scan or a model prediction. <span class="fallback-only">Enable JavaScript to change the load and replay the pulse.</span></figcaption>
 </figure>
 <script>
-  import { onPageLoad } from '../../../lib/page-lifecycle';
+  import { onArtifactPageLoad as onPageLoad } from '../../../lib/page-lifecycle';
   import { createPlateAnimation } from '../../../lib/anatomy/plate-lifecycle';
   import { TERMINATIONS, FAULT_POSITIONS, CABLE, PULSE_LENGTH, TRACE, benchFrame, tracePath, markerX, formatRho, SEQUENCE_MS, type TerminationKey, type FaultPosition } from '../../../lib/anatomy/reflection-bench';
-  onPageLoad(() => {
+  onPageLoad('[data-bench]', () => {
     const disposers: Array<() => void> = [];
     document.querySelectorAll<HTMLElement>('[data-bench]').forEach(root => {
       const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;

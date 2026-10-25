@@ -1,7 +1,9 @@
+import {activateFigure} from '../figure-activity';
 /** One finite, interruptible timeline owned by a mounted SVG figure. */
 export function createPlateAnimation(root: HTMLElement, render: (progress: number) => void) {
   const lifetime = new AbortController();
   const { signal } = lifetime;
+  root.dataset.figureOwner = '';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0;
   let visible = true;
@@ -21,6 +23,8 @@ export function createPlateAnimation(root: HTMLElement, render: (progress: numbe
     visible = entries[entries.length - 1].isIntersecting;
     if (!visible) settle();
   });
+  root.addEventListener('figure:pause', settle, {signal});
+  root.addEventListener('figure:activate', () => activateFigure(root), {signal});
   observer.observe(root);
   document.addEventListener('visibilitychange', () => { if (document.hidden) settle(); }, { signal });
   reduced.addEventListener('change', () => { if (reduced.matches) settle(); }, { signal });
@@ -30,6 +34,7 @@ export function createPlateAnimation(root: HTMLElement, render: (progress: numbe
     signal,
     settle,
     run(duration: number) {
+      activateFigure(root);
       cancel();
       if (disposed) return;
       if (reduced.matches || document.hidden || !visible) return settle();

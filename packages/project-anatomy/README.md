@@ -77,6 +77,18 @@ Authoring API: packet records have stable `id`, `sender` (`ap`/`client`), and `r
 
 Run `node --test model.test.mjs`, then the authoring-only `verify-slipper.mjs` and `verify-browser.mjs` with the preview server running. This checkpoint changes only Slipper's exported figure files; CableScope and Privacy Pi exports remain byte-identical to the prior version.
 
-## Package contents and license
+## CableScope combined-view checkpoint
+
+CableScope now connects the reflection experiment to the project's documented STM32F303RE → UART → Pi 5 architecture. The Pi hosts Go/SQLite, FastAPI/PyTorch and Next.js. Its schematic boards and dashboard are labeled; the HTML sequence distinguishes those software stages without pretending each service is a separate physical machine.
+
+The selected load moves on a supported carriage, and the connected coax changes length to meet its connector. Near/middle/far use relative lengths 0.30/0.65/0.90. Matched mode uses the full reference cable, disables the fault-position selector and displays “full / matched”; restoring a reflecting load restores the previous distance. Open, short, 3× Z₀ and matched loads give Γ = +1, −1, +0.5 and 0. Incident, reflected and combined source-voltage plots share the same timeline and scale, including the negative reflection for a short. The reflection model assumes a uniform ideal line and no further source re-reflections.
+
+The acquisition/processing sequence, signal markers, LEDs and plots consume the same model. Relative distance and normalised voltage are illustrative; serial and service timings are not measurements. The final classification is a rule-based demonstration of the chosen load, not a trained inference result. No confidence scores, measured metres/nanoseconds or fabricated transport payloads are presented. Physics reference: [Tektronix TDR primer](https://download.tek.com/document/Understanding-Applying-TDR-Primer_48W-74128-0.pdf).
+
+Use `node build.mjs --cable` to regenerate only CableScope and the gallery/manifest. The three cable lengths and the full matched length are precomputed, including their actual cylinder geometry; the controller changes visibility and assembly transforms instead of rebuilding solids per frame. Each pose passes the physical audit with 69 solids. `verify-cable.mjs` exercises every load/distance combination, trace decomposition, protocol-stage order, replay, reduced motion and the shared vector inspection dialog. The main model suite now has 13 tests.
+
+This delivery changes only CableScope's figure exports. Slipper Zero and Privacy Pi exports remain byte-identical to the previous checkpoint. The portable ZIP and preview include all three figures.
+
+## Files and license
 
 `dist/`: three animated HTML figures, six SVG stills, gallery, autoheight helper, and manifest. `src/`: editable scene, model, runtime, CSS. `build.mjs`, `serve.mjs`, and `model.test.mjs`: dependency-free authoring/preview tools. `kit/`: original drawing helpers with their upstream MIT notice. See `LICENSE` and `kit/LICENSE`; preserve both when redistributing source.

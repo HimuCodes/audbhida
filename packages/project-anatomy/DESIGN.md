@@ -4,18 +4,23 @@ Figure scale, fixed isometric SVG camera, warm paper/graphite/cobalt, detailed
 physical construction. No WebGL or framework runtime. These are explanatory
 instruments rather than exact PCB layouts or measured hardware simulations.
 
-## CableScope — a reflection bench
+## CableScope — reflection bench and acquisition chain
 
-A pulse goes from the launch console through the test cable. The load sets
-its reflection and relative distance sets return time; the same event writes
-the scope trace. Four load choices, three positions, replay and optional loop.
-Parts: base, four feet, inset perimeter, corner screws; launch case, lid,
-seam, four lid screws, output port, lamp, control knob, crown and pointer;
-scope case, lid, four screws, bezel, screen and graticule; two supported rails,
-four end stops and a supported measurement carriage; two cable terminals,
-their connector shells and screws; straight coax; selector plate,
-knob and pointer. 54 true solids, all recorded. The dotted measuring guide is
-an annotation; it does not pretend to be a physical cable.
+A pulse travels to an adjustable termination and returns according to Γ. The
+same timeline writes incident, reflected and source-voltage plots. The complete
+acquisition window finishes before UART transfer, gateway/history, processing
+and dashboard result. STM32 acquires; Go/SQLite, FastAPI/PyTorch and Next.js run
+on Pi 5. Final classification is an explicitly rule-based illustration.
+
+Parts: base, feet, screws and groove; pulse console, lid, meter and connector;
+two rails/end stops, ruler, two selector knobs, supported load carriage,
+termination body/lid/screws/connector; real-length coax; STM32 carrier,
+standoffs, processor, contacts, USB fitting and ADC indicator; Pi carrier,
+standoffs, processor/heatsink fins, sockets, service plate and indicators;
+dashboard enclosure, lid, screen and key. 69 recorded solids in each of four
+length poses (.30/.65/.90/1.00). Matched mode uses the full reference length and
+has no reflected return. Precomputed tube variants and assembly transforms
+keep input changes coherent without per-frame geometry generation.
 
 ## Privacy Pi — two routing lanes
 

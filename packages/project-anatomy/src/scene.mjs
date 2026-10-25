@@ -21,9 +21,9 @@ export class Scene {
     const svg=k.solidSvg(k.cylinder(x,y,r,z,h,this.P,32,.4),{tone,inner});
     return this.R.put({name,at:[x,y,z+h/2],svg:part?`<g data-part="${part}">${svg}</g>`:svg,shapes:[shape]});
   }
-  screw(x,y,z){
+  screw(x,y,z,part=''){
     const name=`fastener.${++this.index}`;
-    this.round(name,x,y,1.5,z,.65,{tone:'mid',inner:k.lineSvg(k.lineOnTop([x-.65,y],[x+.65,y],z+.65,this.P),{tone:'lo',free:true})});
+    this.round(name,x,y,1.5,z,.65,{tone:'mid',part,inner:k.lineSvg(k.lineOnTop([x-.65,y],[x+.65,y],z+.65,this.P),{tone:'lo',free:true})});
   }
   enclosure(name,x,y,w,d,h,{label='',part=''}={}){
     const plan={x,y,w,d,r:3};
@@ -38,11 +38,12 @@ export class Scene {
     this.box('base',this.base,-8,8,{tone:'lo',inner:k.lineSvg(k.planOutline(k.insetPlan(this.base,5),0,this.P,6),{tone:'faint'})});
     for(const [x,y]of k.corners(this.base,10))this.screw(x,y,0);
   }
-  tube(name,points,r){
+  tube(name,points,r,variant=''){
     this.R.route(name,points,r);
     for(const [index,piece]of tubePieces(points,r,this.P,{maxLength:28}).entries()){
       const shape=A.tube(piece.points,piece.radii,{name:`${name}.${index}`,owner:name,joined:true});
-      this.R.put({name:shape.name,at:piece.mid,svg:tubeSvg(piece,{tone:'hi'}),shapes:[shape]});
+      const svg=tubeSvg(piece,{tone:'hi'});
+      this.R.put({name:shape.name,at:piece.mid,svg:variant?`<g data-cable-variant="${variant}">${svg}</g>`:svg,shapes:[shape]});
     }
   }
   signal(id,points){

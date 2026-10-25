@@ -2,7 +2,7 @@
   {
     "id": "cablescope",
     "title": "CableScope",
-    "parts": 54,
+    "parts": 69,
     "html": "cablescope.html",
     "svg": "cablescope.svg",
     "darkSvg": "cablescope-dark.svg"

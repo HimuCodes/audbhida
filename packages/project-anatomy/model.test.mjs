@@ -59,3 +59,22 @@ test('Individual replay windows stop after capture and honor missing M2',()=>{
   for(const [index,p]of PACKETS.entries()){const interval=packetWindow(index);assert.equal(interval.start,p.at-.9);assert.equal(interval.end,p.at+.2);assert.equal(frameFor('slipper-zero',interval.end).rows[index],true);assert.equal(frameFor('slipper-zero',interval.end).ready,false);}
   assert.equal(packetWindow(3,true),null);assert.equal(packetWindow(8),null);
 });
+test('Cable voltage decomposition adds up at every illustrated stage',()=>{
+  const value=path=>(46-Number(path.match(/ (-?[\d.]+)$/)[1]))/16;
+  for(const load of [0,1,2,3])for(const distance of [.3,.65,.9])for(const t of [0,.599,.601,.6+2*1.4*distance-.001,.6+2*1.4*distance+.001,6]){
+    const f=frameFor('cablescope',t,{load,distance});assert.equal(value(f.traces.incident)+value(f.traces.reflected),value(f.traces.combined));
+  }
+});
+test('Cable travel uses actual termination fraction and matched mode has no return',()=>{
+  for(const distance of [.3,.65,.9]){
+    assert.ok(Math.abs(frameFor('cablescope',.6+1.4*distance/2,{distance}).dots.outgoing-.5)<1e-9);
+    assert.ok(Math.abs(frameFor('cablescope',.6+1.4*distance*1.5,{distance}).dots.outgoing-.5)<1e-9);
+    const end=-110+228*distance;assert.ok(end+2>=-70&&end+28<=150);
+  }
+  for(const distance of [.3,.9])assert.ok(Math.abs(frameFor('cablescope',1.3,{load:3,distance}).dots.outgoing-.5)<1e-9);
+});
+test('Cable acquisition, transport and processing follow a single ordered timeline',()=>{
+  assert.deepEqual([0,1,3.5,4.2,4.8,5.5].map(t=>frameFor('cablescope',t).stage),[0,1,2,3,4,5]);
+  assert.deepEqual(frameFor('cablescope',3.4).traces,frameFor('cablescope',6).traces,'acquired waveform is complete before UART/processing');
+  for(const load of [0,1,2,3]){assert.equal(frameFor('cablescope',5,{load}).result,'scan pending');assert.notEqual(frameFor('cablescope',6,{load}).result,'scan pending');}
+});

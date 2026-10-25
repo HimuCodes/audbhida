@@ -13,6 +13,7 @@
   const paint=()=>{
     const frame=frameFor(id,time,state);
     if(frame.trace)attr(svg.querySelector('[data-trace]'),'d',frame.trace);
+    paintCable(frame);
     svg.querySelectorAll('[data-path]').forEach(path=>{
       const active=!frame.paths||frame.paths.includes(path.dataset.path);
       attr(path,'opacity',active ? .22 : 0);
@@ -25,11 +26,11 @@
       const point=path.getPointAtLength(path.getTotalLength()*fraction);
       attr(dot,'cx',point.x);attr(dot,'cy',point.y);attr(dot,'opacity',1);
       attr(tag,'x',point.x+9);attr(tag,'y',point.y-7);attr(tag,'opacity',1);
-      tag.textContent=id==='slipper-zero'?(frame.packet>=0?PACKETS[frame.packet].type:'PAIR'):id==='cablescope'?(frame.status.startsWith('reflected')?'RETURN':'STEP'):dot.dataset.dot==='dns'?'DNS':state.mode==='direct'?'TLS':'CONNECT';
-      const length=path.getTotalLength(),direction=frame.status.startsWith('reflected')?-1:1;
+      tag.textContent=id==='slipper-zero'?(frame.packet>=0?PACKETS[frame.packet].type:'PAIR'):id==='cablescope'?frame.labels[dot.dataset.dot]:dot.dataset.dot==='dns'?'DNS':state.mode==='direct'?'TLS':'CONNECT';
+      const length=path.getTotalLength(),direction=dot.dataset.dot==='outgoing'&&frame.status.startsWith('reflected')?-1:1;
       const points=Array.from({length:8},(_,i)=>path.getPointAtLength(Math.max(0,Math.min(length,length*fraction-direction*(7-i)*3))));
       attr(trail,'d',points.map((p,i)=>`${i?'L':'M'}${p.x} ${p.y}`).join(''));attr(trail,'opacity',.75);
-      dot.classList.toggle('negative',!!frame.negative);
+      dot.classList.toggle('negative',dot.dataset.dot==='outgoing'&&!!frame.negative);
     });
     svg.querySelectorAll('[data-led]').forEach(led=>led.classList.toggle('on',frame.leds.includes(led.dataset.led)));
     svg.querySelectorAll('[data-paper-row]').forEach(row=>attr(row,'opacity',frame.rows?.[Number(row.dataset.paperRow)]?1:.1));
@@ -76,6 +77,7 @@
     cancel();clearPacketSelection();stopAt=duration;time=reduced.matches?duration:0;playing=!reduced.matches;paint();schedule();
   };
   // Slipper extensions
+  // Cable extensions
   play.addEventListener('click',()=>{if(playing){playing=false;cancel();paint();}else if(state.selected!==null){replay();}else{if(time>=duration)time=0;playing=!reduced.matches;if(reduced.matches)time=duration;paint();schedule();}},{signal});
   root.querySelector('[data-replay]').addEventListener('click',replay,{signal});
   root.querySelectorAll('[data-setting]').forEach(control=>control.addEventListener('change',()=>{

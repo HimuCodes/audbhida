@@ -23,10 +23,10 @@ try{
     await page.setViewportSize({width:1100,height:950});
     for(const theme of ['light','dark']){
       await page.goto(`${base}/${id}.html?theme=${theme}`);
-      await page.locator('svg').screenshot({path:new URL(`${id}-${theme}.png`,out).pathname.slice(1)});
+      await page.locator('.drawing>svg').screenshot({path:new URL(`${id}-${theme}.png`,out).pathname.slice(1)});
       await page.locator('[data-play]').focus();await page.keyboard.press('Enter');
       await page.waitForTimeout(1300);assert.ok((await page.evaluate(()=>anatomyFigure.state.time))<3);
-      await page.locator('svg').screenshot({path:new URL(`${id}-${theme}-active.png`,out).pathname.slice(1)});
+      await page.locator('.drawing>svg').screenshot({path:new URL(`${id}-${theme}-active.png`,out).pathname.slice(1)});
       await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!anatomyFigure.state.playing);
       await page.emulateMedia({reducedMotion:'no-preference'});
       if(process.env.ANATOMY_LINES){const {LINE_ENDS}=await import(pathToFileURL(process.env.ANATOMY_LINES));const lines=await page.evaluate(`(${LINE_ENDS})({select:'svg',tolerance:1})`);assert.equal(lines.problems.length,0,JSON.stringify(lines.problems));}
@@ -58,6 +58,6 @@ try{
   await embedded.locator('[data-packet-row="0"] summary').click();await page.waitForFunction(h=>document.querySelectorAll('iframe')[2].getBoundingClientRect().height<=h,closedHeight);
   await page.screenshot({path:new URL('gallery.png',out).pathname.slice(1),fullPage:true});
   const detailContext=await browser.newContext({viewport:{width:1100,height:950},deviceScaleFactor:4});const detail=await detailContext.newPage();
-  for(const id of ids)for(const theme of ['light','dark']){await detail.goto(`${base}/${id}.html?theme=${theme}`);await detail.locator('svg').screenshot({path:new URL(`${id}-${theme}-4x.png`,out).pathname.slice(1)});}await detailContext.close();
+  for(const id of ids)for(const theme of ['light','dark']){await detail.goto(`${base}/${id}.html?theme=${theme}`);await detail.locator('.drawing>svg').screenshot({path:new URL(`${id}-${theme}-4x.png`,out).pathname.slice(1)});}await detailContext.close();
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log('3 figures × 4 widths × 2 themes; keyboard, models/controls, reduced motion, disposal, no-JS, SVG parsing, embeds and offline requests passed.');
 }finally{await browser.close();}

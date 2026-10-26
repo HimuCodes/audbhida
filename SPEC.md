@@ -621,3 +621,9 @@ CableScope, Privacy Pi and Slipper Zero now follow the Home discovery model cont
 Auralis's full silent figure lives in Sound's Auralis → Audbhida section. The former /made/auralis/ URL redirects there. Ginti, Memory, Audbhida and audio consent retain their behavior. Topic relationships are not claims of historical lineage.
 
 The three PCB models are primary for CableScope, Privacy Pi and Slipper Zero, with small static technical explanations secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida is playable on home and its dedicated Lab page, with an inactive Lab index specimen.
+
+The homepage has a brief first-entry signature: graphite “hi” with the logo's
+cobalt dot on the existing paper, travelling toward the header logo and fading
+out over 300ms. It runs once per browser tab, never waits for asset loading,
+dismisses on input, and is skipped for reduced motion, restored scroll/hash
+positions, unavailable session storage or JavaScript. It does not lock scrolling.

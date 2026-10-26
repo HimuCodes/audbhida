@@ -107,3 +107,15 @@ CSS rules against origin/main and checked patch whitespace. All Node processes
 were stopped at the owner's request; no browser/server was restarted. Reported
 sluggishness remains unconfirmed pending the affected interaction; no speculative
 performance change or renewed browser-pass claim is included in this checkpoint.
+
+## Brief arrival signature
+
+Added the requested 300ms “hi.” entrance, with the dot using --signal (#315bd6).
+The paper cover fades while the word travels into the header logo. It is home-only,
+once per tab, input-dismissible and absent without JavaScript or with reduced
+motion. A safety timeout removes it even if enhancement fails. No asset loading
+is awaited and the page remains interactive underneath.
+
+Production build passed (38 pages). Browser checks verified both animation
+clocks at 300ms, exact dot colour, removal afterward, no replay on reload,
+reduced-motion/no-JS fallbacks and no page exceptions.

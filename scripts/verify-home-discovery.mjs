@@ -33,7 +33,7 @@ try{
  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(origin);
  assert.equal(await plain.locator('.poem-excerpt').textContent(),poem);
  assert.equal(await plain.locator('[data-hardware] svg').count(),2);
- assert.equal(await plain.locator('.home-music-box svg').count(),2);
+ assert.equal(await plain.locator('.home-music-box .ia-print').count(),1);
  assert.equal(await plain.locator('[data-model-state]:enabled').count(),0);
  await plain.close();
  const reduced=await browser.newPage({reducedMotion:'reduce'});await reduced.goto(origin);

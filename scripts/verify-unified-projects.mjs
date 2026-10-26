@@ -16,6 +16,8 @@ try{
   await page.goto(base+'/made/'+id+'/?autoplay=1');const root=page.locator('[data-hardware]');await root.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('[data-hardware]')?.hasAttribute('data-hardware-ready'));
   assert.equal(await root.getAttribute('data-hardware-state'),'object','autoplay query does not start hardware');
+  assert.deepEqual(await page.locator('.project-jumps a').evaluateAll(nodes=>nodes.map(n=>n.hash)),['#project-model','#project-story','#project-technical']);
+  assert.equal(await page.locator('.project-overview p').count(),1,'overview stays concise');
   assert.equal(await root.getAttribute('data-model-animating'),'false');
   await root.locator('[data-model-state=principle]').click();await page.waitForTimeout(550);assert.ok(Number(await root.getAttribute('data-model-clock'))>0);
   await page.locator('.technical-study>summary').click();await page.waitForTimeout(100);assert.equal(await root.getAttribute('data-model-playing'),'false','opening technical study releases primary owner');

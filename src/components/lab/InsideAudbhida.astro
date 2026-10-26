@@ -1,16 +1,21 @@
 ---
 import { staticSpecimen } from '../../lib/inside-audbhida/model';
 import { buildFigure } from '../../lib/inside-audbhida/figure';
-interface Props { seed?: string; preview?: boolean; }
-const { seed = '4C2A', preview = false } = Astro.props;
+interface Props { seed?: string; preview?: boolean; home?:boolean; }
+const { seed = '4C2A', preview = false,home=false } = Astro.props;
 const canonical = /^[0-9A-F]{4}$/i.test(seed) ? seed.toUpperCase() : '4C2A';
 const still = staticSpecimen(canonical);
 ---
 <figure class:list={['ia', { 'ia-preview': preview }]} data-ia-root data-seed={canonical} data-ia-state="idle">
   {!preview && <div class="ia-caption meta"><span>03 / inside audbhida</span><span>a botanical music box</span></div>}
   <div class="ia-stage" data-ia-stage>
-    <div class="ia-wide" set:html={buildFigure(still.specimen, 'wide', still.garden)} />
-    <div class="ia-compact" set:html={buildFigure(still.specimen, 'compact', still.garden)} />
+    {home&&canonical==='4C2A'?<picture>
+      <source media="(max-width:650px)" srcset="/images/music-box/4c2a-compact.webp"/>
+      <img class="ia-print" src="/images/music-box/4c2a-wide.webp" alt="A botanical music box, with a pinned barrel, four followers, and curling paper carrying blue growth. Seed 4C2A." width="900" height="660" loading="lazy" decoding="async"/>
+    </picture>:<>
+      <div class="ia-wide" set:html={buildFigure(still.specimen, 'wide', still.garden)} />
+      <div class="ia-compact" set:html={buildFigure(still.specimen, 'compact', still.garden)} />
+    </>}
   </div>
   {!preview && <>
     <figcaption class="ia-bench">
@@ -53,6 +58,7 @@ const still = staticSpecimen(canonical);
   });
 </script>}
 <style>
+  .ia-print{display:block;width:100%;height:auto;aspect-ratio:900/660}@media(max-width:650px){.ia-print{aspect-ratio:1}}
   .ia{max-width:900px;margin:0 auto}.ia-caption{display:flex;justify-content:space-between;gap:20px;color:var(--soft);padding:0 10px}
   .ia-stage{position:relative;touch-action:pan-y;min-width:0}.ia-compact{display:none}.ia-preview .ia-stage{pointer-events:none}
   .ia-stage :global(svg){width:100%;height:auto;display:block}.ia-bench{border-top:1px solid var(--hairline);padding-top:16px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center}

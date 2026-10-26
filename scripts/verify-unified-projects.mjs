@@ -15,8 +15,8 @@ try{
  }
  for(const id of ids.slice(0,3)){
   await page.goto(base+'/made/'+id+'/?autoplay=1');const root=page.locator('[data-hardware]');await root.scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>document.querySelector('[data-hardware]')?.hasAttribute('data-hardware-ready'));
   assert.equal(await root.getAttribute('data-hardware-state'),'object','autoplay query does not start hardware');
+  assert.equal(await root.locator('svg').count(),0,'interactive geometry waits for a deliberate state choice');
   assert.deepEqual(await page.locator('.project-jumps a').evaluateAll(nodes=>nodes.map(n=>n.hash)),['#project-model','#project-story','#project-technical']);
   assert.equal(await page.locator('.project-overview p').count(),1,'overview stays concise');
   assert.equal(await root.getAttribute('data-model-animating'),'false');
@@ -27,12 +27,12 @@ try{
   await page.emulateMedia({reducedMotion:'reduce'});await root.locator('[data-model-state=principle]').click();assert.equal(await root.getAttribute('data-model-animating'),'false');await page.emulateMedia({reducedMotion:'no-preference'});
  }
  await page.goto(base+'/made/slipper-zero/');await page.locator('.technical-study>summary').click();
- const capture=page.locator('[data-capture]');await capture.scrollIntoViewIfNeeded();await capture.locator('[data-observe]').click();
- await page.waitForFunction(()=>document.querySelector('[data-capture]')?.dataset.animation==='settled');
- assert.match(await capture.locator('[data-handshake]').textContent(),/ready/);
+ const capture=page.locator('[data-static-technical]');assert.match(await capture.textContent(),/PCAP/);assert.match(await capture.textContent(),/HCCAPX/);
+ assert.equal(await capture.locator('svg,canvas,button,input').count(),0,'secondary explanation has no simulation runtime');
+ await page.locator('.technical-study>summary').click();
  await page.locator('[data-hardware] [data-model-state=principle]').click();
  await page.locator('a[href="/made/"]').first().click();await page.locator('a[href="/made/cablescope/"]').first().click();
- await page.waitForFunction(()=>document.querySelector('[data-hardware]')?.hasAttribute('data-hardware-ready'));
+ await page.waitForSelector('[data-hardware-project=cablescope]');
  assert.equal(await page.locator('[data-hardware]').count(),1);assert.equal(await page.locator('[data-hardware]').getAttribute('data-hardware-state'),'object');
  const nojs=await browser.newContext({javaScriptEnabled:false}),fallback=await nojs.newPage();
  for(const id of ids.slice(0,3)){
@@ -41,10 +41,10 @@ try{
  }
  await nojs.close();
  const failed=await browser.newContext();await failed.addInitScript(()=>{window.IntersectionObserver=class{constructor(){throw new Error('injected initialization failure');}};});
- const failure=await failed.newPage();await failure.goto(base+'/made/privacy-pi/');await failure.waitForTimeout(250);
+ const failure=await failed.newPage();await failure.goto(base+'/made/privacy-pi/');await failure.locator('[data-model-state=structure]').click();await failure.waitForSelector('[data-hardware-failed]');
  assert.equal(await failure.locator('[data-model-state]:enabled').count(),0);assert.ok(await failure.locator('[data-hardware] img').isVisible());await failed.close();
  const blocked=await browser.newPage();await blocked.route('**/models/*.svg',route=>route.abort());await blocked.goto(base+'/made/cablescope/');
- await blocked.locator('[data-hardware]').scrollIntoViewIfNeeded();await blocked.waitForSelector('[data-hardware-failed]');
+ await blocked.locator('[data-hardware]').scrollIntoViewIfNeeded();await blocked.locator('[data-model-state=structure]').click();await blocked.waitForSelector('[data-hardware-failed]');
  assert.ok(await blocked.locator('[data-hardware] img').isVisible());assert.equal(await blocked.locator('[data-model-state]:enabled').count(),0);await blocked.close();
  await page.goto(base+'/made/privacy-pi/');const root=page.locator('[data-hardware]');await root.scrollIntoViewIfNeeded();await root.locator('[data-model-state=principle]').click();
  await page.waitForFunction(()=>Number(document.querySelector('[data-hardware]')?.getAttribute('data-model-clock'))>0,null,{timeout:5000});await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
@@ -57,5 +57,5 @@ try{
  assert.deepEqual(errors,[]);
  const sitemap=await(await fetch(base+'/sitemap.xml')).text();for(const id of ids)assert.ok(sitemap.includes('/made/'+id+'/'));
  for(const file of ['/downloads/project-anatomy.zip','/figures/cablescope.svg','/figures/privacy-pi-dark.svg','/figures/slipper-zero.svg'])assert.equal((await fetch(base+file)).status,404);
- console.log('Ten Made pages x four widths; hardware, technical coordination, capture replay, navigation, reduced motion, no-JS/failure fallback, static index, Sound and retired downloads passed.');
+ console.log('Ten Made pages x four widths; on-request PCBs, static technical explanations, navigation, reduced motion, no-JS/failure fallback, static index, Sound and retired downloads passed.');
 }finally{await browser.close();}

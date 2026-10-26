@@ -17,6 +17,7 @@ try{
    const root=document.querySelector('[data-hardware-project=cablescope]');
    const y=root.getBoundingClientRect().top+scrollY-150;
    window.dispatchEvent(new WheelEvent('wheel',{deltaY:120}));scrollTo(0,y);
+   root.querySelector('[data-model-state=structure]').click();
    await new Promise(resolve=>{
      const busy=setInterval(()=>window.dispatchEvent(new WheelEvent('wheel',{deltaY:1})),40);
      setTimeout(()=>{clearInterval(busy);resolve();},400);
@@ -25,7 +26,7 @@ try{
  });
  assert.equal(mountedDuringTravel,false,'cold geometry waits while the page is travelling');
  await cold.waitForSelector('[data-hardware-ready]',{timeout:5000});await cold.close();
- results.push('Cold geometry stays a print during travel and mounts after scroll idle');
+ results.push('Requested geometry stays a print during travel and mounts after scroll idle');
  for(const width of [1440,768,390,320]){
   const page=await browser.newPage({viewport:{width,height:900}});page.on('pageerror',e=>errors.push(e.message));
   const requests=[];page.on('request',request=>requests.push(request.url()));
@@ -38,6 +39,7 @@ try{
   const sections=await page.locator('#main>header,#main>section,#main>aside').evaluateAll(els=>els.map(e=>e.className));
   assert.deepEqual(sections,['home-intro','home-poem','home-made','home-lab','writing-interruption','home-music-box','home-drawer','about-fragment']);
   const model=page.locator('[data-hardware-project=cablescope]');await model.scrollIntoViewIfNeeded();
+  assert.equal(await model.locator('svg').count(),0,'scrolling to the model does not load interactive geometry');
   await model.locator('[data-model-state=principle]').click();
   await page.waitForFunction(()=>{
     const root=document.querySelector('[data-hardware-project=cablescope]');

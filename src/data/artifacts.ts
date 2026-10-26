@@ -11,9 +11,9 @@ export const artifactDefinitions = {
   dirac: { label: 'Editor context and provider path', layout: 'wide' },
   samsara: { label: 'Repeatable machine setup', layout: 'wide' },
   auralis: { label: 'Phrase, rhythm and note correspondence', layout: 'wide' },
-  'reflection-study': { label: 'Flat reflection study', layout: 'wide' },
-  'capture-study': { label: 'Flat capture study', layout: 'wide' },
-  'privacy-study': { label: 'Flat routing study', layout: 'wide' },
+  'reflection-study': { label: 'CableScope signal path', layout: 'wide' },
+  'capture-study': { label: 'Capture formats and evidence', layout: 'wide' },
+  'privacy-study': { label: 'DNS and application routing', layout: 'wide' },
 } satisfies Record<string, ArtifactDefinition>;
 export function artifactLayout(name: keyof typeof artifactDefinitions): 'compact' | 'wide' {
   return (artifactDefinitions[name] as ArtifactDefinition).layout ?? 'compact';

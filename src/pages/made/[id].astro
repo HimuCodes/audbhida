@@ -19,7 +19,7 @@ const related=entry.data.relatedProjects.map(id=>{const project=allProjects.find
 const hardware=['cablescope','slipper-zero','privacy-pi'].includes(entry.id);
 const lead=hardware?entry.data.overview.slice(0,1):entry.data.overview;
 const detail=hardware?entry.data.overview.slice(1):[];
-const studyLabels={cablescope:['Try the reflection bench','change the fault and replay the pulse'],'slipper-zero':['Replay a packet capture','watch an exchange become saved traffic'],'privacy-pi':['Inspect the routes','DNS and application requests take different paths']};
+const studyLabels={cablescope:['Read the signal path','from acquisition to the dashboard'],'slipper-zero':['Read the capture formats','what the prototype recorded'],'privacy-pi':['Read the routes','DNS and application requests take different paths']};
 const study=studyLabels[entry.id as keyof typeof studyLabels]??['Technical study','a flat view of the mechanism'];
 ---
 <Base title={`${entry.data.title} / himu`} description={entry.data.description}>

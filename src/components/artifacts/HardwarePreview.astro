@@ -1,7 +1,7 @@
 ---
-interface Props { project:'cablescope'|'slipper-zero'|'privacy-pi'; }
-const {project}=Astro.props;
+interface Props { project:'cablescope'|'slipper-zero'|'privacy-pi';eager?:boolean; }
+const {project,eager=false}=Astro.props;
 const descriptions={cablescope:'CableScope’s Nucleo and custom TDR shield','slipper-zero':'Slipper Zero’s supplied ESP32-C6 reference board','privacy-pi':'Privacy Pi’s Raspberry Pi 5 board and cooling assembly'};
 ---
-<img class="hardware-preview" src={`/images/hardware/${project}.webp`} alt={descriptions[project]} width="960" height="660" loading="lazy" decoding="async"/>
+<img class="hardware-preview" src={`/images/hardware/${project}.webp`} alt={descriptions[project]} width="960" height="660" loading={eager?'eager':'lazy'} fetchpriority={eager?'high':undefined} decoding="async"/>
 <style>.hardware-preview{display:block;width:100%;height:auto;aspect-ratio:960/660}</style>

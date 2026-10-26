@@ -32,3 +32,21 @@ tags. Existing worktrees remain attached; no ignored evidence was removed.
 The Windows version-manager launcher could not locate its configured Node.
 Verification uses the bundled Node 24.22.1 executable and installed Edge;
 neither runtime configuration nor dependencies were upgraded.
+
+## Completed-label cleanup
+
+codex/v0.8.3-foundation | local and remote labels retired
+codex/v0.9-content | local and remote labels retired
+codex/v0.9.5-audbhida | local and remote labels retired
+feat/hybrid-landing-garden | local and remote labels retired
+codex/ci-checks | remote label retired; no local label
+polish/mainline | remote retired; local deferred (attached worktree)
+codex/cinematic-depth-wayfinding | local and remote labels retired
+codex/default-social-card | remote retired; local deferred (attached worktree)
+codex/microinteraction-timing | remote retired; local deferred (attached worktree)
+codex/project-svg-refinement | local and remote labels retired
+codex/shareable-project-anatomy | local and remote labels retired
+codex/unified-project-site | remote retired; local deferred (attached worktree)
+codex/motion-continuity | local and remote labels retired
+
+Local main advanced by fast-forward to 5800ba4. No worktrees or ignored files removed. Research pruning remains release-dependent.

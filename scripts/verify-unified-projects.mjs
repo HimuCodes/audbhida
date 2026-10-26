@@ -35,13 +35,16 @@ try{
  assert.equal(await page.locator('[data-hardware]').count(),1);assert.equal(await page.locator('[data-hardware]').getAttribute('data-hardware-state'),'object');
  const nojs=await browser.newContext({javaScriptEnabled:false}),fallback=await nojs.newPage();
  for(const id of ids.slice(0,3)){
-  await fallback.goto(base+'/made/'+id+'/');assert.equal(await fallback.locator('[data-model-state]:enabled').count(),0);assert.ok(await fallback.locator('[data-hardware] svg').isVisible());
+  await fallback.goto(base+'/made/'+id+'/');assert.equal(await fallback.locator('[data-model-state]:enabled').count(),0);assert.ok(await fallback.locator('[data-hardware] img').isVisible());
   await fallback.locator('.technical-study>summary').click();assert.ok((await fallback.locator('.technical-study').textContent()).length>100);
  }
  await nojs.close();
  const failed=await browser.newContext();await failed.addInitScript(()=>{window.IntersectionObserver=class{constructor(){throw new Error('injected initialization failure');}};});
  const failure=await failed.newPage();await failure.goto(base+'/made/privacy-pi/');await failure.waitForTimeout(250);
- assert.equal(await failure.locator('[data-model-state]:enabled').count(),0);assert.ok(await failure.locator('[data-hardware] svg').isVisible());await failed.close();
+ assert.equal(await failure.locator('[data-model-state]:enabled').count(),0);assert.ok(await failure.locator('[data-hardware] img').isVisible());await failed.close();
+ const blocked=await browser.newPage();await blocked.route('**/models/*.svg',route=>route.abort());await blocked.goto(base+'/made/cablescope/');
+ await blocked.locator('[data-hardware]').scrollIntoViewIfNeeded();await blocked.waitForSelector('[data-hardware-failed]');
+ assert.ok(await blocked.locator('[data-hardware] img').isVisible());assert.equal(await blocked.locator('[data-model-state]:enabled').count(),0);await blocked.close();
  await page.goto(base+'/made/privacy-pi/');const root=page.locator('[data-hardware]');await root.scrollIntoViewIfNeeded();await root.locator('[data-model-state=principle]').click();
  await page.waitForTimeout(550);await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
  const clock=await root.getAttribute('data-model-clock');await page.waitForTimeout(120);assert.equal(await root.getAttribute('data-model-clock'),clock);

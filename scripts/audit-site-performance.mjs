@@ -44,7 +44,7 @@ try{
           return {...window.perfAudit,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,dcl:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,jsBytes:resources.filter(r=>/\.m?js(?:[?#]|$)/.test(r.name)).reduce((s,r)=>s+r.encodedBodySize,0),totalBytes:performance.getEntriesByType('navigation')[0].encodedBodySize+resources.reduce((s,r)=>s+r.encodedBodySize,0),requests:resources.length,audioRequests:resources.filter(r=>/\.(mp3|wav)(?:[?#]|$)/.test(r.name)).length};
         });
         if(route==='/made/cablescope/'&&variant==='candidate'){
-          await page.locator('[data-term="short"]').focus();await page.keyboard.press('Enter');
+          await page.locator('[data-hardware]').scrollIntoViewIfNeeded();await page.locator('[data-model-state=principle]').click();
         }else{await page.locator('.utility>summary').click();}
         await page.waitForTimeout(150);
         const interactions=await page.evaluate(()=>window.perfAudit.interactions);

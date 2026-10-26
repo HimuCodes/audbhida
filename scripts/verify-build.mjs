@@ -23,7 +23,7 @@ for(const file of pages){
   }
 }
 const home=readFileSync(path.join(base,'index.html'),'utf8');
-for(const content of ['Nirvanagni','Ginti','lately','transmissions','from the lab','drawer','<svg'])if(!home.includes(content))throw new Error(`Missing no-JavaScript content: ${content}`);
+for(const content of ['CableScope','Slipper Zero','lately','We Live In Time','from the lab','drawer','<svg'])if(!home.includes(content))throw new Error(`Missing no-JavaScript content: ${content}`);
 if((home.match(/data-audbhida-portal/g)??[]).length!==1)throw new Error('Home has exactly one live Audbhida portal');
 if(home.includes('data-trace')||home.includes('data-signature-glyph'))throw new Error('Home hero uses the Sparkles water study');
 if(!home.includes('data-hero-water')||!home.includes('data-water-still'))throw new Error('Home keeps the canonical water print before JavaScript');

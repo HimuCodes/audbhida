@@ -20,14 +20,16 @@ for (const file of walk('dist').filter(file => file.endsWith('.html') && !file.i
 const home = read('dist/index.html');
 assert.equal((home.match(/<article class="project /g) ?? []).length, 2, 'Home keeps two project artifacts');
 // Check the actual built markup, including missing or duplicated sections.
-const markers = ['class="home-intro"', 'class="transmissions"', 'class="home-lab"', 'class="writing-interruption"', 'class="home-made"', 'class="home-drawer"', 'class="about-fragment"'];
+const markers = ['class="home-intro"', 'class="home-poem"', 'class="home-made"', 'class="home-lab"', 'class="writing-interruption"', 'class="home-drawer"', 'class="about-fragment"'];
 const positions = markers.map(marker => {
   const position = home.indexOf(marker);
   assert.notEqual(position, -1, `Home includes ${marker}`);
   assert.equal(home.lastIndexOf(marker), position, `Home includes ${marker} once`);
   return position;
 });
-for (let i=1;i<positions.length;i++) assert.ok(positions[i] > positions[i-1], 'Home keeps Hero, Transmissions, Lab, Writing, Made, Drawer, About in order');
+for (let i=1;i<positions.length;i++) assert.ok(positions[i] > positions[i-1], 'Home keeps Hero, Poem, Made, Lab, Writing, Drawer, About in order');
+assert.ok(home.includes('We live in time,\nThe time which is beyond us,\nA thought of a distant memory,\nA time which was ours,'),'Home preserves the exact first four poem lines');
+assert.ok(!home.includes('Trying to make a generative system repeat itself'),'Transmission is replaced on home');
 assert.ok(home.includes('औद्भिद'), 'the signal-garden specimen names Audbhida in both scripts');
 assert.ok(home.includes('life is just dreams turning into entropy'), 'the footer keeps its one line');
 

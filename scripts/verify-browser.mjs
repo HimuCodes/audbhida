@@ -25,11 +25,11 @@ async function home(page) {
   await page.goto(origin);
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements => elements.map(element => element.className)), [
-    'home-intro', 'transmissions', 'home-lab', 'writing-interruption', 'home-made', 'home-drawer', 'about-fragment',
+    'home-intro', 'home-poem', 'home-made', 'home-lab', 'writing-interruption', 'home-drawer', 'about-fragment',
   ], 'homepage keeps its section order');
-  assert.equal(await page.locator('.continue').getAttribute('href'), '#transmissions');
+  assert.equal(await page.locator('.continue').getAttribute('href'), '#poem');
   assert.deepEqual(await page.locator('.home-lab .specimen h2 a').allTextContents(), ['Audbhida', 'Memory Study']);
-  assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(), ['Nirvanagni', 'Ginti']);
+  assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(), ['CableScope', 'Slipper Zero']);
   const layout = await page.evaluate(() => {
     const box = selector => {
       const b = document.querySelector(selector).getBoundingClientRect();
@@ -75,7 +75,7 @@ try {
   await page.locator('.continue').focus();
   assert.equal(await focusBackdrop.evaluate(element=>getComputedStyle(element).visibility),'hidden','keyboard focus immediately clears the homepage backdrop');
   await page.keyboard.press('Enter');
-  assert.equal(new URL(page.url()).hash,'#transmissions');
+  assert.equal(new URL(page.url()).hash,'#poem');
   const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');
   assert.equal(await meaning.getAttribute('aria-expanded'),'true');
   assert.equal(await page.locator('#water-gloss').textContent(),'one whose rays are cool like snow.');

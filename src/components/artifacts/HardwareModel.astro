@@ -8,10 +8,28 @@ const {svg,css,model}=renderHardware(project,instance);
 <figure class:list={['hardware-model',{'hardware-preview':preview}]} data-hardware-project={project} data-hardware={!preview || undefined} data-hardware-state="object" data-config={preview?undefined:JSON.stringify(model.motion)} data-descriptions={preview?undefined:JSON.stringify(model.descriptions)}>
   <div class="hardware-stage" set:html={svg}/>
   <figcaption>
+    {!preview&&<div class="hardware-controls" role="group" aria-label={`${model.name} model states`}>
+      <div class="hardware-states">{['object','structure','principle'].map((state,index)=><button type="button" data-model-state={state} aria-pressed={index===0?'true':'false'} disabled>{state}</button>)}</div>
+      <div class="hardware-transport"><button type="button" data-model-play aria-pressed="false" disabled hidden>play</button><button type="button" data-model-replay disabled hidden>replay</button></div>
+    </div>}
     <p class="hardware-description" data-hardware-description>{model.descriptions[0]}</p>
     {!preview&&<p class="hardware-readout meta" data-hardware-readout hidden><span>{model.readout}</span><small>{model.detail}</small></p>}
+    {!preview&&<span class="visually-hidden" role="status" aria-live="polite" data-model-status/>}
   </figcaption>
 </figure>
+{!preview&&<script>
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  import {mountHardwareModel} from '../../lib/hardware-model';
+  onPageLoad(()=>{
+    const controllers:Array<ReturnType<typeof mountHardwareModel>>=[];
+    for(const root of document.querySelectorAll<HTMLElement>('[data-hardware]')){
+      try{controllers.push(mountHardwareModel(root));}
+      catch{root.dataset.hardwareFailed='';root.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.disabled=true);}
+    }
+    return ()=>controllers.forEach(controller=>controller.dispose());
+  });
+</script>}
 <style>
+  .hardware-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--hairline);padding-top:10px}.hardware-states,.hardware-transport{display:flex;gap:4px;flex-wrap:wrap}.hardware-controls button{font:11px/1.5 var(--font-mono);border-color:transparent;padding:8px 10px;min-height:44px}.hardware-controls button[aria-pressed=true]{color:var(--signal);background:var(--paper-2)}.hardware-controls button:hover{border-color:var(--hairline)}
   .hardware-model{margin:0;width:100%;min-width:0}.hardware-stage{position:relative;width:100%;isolation:isolate}.hardware-stage :global(svg){display:block;width:100%;height:auto;max-width:none}.hardware-description{font-size:.8rem;color:var(--ink-soft);line-height:1.6;margin:12px 0 0;max-width:38rem}.hardware-readout{margin:12px 0 0;color:var(--signal)}.hardware-readout small{display:block;font-size:.7rem;color:var(--ink-soft);margin-top:5px}.hardware-preview figcaption{display:none}
 </style>

@@ -1,0 +1,64 @@
+---
+import { staticSpecimen } from '../../lib/inside-audbhida/model';
+import { buildFigure } from '../../lib/inside-audbhida/figure';
+interface Props { seed?: string; preview?: boolean; }
+const { seed = '4C2A', preview = false } = Astro.props;
+const canonical = /^[0-9A-F]{4}$/i.test(seed) ? seed.toUpperCase() : '4C2A';
+const still = staticSpecimen(canonical);
+---
+<figure class:list={['ia', { 'ia-preview': preview }]} data-ia-root data-seed={canonical} data-ia-state="idle">
+  {!preview && <div class="ia-caption meta"><span>03 / inside audbhida</span><span>a botanical music box</span></div>}
+  <div class="ia-stage" data-ia-stage>
+    <div class="ia-wide" set:html={buildFigure(still.specimen, 'wide', still.garden)} />
+    <div class="ia-compact" set:html={buildFigure(still.specimen, 'compact', still.garden)} />
+  </div>
+  {!preview && <>
+    <figcaption class="ia-bench">
+      <p class="ia-hint meta">Drag the crank to wind. Click to pause or resume.</p>
+      <div class="ia-controls">
+        <button class="quiet-button" type="button" data-ia-run disabled>wind</button>
+        <button class="quiet-button" type="button" data-ia-seed disabled>new seed</button>
+        <button class="quiet-button" type="button" data-sound-toggle aria-pressed="false" disabled><span data-sound-label>sound</span></button>
+        <button class="quiet-button" type="button" data-ia-speed aria-pressed="false" disabled>slow</button>
+      </div>
+      <p class="ia-readout meta" data-ia-readout>{canonical} · ready · {still.garden.nodes.length - 1} growth</p>
+    </figcaption>
+    <p class="visually-hidden" role="status" aria-live="polite" data-ia-status></p>
+    <noscript><p class="meta">Seed {canonical}, paused mid-record: {still.specimen.events.length} composed events and {still.garden.nodes.length - 1} segments of growth. JavaScript operates the machine; the paper above keeps the seeded specimen.</p></noscript>
+  </>}
+</figure>
+{!preview && <script>
+  import { onPageLoad } from '../../lib/page-lifecycle';
+  onPageLoad(() => {
+    let disposed=false;
+    const instances:Array<{dispose():void}>=[],pending=new WeakSet<HTMLElement>();
+    const lifetime=new AbortController();
+    async function initialize(root:HTMLElement){
+      if(pending.has(root))return;
+      pending.add(root);
+      try{
+        const {mountInsideAudbhida}=await import('../../lib/inside-audbhida/music-box');
+        if(!disposed&&root.isConnected)instances.push(mountInsideAudbhida(root));
+      }catch{if(!disposed)root.dataset.iaFailed='';}
+    }
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);void initialize(entry.target as HTMLElement);}
+    },{rootMargin:'320px'});
+    for(const root of document.querySelectorAll<HTMLElement>('[data-ia-root]')){
+      if(!root.querySelector('[data-ia-run]'))continue;
+      observer.observe(root);
+      root.addEventListener('focusin',()=>void initialize(root),{signal:lifetime.signal});
+    }
+    return ()=>{disposed=true;observer.disconnect();lifetime.abort();instances.forEach(instance=>instance.dispose());};
+  });
+</script>}
+<style>
+  .ia{max-width:900px;margin:0 auto}.ia-caption{display:flex;justify-content:space-between;gap:20px;color:var(--soft);padding:0 10px}
+  .ia-stage{position:relative;touch-action:pan-y;min-width:0}.ia-compact{display:none}.ia-preview .ia-stage{pointer-events:none}
+  .ia-stage :global(svg){width:100%;height:auto;display:block}.ia-bench{border-top:1px solid var(--hairline);padding-top:16px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center}
+  .ia-hint{margin:0;color:var(--ink-soft);font-size:.72rem}.ia-controls{display:flex;flex-wrap:wrap;gap:8px}.ia-controls button{min-height:44px;min-width:44px;font-size:.75rem}
+  .ia-readout{margin:0;grid-column:1/-1;font-size:.68rem;color:var(--soft);font-variant-numeric:tabular-nums;min-height:1.5em}.ia-preview{margin:0}
+  @media(max-width:650px){.ia-wide{display:none}.ia-compact{display:block}.ia-caption{font-size:.6rem;padding:0;gap:12px}.ia-bench{grid-template-columns:1fr}.ia-controls{justify-content:flex-start}.ia-readout{font-size:.64rem}}
+  @media(prefers-contrast:more){.ia-stage :global(.ia-face-6){stroke:#343d34;stroke-width:1}}
+  @media(forced-colors:active){.ia-stage :global(path){stroke:CanvasText}.ia-stage :global(.ia-paper),.ia-stage :global(.ia-face){fill:Canvas}}
+</style>

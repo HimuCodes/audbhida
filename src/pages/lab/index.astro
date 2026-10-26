@@ -2,9 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import AudbhidaPortal from '../../components/signal/AudbhidaPortal.astro';
 import MemoryStudy from '../../components/lab/MemoryStudy.astro';
+import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
 ---
-<Base title="lab / himu" description="A signal garden and a sun-washed study in memory.">
-  <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Two experiments. Each with its own rules.</p></header>
+<Base title="lab / himu" description="A signal garden, a sun-washed study in memory, and the instrument inside the garden.">
+  <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Three experiments. Each with its own rules.</p></header>
   <div class="specimens">
     <article class="specimen">
       <div class="specimen-frame"><AudbhidaPortal/></div>
@@ -19,6 +20,13 @@ import MemoryStudy from '../../components/lab/MemoryStudy.astro';
       <h2><a href="/lab/memory-study/">Memory Study</a></h2>
       <p>An afternoon of drifting light, still remembering itself.</p>
       <a class="text-link meta" href="/lab/memory-study/">open the study <span class="link-arrow" aria-hidden="true">→</span></a>
+    </article>
+    <article class="specimen">
+      <div class="specimen-frame specimen-inside"><a class="specimen-inside-link" href="/lab/inside-audbhida/" aria-label="Open Inside Audbhida — the instrument behind the signal garden"><InsideAudbhida preview/></a></div>
+      <p class="meta">03 / inside audbhida</p>
+      <h2><a href="/lab/inside-audbhida/">Inside Audbhida</a></h2>
+      <p>The garden, cut open: a seed becomes timing, tone and ink on one bench.</p>
+      <a class="text-link meta" href="/lab/inside-audbhida/">read the instrument <span class="link-arrow" aria-hidden="true">→</span></a>
     </article>
   </div>
   <p class="meta lab-index">Finished projects: <a href="/made/">made</a><br/>Things I kept: <a href="/drawer/">drawer</a><br/>Earlier study: <a href="/lab/rhythm/">rhythm spacing</a></p>

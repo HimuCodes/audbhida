@@ -1,0 +1,17 @@
+---
+import {renderHardware} from '../../../packages/hardware-models/models.mjs';
+interface Props { project:'cablescope'|'slipper-zero'|'privacy-pi'; instance:string; preview?:boolean; }
+const {project,instance,preview=false}=Astro.props;
+const {svg,css,model}=renderHardware(project,instance);
+---
+<style is:inline set:html={css}/>
+<figure class:list={['hardware-model',{'hardware-preview':preview}]} data-hardware-project={project} data-hardware={!preview || undefined} data-hardware-state="object" data-config={preview?undefined:JSON.stringify(model.motion)} data-descriptions={preview?undefined:JSON.stringify(model.descriptions)}>
+  <div class="hardware-stage" set:html={svg}/>
+  <figcaption>
+    <p class="hardware-description" data-hardware-description>{model.descriptions[0]}</p>
+    {!preview&&<p class="hardware-readout meta" data-hardware-readout hidden><span>{model.readout}</span><small>{model.detail}</small></p>}
+  </figcaption>
+</figure>
+<style>
+  .hardware-model{margin:0;width:100%;min-width:0}.hardware-stage{position:relative;width:100%;isolation:isolate}.hardware-stage :global(svg){display:block;width:100%;height:auto;max-width:none}.hardware-description{font-size:.8rem;color:var(--ink-soft);line-height:1.6;margin:12px 0 0;max-width:38rem}.hardware-readout{margin:12px 0 0;color:var(--signal)}.hardware-readout small{display:block;font-size:.7rem;color:var(--ink-soft);margin-top:5px}.hardware-preview figcaption{display:none}
+</style>

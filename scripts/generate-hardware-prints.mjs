@@ -1,7 +1,8 @@
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {renderHardware} from '../packages/hardware-models/models.mjs';
-const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL||'msedge'});
+import {browserOptions} from './browser-options.mjs';
+const browser=await chromium.launch(browserOptions);
 await mkdir('public/images/hardware',{recursive:true});
 await mkdir('public/models',{recursive:true});
 try{for(const project of ['cablescope','slipper-zero','privacy-pi']){

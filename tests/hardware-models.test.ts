@@ -28,3 +28,12 @@ test('figure instances resolve every filter locally and have independent identif
     assert.ok(a.css.includes(`[data-hardware-project="${project}"] .cs-svg`));
   }
 });
+
+test('lazy SVG assets reproduce the pinned server renderer without stale geometry',()=>{
+  for(const project of Object.keys(hardwareModels)){
+    const asset=renderHardware(project,'asset-'+project);
+    const expected=asset.svg.replace(/(<svg\b[^>]*>)/,'$1<style>'+asset.css+'</style>');
+    const actual=readFileSync(new URL(`../public/models/${project}.svg`,import.meta.url),'utf8').replaceAll('\r\n','\n');
+    assert.equal(actual,expected,project);
+  }
+});

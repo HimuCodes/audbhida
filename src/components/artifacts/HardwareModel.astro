@@ -18,9 +18,11 @@ const model=hardwareDefinitions[project];
 </figure>
 {!preview&&<script>
   import {onPageLoad} from '../../lib/page-lifecycle';
+  import {createScrollIdleQueue} from '../../lib/motion';
   onPageLoad(()=>{
     const controllers:Array<{dispose():void}>=[],pending=new WeakSet<HTMLElement>();
     const lifetime=new AbortController();let disposed=false;
+    const idle=createScrollIdleQueue();
     async function initialize(root:HTMLElement){
       if(pending.has(root))return;pending.add(root);
       const stage=root.querySelector<HTMLElement>('.hardware-stage')!,fallback=stage.innerHTML;
@@ -32,8 +34,13 @@ const model=hardwareDefinitions[project];
         const svg=await response.text();
         if(disposed||!root.isConnected)return;
         const sourcePrefix='asset-'+root.dataset.hardwareProject+'-';
-        stage.innerHTML=svg.replaceAll(sourcePrefix,root.dataset.modelInstance+'-');
-        controllers.push(mountHardwareModel(root));
+        idle.add(()=>{
+          if(disposed||!root.isConnected)return;
+          try{
+            stage.innerHTML=svg.replaceAll(sourcePrefix,root.dataset.modelInstance+'-');
+            controllers.push(mountHardwareModel(root));
+          }catch{stage.innerHTML=fallback;root.dataset.hardwareFailed='';root.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.disabled=true);}
+        });
       }catch{
         if(disposed)return;stage.innerHTML=fallback;root.dataset.hardwareFailed='';
         root.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.disabled=true);
@@ -46,7 +53,7 @@ const model=hardwareDefinitions[project];
         observer.observe(root);root.addEventListener('focusin',()=>void initialize(root),{signal:lifetime.signal});
       }
     }catch{/* Keep the server-rendered print if enhancement is unavailable. */}
-    return ()=>{disposed=true;observer?.disconnect();lifetime.abort();controllers.forEach(controller=>controller.dispose());};
+    return ()=>{disposed=true;idle.dispose();observer?.disconnect();lifetime.abort();controllers.forEach(controller=>controller.dispose());};
   });
 </script>}
 <style>

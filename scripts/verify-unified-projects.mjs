@@ -1,8 +1,9 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {browserOptions} from './browser-options.mjs';
 const base=process.env.SITE_URL||'http://127.0.0.1:4420';
 const ids=['cablescope','privacy-pi','slipper-zero','nirvanagni','lorapwn','ginti','pid-vision','selene','dirac','samsara'];
-const browser=await chromium.launch({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{channel:'msedge'})});
+const browser=await chromium.launch(browserOptions);
 const errors=[],page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));
 try{
  for(const width of [1440,768,390,320])for(const id of ids){
@@ -19,7 +20,7 @@ try{
   assert.deepEqual(await page.locator('.project-jumps a').evaluateAll(nodes=>nodes.map(n=>n.hash)),['#project-model','#project-story','#project-technical']);
   assert.equal(await page.locator('.project-overview p').count(),1,'overview stays concise');
   assert.equal(await root.getAttribute('data-model-animating'),'false');
-  await root.locator('[data-model-state=principle]').click();await page.waitForTimeout(550);assert.ok(Number(await root.getAttribute('data-model-clock'))>0);
+  await root.locator('[data-model-state=principle]').click();await page.waitForFunction(()=>Number(document.querySelector('[data-hardware]')?.getAttribute('data-model-clock'))>0,null,{timeout:5000});
   await page.locator('.technical-study>summary').click();await page.waitForTimeout(100);assert.equal(await root.getAttribute('data-model-playing'),'false','opening technical study releases primary owner');
   const technical=page.locator('.technical-study');assert.equal(await technical.getAttribute('open'),'');
   await technical.locator('summary').first().click();await technical.locator('summary').first().click();
@@ -46,7 +47,7 @@ try{
  await blocked.locator('[data-hardware]').scrollIntoViewIfNeeded();await blocked.waitForSelector('[data-hardware-failed]');
  assert.ok(await blocked.locator('[data-hardware] img').isVisible());assert.equal(await blocked.locator('[data-model-state]:enabled').count(),0);await blocked.close();
  await page.goto(base+'/made/privacy-pi/');const root=page.locator('[data-hardware]');await root.scrollIntoViewIfNeeded();await root.locator('[data-model-state=principle]').click();
- await page.waitForTimeout(550);await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+ await page.waitForFunction(()=>Number(document.querySelector('[data-hardware]')?.getAttribute('data-model-clock'))>0,null,{timeout:5000});await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
  const clock=await root.getAttribute('data-model-clock');await page.waitForTimeout(120);assert.equal(await root.getAttribute('data-model-clock'),clock);
  await page.goto(base+'/made/');
  assert.deepEqual(await page.locator('.listing h2 a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['cablescope','nirvanagni','lorapwn','ginti','slipper-zero','privacy-pi'].map(id=>'/made/'+id+'/'));

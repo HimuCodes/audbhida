@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import ts from 'typescript';
+import {browserOptions} from './browser-options.mjs';
 import {renderHardware} from '../packages/hardware-models/models.mjs';
 const source=(await readFile('src/lib/figure-activity.ts','utf8'))+'\n'+(await readFile('src/lib/hardware-model.ts','utf8')).replace(/^import .*;\r?\n/,'');
 const code=ts.transpileModule(source.replaceAll('export function','function')+'\nwindow.Hardware={mountHardwareModel};',{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
@@ -9,7 +10,7 @@ const html=['cablescope','slipper-zero','privacy-pi'].map(project=>{
  const {svg,css,model}=renderHardware(project,'test-'+project);
  return `<style>${css}</style><figure data-hardware data-hardware-project="${project}" data-config='${JSON.stringify(model.motion)}' data-descriptions='${JSON.stringify(model.descriptions)}'><div>${svg}</div><div>${['object','structure','principle'].map(state=>`<button data-model-state="${state}">${state}</button>`).join('')}<button data-model-play>play</button><button data-model-replay>replay</button></div><p data-hardware-description></p><p data-hardware-readout>${model.readout}</p><p data-model-status></p></figure>`;
 }).join('');
-const browser=await chromium.launch({channel:'msedge',headless:true});
+const browser=await chromium.launch(browserOptions);
 const results=[];
 await mkdir('.verification/home-discovery/hardware',{recursive:true});
 try{

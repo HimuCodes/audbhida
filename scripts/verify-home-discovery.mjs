@@ -1,12 +1,31 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-const origin=process.env.PREVIEW_URL||'http://127.0.0.1:4328';
+import {spawn} from 'node:child_process';
+import {browserOptions} from './browser-options.mjs';
+const origin=process.env.PREVIEW_URL||'http://127.0.0.1:4329';
 const poem=(await readFile('src/content/notes/we-live-in-time.md','utf8')).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').split(/\r?\n/).slice(0,4).join('\n');
-const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
 const results=[],errors=[];
 await mkdir('.verification/home-discovery/site',{recursive:true});
+const server=process.env.PREVIEW_URL?undefined:spawn(process.execPath,['node_modules/astro/astro.js','preview','--host','127.0.0.1','--port','4329'],{stdio:'ignore'});
+let browser;
 try{
+ if(server)for(let attempt=0;attempt<80;attempt++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(resolve=>setTimeout(resolve,250));}
+ browser=await chromium.launch({...browserOptions,args:['--enable-unsafe-swiftshader']});
+ const cold=await browser.newPage({viewport:{width:1440,height:900}});await cold.goto(origin);
+ const mountedDuringTravel=await cold.evaluate(async()=>{
+   const root=document.querySelector('[data-hardware-project=cablescope]');
+   const y=root.getBoundingClientRect().top+scrollY-150;
+   window.dispatchEvent(new WheelEvent('wheel',{deltaY:120}));scrollTo(0,y);
+   await new Promise(resolve=>{
+     const busy=setInterval(()=>window.dispatchEvent(new WheelEvent('wheel',{deltaY:1})),40);
+     setTimeout(()=>{clearInterval(busy);resolve();},400);
+   });
+   return Boolean(root.querySelector('svg'));
+ });
+ assert.equal(mountedDuringTravel,false,'cold geometry waits while the page is travelling');
+ await cold.waitForSelector('[data-hardware-ready]',{timeout:5000});await cold.close();
+ results.push('Cold geometry stays a print during travel and mounts after scroll idle');
  for(const width of [1440,768,390,320]){
   const page=await browser.newPage({viewport:{width,height:900}});page.on('pageerror',e=>errors.push(e.message));
   const requests=[];page.on('request',request=>requests.push(request.url()));
@@ -47,4 +66,4 @@ try{
  const model=reduced.locator('[data-hardware-project=slipper-zero]');await model.scrollIntoViewIfNeeded();await model.locator('[data-model-state=principle]').click();assert.equal(await model.getAttribute('data-model-animating'),'false');await reduced.close();
  assert.deepEqual(errors,[]);results.push('No-JS content, reduced-motion model state, no browser exceptions');
  await writeFile('.verification/home-discovery/site/results.json',JSON.stringify(results,null,2));console.log(results.join('\n'));
-}finally{await browser.close();}
+}finally{await browser?.close();server?.kill();}

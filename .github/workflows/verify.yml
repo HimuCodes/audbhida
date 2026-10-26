@@ -25,6 +25,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Essential browser smoke
         run: pnpm test:browser
+      - name: Hardware lifecycle and homepage discovery
+        run: pnpm test:hardware && pnpm test:home
       - name: Upload verified site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

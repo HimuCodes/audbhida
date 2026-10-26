@@ -2,8 +2,9 @@ import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {staticSpecimen} from '../src/lib/inside-audbhida/model.ts';
 import {buildFigure} from '../src/lib/inside-audbhida/figure.ts';
+import {browserOptions} from './browser-options.mjs';
 const still=staticSpecimen('4C2A');
-const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'msedge',headless:true});
+const browser=await chromium.launch(browserOptions);
 await mkdir('public/images/music-box',{recursive:true});
 try{for(const profile of ['wide','compact']){
  const width=profile==='wide'?900:650,height=profile==='wide'?660:650;

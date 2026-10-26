@@ -25,7 +25,7 @@ async function home(page) {
   await page.goto(origin);
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements => elements.map(element => element.className)), [
-    'home-intro', 'home-poem', 'home-made', 'home-lab', 'writing-interruption', 'home-drawer', 'about-fragment',
+    'home-intro', 'home-poem', 'home-made', 'home-lab', 'writing-interruption', 'home-music-box', 'home-drawer', 'about-fragment',
   ], 'homepage keeps its section order');
   assert.equal(await page.locator('.continue').getAttribute('href'), '#poem');
   assert.deepEqual(await page.locator('.home-lab .specimen h2 a').allTextContents(), ['Audbhida', 'Memory Study']);

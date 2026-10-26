@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+const origin=process.env.PREVIEW_URL||'http://127.0.0.1:4328';
+const poem=(await readFile('src/content/notes/we-live-in-time.md','utf8')).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').split(/\r?\n/).slice(0,4).join('\n');
+const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
+const results=[],errors=[];
+await mkdir('.verification/home-discovery/site',{recursive:true});
+try{
+ for(const width of [1440,768,390,320]){
+  const page=await browser.newPage({viewport:{width,height:900}});page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(origin);await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.locator('.poem-excerpt').textContent(),poem);
+  assert.equal(await page.locator('.home-made [data-hardware]').count(),2);
+  assert.equal(await page.locator('.home-music-box [data-ia-root][data-events]').count(),0,'box engine remains unmounted at the top');
+  const sections=await page.locator('#main>header,#main>section,#main>aside').evaluateAll(els=>els.map(e=>e.className));
+  assert.deepEqual(sections,['home-intro','home-poem','home-made','home-lab','writing-interruption','home-music-box','home-drawer','about-fragment']);
+  const model=page.locator('[data-hardware-project=cablescope]');await model.scrollIntoViewIfNeeded();
+  await model.locator('[data-model-state=principle]').click();await page.waitForTimeout(550);
+  assert.ok(Number(await model.getAttribute('data-model-clock'))>0);
+  assert.equal(await model.locator('.cable-fx').getAttribute('opacity'),'1.000');
+  const box=page.locator('.home-music-box [data-ia-root]');await box.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>!document.querySelector('.home-music-box [data-ia-run]').disabled);
+  const stopped=await model.getAttribute('data-model-clock');await page.waitForTimeout(120);assert.equal(await model.getAttribute('data-model-clock'),stopped);
+  await box.locator('[data-ia-run]').click();await page.waitForTimeout(600);assert.equal(await box.getAttribute('data-ia-state'),'running');
+  await box.locator('[data-ia-run]').press('Escape');assert.equal(await box.getAttribute('data-ia-state'),'paused');
+  assert.equal(await box.getAttribute('data-ia-audio'),'off');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Home fits ${width}`);
+  const ids=await page.locator('[id]').evaluateAll(els=>els.map(e=>e.id));assert.equal(new Set(ids).size,ids.length);
+  results.push(`Home ${width}: exact poem, two models, lazy box, silent wind/Escape, offscreen pause, unique IDs, viewport fit`);
+  await page.close();
+ }
+ const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await plain.goto(origin);
+ assert.equal(await plain.locator('.poem-excerpt').textContent(),poem);
+ assert.equal(await plain.locator('[data-hardware] svg').count(),2);
+ assert.equal(await plain.locator('.home-music-box svg').count(),2);
+ assert.equal(await plain.locator('[data-model-state]:enabled').count(),0);
+ await plain.close();
+ const reduced=await browser.newPage({reducedMotion:'reduce'});await reduced.goto(origin);
+ const model=reduced.locator('[data-hardware-project=slipper-zero]');await model.scrollIntoViewIfNeeded();await model.locator('[data-model-state=principle]').click();assert.equal(await model.getAttribute('data-model-animating'),'false');await reduced.close();
+ assert.deepEqual(errors,[]);results.push('No-JS content, reduced-motion model state, no browser exceptions');
+ await writeFile('.verification/home-discovery/site/results.json',JSON.stringify(results,null,2));console.log(results.join('\n'));
+}finally{await browser.close();}

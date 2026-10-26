@@ -125,3 +125,8 @@ starting immediately during parsing. Localhost-only ?arrival=1 replays it for
 review without altering the public once-per-tab policy. Rebuilt all 38 pages;
 300ms clocks, blue dot, completion, repeat visit and accessible fallback checks
 passed again. Safety removal and navigation/input cancellation remain intact.
+
+Removed the arrival overlay entirely at Himu's request. Home now opens directly;
+no greeting, animation, session-storage check or replay parameter logic remains.
+Production build passed (38 pages); checked generated home HTML for absence of
+the overlay and its controller.

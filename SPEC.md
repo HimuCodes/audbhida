@@ -8,7 +8,7 @@ navigation and hosting retain their contracts.
 
 Home reads: introduction/moonwater → the first four verbatim lines of
 “We Live In Time” and the bench photograph → CableScope → Slipper Zero → the
-Audbhida/Memory pair → the quieter existing essay quotation → the playable
+Audbhida/Memory pair → the existing essay quotation as a typographic interruption → the playable
 tactile Inside Audbhida box → Drawer → personal closing/footer. The former
 Transmission is no longer rendered on home; its source remains. Nirvanagni
 and Ginti retain their project pages. The box is a Lab creation, not a Drawer
@@ -32,7 +32,10 @@ and index prints use native image lazy loading. Inter is preloaded using the sam
 self-hosted font URL as the stylesheet. Cold DOM insertion waits for scroll idle.
 The homepage box likewise keeps a responsive print of canonical seed 4C2A until
 its existing live SVG is mounted near view. Winding never enables sound. Its
-four controls and seeded, finite sound/ink composition remain intact.
+four controls and seeded, finite sound/ink composition remain intact. On home,
+the box is capped at 760px, with its desktop stage sized to viewport height so
+the mechanism and controls can be viewed together clear of the optical edges.
+The essay interruption uses a 32–50px scale, 1.15 leading and a 760px measure.
 
 Made keeps its six primary projects and quieter additional work, with three
 static PCB prints in the index. Each PCB page has a concise overview, local

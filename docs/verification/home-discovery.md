@@ -84,3 +84,17 @@ music-box compositions were visually inspected.
 Publication remains pending review and approval. Do not prune the retained
 research, alternate or Inside Audbhida labels until successful publication;
 retain feat/moonwater. Attached worktrees and unrelated originals remain intact.
+
+## Laptop rhythm follow-up
+
+Restored the essay interruption to clamp(32px, 4vw, 50px), 1.15 leading and a
+760px measure. The homepage music-box figure now has a 760px cap; its desktop
+stage also responds to viewport height, reserving space for the controls and
+optical edges. At 1366×768 the stage plus control bench measures 538px high;
+at 1280×720 it measures 490px. Controls retain their original target sizes.
+
+Production build and homepage browser regression suite passed. Inspected the
+1366×768 viewport screenshot with public blur enabled. Checked 1440×900,
+1366×768, 1280×720, 1024×600, 768×1024, 390×844 and 320×640 without horizontal
+overflow. Homepage checks also cover winding, offscreen pause, no-JS and reduced
+motion. Dedicated Lab geometry and interactions are unchanged.

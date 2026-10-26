@@ -246,3 +246,23 @@ origin/feat/project-anatomy-svgs 24e78ff2a06f4f0a0ecbd441b57d77625f1be570
 origin/main 5800ba42c6ab2f98d5801960b458b943094c93fd
 origin/polish/current-direction ff4e44fb6710fc2da38bc780cbd9d90c3fdcb13f
 origin/polish/mainline 0f8ef68084d990fd86fbedec3f38cf07129a02fd
+
+## Refinement cleanup — 26 October 2026
+
+Retired locally and remotely after rechecking ancestry and exact archive tips:
+- codex/refinement-baseline
+- codex/refinement-entry
+- codex/refinement-feedback
+- codex/refinement-homepage
+- codex/refinement-personal
+- codex/refinement-readability
+
+All six are ancestors of retained codex/refinement-verification. Their annotated
+archive/2026-10-26/... tags were verified remotely before deletion. A fresh
+pre-refinement-cleanup.bundle containing 135 refs was verified as complete history
+in the existing private preservation directory. Earlier hash-verified patches
+and copies of the refinement work remain intact. No worktree was removed.
+
+Release-dependent research/alternate/Inside Audbhida branch cleanup is deferred
+until publication. feat/moonwater remains the named research archive; attached
+completed worktree labels remain deferred. main and unrelated work are unchanged.

@@ -98,3 +98,12 @@ Production build and homepage browser regression suite passed. Inspected the
 1366×768, 1280×720, 1024×600, 768×1024, 390×844 and 320×640 without horizontal
 overflow. Homepage checks also cover winding, offscreen pause, no-JS and reduced
 motion. Dedicated Lab geometry and interactions are unchanged.
+
+## Main quotation restoration
+
+At Himu's request, the quotation now matches origin/main exactly: 850px measure,
+clamp(38px, 5vw, 68px), 1.08 leading and -.05em tracking. Verified the complete
+CSS rules against origin/main and checked patch whitespace. All Node processes
+were stopped at the owner's request; no browser/server was restarted. Reported
+sluggishness remains unconfirmed pending the affected interaction; no speculative
+performance change or renewed browser-pass claim is included in this checkpoint.

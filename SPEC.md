@@ -35,7 +35,8 @@ its existing live SVG is mounted near view. Winding never enables sound. Its
 four controls and seeded, finite sound/ink composition remain intact. On home,
 the box is capped at 760px, with its desktop stage sized to viewport height so
 the mechanism and controls can be viewed together clear of the optical edges.
-The essay interruption uses a 32–50px scale, 1.15 leading and a 760px measure.
+The essay interruption matches main: a 38–68px scale, 1.08 leading, -.05em
+tracking and an 850px measure.
 
 Made keeps its six primary projects and quieter additional work, with three
 static PCB prints in the index. Each PCB page has a concise overview, local

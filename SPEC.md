@@ -1,5 +1,48 @@
 # himu.me — current specification (staging: hey.himu.me)
 
+## Home discovery — 26 October 2026
+
+This approved update governs the homepage and the three PCB figures below;
+the existing typography, optics, moonwater, Audbhida, Memory, sound session,
+navigation and hosting retain their contracts.
+
+Home reads: introduction/moonwater → the first four verbatim lines of
+“We Live In Time” and the bench photograph → CableScope → Slipper Zero → the
+Audbhida/Memory pair → the quieter existing essay quotation → the playable
+tactile Inside Audbhida box → Drawer → personal closing/footer. The former
+Transmission is no longer rendered on home; its source remains. Nirvanagni
+and Ginti retain their project pages. The box is a Lab creation, not a Drawer
+object. Its approved source is tactile `e6abdeb`, not the earlier music-box pose.
+
+CableScope, Slipper Zero and Privacy Pi use the exact PCB models from
+`HimuCodes/projects_svg` at `54e73cdb74ff62b4d2a872fe764af2918311ac10`.
+Object / Structure / Principle are local native controls, never scroll states.
+Principle retains the donor's pulse/reflection, RF and DNS motion. The models
+start assembled and silent, with pause/replay, keyboard state navigation,
+reduced-motion poses, hidden/offscreen/immersive suspension and page disposal.
+Starting another figure releases the current owner. Public simulations remain
+illustrative; the C6 drawing does not imply original firmware compatibility.
+
+First paint and no-JavaScript visits use genuine prints of the same models.
+Following Himu's performance revision, PCB geometry and its controller load only
+after an explicit Structure or Principle choice, in parallel. Scrolling alone
+does not fetch them. Failure keeps the print and disables controls. SVG IDs are
+prefixed per instance. Visible project-page prints load eagerly; offscreen home
+and index prints use native image lazy loading. Inter is preloaded using the same
+self-hosted font URL as the stylesheet. Cold DOM insertion waits for scroll idle.
+The homepage box likewise keeps a responsive print of canonical seed 4C2A until
+its existing live SVG is mounted near view. Winding never enables sound. Its
+four controls and seeded, finite sound/ink composition remain intact.
+
+Made keeps its six primary projects and quieter additional work, with three
+static PCB prints in the index. Each PCB page has a concise overview, local
+reading links, the model, the full narrative, a closed project-specific
+technical explanation, evidence and related work. The three secondary animated
+studies have been replaced with small static signal-path, capture-format and
+routing explanations; their earlier source remains preserved. The previous
+portable package stays internal authoring
+material; it no longer supplies these three primary site figures.
+
 Immersive Audbhida and its shared portals follow the
 [living-ink contract](docs/specs/audbhida-living-ink.md): the living-ink
 garden — washes on the owner's warm paper with graphite lines, travelling cobalt glyphs,
@@ -56,8 +99,8 @@ type is Inter; IBM Plex Mono is instrumentation. Both are self-hosted.
 
 The homepage introduces Himu, a current note, the supplied photograph, two
 substantial projects with their own interfaces, and a writing interruption.
-Home runs Hero, Transmissions, Lab, the writing interruption, Made, Drawer,
-then About. The hero's onward link targets Transmissions. Audbhida and the Memory
+Home follows the Home discovery order above. The hero's onward link targets
+the poem. Audbhida and the Memory
 Study are its two primary specimens, with matching captions, preview
 proportions and the same shared expansion. The header and footer share the `h.`
 outline from [Himu's Links favicon](https://links.himu.me/assets/favicon.svg),
@@ -569,8 +612,8 @@ content migration. Stop at the v0.9.6 PR for human visual review; do not merge.
 
 Made features six numbered projects in order: CableScope, Nirvanagni, LoRaPwn, Ginti, Slipper Zero and Privacy Pi. A quieter "more work" section contains P&ID Vision, Selene, Dirac and Samsara. Auralis belongs under Sound, outside the Made reading sequence. Unknown future projects follow this catalog. Dates remain optional. Each record supplies an overview before its primary figure, then a story and limitations, optional closed technical study, evidence and validated related-project links.
 
-CableScope, Privacy Pi and Slipper Zero use the portable package's shared server renderer and root-owned controller natively in Astro. Primary figures start paused; initiating another figure pauses the current owner. Flat alternatives initialize on first opening, settle on closing, and retain selection. Navigation disposes page resources. Standalone exports consume the same renderer/controller. Exports and the ZIP remain internal authoring tools, with no public download offering. The HTML review gallery remains development-only.
+CableScope, Privacy Pi and Slipper Zero now follow the Home discovery model contract above. Their secondary explanations are static native disclosures; opening one pauses the primary model. Navigation disposes page resources. The earlier portable figures and exports remain internal authoring tools, with no public download offering. The HTML review gallery remains development-only.
 
-Auralis's full silent figure lives in Sound's Auralis → Audbhida section. The former /made/auralis/ URL redirects there. Homepage, Ginti, Memory, Audbhida and audio consent behavior remain unchanged. Topic relationships are not claims of historical lineage.
+Auralis's full silent figure lives in Sound's Auralis → Audbhida section. The former /made/auralis/ URL redirects there. Ginti, Memory, Audbhida and audio consent retain their behavior. Topic relationships are not claims of historical lineage.
 
-The three updated Anatomy figures remain primary for CableScope, Privacy Pi and Slipper Zero, with their flat technical views secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida remains a separate, deferred Lab centerpiece.
+The three PCB models are primary for CableScope, Privacy Pi and Slipper Zero, with small static technical explanations secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida is playable on home and its dedicated Lab page, with an inactive Lab index specimen.

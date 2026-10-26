@@ -50,3 +50,37 @@ codex/unified-project-site | remote retired; local deferred (attached worktree)
 codex/motion-continuity | local and remote labels retired
 
 Local main advanced by fast-forward to 5800ba4. No worktrees or ignored files removed. Research pruning remains release-dependent.
+
+## Integrated verification checkpoint
+
+Final implementation: `d17fee2`. The homepage follows the approved poem, hardware,
+artwork, Notes, tactile box and Drawer order. All three authored PCB models retain
+Object / Structure / Principle; geometry and controller load only on explicit
+request. Made uses assembled prints. Secondary technical studies on these three
+pages are static explanations; their earlier source remains preserved.
+
+The final static gate passed 141 unit tests, zero Astro errors/warnings, 38 built
+pages and 834 local links/assets. Final Home, hardware and unified-project browser
+checks passed, including keyboard, 320–1440px layouts, no JavaScript, reduced
+motion, offscreen/hidden suspension, failed asset fallback and navigation cleanup.
+Production smoke passed. Tactile, audio-loading, audio rendering, immersive
+experience, mobile and UI regression suites also passed during integration.
+No Signal engine changes were introduced.
+
+[Performance audit](home-discovery/performance.md) records cold-load medians,
+network conditions, payloads and limitations. The one-second throttled-mobile
+stretch target was not reached. Real visitor percentiles, physical devices,
+Safari and Firefox remain unverified. Linux CI remains a separate release gate.
+
+Review captures: [desktop](home-discovery/home-1440.webp),
+[mobile](home-discovery/home-390.webp),
+[hardware states](home-discovery/hardware-states.webp),
+[desktop music box](home-discovery/music-box-1440.webp),
+[mobile music box](home-discovery/music-box-390.webp).
+Full-page captures warm lazy content and omit the fixed optical overlay solely
+for screenshot stitching; public optics are unchanged. Hardware states and both
+music-box compositions were visually inspected.
+
+Publication remains pending review and approval. Do not prune the retained
+research, alternate or Inside Audbhida labels until successful publication;
+retain feat/moonwater. Attached worktrees and unrelated originals remain intact.

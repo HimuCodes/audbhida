@@ -29,6 +29,7 @@ try{
  results.push('Requested geometry stays a print during travel and mounts after scroll idle');
  for(const width of [1440,768,390,320]){
   const page=await browser.newPage({viewport:{width,height:900}});page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{const now=performance.now.bind(performance);window.boxTimeOffset=0;performance.now=()=>now()+window.boxTimeOffset;});
   const requests=[];page.on('request',request=>requests.push(request.url()));
   await page.goto(origin);await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('.poem-excerpt').textContent(),poem);
@@ -50,7 +51,10 @@ try{
   const box=page.locator('.home-music-box [data-ia-root]');await box.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>!document.querySelector('.home-music-box [data-ia-run]').disabled);
   const stopped=await model.getAttribute('data-model-clock');await page.waitForTimeout(120);assert.equal(await model.getAttribute('data-model-clock'),stopped);
-  await box.locator('[data-ia-run]').click();await page.waitForTimeout(600);assert.equal(await box.getAttribute('data-ia-state'),'running');
+  await page.waitForFunction(()=>document.querySelector('.home-music-box [data-ia-root]').dataset.iaState==='running');
+  await page.evaluate(()=>window.boxTimeOffset+=180000);await page.waitForTimeout(400);
+  assert.equal(await box.getAttribute('data-ia-state'),'running','completed score loops');
+  assert.ok(Number(await box.getAttribute('data-run-seconds'))<3,'loop restarts its clock');
   await box.locator('[data-ia-run]').press('Escape');assert.equal(await box.getAttribute('data-ia-state'),'paused');
   assert.equal(await box.getAttribute('data-ia-audio'),'off');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Home fits ${width}`);

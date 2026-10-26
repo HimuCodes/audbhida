@@ -32,7 +32,11 @@ and index prints use native image lazy loading. Inter is preloaded using the sam
 self-hosted font URL as the stylesheet. Cold DOM insertion waits for scroll idle.
 The homepage box likewise keeps a responsive print of canonical seed 4C2A until
 its existing live SVG is mounted near view. Winding never enables sound. Its
-four controls and seeded, finite sound/ink composition remain intact. On home,
+four controls and seeded composition remain intact. The visible box starts and
+loops silently by default; reduced motion stays manual and finite. Explicit
+Pause persists. Offscreen, hidden tabs and immersive artwork suspend playback.
+The box requires its own Sound click before claiming audio, even after consent
+elsewhere in the tab. On home,
 the box is capped at 760px, with its desktop stage sized to viewport height so
 the mechanism and controls can be viewed together clear of the optical edges.
 The essay interruption matches main: a 38–68px scale, 1.08 leading, -.05em

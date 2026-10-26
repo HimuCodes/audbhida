@@ -130,3 +130,18 @@ Removed the arrival overlay entirely at Himu's request. Home now opens directly;
 no greeting, animation, session-storage check or replay parameter logic remains.
 Production build passed (38 pages); checked generated home HTML for absence of
 the overlay and its controller.
+
+## Silent looping and refinement cleanup
+
+Inside Audbhida now starts silently when visible and repeats its seeded score.
+Its own Sound action is required for audio ownership. Manual pause remains sticky;
+reduced motion stays manual and finite. Offscreen/hidden/immersive suspension and
+figure ownership remain in force. The production build and complete static gate
+passed: 141 tests, 38 pages, 834 links/assets. Home browser checks passed at
+1440, 768, 390 and 320px, including accelerated end-of-score restart. A separate
+check confirmed reduced-motion idle and manual pause persistence.
+
+Retired the six intermediate refinement labels recorded in BRANCH_ATLAS after
+verifying their remotely archived tips, retained checkpoint ancestry and a fresh
+135-ref complete-history bundle. No worktrees or unpublished originals removed.
+Further research/music-box label cleanup remains gated on approved publication.

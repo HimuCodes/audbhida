@@ -119,3 +119,9 @@ is awaited and the page remains interactive underneath.
 Production build passed (38 pages). Browser checks verified both animation
 clocks at 300ms, exact dot colour, removal afterward, no replay on reload,
 reduced-motion/no-JS fallbacks and no page exceptions.
+
+Arrival follow-up: start the 300ms departure after a painted frame rather than
+starting immediately during parsing. Localhost-only ?arrival=1 replays it for
+review without altering the public once-per-tab policy. Rebuilt all 38 pages;
+300ms clocks, blue dot, completion, repeat visit and accessible fallback checks
+passed again. Safety removal and navigation/input cancellation remain intact.

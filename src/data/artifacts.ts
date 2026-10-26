@@ -2,10 +2,10 @@ export interface ArtifactDefinition { label: string; layout?: 'compact' | 'wide'
 export const artifactDefinitions = {
   tracker: { label: 'Fire tracking control loop', layout: 'wide' },
   terminal: { label: 'Word counter' },
-  reflectometer: { label: 'Cable reflection study', layout: 'wide' },
+  reflectometer: { label: 'CableScope hardware and pulse reflection', layout: 'wide' },
   radio: { label: 'LoRaPwn research layers', layout: 'wide' },
-  capture: { label: 'Packet capture formats', layout: 'wide' },
-  privacy: { label: 'DNS policy and independent application paths', layout: 'wide' },
+  capture: { label: 'Slipper Zero hardware and wireless observation', layout: 'wide' },
+  privacy: { label: 'Privacy Pi hardware and DNS flow', layout: 'wide' },
   pid: { label: 'Synthetic P&ID recognition and connections', layout: 'wide' },
   selene: { label: 'Parser and virtual-machine study', layout: 'wide' },
   dirac: { label: 'Editor context and provider path', layout: 'wide' },

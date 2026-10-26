@@ -27,7 +27,9 @@ for(const content of ['CableScope','Slipper Zero','lately','We Live In Time','fr
 if((home.match(/data-audbhida-portal/g)??[]).length!==1)throw new Error('Home has exactly one live Audbhida portal');
 if(home.includes('data-trace')||home.includes('data-signature-glyph'))throw new Error('Home hero uses the Sparkles water study');
 if(!home.includes('data-hero-water')||!home.includes('data-water-still'))throw new Error('Home keeps the canonical water print before JavaScript');
-if(home.includes('data-sound-toggle'))throw new Error('Normal Home has no global sound button');
+if((home.match(/data-sound-toggle/g)??[]).length!==1)throw new Error('Home has one local music-box sound control');
+const boxStart=home.indexOf('class="home-music-box"'),drawerStart=home.indexOf('class="home-drawer"');
+if(!home.slice(boxStart,drawerStart).includes('data-sound-toggle'))throw new Error('Sound control belongs inside the music box');
 if(home.includes('73.42 hz'))throw new Error('The trace identifier must not claim an unrelated frequency');
 const sitemap=readFileSync(path.join(base,'sitemap.xml'),'utf8');
 for(const file of pages.filter(file=>!file.endsWith(path.sep+'404.html'))){

@@ -78,8 +78,11 @@ export function mountHardwareModel(root:HTMLElement){
     description.textContent=descriptions[states.indexOf(state)];status.textContent=description.textContent;
     if(reduced.matches||!allowed())settle();else{paint();schedule();}
   }
-  function suspend(){cancel();if(transitionStart!==undefined)settle();root.dataset.modelAnimating='false';}
+  function suspend(){cancel();if(transitionStart!==undefined)settle();else paint();root.dataset.modelAnimating='false';}
   function sync(){if(allowed()){paint();schedule();}else suspend();}
+  // Construct observers before installing listeners, so unavailable enhancement
+  // leaves no partially mounted resources behind.
+  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:0});observer.observe(root);
   for(const [index,button]of controls.entries()){
     button.addEventListener('click',()=>select(button.dataset.modelState as ModelState),options);
     button.addEventListener('keydown',event=>{
@@ -96,7 +99,6 @@ export function mountHardwareModel(root:HTMLElement){
   document.addEventListener('memory:visibility',event=>{memory=(event as CustomEvent<boolean>).detail;sync();},options);
   addEventListener('resize',sync,options);
   reduced.addEventListener('change',()=>{cancel();if(reduced.matches)playing=false;settle();sync();},options);
-  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:0});observer.observe(root);
   root.dataset.figureOwner='';root.dataset.hardwareReady='';
   root.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.disabled=false);
   paint();

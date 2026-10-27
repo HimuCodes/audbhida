@@ -184,3 +184,24 @@ workflow were removed at Himu's request. Local browser scripts remain available.
 Performance measurements and limits are in the release supplement below
 [the performance record](home-discovery/performance.md). Physical phones,
 Safari/Firefox, field percentiles and real-user INP remain unverified.
+
+## Publication and archival reconciliation — 27 October 2026
+
+PR #21 merged at fadcbd578600b2c29549c468fcb3ab8c293b169e. GitHub main workflow
+40494361374 passed verification (1m1s) and deployment (18s). Live smoke passed at
+1440px and 390px: correct Cosmic Day excerpt, two mail links, PCB Principle
+animation, manual silent Lab winding/pause and no browser exceptions. Made,
+Slipper Zero, Privacy Pi, About and the full poem routes returned HTTP 200.
+
+Only after that success, retired 16 remote and 14 unattached local historical
+labels. All exact tips were verified against remotely preserved annotated tags;
+a fresh complete-history bundle was verified before deletion. Existing dirty and
+attached worktrees remain untouched. Main and feat/moonwater are the retained
+remote release/research lines; the integration label retires after this final
+record publishes. The branch atlas records deferred local checkout labels.
+
+The final screenshot review found a coherent quiet hierarchy. The largest
+remaining discovery opportunity is the extremely quiet Audbhida resting preview;
+its first actionable cue could be clearer in a future change. On physical phones,
+check the small project-state labels and touch affordance before changing their
+scale. Do not add another large homepage instrument or a timed loading gate.

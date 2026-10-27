@@ -1,0 +1,29 @@
+---
+import {STACK_LAYERS,symbolRamp} from '../../lib/anatomy/below-abstraction';
+---
+<figure class="radio-preview">
+  <p class="radio-heading">LoRaWAN / below the abstraction</p>
+  <svg viewBox="0 0 520 286" role="img" aria-label="LoRaPwn research access: application, LoRaWAN MAC, cryptography, custom HAL and drivers, and LoRa PHY, with a schematic radio frequency sweep.">
+    <path d="M20 12H218V190H20Z" class="case"/>
+    <path d="M30 24V178M208 24V178" class="support"/>
+    {STACK_LAYERS.map((layer,i)=><g class:list={['layer',{'physical':layer.key==='phy'}]}>
+      <path d={`M30 ${30+i*29}H208v12H30Z`} class="board"/>
+      {[0,1,2,3,4].map(n=><path d={`M${44+n*34} ${33+i*29}v6`} class="contact"/>)}
+      <path d={`M210 ${36+i*29}H238`} class="leader"/>
+      <text x="249" y={40+i*29}>{layer.name}</text>
+    </g>)}
+    {[[25,18],[213,18],[25,184],[213,184]].map(([x,y])=><circle cx={x} cy={y} r="2" class="screw"/>)}
+    <path d="M78 179H160V188H78Z" class="transceiver"/>
+    <svg x="20" y="206" width="218" height="76" viewBox="0 0 336 140" aria-hidden="true">
+      <path d="M24 16V112H312M24 68H312" class="axis"/>
+      <path d={symbolRamp(7)} class="reference"/>
+      <path d={symbolRamp(9)} class="ramp"/>
+    </svg>
+    <text x="249" y="234">radio frequency sweep</text>
+    <text x="249" y="255" class="small">schematic / not measured traffic</text>
+  </svg>
+  <figcaption>Schematic of research access, not a hardware stack.</figcaption>
+</figure>
+<style>
+  .radio-preview{margin:0;width:100%;min-width:0}.radio-heading{font:11px/1.7 var(--font-mono);color:var(--ink-soft);margin:0 0 12px}.radio-preview svg{display:block;width:100%;height:auto;overflow:visible}.case,.board{fill:var(--paper-2);stroke:var(--ink-soft);stroke-width:.8}.support,.contact,.leader,.axis{fill:none;stroke:var(--hairline);stroke-width:1}.screw{fill:var(--paper);stroke:var(--ink-soft);stroke-width:.7}.transceiver{fill:var(--ink)}text{fill:var(--ink-soft);font:12px var(--font-mono)}.small{font-size:10px}.physical .board{stroke:var(--signal)}.physical text{fill:var(--signal)}.reference{fill:none;stroke:var(--ink-soft);stroke-width:1;opacity:.35}.ramp{fill:none;stroke:var(--signal);stroke-width:2}figcaption{font:10px/1.7 var(--font-mono);color:var(--ink-soft);margin-top:12px;max-width:100%}
+</style>

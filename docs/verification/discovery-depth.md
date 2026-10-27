@@ -1,6 +1,8 @@
 # Naming notes and restored studies — 27 October 2026
 
-Baseline: 2a97ebd. This iteration stops at a PR; no merge or deployment is authorized.
+Baseline: 2a97ebd. Initially PR-only; Himu explicitly authorized publication on
+28 October 2026 after final refinements and verification. That approval supersedes
+the earlier hold.
 
 Nirvanagni is presented as Himu's blend of निर्वाण (quenched/extinguished) and
 अग्नि (fire), rather than claiming the coined project name is a dictionary word.
@@ -144,7 +146,8 @@ captures retain the optics. The product's optics remain unchanged.
 - [Sanskrit name note](discovery-depth/name-nirvanagni.webp)
 - [Playing waveform](discovery-depth/sound-playing.webp)
 
-Release boundary: one reviewable PR only. Do not merge or deploy this iteration.
+Release approval: Himu cleared the original PR-only hold on 28 October 2026,
+authorizing merge and publication after the final verified refinement.
 
 ## Slipper Zero publication hierarchy — 28 October 2026
 
@@ -197,3 +200,31 @@ pre-composition performance numbers for the final page. It includes five-route
 comparisons, phone scrolling, network and accessibility evidence, limits and
 prioritized follow-ups. No additional visual effects, runtime changes, hosting
 configuration or CI browser steps were introduced.
+
+## LoRaPwn final refinement and publication approval — 28 October 2026
+
+The latest review leaves the existing design and content intact. The Made
+preview now labels the actual research-access layers and shows the existing
+radio sweep, using STACK_LAYERS/symbolRamp server-side. It adds no client
+controller, image request or running animation. The older raster remains
+preserved as source material. The preview explicitly identifies itself as
+a schematic of research access, not a hardware stack.
+
+The interactive study keeps its select, SF controls, research/measurement
+qualifications and numeric results. Layer labels make the cutaway readable.
+A native Replay symbol button follows the existing sweep once, with SF7/8/9
+visual durations in the same 1:2:4 ratio as the actual 1.024/2.048/4.096ms
+symbol times at 125kHz. The visible explanation states that replay is slowed.
+There is no autoplay or loop. Existing ownership/lifecycle handling settles
+the replay offscreen, hidden, immersive, reduced-motion or on disposal.
+
+Browser checks pass at 1440, 768, 390 and 320px: native keyboard selection,
+readouts, finite replay, offscreen cancellation, no horizontal overflow,
+reduced-motion and no-JS diagrams. [Desktop preview](discovery-depth/lora-preview-1440.webp),
+[phone preview](discovery-depth/lora-preview-390.webp),
+[desktop study](discovery-depth/lora-study-1440.webp),
+[phone study](discovery-depth/lora-study-390.webp).
+
+Himu explicitly authorized publishing after this pass. The PR description and
+current SPEC hold are cleared deliberately; merge follows passing checks.
+Domains, hosting, analytics and the main-only publication workflow stay unchanged.

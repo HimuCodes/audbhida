@@ -205,7 +205,7 @@ See docs/verification/v0.9.5.md for the review record and known limits.
 
 After `pnpm build` and `pnpm preview`, run `node scripts/verify-depth-studies.mjs`,
 `node scripts/verify-depth-previews.mjs`, `node scripts/verify-depth-players.mjs`
-and `node scripts/verify-depth-papers.mjs`. These default to preview port 4327;
+, `node scripts/verify-depth-papers.mjs`, and `node scripts/verify-lora-study.mjs`. These default to preview port 4327;
 set `PREVIEW_URL` to use another origin. Installed Edge is used on Windows.
 Browser checks remain local; CI runs the static `pnpm verify` gate.
 See [verification and PDF quality](docs/verification/discovery-depth.md).

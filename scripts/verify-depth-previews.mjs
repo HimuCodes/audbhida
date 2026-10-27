@@ -4,7 +4,7 @@ await mkdir('.verification/discovery-depth',{recursive:true});
 try{for(const width of [1440,768,390,320]){
  const page=await browser.newPage({viewport:{width,height:900}});page.on('pageerror',e=>errors.push(e.message));const requests=[];page.on('request',r=>requests.push(r.url()));
  await page.goto(base+'/made/');await page.evaluate(()=>document.fonts.ready);
- assert.equal(await page.locator('[data-made-preview]').count(),6);assert.equal(await page.locator('[data-hardware],canvas,audio,[data-figure-owner]').count(),0);
+ assert.equal(await page.locator('[data-made-preview]').count(),6);assert.equal(await page.locator('.radio-preview svg[role=img]').count(),1);assert.match(await page.locator('.radio-preview').textContent(),/LoRaWAN MAC.*custom HAL \/ drivers.*LoRa PHY/s);assert.equal(await page.locator('[data-hardware],canvas,audio,[data-figure-owner]').count(),0);
  assert.equal(await page.locator('.terminal-preview dl>div').count(),3);assert.equal(await page.locator('.terminal-preview pre').textContent(),'I build systems, write things down,\nand make a little noise.');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(!requests.some(u=>/\/models\/|\.(mp3|wav)(?:\?|$)/.test(u)));
  const printBounds=await page.locator('[data-preview-kind=hardware] img').evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{

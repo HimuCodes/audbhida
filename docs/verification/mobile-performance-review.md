@@ -3,7 +3,8 @@
 Reviewed after the final Made/Lab composition and footer-contact cleanup. This
 review makes no further visual or runtime changes. Candidate source commit:
 `ba79b64faaaac91529f597a5e10e3780e28100ed`. Baseline: deployed `2a97ebd` built locally.
-The revision remains PR-only; no merge or deployment is authorized.
+The review was initially PR-only. Himu explicitly authorized publication after
+the final LoRaPwn refinement on 28 October 2026, superseding that hold.
 
 ## Method and coverage
 

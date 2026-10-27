@@ -49,7 +49,11 @@ personal sections. No contact form or external runtime is added.
 This revision preserves the deployed homepage, spacing, poetry, contact and clock.
 Made retains its six editorial rows and quieter additional work. All six rows have
 server-rendered, inactive previews: three PCB prints, actual Nirvanagni/LoRaPwn
-stills, and a Ginti terminal using the shared counting function.
+stills, and a Ginti terminal using the shared counting function. LoRaPwn now uses a
+server-rendered, labelled access diagram and radio sweep from the study’s
+existing data/helpers, with no client controller. Its interactive study retains
+its controls and qualifications, adding layer labels and a finite slowed-down
+symbol replay whose relative duration follows the selected spreading factor.
 
 The three PCB pages read introduction/overview → model → How it works → story →
 research/evidence → related work. Reflection Bench, Air → Capture and Privacy Pi
@@ -88,8 +92,9 @@ Controls use the existing 180ms feedback token. No decorative global motion,
 media preloading, loader or additional audio engine is added.
 
 CI remains unit/type/build/content integrity only; browser and performance checks
-run locally. This revision is submitted as one PR: no merge or deployment is
-authorized. Verification and coverage limits live in
+run locally. This revision is submitted as PR #23. On 28 October 2026, Himu explicitly
+authorized publishing after the final LoRaPwn refinement and verification;
+that approval supersedes the earlier PR-only hold. Merge requires passing CI. Verification and coverage limits live in
 [the depth record](docs/verification/discovery-depth.md).
 
 Immersive Audbhida and its shared portals follow the
@@ -656,7 +661,8 @@ and measures isolated 60–70-second animation-frame profiles.
 
 No infrastructure, R2, Workers, new musical engine, MIDI, microphone, accounts,
 cloud saving, canonical-domain cutover, Made/Notes redesign or unapproved
-content migration. Stop at the v0.9.6 PR for human visual review; do not merge.
+content migration. The original v0.9.6 release stopped at a PR for human visual review. This
+historical hold is superseded by Himu’s explicit 28 October 2026 publication approval.
 # Unified project catalog (October 2026)
 
 Made features six numbered projects in order: CableScope, Nirvanagni, LoRaPwn, Ginti, Slipper Zero and Privacy Pi. A quieter "more work" section contains P&ID Vision, Selene, Dirac and Samsara. Auralis belongs under Sound, outside the Made reading sequence. Unknown future projects follow this catalog. Dates remain optional. Each record supplies an overview before its primary figure, then a story and limitations, an open user-started 2D study on the three PCB pages, evidence and validated related-project links.

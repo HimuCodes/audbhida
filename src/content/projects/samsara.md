@@ -1,5 +1,8 @@
 ---
 title: Samsara
+nameNote: "The Sanskrit cycle of existence and rebirth; here, a machine rebuilt into a familiar working life."
+nameScript: "संसार"
+nameLanguage: sa
 description: Setting up a development machine, then running the setup again.
 status: personal tooling
 type: tool

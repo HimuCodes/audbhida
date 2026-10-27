@@ -1,5 +1,6 @@
 ---
 title: LoRaPwn
+nameNote: "LoRaWAN meets pwn: a name for looking beneath the radio stack."
 year: 2025
 description: Going below the vendor radio stack to study LoRaWAN security.
 status: research fellowship

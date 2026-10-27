@@ -1,5 +1,6 @@
 ---
 title: CableScope
+nameNote: "Cable + oscilloscope: a scope for looking inside a cable."
 year: 2026
 description: A reflected pulse, a cable fault, and a small machine that helps make sense of both.
 status: final-year project

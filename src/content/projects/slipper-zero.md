@@ -1,5 +1,6 @@
 ---
 title: Slipper Zero
+nameNote: "A small nod to Flipper Zero, on ESP32 hardware."
 year: 2024
 description: An ESP32 prototype for studying the Wi-Fi packets around us.
 status: research prototype

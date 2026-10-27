@@ -1,5 +1,6 @@
 ---
 title: Dirac
+nameNote: "A nod to Paul Dirac and the audio company of the same name."
 description: An editor request, a chosen piece of context, and a response that has somewhere to go.
 status: developer-tooling prototype
 type: tool

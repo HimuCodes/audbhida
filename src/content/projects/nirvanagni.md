@@ -1,5 +1,8 @@
 ---
 title: Nirvanagni
+nameNote: "My name for a fire-suppression project, bringing together quenching and fire."
+nameScript: "निर्वाण + अग्नि"
+nameLanguage: sa
 year: 2025
 description: We taught a camera to see fire and tell a machine where to point water.
 tags: [vision, controls, plc]

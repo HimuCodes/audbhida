@@ -35,3 +35,19 @@ Lab uses left/right/left specimens with 720/640/720px caps, a 48px final inset o
 wide screens, and a single full-width sequence on phones. Browser checks passed
 at 1440, 768, 390 and 320px plus no-JS Made. Capture images warm lazy content and
 omit the fixed optical overlay only while stitching full-page review evidence.
+
+## Playback feedback
+
+Players retain native media and shared sound ownership. They now expose honest
+loading/playing/paused/error states, cancellable pending playback and retryable
+errors. The playhead follows currentTime with one frame loop for the visible
+playing player; bar/time labels remain event-driven. Frames stop offscreen,
+paused, ended, hidden, reduced-motion or disposed. Controls crossfade and respond
+to presses with the existing 180ms token. No analyser, fake equalizer, eager media
+fetch or additional audio engine is introduced.
+
+Browser checks passed at four widths, including real held song responses,
+load cancellation, failed-response retry, rapid toggles, seeking, ownership,
+offscreen/hidden suspension, reduced motion and native no-JS controls. Type check:
+zero errors/warnings. The delayed-media fixture matches songs as well as Oddity
+clips, so failure injection actually holds the requested recording.

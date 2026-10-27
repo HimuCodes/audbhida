@@ -30,3 +30,7 @@ a:is(:hover,:focus-visible) .arrow-down{transform:translateY(2px)}
 /* Keep the four primary doors visible, with separate mobile touch targets. */
 @media(max-width:650px){.nav-links{gap:8px;flex-shrink:0}.nav-links>a{min-width:44px;justify-content:center;flex-shrink:0}.nav-links>.utility{flex-shrink:0}}
 @media(max-width:359px){.nav-links{gap:4px}}
+
+/* Feedback belongs to existing controls, not passive artwork. */
+.quiet-button,.hardware-controls button,.plate-controls button{transition:background-color var(--fast),color var(--fast),border-color var(--fast),transform var(--fast)}
+.quiet-button:active:not(:disabled),.hardware-controls button:active:not(:disabled),.plate-controls button:active:not(:disabled){transform:translateY(1px)}

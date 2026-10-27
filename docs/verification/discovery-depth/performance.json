@@ -1,0 +1,1447 @@
+{
+  "browser": "156.0.4314.42",
+  "conditions": {
+    "runs": 3,
+    "mode": "load-only",
+    "desktop": "1440x900, unthrottled",
+    "mobile": "390x844, 4x CPU, 100ms latency, 1.6Mbps down, 750kbps up",
+    "cache": "disabled; fresh browser context for every load",
+    "baseline": "2a97ebd0697b8ad72c9cc0059737a89d857050bb",
+    "notes": "Lab measurements, not field Core Web Vitals or Lighthouse scores. Event durations below the observer threshold may be absent."
+  },
+  "summary": [
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "lcp": 264,
+      "cls": 0,
+      "jsBytes": 28878,
+      "totalBytes": 352230,
+      "loadBlockingMs": 51,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "lcp": 268,
+      "cls": 0,
+      "jsBytes": 28823,
+      "totalBytes": 358469,
+      "loadBlockingMs": 49,
+      "interactionMax": 56,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "baseline",
+      "lcp": 204,
+      "cls": 0,
+      "jsBytes": 18912,
+      "totalBytes": 167123,
+      "loadBlockingMs": 52,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "candidate",
+      "lcp": 260,
+      "cls": 0,
+      "jsBytes": 18912,
+      "totalBytes": 176078,
+      "loadBlockingMs": 60,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "baseline",
+      "lcp": 212,
+      "cls": 0,
+      "jsBytes": 58366,
+      "totalBytes": 419579,
+      "loadBlockingMs": 20,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "candidate",
+      "lcp": 224,
+      "cls": 0,
+      "jsBytes": 58366,
+      "totalBytes": 426065,
+      "loadBlockingMs": 23,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "lcp": 200,
+      "cls": 0,
+      "jsBytes": 19885,
+      "totalBytes": 132543,
+      "loadBlockingMs": 32,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "lcp": 260,
+      "cls": 0,
+      "jsBytes": 22438,
+      "totalBytes": 144326,
+      "loadBlockingMs": 68,
+      "interactionMax": 72,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "baseline",
+      "lcp": 280,
+      "cls": 0,
+      "jsBytes": 24296,
+      "totalBytes": 188798,
+      "loadBlockingMs": 44,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "candidate",
+      "lcp": 272,
+      "cls": 0.000675390625,
+      "jsBytes": 24901,
+      "totalBytes": 190031,
+      "loadBlockingMs": 43,
+      "interactionMax": 40,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "lcp": 1808,
+      "cls": 0,
+      "jsBytes": 23433,
+      "totalBytes": 346785,
+      "loadBlockingMs": 1239,
+      "interactionMax": 168,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "lcp": 1772,
+      "cls": 0,
+      "jsBytes": 23378,
+      "totalBytes": 353024,
+      "loadBlockingMs": 1156,
+      "interactionMax": 192,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "baseline",
+      "lcp": 1508,
+      "cls": 0,
+      "jsBytes": 13467,
+      "totalBytes": 141768,
+      "loadBlockingMs": 1033,
+      "interactionMax": 112,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "candidate",
+      "lcp": 1576,
+      "cls": 0,
+      "jsBytes": 13467,
+      "totalBytes": 149061,
+      "loadBlockingMs": 1097,
+      "interactionMax": 136,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "baseline",
+      "lcp": 1548,
+      "cls": 0,
+      "jsBytes": 52921,
+      "totalBytes": 266490,
+      "loadBlockingMs": 864,
+      "interactionMax": 192,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "candidate",
+      "lcp": 1672,
+      "cls": 0,
+      "jsBytes": 52921,
+      "totalBytes": 272976,
+      "loadBlockingMs": 958,
+      "interactionMax": 176,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "lcp": 1364,
+      "cls": 0,
+      "jsBytes": 14440,
+      "totalBytes": 127098,
+      "loadBlockingMs": 774,
+      "interactionMax": 136,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "lcp": 1628,
+      "cls": 0,
+      "jsBytes": 16993,
+      "totalBytes": 138881,
+      "loadBlockingMs": 1139,
+      "interactionMax": 120,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "baseline",
+      "lcp": 1968,
+      "cls": 0,
+      "jsBytes": 18851,
+      "totalBytes": 183353,
+      "loadBlockingMs": 979,
+      "interactionMax": 128,
+      "audioRequests": 0
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "candidate",
+      "lcp": 1968,
+      "cls": 0,
+      "jsBytes": 19456,
+      "totalBytes": 184586,
+      "loadBlockingMs": 976,
+      "interactionMax": 120,
+      "audioRequests": 0
+    }
+  ],
+  "scrolling": [],
+  "results": [
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 756,
+      "cls": 0,
+      "longTasks": [
+        113,
+        1144
+      ],
+      "interactions": [],
+      "fcp": 756,
+      "dcl": 226.60000000149012,
+      "jsBytes": 28878,
+      "totalBytes": 352230,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": null
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 280,
+      "cls": 0,
+      "longTasks": [
+        99
+      ],
+      "interactions": [],
+      "fcp": 280,
+      "dcl": 242.80000000074506,
+      "jsBytes": 28823,
+      "totalBytes": 358469,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 268,
+      "cls": 0,
+      "longTasks": [
+        100
+      ],
+      "interactions": [],
+      "fcp": 268,
+      "dcl": 225.30000000074506,
+      "jsBytes": 28823,
+      "totalBytes": 358469,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 260,
+      "cls": 0,
+      "longTasks": [
+        96
+      ],
+      "interactions": [],
+      "fcp": 260,
+      "dcl": 225.69999999925494,
+      "jsBytes": 28878,
+      "totalBytes": 352230,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 264,
+      "cls": 0,
+      "longTasks": [
+        101
+      ],
+      "interactions": [],
+      "fcp": 264,
+      "dcl": 227.5,
+      "jsBytes": 28878,
+      "totalBytes": 352230,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 256,
+      "cls": 0,
+      "longTasks": [
+        97
+      ],
+      "interactions": [],
+      "fcp": 256,
+      "dcl": 232,
+      "jsBytes": 28823,
+      "totalBytes": 358469,
+      "requests": 25,
+      "audioRequests": 0,
+      "interactionMax": 56
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 264,
+      "cls": 0,
+      "longTasks": [
+        101,
+        55
+      ],
+      "interactions": [],
+      "fcp": 264,
+      "dcl": 153.79999999701977,
+      "jsBytes": 18912,
+      "totalBytes": 167123,
+      "requests": 15,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 224,
+      "cls": 0,
+      "longTasks": [
+        107
+      ],
+      "interactions": [],
+      "fcp": 224,
+      "dcl": 203.59999999776483,
+      "jsBytes": 18912,
+      "totalBytes": 176078,
+      "requests": 16,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 292,
+      "cls": 0,
+      "longTasks": [
+        113,
+        69
+      ],
+      "interactions": [],
+      "fcp": 292,
+      "dcl": 166.19999999925494,
+      "jsBytes": 18912,
+      "totalBytes": 176078,
+      "requests": 16,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 204,
+      "cls": 0,
+      "longTasks": [
+        98
+      ],
+      "interactions": [],
+      "fcp": 204,
+      "dcl": 182.89999999850988,
+      "jsBytes": 18912,
+      "totalBytes": 167123,
+      "requests": 15,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 204,
+      "cls": 0,
+      "longTasks": [
+        102
+      ],
+      "interactions": [],
+      "fcp": 204,
+      "dcl": 186.10000000149012,
+      "jsBytes": 18912,
+      "totalBytes": 167123,
+      "requests": 15,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 260,
+      "cls": 0,
+      "longTasks": [
+        104,
+        56
+      ],
+      "interactions": [],
+      "fcp": 260,
+      "dcl": 156.30000000074506,
+      "jsBytes": 18912,
+      "totalBytes": 176078,
+      "requests": 16,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 228,
+      "cls": 0,
+      "longTasks": [
+        71
+      ],
+      "interactions": [],
+      "fcp": 176,
+      "dcl": 162.79999999701977,
+      "jsBytes": 58366,
+      "totalBytes": 419579,
+      "requests": 30,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 224,
+      "cls": 0,
+      "longTasks": [
+        73
+      ],
+      "interactions": [],
+      "fcp": 192,
+      "dcl": 164.80000000074506,
+      "jsBytes": 58366,
+      "totalBytes": 426065,
+      "requests": 30,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 188,
+      "cls": 0,
+      "longTasks": [
+        70
+      ],
+      "interactions": [],
+      "fcp": 188,
+      "dcl": 161.89999999850988,
+      "jsBytes": 58366,
+      "totalBytes": 426065,
+      "requests": 30,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 212,
+      "cls": 0,
+      "longTasks": [
+        70
+      ],
+      "interactions": [],
+      "fcp": 176,
+      "dcl": 156.89999999850988,
+      "jsBytes": 58366,
+      "totalBytes": 419579,
+      "requests": 30,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 208,
+      "cls": 0,
+      "longTasks": [
+        65
+      ],
+      "interactions": [],
+      "fcp": 192,
+      "dcl": 154.5,
+      "jsBytes": 58366,
+      "totalBytes": 419579,
+      "requests": 30,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/lab/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 232,
+      "cls": 0,
+      "longTasks": [
+        76
+      ],
+      "interactions": [],
+      "fcp": 196,
+      "dcl": 176.69999999925494,
+      "jsBytes": 58366,
+      "totalBytes": 426065,
+      "requests": 30,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 200,
+      "cls": 0,
+      "longTasks": [
+        82
+      ],
+      "interactions": [],
+      "fcp": 200,
+      "dcl": 181.19999999925494,
+      "jsBytes": 19885,
+      "totalBytes": 132543,
+      "requests": 16,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 256,
+      "cls": 0,
+      "longTasks": [
+        118
+      ],
+      "interactions": [],
+      "fcp": 256,
+      "dcl": 235.19999999925494,
+      "jsBytes": 22438,
+      "totalBytes": 144326,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 72
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 284,
+      "cls": 0,
+      "longTasks": [
+        120,
+        54
+      ],
+      "interactions": [],
+      "fcp": 284,
+      "dcl": 284.69999999925494,
+      "jsBytes": 22438,
+      "totalBytes": 144326,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 24
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 208,
+      "cls": 0,
+      "longTasks": [
+        83
+      ],
+      "interactions": [],
+      "fcp": 208,
+      "dcl": 183,
+      "jsBytes": 19885,
+      "totalBytes": 132543,
+      "requests": 16,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 176,
+      "cls": 0,
+      "longTasks": [
+        75
+      ],
+      "interactions": [],
+      "fcp": 176,
+      "dcl": 147.80000000074506,
+      "jsBytes": 19885,
+      "totalBytes": 132543,
+      "requests": 16,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 260,
+      "cls": 0,
+      "longTasks": [
+        113
+      ],
+      "interactions": [],
+      "fcp": 260,
+      "dcl": 239.60000000149012,
+      "jsBytes": 22438,
+      "totalBytes": 144326,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 32
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 280,
+      "cls": 0,
+      "longTasks": [
+        94
+      ],
+      "interactions": [],
+      "fcp": 212,
+      "dcl": 199.19999999925494,
+      "jsBytes": 24296,
+      "totalBytes": 188798,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 300,
+      "cls": 0.000675390625,
+      "longTasks": [
+        89
+      ],
+      "interactions": [],
+      "fcp": 232,
+      "dcl": 221.5,
+      "jsBytes": 24901,
+      "totalBytes": 190031,
+      "requests": 21,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 272,
+      "cls": 0.000675390625,
+      "longTasks": [
+        94
+      ],
+      "interactions": [],
+      "fcp": 236,
+      "dcl": 236.39999999850988,
+      "jsBytes": 24901,
+      "totalBytes": 190031,
+      "requests": 21,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 272,
+      "cls": 0,
+      "longTasks": [
+        88
+      ],
+      "interactions": [],
+      "fcp": 220,
+      "dcl": 192.5,
+      "jsBytes": 24296,
+      "totalBytes": 188798,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 288,
+      "cls": 0,
+      "longTasks": [
+        96
+      ],
+      "interactions": [],
+      "fcp": 236,
+      "dcl": 206.39999999850988,
+      "jsBytes": 24296,
+      "totalBytes": 188798,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "desktop",
+      "route": "/sound/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 264,
+      "cls": 0.000675390625,
+      "longTasks": [
+        93
+      ],
+      "interactions": [],
+      "fcp": 232,
+      "dcl": 230.30000000074506,
+      "jsBytes": 24901,
+      "totalBytes": 190031,
+      "requests": 21,
+      "audioRequests": 0,
+      "interactionMax": 40
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 2104,
+      "cls": 0,
+      "longTasks": [
+        1038,
+        278,
+        110
+      ],
+      "interactions": [],
+      "fcp": 2104,
+      "dcl": 2509.400000002235,
+      "jsBytes": 23433,
+      "totalBytes": 346785,
+      "requests": 24,
+      "audioRequests": 0,
+      "interactionMax": 168
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 1824,
+      "cls": 0,
+      "longTasks": [
+        961,
+        272,
+        122
+      ],
+      "interactions": [],
+      "fcp": 1824,
+      "dcl": 2390.10000000149,
+      "jsBytes": 23378,
+      "totalBytes": 353024,
+      "requests": 24,
+      "audioRequests": 0,
+      "interactionMax": 160
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 1756,
+      "cls": 0,
+      "longTasks": [
+        936,
+        263,
+        107
+      ],
+      "interactions": [],
+      "fcp": 1756,
+      "dcl": 2347.60000000149,
+      "jsBytes": 23378,
+      "totalBytes": 353024,
+      "requests": 24,
+      "audioRequests": 0,
+      "interactionMax": 192
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 1808,
+      "cls": 0,
+      "longTasks": [
+        993,
+        299,
+        97
+      ],
+      "interactions": [],
+      "fcp": 1808,
+      "dcl": 2420.800000000745,
+      "jsBytes": 23433,
+      "totalBytes": 346785,
+      "requests": 24,
+      "audioRequests": 0,
+      "interactionMax": 144
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 1716,
+      "cls": 0,
+      "longTasks": [
+        940,
+        311,
+        112
+      ],
+      "interactions": [],
+      "fcp": 1716,
+      "dcl": 2273.39999999851,
+      "jsBytes": 23433,
+      "totalBytes": 346785,
+      "requests": 24,
+      "audioRequests": 0,
+      "interactionMax": 168
+    },
+    {
+      "device": "mobile",
+      "route": "/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 1772,
+      "cls": 0,
+      "longTasks": [
+        953,
+        244,
+        94
+      ],
+      "interactions": [],
+      "fcp": 1772,
+      "dcl": 2305.699999999255,
+      "jsBytes": 23378,
+      "totalBytes": 353024,
+      "requests": 24,
+      "audioRequests": 0,
+      "interactionMax": 184
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 1576,
+      "cls": 0,
+      "longTasks": [
+        920,
+        240
+      ],
+      "interactions": [],
+      "fcp": 1576,
+      "dcl": 1939.8999999985099,
+      "jsBytes": 13467,
+      "totalBytes": 141768,
+      "requests": 13,
+      "audioRequests": 0,
+      "interactionMax": 88
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 1616,
+      "cls": 0,
+      "longTasks": [
+        981,
+        217
+      ],
+      "interactions": [],
+      "fcp": 1616,
+      "dcl": 2078.900000002235,
+      "jsBytes": 13467,
+      "totalBytes": 149061,
+      "requests": 14,
+      "audioRequests": 0,
+      "interactionMax": 136
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 1576,
+      "cls": 0,
+      "longTasks": [
+        890,
+        259
+      ],
+      "interactions": [],
+      "fcp": 1576,
+      "dcl": 1998.3999999985099,
+      "jsBytes": 13467,
+      "totalBytes": 149061,
+      "requests": 14,
+      "audioRequests": 0,
+      "interactionMax": 136
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 1508,
+      "cls": 0,
+      "longTasks": [
+        848,
+        252
+      ],
+      "interactions": [],
+      "fcp": 1508,
+      "dcl": 1861.199999999255,
+      "jsBytes": 13467,
+      "totalBytes": 141768,
+      "requests": 13,
+      "audioRequests": 0,
+      "interactionMax": 88
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 1468,
+      "cls": 0,
+      "longTasks": [
+        870,
+        263
+      ],
+      "interactions": [],
+      "fcp": 1468,
+      "dcl": 1907.0999999977648,
+      "jsBytes": 13467,
+      "totalBytes": 141768,
+      "requests": 13,
+      "audioRequests": 0,
+      "interactionMax": 112
+    },
+    {
+      "device": "mobile",
+      "route": "/made/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 1564,
+      "cls": 0,
+      "longTasks": [
+        952,
+        245
+      ],
+      "interactions": [],
+      "fcp": 1564,
+      "dcl": 1994.1000000014901,
+      "jsBytes": 13467,
+      "totalBytes": 149061,
+      "requests": 14,
+      "audioRequests": 0,
+      "interactionMax": 112
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 1436,
+      "cls": 0,
+      "longTasks": [
+        631,
+        241,
+        51,
+        245,
+        63
+      ],
+      "interactions": [],
+      "fcp": 1268,
+      "dcl": 1389.6000000014901,
+      "jsBytes": 52921,
+      "totalBytes": 266490,
+      "requests": 29,
+      "audioRequests": 0,
+      "interactionMax": 192
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 1672,
+      "cls": 0,
+      "longTasks": [
+        709,
+        271,
+        236
+      ],
+      "interactions": [],
+      "fcp": 1356,
+      "dcl": 1667.1000000014901,
+      "jsBytes": 52921,
+      "totalBytes": 272976,
+      "requests": 29,
+      "audioRequests": 0,
+      "interactionMax": 176
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 1728,
+      "cls": 0,
+      "longTasks": [
+        719,
+        194,
+        195
+      ],
+      "interactions": [],
+      "fcp": 1344,
+      "dcl": 1727.699999999255,
+      "jsBytes": 52921,
+      "totalBytes": 272976,
+      "requests": 29,
+      "audioRequests": 0,
+      "interactionMax": 144
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 1548,
+      "cls": 0,
+      "longTasks": [
+        608,
+        216,
+        190
+      ],
+      "interactions": [],
+      "fcp": 1232,
+      "dcl": 1543.699999999255,
+      "jsBytes": 52921,
+      "totalBytes": 266490,
+      "requests": 29,
+      "audioRequests": 0,
+      "interactionMax": 176
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 1548,
+      "cls": 0,
+      "longTasks": [
+        592,
+        214,
+        171
+      ],
+      "interactions": [],
+      "fcp": 1232,
+      "dcl": 1542.5,
+      "jsBytes": 52921,
+      "totalBytes": 266490,
+      "requests": 29,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/lab/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 1620,
+      "cls": 0,
+      "longTasks": [
+        616,
+        247,
+        205
+      ],
+      "interactions": [],
+      "fcp": 1304,
+      "dcl": 1625.4000000022352,
+      "jsBytes": 52921,
+      "totalBytes": 272976,
+      "requests": 29,
+      "audioRequests": 0,
+      "interactionMax": 176
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 1296,
+      "cls": 0,
+      "longTasks": [
+        656,
+        215
+      ],
+      "interactions": [],
+      "fcp": 1296,
+      "dcl": 1570.3999999985099,
+      "jsBytes": 14440,
+      "totalBytes": 127098,
+      "requests": 15,
+      "audioRequests": 0,
+      "interactionMax": 112
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 1628,
+      "cls": 0,
+      "longTasks": [
+        966,
+        273
+      ],
+      "interactions": [],
+      "fcp": 1628,
+      "dcl": 2145.5,
+      "jsBytes": 16993,
+      "totalBytes": 138881,
+      "requests": 19,
+      "audioRequests": 0,
+      "interactionMax": 104
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 1640,
+      "cls": 0,
+      "longTasks": [
+        928,
+        240
+      ],
+      "interactions": [],
+      "fcp": 1640,
+      "dcl": 2055.199999999255,
+      "jsBytes": 16993,
+      "totalBytes": 138881,
+      "requests": 19,
+      "audioRequests": 0,
+      "interactionMax": 120
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 1364,
+      "cls": 0,
+      "longTasks": [
+        665,
+        209
+      ],
+      "interactions": [],
+      "fcp": 1364,
+      "dcl": 1659.6000000014901,
+      "jsBytes": 14440,
+      "totalBytes": 127098,
+      "requests": 15,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 1424,
+      "cls": 0,
+      "longTasks": [
+        693,
+        218,
+        223
+      ],
+      "interactions": [],
+      "fcp": 1424,
+      "dcl": 1691.1000000014901,
+      "jsBytes": 14440,
+      "totalBytes": 127098,
+      "requests": 15,
+      "audioRequests": 0,
+      "interactionMax": 136
+    },
+    {
+      "device": "mobile",
+      "route": "/made/cablescope/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 1628,
+      "cls": 0,
+      "longTasks": [
+        995,
+        273
+      ],
+      "interactions": [],
+      "fcp": 1628,
+      "dcl": 2118.10000000149,
+      "jsBytes": 16993,
+      "totalBytes": 138881,
+      "requests": 19,
+      "audioRequests": 0,
+      "interactionMax": 104
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "baseline",
+      "run": 0,
+      "lcp": 1968,
+      "cls": 0,
+      "longTasks": [
+        772,
+        288
+      ],
+      "interactions": [],
+      "fcp": 1400,
+      "dcl": 1964.1000000014901,
+      "jsBytes": 18851,
+      "totalBytes": 183353,
+      "requests": 19,
+      "audioRequests": 0,
+      "interactionMax": 112
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "candidate",
+      "run": 0,
+      "lcp": 1984,
+      "cls": 0,
+      "longTasks": [
+        772,
+        368
+      ],
+      "interactions": [],
+      "fcp": 1400,
+      "dcl": 1898,
+      "jsBytes": 19456,
+      "totalBytes": 184586,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 120
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "candidate",
+      "run": 1,
+      "lcp": 1968,
+      "cls": 0,
+      "longTasks": [
+        723,
+        332
+      ],
+      "interactions": [],
+      "fcp": 1416,
+      "dcl": 1965.8999999985099,
+      "jsBytes": 19456,
+      "totalBytes": 184586,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 96
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "baseline",
+      "run": 1,
+      "lcp": 2020,
+      "cls": 0,
+      "longTasks": [
+        743,
+        374
+      ],
+      "interactions": [],
+      "fcp": 1420,
+      "dcl": 1921.6000000014901,
+      "jsBytes": 18851,
+      "totalBytes": 183353,
+      "requests": 19,
+      "audioRequests": 0,
+      "interactionMax": 128
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "baseline",
+      "run": 2,
+      "lcp": 1940,
+      "cls": 0,
+      "longTasks": [
+        729,
+        350
+      ],
+      "interactions": [],
+      "fcp": 1392,
+      "dcl": 1942.5,
+      "jsBytes": 18851,
+      "totalBytes": 183353,
+      "requests": 19,
+      "audioRequests": 0,
+      "interactionMax": 104
+    },
+    {
+      "device": "mobile",
+      "route": "/sound/",
+      "variant": "candidate",
+      "run": 2,
+      "lcp": 1968,
+      "cls": 0,
+      "longTasks": [
+        722,
+        354
+      ],
+      "interactions": [],
+      "fcp": 1352,
+      "dcl": 1883,
+      "jsBytes": 19456,
+      "totalBytes": 184586,
+      "requests": 20,
+      "audioRequests": 0,
+      "interactionMax": 120
+    }
+  ]
+}

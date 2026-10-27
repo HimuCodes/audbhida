@@ -48,9 +48,6 @@ const model=hardwareDefinitions[project];
             stage.innerHTML=svg.replaceAll(sourcePrefix,root.dataset.modelInstance+'-');
             const controller=mountHardwareModel(root);controllers.push(controller);
             stage.removeAttribute('aria-busy');controller.select(state);
-            const study=root.closest('#main')?.querySelector<HTMLDetailsElement>('.technical-study');
-            study?.addEventListener('toggle',()=>{if(study.open)controller.pause();},{signal:lifetime.signal});
-            if(study?.open)controller.pause();
             root.querySelector<HTMLButtonElement>(`[data-model-state="${state}"]`)?.focus({preventScroll:true});
           }catch{failed();}
         });

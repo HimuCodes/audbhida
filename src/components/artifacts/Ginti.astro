@@ -1,6 +1,6 @@
 ---
-import { countText } from '../../lib/artifacts';
-const sample = 'I build systems, write things down,\nand make a little noise.';
+import { countText, gintiExample } from '../../lib/artifacts';
+const sample = gintiExample;
 const count = countText(sample);
 ---
 <div class="ginti artifact" data-ginti>
@@ -11,7 +11,7 @@ const count = countText(sample);
   <p id="ginti-help" class="meta">A browser study of the Go command-line tool. <span class="fallback-only">Enable JavaScript for live counts.</span></p>
 </div>
 <script>
-  import { countText } from '../../lib/artifacts';
+  import { countText, gintiExample } from '../../lib/artifacts';
   import { onPageLoad } from '../../lib/page-lifecycle';
   onPageLoad(() => {
     const lifetimes: AbortController[] = [];

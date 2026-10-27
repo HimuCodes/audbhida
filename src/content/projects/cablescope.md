@@ -1,5 +1,6 @@
 ---
 title: CableScope
+nameNote: "Cable + oscilloscope: a scope for looking inside a cable."
 year: 2026
 description: A reflected pulse, a cable fault, and a small machine that helps make sense of both.
 status: final-year project
@@ -11,6 +12,18 @@ overview:
   - "CableScope is an edge-deployed Time Domain Reflectometry system for turning that waveform into a fault classification and a distance estimate. It brings acquisition, signal processing, inference, and a way to inspect the result onto a Raspberry Pi 5, with an STM32F303RE doing the acquisition."
 technicalArtifact: reflection-study
 relatedProjects: ["ginti","slipper-zero"]
+paper:
+  title: "CableScope: Edge-Deployed Deep Learning for TDR Cable Fault Diagnosis"
+  kind: "manuscript"
+  authors:
+    - "Himanshu Tiwari"
+    - "Atharva Tomar"
+    - "Sarthak Patil"
+    - "Siddhesh Patil"
+    - "Sharad Wagh"
+    - "Jyoti Gangane"
+  summary: "How a reflected cable pulse becomes a diagnosis. The manuscript follows the acquisition hardware, waveform processing, edge model and dashboard, then describes the experiments behind that chain."
+  pdf: /papers/cablescope.pdf
 ---
 ## From the wire to the screen
 

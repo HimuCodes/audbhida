@@ -40,17 +40,62 @@ and one audible owner remain in force.
 Home restores main's 76px photo gap, 60px desktop project gap, 64px vertical
 project padding and 1050px project measure; mobile uses 28px gaps and 48px
 vertical padding. The essay matches main's 38–68px scale, 1.08 leading, -.05em
-tracking and 850px measure. Home, About and the footer expose the approved
-mailto contact from identity.email. No contact form or external runtime is added.
+tracking and 850px measure. Only the shared footer exposes the approved
+mailto contact from identity.email; Home and About do not repeat it in their
+personal sections. No contact form or external runtime is added.
 
-Made keeps its six primary projects and quieter additional work, with three
-static PCB prints in the index. Each PCB page has a concise overview, local
-reading links, the model, the full narrative, a closed project-specific
-technical explanation, evidence and related work. The three secondary animated
-studies have been replaced with small static signal-path, capture-format and
-routing explanations; their earlier source remains preserved. The previous
-portable package stays internal authoring
-material; it no longer supplies these three primary site figures.
+## Discovery depth — PR revision, 27 October 2026
+
+This revision preserves the deployed homepage, spacing, poetry, contact and clock.
+Made retains its six editorial rows and quieter additional work. All six rows have
+server-rendered, inactive previews: three PCB prints, actual Nirvanagni/LoRaPwn
+stills, and a Ginti terminal using the shared counting function. LoRaPwn now uses a
+server-rendered, labelled access diagram and radio sweep from the study’s
+existing data/helpers, with no client controller. Its interactive study retains
+its controls and qualifications, adding layer labels and a finite slowed-down
+symbol replay whose relative duration follows the selected spreading factor.
+
+The three PCB pages read introduction/overview → model → How it works → story →
+research/evidence → related work. Reflection Bench, Air → Capture and Privacy Pi
+routing are restored openly as finite, user-started 2D studies. They share figure
+ownership with the PCB, stop hidden/offscreen/immersive and retain static fallbacks
+and illustrative-data/firmware/routing qualifications. Existing anchors survive.
+
+Optional name notes use verified language-specific references: Nirvanagni is a
+coined blend of निर्वाण + अग्नि; Samsara uses संसार; Ginti uses Hindi गिनती.
+Audbhida uses औद्भिद. Other naming references retain their actual origins.
+
+Lab uses a two-column desktop collection in a 1050px container: Audbhida and
+Memory share the first row; Inside Audbhida sits below Audbhida. At 650px and
+below they stack at full width. The Lab Audbhida entry uses the existing genuine
+600×450 garden print and an ordinary accessible link that retains immersive
+entry/return when enhanced. It initializes no live garden until activation.
+Made previews share balanced reading space without universal card backgrounds
+or forced artwork ratios. PCB prints are larger within that space; Nirvanagni
+uses a more compact composition of its actual camera/control drawing.
+The box stays static on the index and manual on its dedicated page.
+
+Optional paper metadata supplies a short HTML summary, title, authors and accurate
+document type. Local PDFs download only on request; their displayed sizes come
+from the real assets. CableScope is a manuscript, Slipper Zero a camera-ready
+conference paper and LoRaPwn a research report. Existing DOI evidence remains.
+The provenance manifest verifies hashes, sizes and page counts. CableScope's two
+oversized raster figures were re-encoded at original resolution; all pages were
+compared at 100%/200%. Original supplied files remain untouched.
+
+Sound players expose loading/playing/paused/error states with retry and safe
+pending-play cancellation. A single visible playing player's frame loop updates
+only the playhead from actual media time; timestamps/bars remain event-driven.
+Frames stop paused/ended/offscreen/hidden/disposed or under reduced motion.
+Shared sound consent, one audible owner and native fallback remain unchanged.
+Controls use the existing 180ms feedback token. No decorative global motion,
+media preloading, loader or additional audio engine is added.
+
+CI remains unit/type/build/content integrity only; browser and performance checks
+run locally. This revision is submitted as PR #23. On 28 October 2026, Himu explicitly
+authorized publishing after the final LoRaPwn refinement and verification;
+that approval supersedes the earlier PR-only hold. Merge requires passing CI. Verification and coverage limits live in
+[the depth record](docs/verification/discovery-depth.md).
 
 Immersive Audbhida and its shared portals follow the
 [living-ink contract](docs/specs/audbhida-living-ink.md): the living-ink
@@ -616,15 +661,16 @@ and measures isolated 60–70-second animation-frame profiles.
 
 No infrastructure, R2, Workers, new musical engine, MIDI, microphone, accounts,
 cloud saving, canonical-domain cutover, Made/Notes redesign or unapproved
-content migration. Stop at the v0.9.6 PR for human visual review; do not merge.
+content migration. The original v0.9.6 release stopped at a PR for human visual review. This
+historical hold is superseded by Himu’s explicit 28 October 2026 publication approval.
 # Unified project catalog (October 2026)
 
-Made features six numbered projects in order: CableScope, Nirvanagni, LoRaPwn, Ginti, Slipper Zero and Privacy Pi. A quieter "more work" section contains P&ID Vision, Selene, Dirac and Samsara. Auralis belongs under Sound, outside the Made reading sequence. Unknown future projects follow this catalog. Dates remain optional. Each record supplies an overview before its primary figure, then a story and limitations, optional closed technical study, evidence and validated related-project links.
+Made features six numbered projects in order: CableScope, Nirvanagni, LoRaPwn, Ginti, Slipper Zero and Privacy Pi. A quieter "more work" section contains P&ID Vision, Selene, Dirac and Samsara. Auralis belongs under Sound, outside the Made reading sequence. Unknown future projects follow this catalog. Dates remain optional. Each record supplies an overview before its primary figure, then a story and limitations, an open user-started 2D study on the three PCB pages, evidence and validated related-project links.
 
 CableScope, Privacy Pi and Slipper Zero now follow the Home discovery model contract above. Their secondary explanations are static native disclosures; opening one pauses the primary model. Navigation disposes page resources. The earlier portable figures and exports remain internal authoring tools, with no public download offering. The HTML review gallery remains development-only.
 
 Auralis's full silent figure lives in Sound's Auralis → Audbhida section. The former /made/auralis/ URL redirects there. Ginti, Memory, Audbhida and audio consent retain their behavior. Topic relationships are not claims of historical lineage.
 
-The three PCB models are primary for CableScope, Privacy Pi and Slipper Zero, with small static technical explanations secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida is playable only on its dedicated Lab page, with an inactive Lab index specimen; it starts idle and finishes each manually wound score.
+The three PCB models are primary for CableScope, Privacy Pi and Slipper Zero, with their finite, user-started 2D explanations secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida is playable only on its dedicated Lab page, with an inactive Lab index specimen; it starts idle and finishes each manually wound score.
 
 The homepage opens directly, with no arrival overlay or timed introduction.

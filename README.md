@@ -181,8 +181,8 @@ The homepage/Drawer photograph is supplied material. There are no invented
 notebook scans, project photographs, recording dates, or personal backstories.
 Additional personal scraps can be added as Markdown entries in `src/content/drawer`.
 
-Inter and IBM Plex Mono are bundled locally. A 4,692-byte Noto Sans Devanagari
-subset supplies the two approved names; provenance is in `src/data/font-sources.json`. Their licenses are in
+Inter and IBM Plex Mono are bundled locally. A 10,904-byte Noto Sans Devanagari
+subset supplies the Sanskrit and Hindi naming notes; provenance is in `src/data/font-sources.json`. Their licenses are in
 `public/licenses`. `pnpm social` regenerates the 1200×630 social image from the
 same Signal event stream. Set `SITE_URL` at build time for a different canonical
 origin; the default is `https://hey.himu.me`.
@@ -200,3 +200,12 @@ without JavaScript.
 Run pnpm capture:audbhida for reproducible Home/About/entry/initial/10-second/
 60-second/Tune/mobile/reduced-motion captures and desktop/mobile frame profiles.
 See docs/verification/v0.9.5.md for the review record and known limits.
+
+## Discovery-depth local checks
+
+After `pnpm build` and `pnpm preview`, run `node scripts/verify-depth-studies.mjs`,
+`node scripts/verify-depth-previews.mjs`, `node scripts/verify-depth-players.mjs`
+, `node scripts/verify-depth-papers.mjs`, and `node scripts/verify-lora-study.mjs`. These default to preview port 4327;
+set `PREVIEW_URL` to use another origin. Installed Edge is used on Windows.
+Browser checks remain local; CI runs the static `pnpm verify` gate.
+See [verification and PDF quality](docs/verification/discovery-depth.md).

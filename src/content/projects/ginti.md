@@ -1,5 +1,8 @@
 ---
 title: Ginti / गिनती
+nameNote: "Counting, in Hindi."
+nameScript: "गिनती"
+nameLanguage: hi
 year: 2026
 description: A tiny word counter I wrote while learning Go.
 tags: [go, cli]

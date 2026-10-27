@@ -29,6 +29,7 @@ export function createPlateAnimation(root: HTMLElement, render: (progress: numbe
   document.addEventListener('visibilitychange', () => { if (document.hidden) settle(); }, { signal });
   reduced.addEventListener('change', () => { if (reduced.matches) settle(); }, { signal });
   window.addEventListener('pagehide', settle, { signal });
+  for(const name of ['audbhida:visibility','memory:visibility'])document.addEventListener(name,event=>{if((event as CustomEvent<boolean>).detail)settle();},{signal});
 
   return {
     signal,

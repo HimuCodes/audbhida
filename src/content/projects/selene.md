@@ -1,5 +1,6 @@
 ---
 title: Selene
+nameNote: "Named for the Moon."
 description: Following a small program from source text into a Rust virtual machine.
 status: language experiment
 type: experiment

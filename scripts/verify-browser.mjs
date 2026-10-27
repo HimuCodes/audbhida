@@ -96,10 +96,10 @@ try {
   const link=page.locator('.text-link').first();await link.hover();
   assert.deepEqual(await link.evaluate(a=>({decoration:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderBottomStyle})),{decoration:'none',border:'solid'},'text links have one underline treatment');
 
-  await page.locator('.site-nav a[href="/made/"]').click();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry a[href="/made/ginti/"]');
-  await page.locator('.list-entry a[href="/made/ginti/"]').click();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
+  await page.locator('.site-nav a[href="/made/"]').click();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry h2 a[href="/made/ginti/"]');
+  await page.locator('.list-entry h2 a[href="/made/ginti/"]').click();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
   assert.equal(await page.locator('[data-ginti] textarea').count(),1,'Ginti mounts after client navigation');
-  await page.goBack();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry a[href="/made/ginti/"]');
+  await page.goBack();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry h2 a[href="/made/ginti/"]');
   await page.goForward();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
   assert.equal(await page.locator('[data-ginti] textarea').count(),1,'Ginti survives browser Forward');
   await page.locator('.site-nav .brand').click();await page.waitForURL(origin+'/');

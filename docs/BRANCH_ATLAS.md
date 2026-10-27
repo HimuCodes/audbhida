@@ -1,4 +1,5 @@
 # Branch atlas and decision map
+
 ## Published release — 27 October 2026
 
 PR #21 published as fadcbd578600b2c29549c468fcb3ab8c293b169e. Main verification
@@ -19,7 +20,20 @@ was deleted. The other local labels below remain because their checkouts belong
 to existing chats; dirty refinement and Anatomy work remain preserved.
 
 Local labels retained at reconciliation:
-- `botanica-water` - `codex/audbhida-spectral-bloom` - `codex/default-social-card` - `codex/home-discovery` - `codex/inside-audbhida-tactile` - `codex/microinteraction-timing` - `codex/refinement-verification` - `codex/sunwashed-audbhida-study` - `codex/unified-project-site` - `feat/cohesive-site` - `feat/moonwater` - `feat/project-anatomy-svgs` - `main` - `polish/mainline`
+- `botanica-water`
+- `codex/audbhida-spectral-bloom`
+- `codex/default-social-card`
+- `codex/home-discovery`
+- `codex/inside-audbhida-tactile`
+- `codex/microinteraction-timing`
+- `codex/refinement-verification`
+- `codex/sunwashed-audbhida-study`
+- `codex/unified-project-site`
+- `feat/cohesive-site`
+- `feat/moonwater`
+- `feat/project-anatomy-svgs`
+- `main`
+- `polish/mainline`
 
 
 

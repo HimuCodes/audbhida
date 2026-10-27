@@ -8,7 +8,8 @@ const out=process.env.AUDIT_OUT||'.verification/home-discovery/loading-path';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({...browserOptions,args:['--enable-unsafe-swiftshader']});
 const reports=[];
-try{for(const route of ['/','/made/cablescope/']){
+const routes=process.env.AUDIT_ROUTES?JSON.parse(process.env.AUDIT_ROUTES):['/','/made/cablescope/'];
+try{for(const route of routes){
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await context.newPage(),cdp=await context.newCDPSession(page),responses=[];
  await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
@@ -32,7 +33,7 @@ try{for(const route of ['/','/made/cablescope/']){
  const unnamed=controls.filter(n=>!n.ignored&&!n.name?.value).map(n=>({role:n.role.value,node:n.backendDOMNodeId}));
  const ended=new Promise(resolve=>cdp.once('Tracing.tracingComplete',resolve));await cdp.send('Tracing.end');const {stream}=await ended;
  let trace='';for(;;){const chunk=await cdp.send('IO.read',{handle:stream});trace+=chunk.data;if(chunk.eof)break;}await cdp.send('IO.close',{handle:stream});
- const slug=route==='/'?'home':'cablescope';await writeFile(out+'/'+slug+'-trace.json',trace);
+ const slug=route==='/'?'home':route.split('/').filter(Boolean).join('-');await writeFile(out+'/'+slug+'-trace.json',trace);
  reports.push({route,...measures,responses,accessibility:{namedControls:controls.length-unnamed.length,unnamed}});
  console.log(slug,JSON.stringify({lcp:measures.lcp,resources:measures.resources.filter(r=>/woff|hero-water|models/.test(r.url)),unnamed}));
  await context.close();

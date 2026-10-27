@@ -108,7 +108,7 @@ try{
  check('reduced-motion paper and drum stay still',Math.abs(Number(await reduced.locator('svg.ia-machine').getAttribute('data-angle'))-Math.PI*2*.7)<1e-9&&await reduced.locator('svg.ia-machine').getAttribute('data-progress')==='0.7');
  await reduced.locator('[data-ia-root]').screenshot({path:out+'/reduced.png'});await reduced.close();
  const nojs=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});await nojs.goto(origin+'/lab/inside-audbhida/');
- check('no-JavaScript specimen and description remain',await nojs.locator('[data-ia-inkhost] .ia-ink').first().getAttribute('d')!=='M0 0'&&await nojs.locator('noscript').isVisible());
+ check('no-JavaScript specimen and description remain',await nojs.locator('.ia-print').evaluate(image=>image.complete&&image.naturalWidth>0)&&await nojs.locator('noscript').isVisible());
  await nojs.locator('[data-ia-root]').screenshot({path:out+'/no-js.png'});await nojs.close();
  const touch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await touch.goto(origin+'/lab/inside-audbhida/');await touch.waitForFunction(()=>!document.querySelector('[data-ia-run]').disabled);

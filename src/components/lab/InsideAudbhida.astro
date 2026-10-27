@@ -1,18 +1,18 @@
 ---
 import { staticSpecimen } from '../../lib/inside-audbhida/model';
 import { buildFigure } from '../../lib/inside-audbhida/figure';
-interface Props { seed?: string; preview?: boolean; home?:boolean; }
-const { seed = '4C2A', preview = false,home=false } = Astro.props;
+interface Props { seed?: string; preview?: boolean; }
+const { seed = '4C2A', preview = false } = Astro.props;
 const canonical = /^[0-9A-F]{4}$/i.test(seed) ? seed.toUpperCase() : '4C2A';
 const still = staticSpecimen(canonical);
 ---
 <figure class:list={['ia', { 'ia-preview': preview }]} data-ia-root data-seed={canonical} data-ia-state="idle">
   {!preview && <div class="ia-caption meta"><span>03 / inside audbhida</span><span>a botanical music box</span></div>}
   <div class="ia-stage" data-ia-stage>
-    {home&&canonical==='4C2A'?<picture>
+    {canonical === '4C2A' ? <picture>
       <source media="(max-width:650px)" srcset="/images/music-box/4c2a-compact.webp"/>
-      <img class="ia-print" src="/images/music-box/4c2a-wide.webp" alt="A botanical music box, with a pinned barrel, four followers, and curling paper carrying blue growth. Seed 4C2A." width="900" height="660" loading="lazy" decoding="async"/>
-    </picture>:<>
+      <img class="ia-print" src="/images/music-box/4c2a-wide.webp" alt="Inside Audbhida: the botanical music box and seeded paper drawing, seed 4C2A." width="900" height="660" loading={preview?'lazy':'eager'} decoding="async"/>
+    </picture> : <>
       <div class="ia-wide" set:html={buildFigure(still.specimen, 'wide', still.garden)} />
       <div class="ia-compact" set:html={buildFigure(still.specimen, 'compact', still.garden)} />
     </>}

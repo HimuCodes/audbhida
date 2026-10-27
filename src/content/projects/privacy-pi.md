@@ -18,11 +18,11 @@ links:
 
 The project combines Pi-hole, Unbound, WireGuard, Tor and Privoxy with Docker Compose, a REST dashboard API and a Go terminal interface. Its selectable modes bring services together, but an enabled service is not proof that every packet travels through it.
 
-The drawing follows the distinction that matters here: a DNS lookup can be permitted and forwarded, or stopped at Pi-hole. A separate application request can go directly to its destination, through Privoxy, or through Privoxy's Tor forwarding.
+The routing study below follows the distinction that matters here: a DNS lookup can be permitted and forwarded, or stopped at Pi-hole. A separate application request can go directly to its destination, through Privoxy, or through Privoxy's Tor forwarding.
 
 ## Making a mode understandable
 
-The DNS and application records beside the drawing are synthetic examples. The blocked ad-domain lookup uses an explicitly chosen NULL reply; it does not establish the exact blocking mode of the project installation. The permitted application request is independent of that lookup.
+The DNS and application records in that study are synthetic examples. The blocked ad-domain lookup uses an explicitly chosen NULL reply; it does not establish the exact blocking mode of the project installation. The permitted application request is independent of that lookup.
 
 The source configuration also has unfinished routing details. In particular, the maximum-mode VPN route is not implemented, and DNS mode wiring has unresolved details. The study therefore makes no default-VPN or universal Tor-routing claim.
 

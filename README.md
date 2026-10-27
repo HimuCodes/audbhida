@@ -60,12 +60,13 @@ pnpm verify
 
 `verify` runs Astro/type validation, the Node test suite, a production build,
 and static content/link/metadata integrity. It prints each stage's duration.
-Unit tests run alongside type validation; the build waits for both. Required CI
-then runs one production browser smoke, including trusted consent and bounded
-selected loading with held responses. The manual `optional diagnostics` workflow retains the exhaustive
-experience/UI matrices, audio renders, ink checks, Memory physics and hero optics.
+Unit tests run alongside type validation; the build waits for both. CI runs this
+static gate only, then publishes verified main. It does not download a browser
+or run browser matrices. Browser, experience/UI, audio, ink, Memory and hero
+checks remain local diagnostics; run relevant suites before releasing changes.
 
 ```sh
+# Optional, only if you need a bundled browser locally:
 pnpm exec playwright install chromium
 pnpm test:browser
 pnpm test:experience

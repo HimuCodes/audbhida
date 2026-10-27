@@ -1,0 +1,76 @@
+---
+import {hardwareDefinitions} from '../../../packages/hardware-models/definitions.mjs';
+interface Props { project:'cablescope'|'slipper-zero'|'privacy-pi'; instance:string; preview?:boolean;eager?:boolean; }
+const {project,instance,preview=false,eager=false}=Astro.props;
+const model=hardwareDefinitions[project];
+---
+<figure class:list={['hardware-model',{'hardware-preview':preview}]} data-hardware-project={project} data-hardware={!preview || undefined} data-model-src={`/models/${project}.svg`} data-model-instance={instance} data-hardware-state="object" data-model-animating="false" data-model-playing="false" data-config={preview?undefined:JSON.stringify(model.motion)} data-descriptions={preview?undefined:JSON.stringify(model.descriptions)}>
+  <div class="hardware-stage"><img src={`/images/hardware/${project}.webp`} width="960" height="660" alt={model.descriptions[0]} loading={eager?'eager':'lazy'} fetchpriority={eager?'high':undefined} decoding="async"/></div>
+  <figcaption>
+    {!preview&&<div class="hardware-controls" role="group" aria-label={`${model.name} model states`}>
+      <div class="hardware-states">{['object','structure','principle'].map((state,index)=><button type="button" data-model-state={state} aria-pressed={index===0?'true':'false'} disabled>{state}</button>)}</div>
+      <div class="hardware-transport"><button type="button" data-model-play aria-pressed="false" disabled hidden>play</button><button type="button" data-model-replay disabled hidden>replay</button></div>
+    </div>}
+    <p class="hardware-description" data-hardware-description>{model.descriptions[0]}</p>
+    {!preview&&<p class="hardware-readout meta" data-hardware-readout hidden><span>{model.readout}</span><small>{model.detail}</small></p>}
+    {!preview&&<span class="visually-hidden" role="status" aria-live="polite" data-model-status/>}
+  </figcaption>
+</figure>
+{!preview&&<script>
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  import {createScrollIdleQueue} from '../../lib/motion';
+  onPageLoad(()=>{
+    const controllers:Array<{dispose():void}>=[],pending=new WeakSet<HTMLElement>();
+    const lifetime=new AbortController();let disposed=false;
+    const idle=createScrollIdleQueue();
+    async function initialize(root:HTMLElement,state:'structure'|'principle'){
+      if(pending.has(root))return;pending.add(root);
+      const stage=root.querySelector<HTMLElement>('.hardware-stage')!,fallback=stage.innerHTML;
+      const description=root.querySelector<HTMLElement>('[data-hardware-description]')!,initialDescription=description.textContent;
+      description.textContent='Opening the model…';stage.setAttribute('aria-busy','true');
+      root.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.disabled=true);
+      const failed=()=>{
+        if(disposed)return;stage.innerHTML=fallback;stage.removeAttribute('aria-busy');
+        root.dataset.hardwareFailed='';description.textContent=initialDescription;
+        root.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.disabled=true);
+      };
+      try{
+        const [response,{mountHardwareModel}]=await Promise.all([
+          fetch(root.dataset.modelSrc!,{signal:lifetime.signal}),import('../../lib/hardware-model')
+        ]);
+        if(!response.ok)throw new Error('Hardware asset unavailable');
+        const svg=await response.text();
+        if(disposed||!root.isConnected)return;
+        const sourcePrefix='asset-'+root.dataset.hardwareProject+'-';
+        idle.add(()=>{
+          if(disposed||!root.isConnected)return;
+          try{
+            stage.innerHTML=svg.replaceAll(sourcePrefix,root.dataset.modelInstance+'-');
+            const controller=mountHardwareModel(root);controllers.push(controller);
+            stage.removeAttribute('aria-busy');controller.select(state);
+            const study=root.closest('#main')?.querySelector<HTMLDetailsElement>('.technical-study');
+            study?.addEventListener('toggle',()=>{if(study.open)controller.pause();},{signal:lifetime.signal});
+            if(study?.open)controller.pause();
+            root.querySelector<HTMLButtonElement>(`[data-model-state="${state}"]`)?.focus({preventScroll:true});
+          }catch{failed();}
+        });
+      }catch{
+        failed();
+      }
+    }
+    for(const root of document.querySelectorAll<HTMLElement>('[data-hardware]')){
+      root.querySelectorAll<HTMLButtonElement>('[data-model-state]').forEach(button=>button.disabled=false);
+      root.addEventListener('click',event=>{
+        if(root.hasAttribute('data-hardware-ready'))return;
+        const state=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-model-state]')?.dataset.modelState;
+        if(state==='structure'||state==='principle')void initialize(root,state);
+      },{signal:lifetime.signal});
+    }
+    return ()=>{disposed=true;idle.dispose();lifetime.abort();controllers.forEach(controller=>controller.dispose());};
+  });
+</script>}
+<style>
+  .hardware-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--hairline);padding-top:10px}.hardware-states,.hardware-transport{display:flex;gap:4px;flex-wrap:wrap}.hardware-controls button{font:11px/1.5 var(--font-mono);border-color:transparent;padding:8px 10px;min-height:44px}.hardware-controls button[aria-pressed=true]{color:var(--signal);background:var(--paper-2)}.hardware-controls button:hover{border-color:var(--hairline)}
+  .hardware-stage>img{display:block;width:100%;height:auto;aspect-ratio:960/660}
+  .hardware-model{margin:0;width:100%;min-width:0}.hardware-stage{position:relative;width:100%;isolation:isolate}.hardware-stage :global(svg){display:block;width:100%;height:auto;max-width:none}.hardware-description{font-size:.8rem;color:var(--ink-soft);line-height:1.6;margin:12px 0 0;max-width:38rem}.hardware-readout{margin:12px 0 0;color:var(--signal)}.hardware-readout small{display:block;font-size:.7rem;color:var(--ink-soft);margin-top:5px}.hardware-preview figcaption{display:none}
+</style>

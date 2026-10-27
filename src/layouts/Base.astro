@@ -4,9 +4,11 @@ import 'lenis/dist/lenis.css';
 import { identity } from '../data/identity';
 import ViewportFocus from '../components/base/ViewportFocus.astro';
 import BrandMark from '../components/base/BrandMark.astro';
+
 import WebAnalytics from '../components/base/WebAnalytics.astro';
 import { motionEasing, motionDuration } from '../lib/motion';
 import { ClientRouter } from 'astro:transitions';
+import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/page-navigation.css';
 interface Props { title?: string; description?: string; }
 const { title = identity.title, description = identity.description } = Astro.props;
@@ -27,6 +29,7 @@ const pageMotion = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fbfbfb" />
+    <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin="anonymous"/>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="canonical" href={canonical.href} />
     <meta property="og:type" content="website" />
@@ -70,10 +73,11 @@ const pageMotion = {
       </nav>
       <main id="main" transition:name="page-content" transition:animate={{forwards:pageMotion,backwards:pageMotion}}><slot /></main>
       <footer class="site-footer">
-        <div class="row"><a class="brand brand-compact" href="/" aria-label="himu home"><BrandMark/></a><span class="mono footer-clock" data-ist-clock aria-label="India Standard Time">IST<span data-ist-time></span></span></div>
+        <div class="row"><a class="brand brand-compact" href="/" aria-label="himu home"><BrandMark/></a><a class="text-link meta" href={`mailto:${identity.email}`}>say hello</a><span class="mono footer-clock" data-ist-clock aria-label="India Standard Time">IST<span data-ist-time></span></span></div>
         <p class="footer-thought">life is just dreams turning into entropy<button class="heart" type="button" aria-pressed="false" aria-label="Love this site"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3 4.2 12.6a4.6 4.6 0 0 1 6.5-6.5l1.3 1.3 1.3-1.3a4.6 4.6 0 0 1 6.5 6.5Z"/></svg></button></p>
       </footer>
     </div>
+
     <script>
       import { restoreSound } from '../lib/signal/session';
       import { bindSoundControl } from '../lib/signal/sound-control';
@@ -105,6 +109,9 @@ const pageMotion = {
           if (visit === navigation) delete document.documentElement.dataset.pageTransition;
         };
         void event.viewTransition.finished.then(finish, finish);
+        // Superseded native transitions reject ready with AbortError even when
+        // the DOM swap completed. Handle that cancellation, not real failures.
+        void event.viewTransition.ready.catch(error=>{if(error?.name!=='AbortError')throw error;});
       });
       onPageLoad(() => {
       const lifetime = new AbortController(), options = {signal:lifetime.signal};

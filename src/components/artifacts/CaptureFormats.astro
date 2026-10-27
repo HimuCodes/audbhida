@@ -1,24 +1,10 @@
-<figure class="capture-formats artifact">
-  <div class="capture-source"><svg viewBox="0 0 90 76" aria-hidden="true"><rect x="23" y="19" width="44" height="38" rx="2"/><path d="M 31 25 H 43 V 31 H 36 V 37 H 54 V 31 H 61 M 30 63 V 70 M 40 63 V 70 M 50 63 V 70 M 60 63 V 70 M 30 6 V 13 M 40 6 V 13 M 50 6 V 13 M 60 6 V 13"/><circle cx="56" cy="48" r="2"/></svg><div><p class="mono">ESP32 / ESP-IDF</p><p>Traffic captured in a controlled test environment.</p></div></div>
-  <div class="capture-bridge" aria-hidden="true">↓</div>
-  <div class="capture-files">
-    <details open><summary><span class="format-extension mono">.pcap</span><span>packet capture</span></summary><p>Saved traffic for later inspection: the packet-level record of what the device observed.</p></details>
-    <details><summary><span class="format-extension mono">.hccapx</span><span>handshake data</span></summary><p>A derived handshake format used in the project’s analysis workflow. It represents extracted handshake data, rather than the full packet capture.</p></details>
-  </div>
-  <figcaption class="meta">Capture → saved files → analysis. A format study; no radio traffic is collected here.</figcaption>
-</figure>
-<style>
-  .capture-formats{max-width:650px;margin:0;border-block:1px solid var(--hairline);padding:26px 0}
-  .capture-source{display:flex;align-items:center;gap:24px}
-  .capture-source svg{width:90px;flex:0 0 90px;fill:none;stroke:var(--ink-soft);stroke-width:1.1}
-  .capture-source p{margin:0 0 8px;font-size:.95rem;line-height:1.7;max-width:360px}
-  .capture-source .mono{font-size:12px;color:var(--ink-soft)}
-  .capture-bridge{margin:6px 0 12px 44px;font:20px var(--font-mono);color:var(--ink-soft)}
-  .capture-files{margin-left:44px;border-left:1px solid var(--hairline);padding-left:22px}
-  details+details{border-top:1px solid var(--hairline)}
-  summary{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;min-height:56px;padding:10px 0;font-size:.95rem}
-  .format-extension{color:var(--ink);min-width:66px}
-  details p{font-size:.95rem;line-height:1.7;color:var(--ink-soft);margin:0 0 24px;max-width:440px}
-  figcaption{line-height:1.8;margin-top:26px;max-width:540px}
-  @media(max-width:430px){.capture-source{gap:12px}.capture-source svg{width:64px;flex-basis:64px}.capture-bridge{margin-left:31px}.capture-files{margin-left:31px;padding-left:16px}}
-</style>
+<div class="technical-summary" data-static-technical>
+  <h3>What the prototype kept</h3>
+  <dl>
+    <dt>PCAP</dt><dd>A capture file keeps observed wireless frames for later inspection.</dd>
+    <dt>Handshake data</dt><dd>Useful extraction depends on the captured message exchange. A single observed frame is not a complete handshake.</dd>
+    <dt>HCCAPX</dt><dd>The project could convert captured handshake data into this historical format for analysis elsewhere.</dd>
+  </dl>
+  <p>The model above uses the supplied ESP32-C6 hardware reference. The original research prototype used ESP-IDF; the drawing does not establish a tested firmware port to C6. The <a class="text-link" href="/drawer/#slipper-ui">kept browser interface</a> shows another part of that work.</p>
+</div>
+<style>.technical-summary{font-size:1rem;line-height:1.7;max-width:650px}.technical-summary h3{font-size:1.3rem}.technical-summary dt{font-family:var(--font-mono);font-size:.85rem;margin-top:22px}.technical-summary dd{margin:8px 0 0;color:var(--ink-soft)}.technical-summary p{margin-top:26px;color:var(--ink-soft)}</style>

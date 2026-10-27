@@ -2,6 +2,7 @@
 // New career/profile material belongs to the content phase.
 export const identity = {
   name: 'himu',
+  email: 'tiwari.himanshu@proton.me',
   title: 'himu / systems, words, a little noise',
   description: 'I build systems, write things down, and make a little noise.',
   greeting: 'hey, i’m himu.',

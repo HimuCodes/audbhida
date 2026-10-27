@@ -1,0 +1,12 @@
+<div class="technical-summary" data-static-technical>
+  <h3>From the reflection to the dashboard</h3>
+  <ol>
+    <li><strong>Cable</strong> — a launched pulse returns with clues about a fault and its distance.</li>
+    <li><strong>STM32F303RE</strong> — acquisition firmware written with Rust and Embassy reads the waveform.</li>
+    <li><strong>Go gateway</strong> — serial data reaches the services; SQLite keeps scan history.</li>
+    <li><strong>Python service</strong> — signal processing and inference classify the reflection.</li>
+    <li><strong>Dashboard</strong> — the trace, estimated distance and earlier scans can be inspected together.</li>
+  </ol>
+  <p>The gateway, processing service and dashboard run on the Raspberry Pi 5. The STM32 handles acquisition. The PCB animation above illustrates the principle; its 4.72 m reading is not a recorded project result.</p>
+</div>
+<style>.technical-summary{font-size:1rem;line-height:1.7;max-width:650px}.technical-summary h3{font-size:1.3rem}.technical-summary ol{padding-left:22px}.technical-summary li{margin:14px 0}.technical-summary p{color:var(--ink-soft)}</style>

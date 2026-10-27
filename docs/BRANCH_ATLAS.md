@@ -1,5 +1,25 @@
 # Branch atlas and decision map
 
+## Current checkpoint — 26 October 2026
+
+Release baseline: `5800ba4` (merged PR #20). Active integration:
+`codex/home-discovery`. Approved tactile box: `e6abdeb`. Hardware source:
+`HimuCodes/projects_svg` at `54e73cd`.
+
+Pre-cleanup preservation: verified all-ref bundle, 95 hash-verified copied files,
+and 44 annotated tags verified on GitHub. Tags use
+`archive/2026-10-26/<branch>`; distinct remote tips also carry their SHA suffix.
+Private originals and patches stay local and ignored.
+
+Prune completed release/project/presentation labels only after ancestry or
+patch-equivalence checks. Attached worktrees stay in place for existing chats
+and ignored evidence. Research labels remain until successful release, then
+archive tags retain alternatives; `feat/moonwater` stays a named archive.
+Dirty refinement and Anatomy worktrees must not be removed or reset.
+
+See [current integration record](verification/home-discovery.md). The tables
+below are historical; the appended pre-cleanup inventory records current tips.
+
 Snapshot: 24 October 2026. Read this when resuming an old branch, finding an
 experiment, or planning repository cleanup. Read [SPEC](../SPEC.md) and
 [TOKENS](../TOKENS.css) before implementation; branch notes describe history,
@@ -144,3 +164,105 @@ from main. Local/remote aliases at one SHA share one committed tree.
 
 For cleanup options and size accounting, read [the cleanup audit](REPOSITORY_CLEANUP.md).
 No branch, worktree, idea, test suite, hash guard or history was removed by this inventory.
+
+## Pre-cleanup refs — 26 October 2026
+
+botanica-water 0cddaf113243b29cc4d7296e9428b08df10691d0
+codex/audbhida-botanical-environment 34a422c1f00250753aeb6ef817ac78ce6412c84d
+codex/audbhida-canopy-art-direction aa066c7aa5fae3ec1a2cde73cbed73f0c6d9c786
+codex/audbhida-canopy-light-hybrid aeaaf5b855aad46c9967004d43e6466908a87d3b
+codex/audbhida-canopy-study 34a422c1f00250753aeb6ef817ac78ce6412c84d
+codex/audbhida-living-ink-afterimage 961763beed40f03e3fbba0f630f316c586f36f08
+codex/audbhida-living-ink-study 5ac3c10bad6f5f78a1ee1319b50b23bc19e4b8e0
+codex/audbhida-pond-light-study 34a422c1f00250753aeb6ef817ac78ce6412c84d
+codex/audbhida-spectral-bloom a1b2a0acb36fb3b1045dbcfd77d5562f058dced6
+codex/cinematic-depth-wayfinding c03227aa6ef4a6c001b6af25b92e0ab042eb36ae
+codex/default-social-card e2acc599c18aee218726c245f7df5255d2c1050e
+codex/home-discovery 5800ba42c6ab2f98d5801960b458b943094c93fd
+codex/inside-audbhida e41fb966d3231d3d5adaa0811462a56f18e037b9
+codex/inside-audbhida-music-box 92e2ce0f555a5452603cea98ea524a6a8fd563a0
+codex/inside-audbhida-tactile e6abdebfb6aa8cbf7892d43bd9bce24c5e7d1104
+codex/memory-canopy-reference e4b60b9a781a54c18b0c8fce12c22a3ace76c1dc
+codex/microinteraction-timing 7659c08afec11f6f11d0c5a16dc89b31b80a3dcc
+codex/motion-continuity d98bc5e86ea54b9ba38b16e1aacd8f1afd62d322
+codex/project-svg-refinement 185e92241f7fd0ae47605e849fdaed1c57878086
+codex/refinement-baseline b33a54d5f14fe634f4dc613f94095b8f84b621f1
+codex/refinement-entry 4638cd64086bd0552edac3e75a69084a6493b10b
+codex/refinement-feedback 84120b00b90ac0938f7e20b07d6f4cbd9ade8fe0
+codex/refinement-homepage 0018ce2b12e4b872fa63879fbc28531bc8c8ceb9
+codex/refinement-personal 41e7c331fd1b2633b9627bc3c8d3842427c4a4ed
+codex/refinement-readability 7dec3bf81b17cf7cdd17718ca29b20c9b3be3705
+codex/refinement-verification cbe3a98b0c72c482d842d099849b9618c5c46dc3
+codex/shareable-project-anatomy ca739e016298d73487b573f037cc1dc43ad67445
+codex/subtle-wheel-easing cdb5e1acf2cd90c7b7ae52fb75b8faee4fea1a6a
+codex/sunwashed-audbhida-study 03b72f330c979415a2f2d997433dfeb3eb38738d
+codex/sunwashed-memory-study 0cddaf113243b29cc4d7296e9428b08df10691d0
+codex/unified-project-site b5c2a785c4a939a6df1adfa1fd758206609bafbc
+codex/v0.8.3-foundation 36814db33e328bb6ce1db03e63fd9593742a42a2
+codex/v0.9-content a7cd48f0e7ae08e1b1318716c2fdcb8aff50e2b8
+codex/v0.9.5-audbhida 77fa6b79d64fe066982364ba8f0e5ad1a13cacba
+codex/v0.9.6-clarity-depth 31a36b2cf14612e097c78ce6cad2ff75a7ea112b
+docs/v0.3-planning-bundle 8d31390f9604fa0a59caef2133d2defd2ac1f9af
+feat/cohesive-site d26181c3de3b6ae22ff440adf122d0f37210ed7e
+feat/hybrid-landing-garden d97184f163bedf88ed5b759ec4809e4d769c7ed7
+feat/moonwater f97605b46229e4a5dc0338c6776c4a47209afc4e
+feat/project-anatomy-svgs 24e78ff2a06f4f0a0ecbd441b57d77625f1be570
+main 4333709ce6eb1a03ec7277e40153628e0fda8dcc
+polish/mainline 0f8ef68084d990fd86fbedec3f38cf07129a02fd
+origin 5800ba42c6ab2f98d5801960b458b943094c93fd
+origin/codex/audbhida-canopy-art-direction aa066c7aa5fae3ec1a2cde73cbed73f0c6d9c786
+origin/codex/audbhida-canopy-light-hybrid aeaaf5b855aad46c9967004d43e6466908a87d3b
+origin/codex/audbhida-living-ink-afterimage 961763beed40f03e3fbba0f630f316c586f36f08
+origin/codex/audbhida-living-ink-study 5ac3c10bad6f5f78a1ee1319b50b23bc19e4b8e0
+origin/codex/audbhida-spectral-bloom a1b2a0acb36fb3b1045dbcfd77d5562f058dced6
+origin/codex/ci-checks 4718d55813b27d3a86925b976ee7dd24e51dc5f3
+origin/codex/cinematic-depth-wayfinding c03227aa6ef4a6c001b6af25b92e0ab042eb36ae
+origin/codex/default-social-card e2acc599c18aee218726c245f7df5255d2c1050e
+origin/codex/inside-audbhida d4c0a8167fe3c7c1c461c74fb6048a62a56408d6
+origin/codex/inside-audbhida-music-box 92e2ce0f555a5452603cea98ea524a6a8fd563a0
+origin/codex/inside-audbhida-tactile e6abdebfb6aa8cbf7892d43bd9bce24c5e7d1104
+origin/codex/memory-canopy-reference e4b60b9a781a54c18b0c8fce12c22a3ace76c1dc
+origin/codex/microinteraction-timing 7659c08afec11f6f11d0c5a16dc89b31b80a3dcc
+origin/codex/motion-continuity d98bc5e86ea54b9ba38b16e1aacd8f1afd62d322
+origin/codex/refinement-baseline b33a54d5f14fe634f4dc613f94095b8f84b621f1
+origin/codex/refinement-entry 4638cd64086bd0552edac3e75a69084a6493b10b
+origin/codex/refinement-feedback 84120b00b90ac0938f7e20b07d6f4cbd9ade8fe0
+origin/codex/refinement-homepage 0018ce2b12e4b872fa63879fbc28531bc8c8ceb9
+origin/codex/refinement-personal 41e7c331fd1b2633b9627bc3c8d3842427c4a4ed
+origin/codex/refinement-readability 7dec3bf81b17cf7cdd17718ca29b20c9b3be3705
+origin/codex/shareable-project-anatomy ca739e016298d73487b573f037cc1dc43ad67445
+origin/codex/sunwashed-audbhida-study 03b72f330c979415a2f2d997433dfeb3eb38738d
+origin/codex/sunwashed-memory-study 0cddaf113243b29cc4d7296e9428b08df10691d0
+origin/codex/unified-project-site b5c2a785c4a939a6df1adfa1fd758206609bafbc
+origin/codex/v0.8.3-foundation 36814db33e328bb6ce1db03e63fd9593742a42a2
+origin/codex/v0.9-content a7cd48f0e7ae08e1b1318716c2fdcb8aff50e2b8
+origin/codex/v0.9.5-audbhida 77fa6b79d64fe066982364ba8f0e5ad1a13cacba
+origin/codex/v0.9.6-clarity-depth 31a36b2cf14612e097c78ce6cad2ff75a7ea112b
+origin/docs/v0.3-planning-bundle 8d31390f9604fa0a59caef2133d2defd2ac1f9af
+origin/feat/cohesive-site ee451348500312bc601b865428c333fd0c0d5810
+origin/feat/hybrid-landing-garden d97184f163bedf88ed5b759ec4809e4d769c7ed7
+origin/feat/moonwater f97605b46229e4a5dc0338c6776c4a47209afc4e
+origin/feat/project-anatomy-svgs 24e78ff2a06f4f0a0ecbd441b57d77625f1be570
+origin/main 5800ba42c6ab2f98d5801960b458b943094c93fd
+origin/polish/current-direction ff4e44fb6710fc2da38bc780cbd9d90c3fdcb13f
+origin/polish/mainline 0f8ef68084d990fd86fbedec3f38cf07129a02fd
+
+## Refinement cleanup — 26 October 2026
+
+Retired locally and remotely after rechecking ancestry and exact archive tips:
+- codex/refinement-baseline
+- codex/refinement-entry
+- codex/refinement-feedback
+- codex/refinement-homepage
+- codex/refinement-personal
+- codex/refinement-readability
+
+All six are ancestors of retained codex/refinement-verification. Their annotated
+archive/2026-10-26/... tags were verified remotely before deletion. A fresh
+pre-refinement-cleanup.bundle containing 135 refs was verified as complete history
+in the existing private preservation directory. Earlier hash-verified patches
+and copies of the refinement work remain intact. No worktree was removed.
+
+Release-dependent research/alternate/Inside Audbhida branch cleanup is deferred
+until publication. feat/moonwater remains the named research archive; attached
+completed worktree labels remain deferred. main and unrelated work are unchanged.

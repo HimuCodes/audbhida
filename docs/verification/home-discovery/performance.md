@@ -102,3 +102,33 @@ Raw evidence stays ignored under `.verification/home-discovery/`: `performance/`
 Reproduce with `scripts/audit-site-performance.mjs` (optional `--scroll-only`,
 `--load-only`, `AUDIT_ROUTES`, `AUDIT_BASELINE_ROOT`, `AUDIT_OUT`) and
 `scripts/audit-loading-path.mjs`. The release snapshot must be built first.
+
+## 27 October release supplement
+
+The final home keeps the Cosmic Day excerpt, main's spacing and quotation,
+the two PCB invitations and contact links. The music box is Lab-only and manual.
+No timed entrance remains.
+
+A new matched three-run Home/CableScope comparison (before the final excerpt
+wrapping and Lab print polish) used the same cold-cache/4× CPU/100ms/1.6Mbps
+profile above. Home mobile median LCP was 1.636s on main and 1.640s on the
+candidate; CableScope was 1.680s and 1.460s. Desktop medians were 256→272ms
+and 288→220ms. Candidate sampled CLS was zero. This does not establish a
+universal improvement or meet the owner's one-second stretch target.
+
+Final diagnostic traces, including trace overhead, recorded mobile LCP at 2.232s
+on Home, 1.680s on Lab and 1.204s on Inside Audbhida. These are single traced
+loads, not medians, field INP or visitor percentiles. All named links/buttons had
+accessible names in the captured AX trees. Raw evidence is ignored under
+release-performance/ and release-loading-path/ in .verification/home-discovery/.
+
+The substantial new optimization is Lab HTML: Inside Audbhida fell from
+1,258,236 to 14,374 bytes; the Lab index from 1,272,987 to 29,124. This removes
+duplicated SVG parse/DOM work on initial response. Existing responsive specimen
+prints remain useful without JavaScript. The playable controller still mounts
+near visibility after scroll idle, stays idle until winding and disposes on
+navigation. Preview-only Lab visits do not start the music-box engine.
+
+No changes were made to water, blur, analytics, domains or hosting. Further
+first-screen optimization should be based on live response/render measurements;
+the evidence does not justify deleting PCB content or adding a loading gate.

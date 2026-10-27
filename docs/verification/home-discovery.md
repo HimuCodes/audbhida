@@ -145,3 +145,42 @@ Retired the six intermediate refinement labels recorded in BRANCH_ATLAS after
 verifying their remotely archived tips, retained checkpoint ancestry and a fresh
 135-ref complete-history bundle. No worktrees or unpublished originals removed.
 Further research/music-box label cleanup remains gated on approved publication.
+
+## Release audit — 27 October 2026
+
+This section supersedes the earlier homepage music-box/poem and browser-CI notes.
+Home now uses the two verbatim lines beginning “I’ve danced with chaos” from
+“A Cosmic Day”, with its full-poem link. Inside Audbhida is removed from home;
+it remains manual and finite on its dedicated Lab page. Main's photograph gap,
+project spacing and quotation scale are restored. Contact uses the approved
+identity.email on home, About and the footer.
+
+The code review focused on resource ownership, lazy geometry loading, sound
+consent, navigation disposal, fallbacks and content integrity. The concrete
+performance issue was duplicated initial music-box SVGs: the dedicated page's
+HTML was 1,258,236 bytes and the Lab index 1,272,987 bytes. Exact existing prints
+reduce these to 14,374 and 29,124 bytes respectively. The active page enhances
+near visibility after scroll idle; the index stays static. No new library,
+renderer, audio policy or third-party service was added.
+
+Validation:
+- 141 unit tests; zero Astro errors/warnings; 38 pages and 833 local links/assets.
+- Production browser smoke, homepage at four widths, and UI at eight widths passed.
+- All 48 manual music-box checks passed, including winding, completion, ownership,
+  hidden/offscreen checkpoints, reseeding, mobile touch, reduced motion, no-JS
+  image/description and route disposal. This diagnostic uses the dev server's
+  source-only session hook; production smoke/home/UI used the built preview.
+- Desktop/mobile release screenshots were visually inspected. They warm lazy
+  content and omit the fixed optical overlay only for full-page stitching.
+
+[Final desktop](home-discovery/release/home-1440.webp) ·
+[Final mobile](home-discovery/release/home-390.webp).
+The earlier music-box-on-home screenshots are historical evidence only.
+
+CI now runs the static verify gate and publishes verified main. Browser download,
+required browser jobs, failure screenshot upload and the optional heavy diagnostic
+workflow were removed at Himu's request. Local browser scripts remain available.
+
+Performance measurements and limits are in the release supplement below
+[the performance record](home-discovery/performance.md). Physical phones,
+Safari/Firefox, field percentiles and real-user INP remain unverified.

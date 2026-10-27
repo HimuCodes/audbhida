@@ -60,9 +60,14 @@ Optional name notes use verified language-specific references: Nirvanagni is a
 coined blend of निर्वाण + अग्नि; Samsara uses संसार; Ginti uses Hindi गिनती.
 Audbhida uses औद्भिद. Other naming references retain their actual origins.
 
-Lab uses three offset specimens in source order: Audbhida (720px left), Memory
-(640px right), Inside Audbhida (720px left with 48px inset) in a 1050px container.
-The inset disappears below 900px; below 650px specimens stack at full width.
+Lab uses a two-column desktop collection in a 1050px container: Audbhida and
+Memory share the first row; Inside Audbhida sits below Audbhida. At 650px and
+below they stack at full width. The Lab Audbhida entry uses the existing genuine
+600×450 garden print and an ordinary accessible link that retains immersive
+entry/return when enhanced. It initializes no live garden until activation.
+Made previews share balanced reading space without universal card backgrounds
+or forced artwork ratios. PCB prints are larger within that space; Nirvanagni
+uses a more compact composition of its actual camera/control drawing.
 The box stays static on the index and manual on its dedicated page.
 
 Optional paper metadata supplies a short HTML summary, title, authors and accurate

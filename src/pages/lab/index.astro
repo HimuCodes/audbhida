@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import AudbhidaPortal from '../../components/signal/AudbhidaPortal.astro';
 import MemoryStudy from '../../components/lab/MemoryStudy.astro';
 import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
 ---
@@ -8,7 +7,7 @@ import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
   <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Three experiments. Each with its own rules.</p></header>
   <div class="specimens">
     <article class="specimen">
-      <div class="specimen-frame"><AudbhidaPortal/></div>
+      <a class="specimen-frame audbhida-still" href="/signal/" aria-label="Enter Audbhida — a signal garden"><img src="/images/audbhida-ink.webp" width="600" height="450" decoding="async" alt="A developed Audbhida garden: graphite stems, translucent flowers and small blue marks on warm paper."/></a>
       <p class="meta">01 / signal garden</p>
       <h2><a href="/signal/">Audbhida</a> <span lang="sa">औद्भिद</span></h2>
       <p>Plucked strings, soft chords, and branches that keep what came before.</p><p class="name-origin"><span lang="sa">औद्भिद</span> — springing forth. A name kept for things that grow from within.</p>
@@ -32,6 +31,6 @@ import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
   <p class="meta lab-index">Finished projects: <a href="/made/">made</a><br/>Things I kept: <a href="/drawer/">drawer</a><br/>Earlier study: <a href="/lab/rhythm/">rhythm spacing</a></p>
 </Base>
 <style>
-  .specimens{display:flex;flex-direction:column;gap:var(--section-gap);max-width:1050px}.specimen:nth-child(1){width:min(100%,720px);align-self:flex-start}.specimen:nth-child(2){width:min(100%,640px);align-self:flex-end}.specimen:nth-child(3){width:min(720px,calc(100% - 48px));align-self:flex-start;margin-left:48px}.specimen{min-width:0;padding-top:24px}.specimen-frame{display:block;position:relative;width:100%;margin-bottom:22px}.specimen-button{padding:0;border:0;background:none;border-radius:0;min-height:0}.specimen-button:hover{border:0}.specimen-frame :global(.audbhida-portal){height:clamp(260px,26vw,320px)}.specimen .meta{margin:0 0 10px}.specimen h2{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.04em;margin:0 0 14px}.specimen h2 :global(span[lang=sa]){letter-spacing:0;font-weight:400}.specimen p{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.55;margin:0 0 16px}.lab-index{margin-top:56px}
-  .specimen .name-origin{font-size:.8rem;line-height:1.7}.name-origin [lang]{font-size:1.1em;letter-spacing:0}@media(max-width:899px){.specimen:nth-child(3){width:min(100%,720px);margin-left:0}}@media(max-width:650px){.specimen:nth-child(n){width:100%;align-self:stretch;margin-left:0}}
+  .specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--section-gap) 48px;max-width:1050px}.specimen{min-width:0;padding-top:24px}.specimen-frame{display:block;position:relative;width:100%;margin-bottom:22px}.specimen-button{padding:0;border:0;background:none;border-radius:0;min-height:0}.specimen-button:hover{border:0}.audbhida-still img{display:block;width:100%;height:auto}.audbhida-still:focus-visible{outline-offset:5px}.specimen .meta{margin:0 0 10px}.specimen h2{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.04em;margin:0 0 14px}.specimen h2 :global(span[lang=sa]){letter-spacing:0;font-weight:400}.specimen p{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.55;margin:0 0 16px}.lab-index{margin-top:56px}
+  .specimen .name-origin{font-size:.8rem;line-height:1.7}.name-origin [lang]{font-size:1.1em;letter-spacing:0}@media(max-width:650px){.specimens{grid-template-columns:1fr}}
 </style>

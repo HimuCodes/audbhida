@@ -158,3 +158,26 @@ Spain (conference 25–27 September 2024):
 https://api.crossref.org/works/10.1109/GCWOT63882.2024.10805625 .
 The PDF browser suite verifies publication-before-copy order, both external
 links, no-JS access, no prefetch and all four responsive widths.
+
+## Final preview composition pass — 28 October 2026
+
+This follow-up supersedes the earlier offset-Lab composition above. Lab returns
+to two columns, with Inside Audbhida below Audbhida, and stacks below 650px.
+Audbhida now uses the existing authored `/images/audbhida-ink.webp` print
+(600×450, 2,330 bytes) rather than a live canvas that starts nearly empty.
+Its ordinary link works without JavaScript; enhanced keyboard entry, Escape
+and return to Lab keep the existing shared immersive experience. Home remains
+unchanged. Neither the dedicated artworks nor their controls were modified.
+
+Made retains the editorial rows and original model materials. Consistent
+preview space and a modest PCB enlargement balance their visual weight;
+Nirvanagni's still was recomposed from the actual camera and head drawing.
+Ginti retains its terminal surface and LoRaPwn its layer drawing. No universal
+box, new background, running controller or decorative motion was added.
+
+The preview suite passes at 1440, 768, 390 and 320px, including no horizontal
+overflow, six static Made previews, a decoded Audbhida image without a live
+garden, no-JS links, visible native focus and keyboard immersive entry/return.
+Updated desktop/mobile Made and Lab captures are linked in Review captures.
+The requested broader phone performance work is deferred until after this
+visual pass, per Himu's ordering; no new speed claim is made here.

@@ -1,0 +1,21 @@
+---
+import HardwarePreview from './HardwarePreview.astro';
+import {countText,gintiExample} from '../../lib/artifacts';
+interface Props {project:string;eager?:boolean;}
+const {project,eager=false}=Astro.props;
+const hardware=project==='cablescope'||project==='slipper-zero'||project==='privacy-pi'?project:undefined;
+const counts=countText(gintiExample);
+const drawing=project==='nirvanagni'?{width:1880,height:522,alt:'A detected fire position and the suppression head it commands.'}:project==='lorapwn'?{width:830,height:402,alt:'The LoRaPwn radio-layer cutaway, showing the layers beneath the vendor interface.'}:undefined;
+if(!hardware&&!drawing&&project!=='ginti')throw new Error(`No authored preview for ${project}`);
+---
+<div class="made-preview" data-made-preview={project}>
+  {hardware?<HardwarePreview project={hardware} eager={eager}/>:drawing?<img class="drawing-preview" src={`/images/project-previews/${project}.webp`} width={drawing.width} height={drawing.height} alt={drawing.alt} loading="lazy" decoding="async"/>:<div class="terminal-preview">
+    <p class="terminal-command">$ ginti thoughts.txt</p><pre>{gintiExample}</pre>
+    <dl>{Object.entries(counts).map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <p class="terminal-caption">a file in, a few numbers out</p>
+  </div>}
+</div>
+<style>
+  .made-preview{width:100%;min-width:0}.drawing-preview{display:block;width:100%;height:auto}
+  .terminal-preview{background:var(--paper-2);border:1px solid var(--hairline);padding:24px;font:12px/1.8 var(--font-mono);color:var(--ink)}.terminal-command{padding-bottom:14px;border-bottom:1px solid var(--hairline)}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0;font:inherit}.terminal-preview dl{margin:0;max-width:200px}.terminal-preview dl>div{display:flex;justify-content:space-between;gap:16px}.terminal-preview dd{margin:0}.terminal-caption{margin-top:18px!important;font-size:10px!important;color:var(--ink-soft)}@media(max-width:400px){.terminal-preview{padding:18px}}
+</style>

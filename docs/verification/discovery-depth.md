@@ -23,3 +23,15 @@ visible between PCB and story. Browser checks passed at 1440, 768, 390 and 320px
 correct controls, finite timelines, primary/secondary ownership, names, no
 horizontal overflow, reduced motion and no-JS figures. Astro check: zero errors
 and warnings. Production build: 38 pages.
+
+## Static previews and offset Lab
+
+All six primary Made entries have source-based static previews. Nirvanagni and
+LoRaPwn prints were captured from their existing drawings (16,362 and 5,570 bytes);
+Ginti renders the shared real counting example as HTML. No preview mounts an
+instrument or fetches PCB geometry/audio. Additional work remains text-led.
+
+Lab uses left/right/left specimens with 720/640/720px caps, a 48px final inset on
+wide screens, and a single full-width sequence on phones. Browser checks passed
+at 1440, 768, 390 and 320px plus no-JS Made. Capture images warm lazy content and
+omit the fixed optical overlay only while stitching full-page review evidence.

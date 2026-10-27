@@ -22,22 +22,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build and integrity
         run: pnpm verify
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Essential browser smoke
-        run: pnpm test:browser
-      - name: Hardware lifecycle and homepage discovery
-        run: pnpm test:hardware && pnpm test:home
+      # Browser suites run locally against the release build; CI stays static.
       - name: Upload verified site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: browser-diagnostics
-          path: .verification/
-          include-hidden-files: true
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: site

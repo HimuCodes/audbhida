@@ -1,6 +1,43 @@
 # Branch atlas and decision map
 
-## Current checkpoint — 26 October 2026
+## Published release — 27 October 2026
+
+PR #21 published as fadcbd578600b2c29549c468fcb3ab8c293b169e. Main verification
+and deployment succeeded; live desktop/mobile smoke passed the poem, contact,
+PCB Principle animation, manual silent Lab box and route checks. Local main was
+advanced by fast-forward. The source repository for Projects SVG is unchanged.
+
+After publication, 16 historical remote labels and 14 unattached local labels
+were retired. Before deletion, every exact local/remote tip was checked against
+an annotated archive tag verified on GitHub; a fresh complete-history
+pre-release-retirement.bundle was verified in the private preservation directory.
+The six intermediate refinement labels were already retired separately.
+
+Remote release/research branches are main and feat/moonwater. The integration
+label stays only through publication of this reconciliation record, then its
+remote label retires too. No unpublished original, ignored evidence or worktree
+was deleted. The other local labels below remain because their checkouts belong
+to existing chats; dirty refinement and Anatomy work remain preserved.
+
+Local labels retained at reconciliation:
+- `botanica-water`
+- `codex/audbhida-spectral-bloom`
+- `codex/default-social-card`
+- `codex/home-discovery`
+- `codex/inside-audbhida-tactile`
+- `codex/microinteraction-timing`
+- `codex/refinement-verification`
+- `codex/sunwashed-audbhida-study`
+- `codex/unified-project-site`
+- `feat/cohesive-site`
+- `feat/moonwater`
+- `feat/project-anatomy-svgs`
+- `main`
+- `polish/mainline`
+
+
+
+## Integration snapshot — 26 October 2026
 
 Release baseline: `5800ba4` (merged PR #20). Active integration:
 `codex/home-discovery`. Approved tactile box: `e6abdeb`. Hardware source:

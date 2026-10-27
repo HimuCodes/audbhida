@@ -75,3 +75,73 @@ sizes/page counts, no PDF requests on initial load/scroll/hover, no embeds,
 no-JS links and a retained DOI link. Direct PDF responses have correct MIME,
 size and manifest hashes. CI checks bytes/hashes, without requiring Python,
 Poppler or the private source folder.
+
+## Final local verification — 28 October 2026
+
+The complete required gate passed: 141 unit tests, zero type errors/warnings
+(31 existing/non-blocking hints), production build of 38 pages, and 854 verified
+local links/assets. The four focused depth suites passed at 1440, 768, 390 and
+320px. The broader ten-project suite passed all four widths, including repeated
+mounting, primary/secondary ownership, reduced motion, hidden tabs, no-JS and
+injected controller/asset failures. Existing production smoke and UI suites
+passed audio/seek/handoff, hidden-tab stop, no prefetch, Memory expansion,
+Audbhida entry/return, Back/Forward, touch and eight responsive widths.
+
+The homepage source, optics, moonwater, music-box controller, hosting and CI
+workflow are unchanged. The expanded local name font has a new URL query so a
+previously cached subset cannot omit the new characters. No browser downloads
+or performance tooling were added to CI.
+
+### Loading comparison
+
+Baseline: deployed commit `2a97ebd0697b8ad72c9cc0059737a89d857050bb`, built
+locally in an isolated ignored folder. Three alternating cold-cache runs per
+variant/route/device in installed Edge. Desktop: 1440×900 unthrottled. Mobile:
+390×844, 4× CPU, 100ms latency, 1.6Mbps download. No concurrent browser tests
+or builds ran during measurement. Values below are median LCP in milliseconds.
+
+| Route | Desktop baseline → PR | Throttled mobile baseline → PR |
+| --- | ---: | ---: |
+| `/` | 264 → 268 | 1808 → 1772 |
+| `/made/` | 204 → 260 | 1508 → 1576 |
+| `/lab/` | 212 → 224 | 1548 → 1672 |
+| `/made/cablescope/` | 200 → 260 | 1364 → 1628 |
+| `/sound/` | 280 → 272 | 1968 → 1968 |
+
+Made and Lab add no initial JavaScript. CableScope adds 2,553 bytes of initial
+JavaScript for the restored causal study; its total initial response bodies
+increase by 11,783 bytes, including text and the expanded font. Sound adds 605
+bytes of initial JavaScript. The shared name font grows by 6,212 bytes. The two
+new stills total 21,932 bytes and remain lazy on Made. PDFs and recordings are
+never fetched on initial load; dedicated paper checks also verify no PDF fetch
+on scrolling or hovering. Interactive PCB geometry still waits for a state click.
+
+The largest measured mobile change is CableScope (+264ms LCP); this is a visible
+tradeoff for restoring the explanation, not a performance improvement claim.
+Home and Sound remain essentially unchanged in these runs. Maximum measured
+layout shift is 0.00068 on desktop Sound and zero on the other measured routes.
+Finite studies and hardware do not render at rest. Player frames run only for
+the visible playing recording and stop under the lifecycle conditions above.
+
+These are local laboratory results, not field Core Web Vitals, a Lighthouse
+score, or evidence of universal sub-second loading. Browser event timing here
+is not a field INP measurement. Native Safari/iOS, Firefox, real low-end hardware
+and actual network/CDN cold starts remain untested. Full conditions and samples:
+[performance.json](discovery-depth/performance.json).
+
+### Review captures
+
+Before/after captures use the baseline above, warm lazy images, and omit the
+fixed optical overlay only for stitched full-page images. Actual viewport
+captures retain the optics. The product's optics remain unchanged.
+
+- [Made desktop](discovery-depth/after-made-1440.webp) / [before](discovery-depth/before-made-1440.webp)
+- [Made mobile](discovery-depth/after-made-390.webp) / [before](discovery-depth/before-made-390.webp)
+- [Lab desktop](discovery-depth/after-lab-1440.webp) / [before](discovery-depth/before-lab-1440.webp)
+- [Lab mobile](discovery-depth/after-lab-390.webp) / [before](discovery-depth/before-lab-390.webp)
+- [CableScope desktop](discovery-depth/after-made-cablescope-1440.webp) / [before](discovery-depth/before-made-cablescope-1440.webp)
+- [CableScope mobile](discovery-depth/after-made-cablescope-390.webp) / [before](discovery-depth/before-made-cablescope-390.webp)
+- [Sanskrit name note](discovery-depth/name-nirvanagni.webp)
+- [Playing waveform](discovery-depth/sound-playing.webp)
+
+Release boundary: one reviewable PR only. Do not merge or deploy this iteration.

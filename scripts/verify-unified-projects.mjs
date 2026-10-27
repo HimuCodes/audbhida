@@ -49,11 +49,11 @@ try{
  const clock=await root.getAttribute('data-model-clock');await page.waitForTimeout(120);assert.equal(await root.getAttribute('data-model-clock'),clock);
  await page.goto(base+'/made/');
  assert.deepEqual(await page.locator('.listing h2 a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['cablescope','nirvanagni','lorapwn','ginti','slipper-zero','privacy-pi'].map(id=>'/made/'+id+'/'));
- assert.equal(await page.locator('.project-preview img').count(),3);assert.equal(await page.locator('[data-hardware]').count(),0,'Made index has static prints only');
+ assert.equal(await page.locator('.project-preview img').count(),5);assert.equal(await page.locator('[data-made-preview]').count(),6);assert.equal(await page.locator('[data-hardware]').count(),0,'Made index has static prints only');
  assert.deepEqual(await page.locator('.more-work dt a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['pid-vision','selene','dirac','samsara'].map(id=>'/made/'+id+'/'));
  await page.goto(base+'/sound/');assert.equal(await page.locator('#auralis [data-auralis]').count(),1);
  assert.deepEqual(errors,[]);
  const sitemap=await(await fetch(base+'/sitemap.xml')).text();for(const id of ids)assert.ok(sitemap.includes('/made/'+id+'/'));
  for(const file of ['/downloads/project-anatomy.zip','/figures/cablescope.svg','/figures/privacy-pi-dark.svg','/figures/slipper-zero.svg'])assert.equal((await fetch(base+file)).status,404);
- console.log('Ten Made pages x four widths; on-request PCBs, static technical explanations, navigation, reduced motion, no-JS/failure fallback, static index, Sound and retired downloads passed.');
+ console.log('Ten Made pages x four widths; on-request PCBs, restored causal studies, navigation, reduced motion, no-JS/failure fallback, static index, Sound and retired downloads passed.');
 }finally{await browser.close();}

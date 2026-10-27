@@ -1,5 +1,5 @@
 @import '../../TOKENS.css';
-@font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-display:swap;font-weight:400;src:url('/fonts/noto-devanagari-names.woff2') format('woff2');unicode-range:U+20, U+902, U+905, U+914, U+917, U+923-924, U+926, U+928, U+92d-92e, U+930, U+935-936, U+938-939, U+93e-941, U+94d}
+@font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-display:swap;font-weight:400;src:url('/fonts/noto-devanagari-names.woff2?v=depth1') format('woff2');unicode-range:U+20, U+902, U+905, U+914, U+917, U+923-924, U+926, U+928, U+92d-92e, U+930, U+935-936, U+938-939, U+93e-941, U+94d}
 :root{--font-sans:'Inter','Noto Sans Devanagari','Helvetica Neue',Arial,sans-serif}
 @font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:400;src:url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2')}

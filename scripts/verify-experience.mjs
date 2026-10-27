@@ -36,8 +36,8 @@ try{
       EventTarget.prototype.addEventListener=function(type,listener,options){if(this===document||this===window){if(!records.some(item=>item.target===this&&item.type===type&&item.listener===listener)){const item={target:this,type,listener};records.push(item);if(options?.signal)add.call(options.signal,'abort',()=>{const i=records.indexOf(item);if(i>=0)records.splice(i,1);},{once:true});}}return add.call(this,type,listener,options);};
       EventTarget.prototype.removeEventListener=function(type,listener,options){const i=records.findIndex(item=>item.target===this&&item.type===type&&item.listener===listener);if(i>=0)records.splice(i,1);return remove.call(this,type,listener,options);};
     });
-    await page.goto(origin);assert.equal(await page.locator('.home-music-box [data-sound-toggle]').count(),1);
-    assert.equal(await page.locator('[data-sound-toggle]:not(.home-music-box [data-sound-toggle])').count(),0);
+    await page.goto(origin);assert.equal(await page.locator('[data-ia-root]').count(),0);
+    assert.equal(await page.locator('[data-sound-toggle]').count(),0);
     // The Lab specimen can load its renderer when scrolled into view.
     // What must still hold is that the page stays
     // silent and grants no consent before a gesture, and that a page without

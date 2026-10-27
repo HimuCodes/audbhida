@@ -1,15 +1,14 @@
 # himu.me — current specification (staging: hey.himu.me)
 
-## Home discovery — 26 October 2026
+## Home discovery — release revision, 27 October 2026
 
 This approved update governs the homepage and the three PCB figures below;
 the existing typography, optics, moonwater, Audbhida, Memory, sound session,
 navigation and hosting retain their contracts.
 
-Home reads: introduction/moonwater → the first four verbatim lines of
-“We Live In Time” and the bench photograph → CableScope → Slipper Zero → the
-Audbhida/Memory pair → the existing essay quotation as a typographic interruption → the playable
-tactile Inside Audbhida box → Drawer → personal closing/footer. The former
+Home reads: introduction/moonwater → the two verbatim lines beginning “I’ve danced
+with chaos” from “A Cosmic Day” and the bench photograph → CableScope → Slipper Zero → the
+Audbhida/Memory pair → the existing essay quotation as a typographic interruption → Drawer → personal closing/footer. The former
 Transmission is no longer rendered on home; its source remains. Nirvanagni
 and Ginti retain their project pages. The box is a Lab creation, not a Drawer
 object. Its approved source is tactile `e6abdeb`, not the earlier music-box pose.
@@ -30,17 +29,19 @@ does not fetch them. Failure keeps the print and disables controls. SVG IDs are
 prefixed per instance. Visible project-page prints load eagerly; offscreen home
 and index prints use native image lazy loading. Inter is preloaded using the same
 self-hosted font URL as the stylesheet. Cold DOM insertion waits for scroll idle.
-The homepage box likewise keeps a responsive print of canonical seed 4C2A until
-its existing live SVG is mounted near view. Winding never enables sound. Its
-four controls and seeded composition remain intact. The visible box starts and
-loops silently by default; reduced motion stays manual and finite. Explicit
-Pause persists. Offscreen, hidden tabs and immersive artwork suspend playback.
-The box requires its own Sound click before claiming audio, even after consent
-elsewhere in the tab. On home,
-the box is capped at 760px, with its desktop stage sized to viewport height so
-the mechanism and controls can be viewed together clear of the optical edges.
-The essay interruption matches main: a 38–68px scale, 1.08 leading, -.05em
-tracking and an 850px measure.
+Inside Audbhida lives only in Lab: its index specimen stays inactive, and its
+playable page starts idle. Both Lab pages initially show exact responsive prints
+of seed 4C2A rather than embedding both full SVG profiles. The active page loads
+its controller near visibility after scroll idle; the index remains static.
+Wind, New Seed, Sound and Slow remain manual. Each
+seed plays to completion, with no automatic restart. Shared tab sound consent
+and one audible owner remain in force.
+
+Home restores main's 76px photo gap, 60px desktop project gap, 64px vertical
+project padding and 1050px project measure; mobile uses 28px gaps and 48px
+vertical padding. The essay matches main's 38–68px scale, 1.08 leading, -.05em
+tracking and 850px measure. Home, About and the footer expose the approved
+mailto contact from identity.email. No contact form or external runtime is added.
 
 Made keeps its six primary projects and quieter additional work, with three
 static PCB prints in the index. Each PCB page has a concise overview, local
@@ -475,20 +476,20 @@ static silent fallback. No continuous rendering runs. Metadata is available
 in the inspect list, rather than live-announcing every note. The rhythm study
 is silent and changes only on input.
 
-Automatic CI has two blocking commands: `pnpm verify` (concurrent type/unit
-validation, followed by production build and static integrity) and
-`pnpm test:browser` (essential shipping behavior, trusted enable and bounded
-selected loading with held responses). The full audio-loading matrix (late
-mute, fallback and decoded-bank eviction) remains in manual diagnostics.
+Automatic CI runs `pnpm verify`: concurrent type/unit validation, followed by
+production build and static integrity. It then publishes verified main. Browser
+downloads, browser jobs and the optional diagnostic workflow are removed at
+Himu's request. Run relevant browser checks locally before a release. The full
+audio-loading matrix remains in local diagnostics.
 The browser smoke shares one
 production server and Chromium instance across desktop/mobile, no-JS content,
 homepage layout, players, Audbhida entry/exit and the core Memory lifecycle.
 Memory's persisted pagehide/pageshow callbacks are exercised deterministically;
 the browser's optional choice to use BFCache is not a release condition.
 
-The manual-only `optional diagnostics` workflow retains the exhaustive UI and
-experience matrices, offline audio renders, Memory lighting physics, ink replay
-and flower raster checks, and hero optics. These remain directly runnable for
+Local scripts retain the exhaustive UI and experience matrices, offline audio
+renders, Memory lighting physics, ink replay and flower raster checks, and hero
+optics. These remain directly runnable for
 audio/renderer work without blocking every content or styling change.
 Full audio diagnostics reject silent expected stems, unsafe peaks, non-finite
 rendering and prematurely cut playback. RMS and coverage remain diagnostic;
@@ -624,6 +625,6 @@ CableScope, Privacy Pi and Slipper Zero now follow the Home discovery model cont
 
 Auralis's full silent figure lives in Sound's Auralis → Audbhida section. The former /made/auralis/ URL redirects there. Ginti, Memory, Audbhida and audio consent retain their behavior. Topic relationships are not claims of historical lineage.
 
-The three PCB models are primary for CableScope, Privacy Pi and Slipper Zero, with small static technical explanations secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida is playable on home and its dedicated Lab page, with an inactive Lab index specimen.
+The three PCB models are primary for CableScope, Privacy Pi and Slipper Zero, with small static technical explanations secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida is playable only on its dedicated Lab page, with an inactive Lab index specimen; it starts idle and finishes each manually wound score.
 
 The homepage opens directly, with no arrival overlay or timed introduction.

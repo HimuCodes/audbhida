@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 const origin='http://127.0.0.1:4382';let browser;
-const homeSections=['home-intro','home-poem','home-made','home-lab','writing-interruption','home-music-box','home-drawer','about-fragment'];
+const homeSections=['home-intro','home-poem','home-made','home-lab','writing-interruption','home-drawer','about-fragment'];
 async function verifyHomeOrder(page){
   assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements=>elements.map(element=>element.className)),homeSections,'rendered homepage keeps its editorial section order');
   assert.equal(await page.locator('.continue').getAttribute('href'),'#poem','the hero points to the next section');

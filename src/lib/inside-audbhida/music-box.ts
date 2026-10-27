@@ -30,7 +30,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let mode: 'idle' | 'running' | 'paused' | 'complete' | 'reseeding' = 'idle';
   let visible = false, immersive = false, memory = false, disposed = false, wantsRun = false, moving = false, ownsSound = false;
   let fed = 0, frameId = 0, timer = 0, reseedFrame = 0, soundOn = soundState().enabled;
-  let autoStarted = false, soundArmed = false;
   let installed = false, pendingSeed = '', reseedAt = 0;
   let crankLifetime = new AbortController(), gestureFrame = 0;
   let parkedCrank = 0, windStart = 0, windTarget = WIND_ANGLE;
@@ -92,7 +91,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     }
   }
   function startAudio() {
-    if (!soundArmed || !soundOn || !moving || !active() || !audio.context) return;
+    if (!soundOn || !moving || !active() || !audio.context) return;
     claimSound(stopAudio); ownsSound = true;
     const ctx = audio.context; clock.sourceFrom(() => ctx.currentTime);
     root.dataset.iaAudio = 'on'; scheduleRemaining();
@@ -120,9 +119,8 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     bindCrank();
   }
   function finish() {
-    const repeat = wantsRun && !reduced.matches;
     consume(endTime()); clock.pause(); moving = wantsRun = false; mode = 'complete'; stopFrames(); stopAudio();
-    draw(endTime(), true); updateControls(); if (repeat) { toggleRun(); return; } announce(`Seed ${specimen.seed} complete. The paper keeps ${garden.nodes.length - 1} segments of growth.`);
+    draw(endTime(), true); updateControls(); announce(`Seed ${specimen.seed} complete. The paper keeps ${garden.nodes.length - 1} segments of growth.`);
   }
   function tick() {
     frameId = 0; timer = 0;
@@ -145,7 +143,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   }
   function toggleRun(woundFrom?: number) {
     if (mode === 'reseeding') return;
-    autoStarted = true;
     if (moving) { wantsRun = false; pause(); announce('Paused. Wind again to resume.'); return; }
     if (mode !== 'paused') {
       garden = createSpecimenGarden(specimen); state = specimenState(specimen.seed); fed = 0;
@@ -201,9 +198,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   function visibility() {
     if(!active())cancelCrankGesture();
     if (mode === 'reseeding' && !active()) finishReseed();
-    if (!active()) pause();
-    else if (!autoStarted && mode === 'idle' && !reduced.matches) { autoStarted = true; toggleRun(); }
-    else resume();
+    if (!active()) pause(); else resume();
   }
   function bindCrank() {
     const hit = stage.querySelector<SVGGElement>('[data-crank]')!;
@@ -261,7 +256,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
     if (event.key.toLowerCase() === 's') { event.preventDefault(); toggleSlow(); }
     else if (event.key === 'Escape') { cancelCrankGesture();if(moving){wantsRun = false; pause(); announce('Paused.');} }
   }, options);
-  root.querySelector('[data-sound-toggle]')?.addEventListener('click', () => { soundArmed = true; if (soundOn) startAudio(); }, options);
   const unsubscribe = subscribeSound(sound => {
     const changed = soundOn !== sound.enabled; soundOn = sound.enabled;
     if (!changed) return;
@@ -271,7 +265,6 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   const intersection = new IntersectionObserver(entries => { visible = entries[entries.length - 1].isIntersecting; visibility(); }, { threshold: .05 });
   intersection.observe(stage);
   root.dataset.figureOwner='';
-  root.dataset.iaAudio='off';
   root.addEventListener('figure:pause',()=>{wantsRun=false;pause();},options);
   document.addEventListener('visibilitychange', visibility, options);
   document.addEventListener('audbhida:visibility', event => { immersive = Boolean((event as CustomEvent<boolean>).detail); visibility(); }, options);

@@ -25,7 +25,7 @@ async function home(page) {
   await page.goto(origin);
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements => elements.map(element => element.className)), [
-    'home-intro', 'home-poem', 'home-made', 'home-lab', 'writing-interruption', 'home-music-box', 'home-drawer', 'about-fragment',
+    'home-intro', 'home-poem', 'home-made', 'home-lab', 'writing-interruption', 'home-drawer', 'about-fragment',
   ], 'homepage keeps its section order');
   assert.equal(await page.locator('.continue').getAttribute('href'), '#poem');
   assert.deepEqual(await page.locator('.home-lab .specimen h2 a').allTextContents(), ['Audbhida', 'Memory Study']);
@@ -87,7 +87,7 @@ try {
   assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)');
   assert.match(await page.locator('[data-ist-clock]').textContent(),/^IST · \d{2}:\d{2}$/,'footer shows compact IST time');
   assert.equal(await page.locator('.site-footer a[href="https://himu.me"]').count(),0,'footer has one home mark');
-  assert.deepEqual(await page.locator('.site-footer a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/'],'footer keeps only its compact home link');
+  assert.deepEqual(await page.locator('.site-footer a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/','mailto:tiwari.himanshu@proton.me'],'footer keeps a compact home mark and contact link');
   const utility=page.locator('.utility>summary');await utility.focus();await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   assert.ok(await page.locator('.utility-menu a').first().evaluate(link=>link===document.activeElement),'menu links are immediately reachable by keyboard');

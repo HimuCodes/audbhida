@@ -40,8 +40,9 @@ and one audible owner remain in force.
 Home restores main's 76px photo gap, 60px desktop project gap, 64px vertical
 project padding and 1050px project measure; mobile uses 28px gaps and 48px
 vertical padding. The essay matches main's 38–68px scale, 1.08 leading, -.05em
-tracking and 850px measure. Home, About and the footer expose the approved
-mailto contact from identity.email. No contact form or external runtime is added.
+tracking and 850px measure. Only the shared footer exposes the approved
+mailto contact from identity.email; Home and About do not repeat it in their
+personal sections. No contact form or external runtime is added.
 
 ## Discovery depth — PR revision, 27 October 2026
 

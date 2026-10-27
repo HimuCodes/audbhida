@@ -181,3 +181,19 @@ garden, no-JS links, visible native focus and keyboard immersive entry/return.
 Updated desktop/mobile Made and Lab captures are linked in Review captures.
 The requested broader phone performance work is deferred until after this
 visual pass, per Himu's ordering; no new speed claim is made here.
+
+## Footer contact — 28 October 2026
+
+Removed the duplicate “say hello” links from Home's personal closing and About's
+link group. The shared footer retains the original label and approved address.
+The personal copy and other links remain. Browser checks at 1440, 768, 390 and
+320px confirm exactly one mailto link on each page, located in the footer, and
+no horizontal overflow. The production build passes.
+
+## Final phone performance review
+
+The [updated review](mobile-performance-review.md) supersedes the earlier
+pre-composition performance numbers for the final page. It includes five-route
+comparisons, phone scrolling, network and accessibility evidence, limits and
+prioritized follow-ups. No additional visual effects, runtime changes, hosting
+configuration or CI browser steps were introduced.

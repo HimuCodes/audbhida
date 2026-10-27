@@ -20,6 +20,7 @@ export const projectSchema = z.object({
     kind: z.enum(['manuscript','camera-ready paper','research report']),
     authors: z.array(text).min(1),
     summary: text,
+    publication: z.object({venue:text,location:text,url:publicUrl}).optional(),
     pdf: text.regex(/^\/papers\/[a-z0-9-]+\.pdf$/),
   }).optional(),
   nameNote: text.optional(),

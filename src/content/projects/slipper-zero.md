@@ -11,12 +11,9 @@ doi: 10.1109/GCWOT63882.2024.10805625
 links:
   - label: project source
     href: https://github.com/HimuCodes/Slipper-Zero
-  - label: paper / IEEE Xplore
-    href: https://ieeexplore.ieee.org/document/10805625
 overview:
   - "Before the LoRa work in Avignon, there was an ESP32 and a lot of Wi-Fi traffic to understand."
   - "Slipper Zero was an early wireless-security research prototype: a small platform for studying packet capture and common Wi-Fi attack and defence workflows in controlled testing."
-  - "I co-authored the Slipper Zero paper, published in IEEE Xplore and presented at the Global Conference on Wireless and Optical Technologies (GCWOT 2024) in Málaga, Spain."
 technicalArtifact: capture-study
 relatedProjects: ["lorapwn","privacy-pi"]
 paper:
@@ -30,6 +27,10 @@ paper:
     - "Jyoti Gangane"
     - "Sandeep Kate"
   summary: "An ESP32-based study of Wi-Fi packet capture and security testing. The paper explains the prototype, the exchanges it observed and the implications of putting that work on inexpensive hardware."
+  publication:
+    venue: "2024 Global Conference on Wireless and Optical Technologies (GCWOT)"
+    location: "Málaga, Spain"
+    url: https://ieeexplore.ieee.org/document/10805625
   pdf: /papers/slipper-zero.pdf
 ---
 ## What the prototype did

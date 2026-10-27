@@ -145,3 +145,16 @@ captures retain the optics. The product's optics remain unchanged.
 - [Playing waveform](discovery-depth/sound-playing.webp)
 
 Release boundary: one reviewable PR only. Do not merge or deploy this iteration.
+
+## Slipper Zero publication hierarchy — 28 October 2026
+
+At Himu's request, the closing research section now leads with the published
+conference paper and IEEE Xplore/DOI links, then offers a clearly separated
+free author copy of that same paper. The supplied local asset remains labelled
+as the camera-ready version; its bytes and hash are unchanged. The publication
+paragraph was moved out of the earlier story to keep this information together.
+Crossref's primary DOI record confirms publisher IEEE, GCWOT 2024 and Málaga,
+Spain (conference 25–27 September 2024):
+https://api.crossref.org/works/10.1109/GCWOT63882.2024.10805625 .
+The PDF browser suite verifies publication-before-copy order, both external
+links, no-JS access, no prefetch and all four responsive widths.

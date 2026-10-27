@@ -15,6 +15,13 @@ export const projectSchema = z.object({
   date: date.optional(),
   description: text,
   status: text,
+  paper: z.object({
+    title: text,
+    kind: z.enum(['manuscript','camera-ready paper','research report']),
+    authors: z.array(text).min(1),
+    summary: text,
+    pdf: text.regex(/^\/papers\/[a-z0-9-]+\.pdf$/),
+  }).optional(),
   nameNote: text.optional(),
   nameScript: text.optional(),
   nameLanguage: z.enum(['sa', 'hi']).optional(),

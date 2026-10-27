@@ -51,3 +51,27 @@ load cancellation, failed-response retry, rapid toggles, seeking, ownership,
 offscreen/hidden suspension, reduced motion and native no-JS controls. Type check:
 zero errors/warnings. The delayed-media fixture matches songs as well as Oddity
 clips, so failure injection actually holds the requested recording.
+
+## Research delivery and PDF quality
+
+CableScope is labelled manuscript; Slipper Zero camera-ready paper; LoRaPwn
+research report. Titles and authors come from the supplied PDFs. Summaries explain
+questions and approach without adding numerical results or publication claims.
+The paper jump appears only when a document exists. Public copies are explicit
+/papers/<project-id>.pdf assets; original input files remain untouched.
+
+CableScope: 17,227,536 → 6,933,254 bytes. Only the two 2816×1536 raster figures
+were re-encoded, at JPEG quality 98 with no chroma subsampling or downsampling.
+This is not a lossless re-encoding. All seven pages retain identical extracted
+text and page boxes. Six pages render pixel-identically at both 72 and 144dpi;
+only the page with those figures differs, with per-channel whole-page RMS below
+0.24. Side-by-side visual inspection at 100%/200% found clear schematic labels,
+board markings and captions. See discovery-depth/pdf-quality.json and the two
+comparison images. The original source SHA remains unchanged. Slipper Zero and
+LoRaPwn public copies are byte-identical to the supplied originals.
+
+Browser checks passed at four widths: meaningful research sections, accurate
+sizes/page counts, no PDF requests on initial load/scroll/hover, no embeds,
+no-JS links and a retained DOI link. Direct PDF responses have correct MIME,
+size and manifest hashes. CI checks bytes/hashes, without requiring Python,
+Poppler or the private source folder.

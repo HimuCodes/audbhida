@@ -1,6 +1,7 @@
 ---
 import {getCollection,render} from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ResearchPaper from '../../components/artifacts/ResearchPaper.astro';
 import '../../styles/project-diagrams.css';
 import CollectionNav from '../../components/base/CollectionNav.astro';
 import {artifactComponents} from '../../components/artifacts/registry';
@@ -24,12 +25,13 @@ const detail=hardware?entry.data.overview.slice(1):[];
 <Base title={`${entry.data.title} / himu`} description={entry.data.description}>
   <header class="inner-header"><a class="text-link meta" href="/made/">← made</a><p class="eyebrow" style="margin-top:45px">{entry.data.year && <>{entry.data.year} / </>}{entry.data.tags.join(' · ')}</p><h1>{entry.data.title}</h1><p>{entry.data.description}</p>{entry.data.nameNote&&<p class="project-name-note">{entry.data.nameScript&&<><span lang={entry.data.nameLanguage}>{entry.data.nameScript}</span><span aria-hidden="true"> — </span></>}{entry.data.nameNote}</p>}</header>
   <div class="prose project-overview">{lead.map(paragraph=><p>{paragraph}</p>)}</div>
-  {hardware&&<nav class="project-jumps meta" aria-label="Explore this project"><a class="text-link" href="#project-model">the hardware</a><a class="text-link" href="#project-technical">how it works</a><a class="text-link" href="#project-story">the story</a></nav>}
+  {(hardware||entry.data.paper)&&<nav class="project-jumps meta" aria-label="Explore this project">{hardware&&<><a class="text-link" href="#project-model">the hardware</a><a class="text-link" href="#project-technical">how it works</a><a class="text-link" href="#project-story">the story</a></>}{entry.data.paper&&<a class="text-link" href="#project-paper">the paper</a>}</nav>}
   {Artifact&&<div id="project-model" class="artifact-slot primary-figure" data-primary-figure data-layout={artifactLayout(entry.data.artifact!)}><Artifact/></div>}
   {Technical&&<section id="project-technical" class="technical-study" aria-labelledby="how-it-works"><h2 id="how-it-works">How it works</h2><div class="artifact-slot" data-layout={artifactLayout(entry.data.technicalArtifact!)}><Technical/></div></section>}
   <article id="project-story" class="prose project-copy">{detail.map(paragraph=><p>{paragraph}</p>)}<Content/></article>
 
-  {entry.data.links.length>0&&<nav class="cluster meta evidence" aria-label="Project evidence">{entry.data.links.map(link=><a class="text-link" href={link.href}>{link.label} <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a>)}</nav>}
+  {entry.data.paper&&<ResearchPaper paper={entry.data.paper}/>}
+  {entry.data.links.length>0&&<nav class="cluster meta evidence" aria-label="Project evidence">{entry.data.links.map(link=><a class="text-link" href={link.href}>{link.label} <span class="link-arrow arrow-diagonal" aria-hidden="true">↗</span></a>)}{entry.data.doi&&<a class="text-link" href={`https://doi.org/${entry.data.doi}`}>DOI: {entry.data.doi}</a>}</nav>}
   {related.length>0&&<nav class="related-work" aria-label="Related projects"><h2>Related work</h2><ul>{related.map(project=><li><a class="text-link" href={project.id==='auralis'?'/sound/#auralis':`/made/${project.id}/`}>{project.data.title}</a><p>{project.data.description}</p></li>)}</ul></nav>}
   <CollectionNav kind="project" label="Made projects" class="record-nav" index={{href:'/made/',label:'made'}} previous={previous&&{href:`/made/${previous.id}/`,title:previous.data.title}} next={next&&{href:`/made/${next.id}/`,title:next.data.title}}/>
 </Base>

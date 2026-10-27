@@ -1,0 +1,38 @@
+[
+  {
+    "project": "cablescope",
+    "file": "/papers/cablescope.pdf",
+    "kind": "manuscript",
+    "sourceFile": "cablescope_paper.pdf",
+    "sourceBytes": 17227536,
+    "sourceSha256": "489ed9c5382f0c50f09a769be87055b1a1e6f612ed86414df082b46397c1caa5",
+    "bytes": 6933254,
+    "sha256": "4c39a54d0b678d739b876aa37455a5b781201432c4b612faab81de76120bf7cd",
+    "pages": 7,
+    "optimized": true
+  },
+  {
+    "project": "slipper-zero",
+    "file": "/papers/slipper-zero.pdf",
+    "kind": "camera-ready paper",
+    "sourceFile": "Slipper Zero Camera Ready.pdf",
+    "sourceBytes": 541470,
+    "sourceSha256": "2c27a0d5d005c8972622c074c871b0b8896902bcccc39ba520c0554d7acdb565",
+    "bytes": 541470,
+    "sha256": "2c27a0d5d005c8972622c074c871b0b8896902bcccc39ba520c0554d7acdb565",
+    "pages": 7,
+    "optimized": false
+  },
+  {
+    "project": "lorapwn",
+    "file": "/papers/lorapwn.pdf",
+    "kind": "research report",
+    "sourceFile": "LoRaPWN Report.pdf",
+    "sourceBytes": 1433134,
+    "sourceSha256": "f64002c23339f5fb0eb4d26f2e71b8cdc7706fa6933b49639c1c90665995f52d",
+    "bytes": 1433134,
+    "sha256": "f64002c23339f5fb0eb4d26f2e71b8cdc7706fa6933b49639c1c90665995f52d",
+    "pages": 25,
+    "optimized": false
+  }
+]

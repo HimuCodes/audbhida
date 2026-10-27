@@ -73,3 +73,12 @@ assert.ok(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(profile), 'private contact addres
 assert.ok(!profile.includes('### Internal/full understanding') && !profile.includes('[SRC-STARTECH-STATS'), 'raw operational source sections omitted');
 assert.ok(profile.includes('C — conflict') && profile.includes('Source precedence'), 'uncertainty and authority retained');
 console.log('Verified eleven projects, media/font provenance, undated RSS, Home structure, repo-safe identity, and deliberate Signal baselines.');
+
+// Public paper copies are explicit, local and hash-verified; private originals stay outside the build.
+for(const paper of JSON.parse(read('src/data/papers.json'))){
+  assert.match(paper.file,/^\/papers\/[a-z0-9-]+\.pdf$/);
+  for(const file of ['public'+paper.file,'dist'+paper.file]){
+    const bytes=readFileSync(file);assert.equal(bytes.length,paper.bytes);assert.equal(digest(bytes),paper.sha256);assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+  }
+  const html=read('dist/made/'+paper.project+'/index.html');assert.ok(html.includes(paper.file));assert.ok(html.includes(paper.kind));
+}

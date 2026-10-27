@@ -11,6 +11,15 @@ overview:
   - "I spent June and July 2025 at CERI / LIA Lab, Université d'Avignon, as a research fellow and technical lead on LoRaPwn."
   - "The project was a LoRaWAN security and auditing framework. Much of the work meant reaching past the convenient interfaces of a vendor stack and into the behavior of the radio itself."
 relatedProjects: ["slipper-zero"]
+paper:
+  title: "LoRaPwn: An AI-Driven Framework for Advanced LoRaWAN Security Research"
+  kind: "research report"
+  authors:
+    - "Basavakruti Umesh Mantale"
+    - "Himanshu Narsingh Tiwari"
+    - "Pranav Deepak Karawale"
+  summary: "A report from the Avignon research fellowship, covering the LoRaWAN security framework, radio and firmware work, and evaluation. It records the approach and work done during the research stay."
+  pdf: /papers/lorapwn.pdf
 ---
 ## Below the abstraction
 

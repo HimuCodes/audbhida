@@ -19,6 +19,18 @@ overview:
   - "I co-authored the Slipper Zero paper, published in IEEE Xplore and presented at the Global Conference on Wireless and Optical Technologies (GCWOT 2024) in Málaga, Spain."
 technicalArtifact: capture-study
 relatedProjects: ["lorapwn","privacy-pi"]
+paper:
+  title: "Slipper Zero: Exploring Wi-Fi Security Vulnerabilities and Attack Implementations on ESP32 Microcontrollers"
+  kind: "camera-ready paper"
+  authors:
+    - "Himanshu Tiwari"
+    - "Atharva Tomar"
+    - "Sarthak Patil"
+    - "Siddhesh Patil"
+    - "Jyoti Gangane"
+    - "Sandeep Kate"
+  summary: "An ESP32-based study of Wi-Fi packet capture and security testing. The paper explains the prototype, the exchanges it observed and the implications of putting that work on inexpensive hardware."
+  pdf: /papers/slipper-zero.pdf
 ---
 ## What the prototype did
 
@@ -32,12 +44,6 @@ The firmware used ESP-IDF. The work was about making the packet-level behavior v
 ## Built with a lineage
 
 The repository credits Flipper Zero, Marauder by JustCallMeKoko, and risinek's ESP32 Penetration Tool as inspirations. The browser interface came from WiFiManager and risinek's UI when the intended display did not work properly. That borrowed interface is [kept in the Drawer](/drawer/#slipper-ui), with its credit attached.
-
-## The paper
-
-I co-authored **Slipper Zero: Exploring Wi-Fi Security Vulnerabilities and Attack Implementations on ESP32 Microcontrollers**, published in IEEE Xplore and presented at the Global Conference on Wireless and Optical Technologies (GCWOT 2024) in Málaga, Spain.
-
-DOI: [10.1109/GCWOT63882.2024.10805625](https://doi.org/10.1109/GCWOT63882.2024.10805625).
 
 This was an early part of the wireless-security thread that later led to [LoRaPwn](/made/lorapwn/).
 

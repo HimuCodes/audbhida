@@ -7,6 +7,11 @@ try{for(const width of [1440,768,390,320]){
  assert.equal(await page.locator('[data-made-preview]').count(),6);assert.equal(await page.locator('[data-hardware],canvas,audio,[data-figure-owner]').count(),0);
  assert.equal(await page.locator('.terminal-preview dl>div').count(),3);assert.equal(await page.locator('.terminal-preview pre').textContent(),'I build systems, write things down,\nand make a little noise.');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(!requests.some(u=>/\/models\/|\.(mp3|wav)(?:\?|$)/.test(u)));
+ const printBounds=await page.locator('[data-preview-kind=hardware] img').evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{
+ img.loading='eager';await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const p=ctx.getImageData(0,0,c.width,c.height).data;let left=c.width,top=c.height,right=0,bottom=0;
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(Math.max(Math.abs(p[i]-p[0]),Math.abs(p[i+1]-p[1]),Math.abs(p[i+2]-p[2]))>40){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}}
+ const box=img.getBoundingClientRect(),stage=img.closest('[data-made-preview]').getBoundingClientRect(),sx=box.width/c.width,sy=box.height/c.height;return {src:img.src,contained:box.x+left*sx>=stage.x-1&&box.y+top*sy>=stage.y-1&&box.x+right*sx<=stage.right+1&&box.y+bottom*sy<=stage.bottom+1};
+})));assert(printBounds.every(p=>p.contained),'whole board remains visible: '+JSON.stringify(printBounds));
  await page.goto(base+'/lab/');await page.evaluate(()=>document.fonts.ready);
  const boxes=await page.locator('.specimen').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,bottom:b.bottom};}));
  assert.equal(boxes.length,3);assert(boxes[2].y>Math.max(boxes[0].bottom,boxes[1].bottom));

@@ -37,6 +37,7 @@ try {
     await page.getByRole('link',{name:'Back to Lab',exact:true}).click();
     await page.getByRole('link',{name:'Resonance',exact:true}).click();
     await page.locator('#plate').waitFor({state:'visible'});
+    await page.locator('#source-tone').click();
     assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
     await page.locator('#sequence').click(); await page.waitForTimeout(5500);
     assert.notEqual(await page.locator('#hz').textContent(),'320');
@@ -60,6 +61,7 @@ try {
   await page.waitForFunction(()=>Number(document.querySelector('#time').textContent)>=1);
   await page.locator('#wash').click();assert.equal(await page.locator('#paper').getAttribute('data-phase'),'finished');
   await page.goto(origin+'/lab/resonance/');await page.locator('#plate').waitFor({state:'visible'});
+  await page.locator('#source-tone').click();
   assert.equal(await page.locator('#sequence').isDisabled(),true);
   await page.locator('#frequency').press('ArrowRight');await reduced.close();
   const nojs=await browser.newContext({javaScriptEnabled:false}), fallback=await nojs.newPage();

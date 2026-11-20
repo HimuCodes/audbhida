@@ -15,15 +15,22 @@ export class PlateRenderer {
     }
     m.putImageData(img, 0, 0);
   }
-  resize() { const dpr = Math.min(devicePixelRatio || 1, 2); const size = Math.round(this.canvas.clientWidth * dpr); this.canvas.width = size; this.canvas.height = size; }
+  // Match high-density displays up to 2x; PNG export remains 1600 square.
+  resize() { const size = Math.round(this.canvas.clientWidth * Math.min(devicePixelRatio || 1, 2)); this.canvas.width = size; this.canvas.height = size; }
   draw(sand: Sand, touch: { x: number; y: number } | null = null, target = this.canvas) {
     const ctx = target === this.canvas ? this.ctx : target.getContext('2d')!;
     const size = target.width; ctx.setTransform(size / 900, 0, 0, size / 900, 0, 0); ctx.drawImage(this.metal, 0, 0);
+    // Shadows stay on the plate while lifted grains leave a little separation.
+    ctx.fillStyle = '#151b1880';
+    for (let i = 0; i < sand.count; i++) {
+      const size = .65 + ((i * 16807) % 1009) / 1009;
+      ctx.fillRect(sand.x[i] * 876 + 14 + sand.height[i] * 90, sand.y[i] * 876 + 15 + sand.height[i] * 70, size, size * .8);
+    }
     // Grain sizes and colours are stable; only the positions evolve.
     for (let shade = 0; shade < 4; shade++) {
       ctx.fillStyle = ['#b7b19a', '#dbd1b4', '#e8dfc7', '#a09b87'][shade];
       for (let i = shade; i < sand.count; i += 4) {
-        const r = i % 7 === 0 ? 1.55 : i % 3 === 0 ? 1.05 : .8;
+        const r = .65 + ((i * 16807) % 1009) / 1009;
         ctx.fillRect(sand.x[i] * 876 + 12, sand.y[i] * 876 + 12 - sand.height[i] * 250, r, r * (i % 2 ? 1.25 : .9));
       }
     }

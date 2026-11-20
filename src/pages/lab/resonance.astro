@@ -4,17 +4,39 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '../../styles/resonance.css';
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#f5f4f0"/><meta name="description" content="A plate, a little sand, and a frequency. An interactive study of vibration and the shapes hiding inside sound."/><link rel="canonical" href={new URL("/lab/resonance/", Astro.site).href} /><meta property="og:type" content="website" /><meta property="og:title" content="Resonance / himu" /><meta property="og:url" content={new URL("/lab/resonance/", Astro.site).href} /><meta property="og:image" content={new URL("/social.png?v=2", Astro.site).href} /><meta name="twitter:card" content="summary_large_image" /><meta property="og:image:type" content="image/png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:image" content={new URL("/social.png?v=2", Astro.site).href} /><meta name="twitter:image:alt" content="hey, I’m himu. life is just dreams turning into entropy." /><title>Resonance / a study by himu</title><link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`}/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#f5f4f0"/><meta name="description" content="Choose a local song and watch its frequencies move sand on a metal plate. A browser-only study of sound and vibration."/><link rel="canonical" href={new URL("/lab/resonance/", Astro.site).href} /><meta property="og:type" content="website" /><meta property="og:title" content="Resonance / himu" /><meta property="og:url" content={new URL("/lab/resonance/", Astro.site).href} /><meta property="og:image" content={new URL("/social.png?v=2", Astro.site).href} /><meta name="twitter:card" content="summary_large_image" /><meta property="og:image:type" content="image/png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:image" content={new URL("/social.png?v=2", Astro.site).href} /><meta name="twitter:image:alt" content="hey, I’m himu. life is just dreams turning into entropy." /><title>Resonance / a study by himu</title><link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`}/></head>
 <body>
   <header class="site-header"><a class="home-mark" href="/" aria-label="Himu’s website">h<span>.</span></a><nav aria-label="Experiment navigation"><a href="/lab/">← lab</a><span>an experiment in listening</span></nav></header>
   <main>
-    <section class="intro"><div><p class="overline">STUDY 003 / VIBRATION</p><h1>Resonance<span>.</span></h1><p class="lede">There are shapes hiding inside sound.</p></div><p class="intro-note">A metal plate. A scattering of sand.<br/>Turn the frequency. Watch it find its way.</p></section>
+    <section class="intro"><div><p class="overline">STUDY 003 / VIBRATION</p><h1>Resonance<span>.</span></h1><p class="lede">There are shapes hiding inside sound.</p></div><p class="intro-note">A metal plate. A scattering of sand.<br/>Choose a song. Watch the sand listen.</p></section>
     <section class="instrument" aria-label="Interactive sand plate">
       <div class="plate-column"><div class="plate-topline"><span><i id="state-light"></i> <span id="state">AT REST</span></span><span id="grain-count">14,000 GRAINS · ONE PLATE</span></div>
         <div class="plate-housing"><img id="plate-fallback" src={`/lab-assets/resonance-still.svg`} width="900" height="900" alt="Fine pale grains arranged into curved nodal lines on a dark square plate"/><canvas id="plate" width="900" height="900" tabindex="0" role="img" aria-label="Vibrating plate covered with sand. Hold a pointer on the plate to damp it, or hold Space to damp its center." hidden></canvas><span class="plate-corner tl"></span><span class="plate-corner tr"></span><span class="plate-corner bl"></span><span class="plate-corner br"></span></div>
         <div class="plate-caption"><span id="touch-hint">hold the plate to quiet a small part of it</span><span>FIG. <span id="figure">02</span></span></div>
       </div>
       <div class="instrument-panel" id="controls" hidden>
+        <div class="source-switch" role="group" aria-label="Sound source"><button id="source-song" aria-pressed="true">Your song</button><button id="source-tone" aria-pressed="false">Explore tones</button></div>
+        <section id="song-controls" aria-label="Song player">
+          <p class="song-heading" id="song-name">A song of your own.</p>
+          <p class="song-copy">Let its frequencies find a shape in the sand.</p>
+          <audio id="song-audio" preload="metadata" hidden></audio>
+          <input id="song-file" type="file" accept="audio/*" hidden />
+          <button id="choose-song" class="play-button">Choose a song <span aria-hidden="true">↗</span></button>
+          <p class="local-note">Stays in your browser. Nothing is uploaded.</p>
+          <div id="song-transport" hidden>
+            <div class="song-actions"><button id="song-play" class="play-button" disabled>Play</button><button id="remove-song" class="text-button">Remove</button></div>
+            <label class="sr-only" for="song-seek">Seek song</label><input id="song-seek" type="range" min="0" max="1" step="0.1" value="0" disabled />
+            <p id="song-time" class="song-time">0:00 / 0:00</p>
+            <div class="song-volume"><label for="song-volume">Volume <output id="volume-value">65%</output></label><button id="song-mute" aria-pressed="false">Mute</button></div>
+            <input id="song-volume" type="range" min="0" max="100" value="65" />
+            <div class="strength"><label for="response">Response <output id="response-value">100%</output></label><input id="response" type="range" min="0" max="200" value="100" /></div>
+            <p id="song-band" class="band-note">your frequencies, their shapes</p>
+            <button id="update-pattern" class="sequence-button" hidden>Update pattern</button>
+          </div>
+          <p id="reduced-note" class="local-note" hidden>Reduced motion: the song plays while the plate stays still. Update the pattern when you want.</p>
+          <p id="song-error" class="song-error" role="alert" hidden></p>
+        </section>
+        <section id="tone-controls" aria-label="Tone study" hidden>
         <div class="frequency-heading"><label for="frequency">FREQUENCY</label><span class="live-label" id="mode-name">Four chambers</span></div>
         <div class="frequency-readout"><output id="hz" for="frequency">320</output><span>Hz</span><svg viewBox="0 0 70 28" aria-hidden="true"><path id="wave" d="M0 14 Q9 -8 18 14 T36 14 T54 14 T72 14"/></svg></div>
         <input id="frequency" type="range" min="180" max="1280" step="1" value="320" aria-label="Frequency in hertz"/><div class="scale-labels"><span>180 Hz</span><span>1,280 Hz</span></div>
@@ -23,14 +45,16 @@ import '../../styles/resonance.css';
         <button id="sequence" class="sequence-button" aria-pressed="false"><span>Play a frequency sequence</span><span>↝</span></button>
         <p id="sequence-note" class="sequence-note">Six tones. New shapes. The same grains.</p>
         <div class="strength"><label for="strength">Excitation <output id="strength-value">65%</output></label><input id="strength" type="range" min="10" max="100" value="65" aria-label="Vibration strength"/></div>
-        <div class="action-row"><button id="scatter">↻ &nbsp; Scatter sand</button><button id="sound" aria-pressed="false">Sound off</button></div>
+        <div class="action-row"><button id="sound" aria-pressed="false">Sound off</button></div>
         <div class="modes"><p class="overline">SOME PLACES TO STOP</p><div class="mode-buttons" role="group" aria-label="Resonance presets">{[180,320,510,720,960,1280].map((hz,i)=><button data-frequency={hz} aria-pressed={hz===320}><span>{String(i+1).padStart(2,'0')}</span>{hz}<small>Hz</small></button>)}</div></div>
         <p class="field-note"><span>↳</span> The grains gather where the plate is still.<br/>What you see is the shape of its silence.</p>
         <button id="save" class="save">Keep this pattern <span>↓</span></button>
+        </section>
+        <button id="scatter" class="scatter-button">↻ Scatter sand</button>
       </div>
       <p id="no-canvas" class="fallback-message">A still of the plate. Enable JavaScript and Canvas2D to explore its patterns.</p>
     </section>
-    <section class="explanation"><span class="overline">A LITTLE CONTEXT</span><p>Sound moves things.<br/><span>Stillness gives them shape.</span></p><div><p>On a vibrating plate, sand moves away from the lively regions and gathers along quieter lines. These are called Chladni figures.</p><details><summary>About this experiment <span>+</span></summary><p>This is an illustrative model: persistent grains move toward the nodal lines of blended mathematical vibration modes. The frequency scale and damping gesture are artistic approximations, not measurements of a particular metal plate.</p><p>Sound is a quiet synthesized tone at the selected frequency, enabled only when you ask. Changing tabs pauses the experiment. With reduced motion, tuning settles the grains without animation.</p><p>Use the frequency slider or choose a preset. Hold the plate to reduce local excitation; keyboard users can focus it and hold Space. Scatter starts a new arrangement.</p><a href="https://sciencedemonstrations.fas.harvard.edu/presentations/chladni-plates" target="_blank" rel="noreferrer">The physical experiment ↗</a></details></div></section>
+    <section class="explanation"><span class="overline">A LITTLE CONTEXT</span><p>Sound moves things.<br/><span>Stillness gives them shape.</span></p><div><p>On a vibrating plate, sand moves away from the lively regions and gathers along quieter lines. These are called Chladni figures.</p><details><summary>About this experiment <span>+</span></summary><p>This is an illustrative model: persistent grains move toward the nodal lines of blended mathematical vibration modes. The frequency scale and damping gesture are artistic approximations, not measurements of a particular metal plate.</p><p>Choose a local audio file and press Play. Its frequency balance gradually blends six mathematical modes; its energy and transients move the grains. This is an artistic mapping, rather than a prediction for a particular physical plate. Volume changes listening, not the visual response. Files stay in this page and are never uploaded.</p><p>Pause keeps the current grains. Seeking changes the sound without rebuilding an earlier arrangement. Changing tabs or scrolling away pauses playback; press Play to resume. Reduced motion keeps the plate static until you choose Update pattern. Explore tones retains the manual frequency study, with optional sine audio. Hold the plate to damp it, or focus it and hold Space.</p><a href="https://sciencedemonstrations.fas.harvard.edu/presentations/chladni-plates" target="_blank" rel="noreferrer">The physical experiment ↗</a></details></div></section>
   </main><footer><a href="/">himu</a><span>signals, sound, and things that settle.</span><a href="/lab/sunprint/">sunprint ↗</a></footer>
   <p class="sr-only" role="status" aria-live="polite" id="status"></p>
   <script>import '../../lib/lab/resonance/controller';</script>

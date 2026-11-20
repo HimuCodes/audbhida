@@ -23,3 +23,32 @@ settled results. Both studies retain static no-JS/Canvas fallback images.
 
 The existing Audbhida shared audio system remains separate. Full-document
 navigation provides single audio ownership between these studies and the site.
+
+
+## Resonance song mode — 20 November 2026
+
+Choose a local file, then press Play. HTML media playback feeds stereo analysis
+through one lazy AudioContext. Separate channel energy avoids cancellation on
+opposite-phase recordings; monitor volume/mute follows analysis. No file data
+is uploaded, decoded into a whole-track JS buffer, persisted or exported.
+
+Six bands (40–120, 120–300, 300–800, 800–2000, 2000–5000, 5000–12000 Hz)
+map artistically to the six existing modes. Band amplitude weights follow a
+one-second time constant; energy uses 40ms attack and 250ms release. Energy,
+bass and spectral flux drive bounded displacement, lift and agitation. Fixed
+129-square mode caches avoid per-particle trigonometry. Grains retain their
+identity across song changes, seeking and field changes. Silence decays force;
+pause and track completion preserve the last arrangement. Seeking resets the
+transient detector and resumes from the current grains, without historical replay.
+
+Your song is the default source. Tone controls and their existing PNG export
+remain secondary; song mode exposes no export action. Source switches stop
+playback. Hiding, leaving or scrolling the instrument out of view pauses it;
+returning never resumes automatically. Reduced motion plays audio without an
+animation loop and offers an explicit Update pattern action during playback.
+Unsupported media errors stay inline. Replacement/removal revoke old object URLs;
+page disposal stops sources, closes the context and releases the current URL.
+
+Run test:resonance for actual synthetic WAV playback, desktop/mobile layout,
+source switching, mute, seek, cancellation, object-URL release, unsupported media,
+visibility, offscreen pause, reduced motion and a network upload guard.

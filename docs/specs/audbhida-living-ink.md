@@ -59,7 +59,7 @@ repeatedly exchanged for a flower on a universal short timer.
 Flowers use one prominent anchor, a few companions and smaller satellites.
 Keep the familiar open head; add related sideways cups and small irregular
 sprays. Flowers open over several seconds and remain long enough to matter.
-Seven desktop / five compact flowers are ceilings, not quotas. Spacing,
+Nine desktop / seven compact flowers are ceilings, not quotas. Spacing,
 asymmetry and paper clearings matter more than filling the available budget.
 
 Tap leaves immediate local wet/glyph feedback. Drag steers future connected
@@ -122,3 +122,16 @@ that reward waiting, and retained paper space at maturity.
 Generated captures and text ledgers stay in ignored .verification/ink-garden/.
 The port log records prior decisions.
 Stop at an unmerged review. Preserve historical branches and studies.
+
+
+## Botanical refinement — 29 October 2026
+
+Himu requested more flowers and a broader colour range. Keep the first minute's
+quiet cadence; later supported returns can transition every six seconds.
+Satellite flowers persist for 110–150 score seconds; primary heads retain their
+80–120 second renewal. There are nine desktop / seven compact
+ceilings and the existing spacing test. Satellites grow to 34–46 design units.
+The palette adds dusty plum, terracotta, sea glass and oat; returning satellites
+rotate through related pigments. Primary pink, blue and pollen anchors remain.
+Donor-addressed petal shoulders and fine leaf veins enrich the painter without
+changing audio, event identity, memory morphology or the historical study.

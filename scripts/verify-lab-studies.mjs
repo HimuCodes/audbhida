@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { mkdir, readFile } from 'node:fs/promises';
+const origin = process.env.PREVIEW_URL || 'http://127.0.0.1:4327';
+const out = '.verification/lab-studies';
+await mkdir(out, {recursive:true});
+const browser = await chromium.launch({headless:true, ...(process.env.BROWSER_PATH ? {executablePath:process.env.BROWSER_PATH} : {})});
+const errors = [];
+try {
+  for (const mobile of [false,true]) {
+    const context = await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:900},acceptDownloads:true});
+    const page = await context.newPage(); page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(origin+'/lab/');
+    await page.getByRole('link',{name:'Sunprint',exact:true}).click();
+    await page.locator('#paper').waitFor({state:'visible'});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.getByRole('button',{name:'Add Poppy',exact:true}).click();
+    assert.equal(await page.locator('#plant-selection option').count(),3);
+    await page.locator('#rotation').press('ArrowRight');
+    await page.locator('#plant-lift').press('ArrowRight');
+    await page.locator('#paper').press('ArrowRight');
+    await page.locator('#speed-four').click();
+    await page.locator('#expose').click();
+    await page.waitForFunction(()=>Number(document.querySelector('#time').textContent)>=12);
+    await page.locator('#expose').click();
+    const paused=await page.locator('#time').textContent();
+    await page.waitForTimeout(300); assert.equal(await page.locator('#time').textContent(),paused);
+    await page.locator('#paper').press('Shift+ArrowLeft');
+    await page.locator('#expose').click();
+    await page.waitForFunction(()=>Number(document.querySelector('#time').textContent)>=24);
+    await page.locator('#wash').click();
+    await page.locator('#download').waitFor({state:'visible'});
+    const download=page.waitForEvent('download'); await page.locator('#download').click();
+    const data=await readFile(await (await download).path()); assert.equal(data.readUInt32BE(16),1536); assert.equal(data.readUInt32BE(20),2048);
+    await page.screenshot({path:out+`/sunprint-${mobile?'mobile':'desktop'}.png`,fullPage:true});
+    await page.locator('#reset').click(); assert.equal(await page.locator('#time').textContent(),'00');
+    await page.getByRole('link',{name:'Back to Lab',exact:true}).click();
+    await page.getByRole('link',{name:'Resonance',exact:true}).click();
+    await page.locator('#plate').waitFor({state:'visible'});
+    assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
+    await page.locator('#sequence').click(); await page.waitForTimeout(5500);
+    assert.notEqual(await page.locator('#hz').textContent(),'320');
+    await page.locator('#frequency').press('ArrowRight');
+    assert.equal(await page.locator('#sequence').getAttribute('aria-pressed'),'false');
+    await page.locator('#plate').press('Space');
+    await page.locator('#sound').click(); assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true');
+    await page.locator('#sound').click();
+    const saved=page.waitForEvent('download');await page.locator('#save').click();
+    assert.ok(await (await saved).path());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:out+`/resonance-${mobile?'mobile':'desktop'}.png`,fullPage:true});
+    await page.getByRole('link',{name:'← lab',exact:true}).click();
+    await page.getByRole('link',{name:'Sunprint',exact:true}).waitFor({state:'visible'});
+    assert.equal(await page.locator('.specimens > .specimen > h2').count(),5);
+    await page.screenshot({path:out+`/lab-${mobile?'mobile':'desktop'}.png`,fullPage:true});
+    await context.close();
+  }
+  const reduced=await browser.newContext({reducedMotion:'reduce'}), page=await reduced.newPage();
+  await page.goto(origin+'/lab/sunprint/'); await page.locator('#expose').click();
+  await page.waitForFunction(()=>Number(document.querySelector('#time').textContent)>=1);
+  await page.locator('#wash').click();assert.equal(await page.locator('#paper').getAttribute('data-phase'),'finished');
+  await page.goto(origin+'/lab/resonance/');await page.locator('#plate').waitFor({state:'visible'});
+  assert.equal(await page.locator('#sequence').isDisabled(),true);
+  await page.locator('#frequency').press('ArrowRight');await reduced.close();
+  const nojs=await browser.newContext({javaScriptEnabled:false}), fallback=await nojs.newPage();
+  for(const [route,id]of [['sunprint','fallback'],['resonance','plate-fallback']]){
+    await fallback.goto(origin+'/lab/'+route+'/');assert.equal(await fallback.locator('#'+id).isVisible(),true);
+  }
+  await nojs.close(); assert.deepEqual(errors,[]);
+  console.log('PASS Lab studies: desktop/mobile navigation, botanical controls, exposure/pause/reset, PNG exports, frequency sequence, opt-in sound, reduced motion and no-JS.');
+} finally {await browser.close();}

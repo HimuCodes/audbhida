@@ -674,3 +674,11 @@ Auralis's full silent figure lives in Sound's Auralis → Audbhida section. The 
 The three PCB models are primary for CableScope, Privacy Pi and Slipper Zero, with their finite, user-started 2D explanations secondary. Nirvanagni, LoRaPwn and Ginti retain their simpler interactions; other projects use lightweight figures. Inside Audbhida is playable only on its dedicated Lab page, with an inactive Lab index specimen; it starts idle and finishes each manually wound score.
 
 The homepage opens directly, with no arrival overlay or timed introduction.
+
+## Lab material studies
+
+Sunprint and Resonance are independent studies at `/lab/sunprint/` and
+`/lab/resonance/`, linked from the Lab index with static previews. Their
+full-document entry/exit keeps canvas and optional audio ownership local to
+each study. See `docs/specs/lab-material-studies.md` for the exposure model,
+botanical asset provenance, illustrative vibration model and lifecycle.

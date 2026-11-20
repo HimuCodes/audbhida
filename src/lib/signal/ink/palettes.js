@@ -20,4 +20,8 @@ export const flowerPigments = Object.freeze([
   '#a78ca8', // muted lilac
   '#d39a78', // apricot
   '#c77c70', // quiet coral
+  '#93758f', // dusty plum
+  '#b98664', // terracotta
+  '#75a295', // sea glass
+  '#b7aa86', // warm oat
 ]);

@@ -20,6 +20,7 @@ type PaintRecord = {
   flowerKind?: InkOrgan['flowerKind']; opening?: number; life?: number;
   /** Concentration of a selected head. Unspecified marks keep the reviewed value of 1. */
   focus?: number;
+  botanical?: boolean;
 };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
@@ -116,7 +117,7 @@ function organRecord(organ: InkOrgan, model: InkGarden, projection: Projection):
   const anchor = organ.anchor ?? model.garden.nodes[organ.node];
   if (!anchor) return;
   const point = projection.point(anchor), direction = projection.point({ x: anchor.x + Math.cos(organ.angle), y: anchor.y + Math.sin(organ.angle) });
-  return { ...organ, sourceId: organ.sourceId ?? `${model.seed}:${organ.id}`, x: point.x, y: point.y,
+  return { ...organ, botanical: true, sourceId: organ.sourceId ?? `${model.seed}:${organ.id}`, x: point.x, y: point.y,
     angle: Math.atan2(direction.y - point.y, direction.x - point.x) };
 }
 

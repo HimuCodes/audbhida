@@ -44,7 +44,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
   const retiredSequence={input:-1,score:-1};
   let steering:{x:number;y:number;until:number;remaining:number}|undefined;
   const compact=()=>requestedCap<=420;
-  const flowerLimit=()=>compact()?5:7;
+  const flowerLimit=()=>compact()?7:9;
   const siteLimit=()=>compact()?24:32;
   const motifLimit=128;
   // Keep the musical territories, but give this drawing quiet outer margins.
@@ -96,9 +96,9 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     // as a flower inside the small homepage specimen.
     // Blue and pollen keep a smaller hierarchy than blush, but need enough
     // petal area after the homepage's portrait projection and downsampling.
-    const length=(site.node===4?96:site.node===7?90:site.node===9?86:26+random()*8)*(returning&&[4,7,9].includes(site.node)?1.08:1);
+    const length=(site.node===4?96:site.node===7?90:site.node===9?86:34+random()*12)*(returning&&[4,7,9].includes(site.node)?1.08:1);
     const role:InkOrgan['role']=site.node===4?'anchor':site.node===7||site.node===9?'companion':'satellite';
-    const palette=flowerPigments?.[site.colorIndex%flowerPigments.length]??blueSpring.blush;
+    const palette=flowerPigments?.[(site.colorIndex+(site.node>=10?site.generation*3:0))%flowerPigments.length]??blueSpring.blush;
     const flowerKind:NonNullable<InkOrgan['flowerKind']>=[4,7,9].includes(site.node)?'open':random()<.34?'cup':random()<.5?'spray':'open';
     const flower={...common,id:`site:${site.node}:${site.generation}:flower`,kind:'flower' as const,
       angle:node.angle+(random()-.5)*.5+(site.lean??0),length,width:length*.93,color:palette,
@@ -151,7 +151,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     const score=/^score:(\d+):/.exec(id);
     return score?Math.floor(Number(score[1])/16):Math.floor(at/3);
   }
-  const diameter=(site:Site)=>(site.node===4?96:site.node===7?90:site.node===9?86:34)*(site.generation>0&&site.generation%2===1&&[4,7,9].includes(site.node)?1.08:1);
+  const diameter=(site:Site)=>(site.node===4?96:site.node===7?90:site.node===9?86:46)*(site.generation>0&&site.generation%2===1&&[4,7,9].includes(site.node)?1.08:1);
   function fitsBloom(site:Site){
     const node=garden.nodes[site.node];
     return sites.every(other=>other.kind!=='flower'||other===site||
@@ -189,13 +189,13 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     site.motif=event.motif;activeSite=site;
     if(returned&&site.lastCycle!==cycle)site.returns++;
     site.lastCycle=cycle;
-    if(returned&&site.returns>=1&&site.support>=1&&site.kind!=='flower'&&at-lastTransition>=8&&
+    if(returned&&site.returns>=1&&site.support>=1&&site.kind!=='flower'&&at-lastTransition>=(at<60?8:6)&&
       at>=25&&at-site.born>=(site.kind==='bud'?5:14)&&
       sites.filter(candidate=>candidate.kind==='flower').length<flowerLimit()){
       if(site.kind==='leaf')site.kind='bud';
       else if(site.kind==='bud'){
         site.kind='flower';site.bloomBorn=at;
-        site.bloomLifetime=80+stream(seed,'ink-bloom-life',`${site.node}:${site.generation}`)()*40;
+        site.bloomLifetime=([4,7,9].includes(site.node)?80:110)+stream(seed,'ink-bloom-life',`${site.node}:${site.generation}`)()*40;
         site.lean=garden.wind*.12;
         flowerBirths++;
       }

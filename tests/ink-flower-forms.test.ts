@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flowerForm } from '../src/lib/signal/ink/pigment.js';
+import { flowerForm, botanicalForm } from '../src/lib/signal/ink/pigment.js';
 
 const specimen = { id: 'new-mark', sourceId: 'donor-17', kind: 'flower', opening: .72 };
 
@@ -30,4 +30,19 @@ test('remembered donor identity preserves flower kind, target opening, and morph
   const donor = flowerForm(source);
   const memory = { ...source, id: 'memory-copy', sourceId: source.sourceId, exposure: 'recent' };
   assert.deepEqual(flowerForm(memory), donor);
+});
+
+
+test('botanical tissue keeps donor identity and bounded variation across seeds', () => {
+  const families = new Set();
+  for (let i = 0; i < 100; i++) {
+    const source = { id: `leaf-${i}`, sourceId: `donor-${i}` };
+    const form = botanicalForm(source);
+    assert.deepEqual(form, botanicalForm({ ...source, id: 'memory', exposure: 'ghost' }));
+    assert.ok(form.ribs >= 3 && form.ribs <= 5);
+    assert.ok(form.notch >= 0 && form.notch <= .14);
+    assert.ok(form.shoulder >= .38 && form.shoulder <= .85);
+    families.add(form.family);
+  }
+  assert.equal(families.size, 3);
 });

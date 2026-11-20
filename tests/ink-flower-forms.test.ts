@@ -59,6 +59,7 @@ test('botanical ink families have distinct bounded structures and preserve donor
       for (const head of plan.heads) {
         assert.ok(Math.hypot(head.x,head.y)+head.radius < .8);
         assert.ok(Number.isFinite(head.twist) && head.radius > 0);
+        assert.ok(head.lag>=0&&head.lag<.25);
       }
     }
   }

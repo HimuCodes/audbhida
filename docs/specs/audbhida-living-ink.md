@@ -150,4 +150,19 @@ including individual heads and memory impressions, stays reproducible.
 The anchor remains open; companions introduce a cup and cluster. Other sites
 vary across all four families using a separate addressed stream. Existing
 readiness, spacing, flower lifetime, timing and resource ceilings are retained.
-This phase stops at still-image review before further sound/growth refinement.
+The diffuse still direction is approved for the next sound/growth refinement.
+
+## Musical flower character
+
+Accepted body notes accumulate bounded local support energy. On opening, a
+flower captures that passage's support and note velocity once. Stronger
+passages produce slightly fuller opening, richer translucent pigment and a
+6–8.5 second unfurl; weaker passages remain softer. Existing readiness,
+spacing, birth cooldowns and lifetimes remain intact. This uses the shared
+score events, not a separate audio analyser or wall-clock animation.
+
+Satellite families follow their related motif rather than changing arbitrarily
+on every generation. Clusters/sprays unfurl in small donor-addressed staggers.
+After opening, later notes do not mutate that bloom's captured character;
+its memory retains the donor's exact shape, opening and pigment. New musical
+returns can grow new flowers through the existing bounded renewal model.

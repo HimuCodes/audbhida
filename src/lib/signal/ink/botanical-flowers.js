@@ -13,7 +13,8 @@ export function botanicalFlowerPlan(mark) {
     : [[.035,0,family === 'cup' ? .55 : .47]];
   const heads = positions.map(([x,y,radius], index) => {
     return { x:x+(r()-.5)*.025, y:y+(r()-.5)*.025,
-      radius:radius*(.95+r()*.1), index, twist:(r()-.5)*.3 };
+      radius:radius*(.95+r()*.1), index, twist:(r()-.5)*.3,
+      lag:index*(.035+r()*.018)*(1.15-opening*.3) };
   });
   return { family, opening, heads };
 }

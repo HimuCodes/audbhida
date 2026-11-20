@@ -444,7 +444,7 @@ function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
   if (mark.botanical && ['cluster', 'spray'].includes(mark.flowerKind)) {
     const plan = botanicalFlowerPlan(mark), d = mark.length || 96;
     for (const head of plan.heads) {
-      const reveal = clamp((progress - head.index * .035) / .86);
+      const reveal = clamp((progress - head.lag) / (1 - head.lag));
       if (!reveal) continue;
       const x = head.x * d, y = head.y * d;
       const stem = [0, 0, x * .25, y * .18, x * .7, y * .8, x, y];

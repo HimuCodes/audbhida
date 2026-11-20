@@ -66,8 +66,10 @@ export class Sand {
   }
 
   /** Song mode changes the field and forces, never the particle identities. */
-  stepDriven(field: SandField, strength: number, agitation: number, touch: { x: number; y: number } | null = null) {
+  stepDriven(field: SandField, strength: number, agitation: number, touch: { x: number; y: number } | null = null, vibration: { bass: number; treble: number } = { bass: 0, treble: 0 }) {
     strength = Math.max(0, Math.min(1, strength)); agitation = Math.max(0, Math.min(1, agitation));
+    const bass = Math.max(0, Math.min(1, vibration.bass)), treble = Math.max(0, Math.min(1, vibration.treble));
+    const gravity = .0018 * (1 - bass * .25 + treble * .25);
     for (let i = 0; i < this.count; i++) {
       const x = this.x[i], y = this.y[i];
       const { value: v, dx, dy } = field.sample(x, y);
@@ -75,7 +77,7 @@ export class Sand {
       const force = strength * damping, norm = dx * dx + dy * dy + .02;
       const inBank = Math.abs(v) / Math.sqrt(norm) < .0015 + (i % 13) / 13 * .004;
       if (force > .0001) {
-        const jitter = ((inBank ? .0007 : .001 + Math.min(1, Math.abs(v)) * .006) + agitation * .035) * force;
+        const jitter = ((inBank ? .0007 : .001 + Math.min(1, Math.abs(v)) * .006) + agitation * .035 + bass * .004 + treble * .0012) * force;
         const mx = inBank ? 0 : Math.max(-.012, Math.min(.012, -.19 * force * v * dx / norm));
         const my = inBank ? 0 : Math.max(-.012, Math.min(.012, -.19 * force * v * dy / norm));
         // A small grain-specific slide along the node prevents repeated changes
@@ -84,9 +86,9 @@ export class Sand {
         this.x[i] = Math.max(.012, Math.min(.988, x + mx - dy * slide + (this.random() - .5) * jitter));
         this.y[i] = Math.max(.012, Math.min(.988, y + my + dx * slide + (this.random() - .5) * jitter));
       }
-      this.lift[i] -= .0018;
+      this.lift[i] -= gravity;
       this.height[i] = Math.max(0, this.height[i] + this.lift[i]);
-      if (this.height[i] === 0) this.lift[i] = force > .0001 ? (.003 + Math.min(1, Math.abs(v)) * .018 + agitation * .025) * force * (.4 + this.random() * .6) : 0;
+      if (this.height[i] === 0) this.lift[i] = force > .0001 ? (.003 + Math.min(1, Math.abs(v)) * .018 + agitation * .025 + bass * .016) * force * (.4 + this.random() * .6) : 0;
     }
   }
 }

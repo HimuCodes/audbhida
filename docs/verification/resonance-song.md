@@ -83,3 +83,16 @@ The final song browser suite passes desktop/mobile/reduced-motion playback,
 with new assertions for 7,000/4,000 grains and 1x backing resolution on a 2x
 screen. Earlier committed captures above predate this density reduction;
 current local captures are in ignored .verification/resonance-song/.
+
+
+### Sharpness follow-up
+
+Restored device-density rendering capped at 2x after visual review found 1x
+too soft. The reduced 7,000 desktop / 4,000 compact grain counts remain.
+The earlier timing measurements above describe the 1x revision, not this
+restored-density version. Browser checks now assert the density-aware backing
+size on 2x displays; PNG export remains unchanged.
+
+Restored-density verification: build and type check pass; desktop/mobile/
+reduced-motion song checks pass. Local unthrottled DPR2 playback measured
+8.6ms p95 RAF callback work. This is not a physical-device guarantee.

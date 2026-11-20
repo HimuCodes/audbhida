@@ -71,5 +71,5 @@ A restrained grain-specific slide along nodal lines reduces intersection clumpin
 after repeated transitions. It stops at zero drive and never respawns grains.
 
 Live Resonance now uses 7,000 grains on desktop and 4,000 on compact screens,
-with canvas backing resolution capped at one CSS pixel per display pixel.
+with canvas backing resolution matching device pixel density, capped at 2x.
 The manual-tone PNG export stays 1600 square and uses the same current grains.

@@ -39,7 +39,7 @@ try {
     const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:900},deviceScaleFactor:2}), page=await instrument(context);
     assert.equal((await state(page)).contexts,0); assert.equal(await page.locator('#save').isVisible(),false);
     assert.match(await page.locator('#grain-count').textContent(),mobile?/4,000/:/7,000/);
-    assert.ok(await page.locator('#plate').evaluate(c=>c.width<=Math.ceil(c.clientWidth)), 'Live resolution must stay at 1x even on a 2x display');
+    assert.ok(await page.locator('#plate').evaluate(c=>c.width===Math.round(c.clientWidth*Math.min(devicePixelRatio||1,2))), 'Live resolution must match screen density up to 2x');
     await page.locator('#song-file').setInputFiles(fixture); await page.locator('#song-play').waitFor({state:'visible'});
     await page.waitForFunction(()=>!document.querySelector('#song-play').disabled);
     const loaded=await state(page); assert.equal(loaded.contexts,0); assert.equal(loaded.paused,true); assert.equal(loaded.time,0);

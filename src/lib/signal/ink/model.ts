@@ -12,7 +12,7 @@ export interface InkOrgan {
   born:number; duration:number; angle:number; length:number; width:number;
   color:string; opacity:number; exposure?:'current'|'recent'|'ghost';
   anchor?:{x:number;y:number}; sourceId?:string;
-  flowerKind?:'open'|'cup'|'spray'; opening?:number; role?:'anchor'|'companion'|'satellite'; life?:number; focus?:number;
+  flowerKind?:'open'|'cup'|'cluster'|'spray'; opening?:number; role?:'anchor'|'companion'|'satellite'; life?:number; focus?:number;
 }
 export interface InkEcho { id:string; runId:string; born:number; life:number; dx:number; dy:number; opacity:number; }
 interface Site {
@@ -99,7 +99,9 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     const length=(site.node===4?96:site.node===7?90:site.node===9?86:34+random()*12)*(returning&&[4,7,9].includes(site.node)?1.08:1);
     const role:InkOrgan['role']=site.node===4?'anchor':site.node===7||site.node===9?'companion':'satellite';
     const palette=flowerPigments?.[(site.colorIndex+(site.node>=10?site.generation*3:0))%flowerPigments.length]??blueSpring.blush;
-    const flowerKind:NonNullable<InkOrgan['flowerKind']>=[4,7,9].includes(site.node)?'open':random()<.34?'cup':random()<.5?'spray':'open';
+    // A separate addressed stream preserves growth/music randomness and donor identity.
+    const family=stream(seed,'ink-botanical-family',`${site.node}:${site.generation}`);
+    const flowerKind:NonNullable<InkOrgan['flowerKind']>=site.node===4?'open':site.node===7?'cup':site.node===9?'cluster':(['open','cup','cluster','spray'] as const)[Math.floor(family()*4)];
     const flower={...common,id:`site:${site.node}:${site.generation}:flower`,kind:'flower' as const,
       angle:node.angle+(random()-.5)*.5+(site.lean??0),length,width:length*.93,color:palette,
       flowerKind,opening:flowerKind==='open'?1:flowerKind==='cup'?.65:.9,role,focus:role==='anchor'?1.16:role==='companion'?1.06:1,

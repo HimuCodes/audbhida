@@ -1,3 +1,4 @@
+import { botanicalFlowerPlan } from '../src/lib/signal/ink/botanical-flowers.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flowerForm, botanicalForm } from '../src/lib/signal/ink/pigment.js';
@@ -45,4 +46,24 @@ test('botanical tissue keeps donor identity and bounded variation across seeds',
     families.add(form.family);
   }
   assert.equal(families.size, 3);
+});
+
+
+test('botanical ink families have distinct bounded structures and preserve donor identity', () => {
+  for (const [family, heads] of [['open',1],['cup',1],['cluster',5],['spray',5]] as const) {
+    for (let i = 0; i < 30; i++) {
+      const mark = { id:`flower-${i}`, sourceId:`donor-${i}`, flowerKind:family, opening:.8 };
+      const plan = botanicalFlowerPlan(mark);
+      assert.equal(plan.family, family);assert.equal(plan.heads.length, heads);
+      assert.deepEqual(plan, botanicalFlowerPlan({...mark,id:'memory',exposure:'ghost'}));
+      for (const head of plan.heads) {
+        assert.ok(Math.hypot(head.x,head.y)+head.radius < .8);
+        assert.ok(Number.isFinite(head.twist) && head.radius > 0);
+      }
+    }
+  }
+  const cluster=botanicalFlowerPlan({...specimen,flowerKind:'cluster'});
+  const spray=botanicalFlowerPlan({...specimen,flowerKind:'spray'});
+  assert.notDeepEqual(cluster.heads,spray.heads);
+  assert.ok(Math.max(...spray.heads.map(h=>h.radius))<Math.min(...cluster.heads.map(h=>h.radius)));
 });

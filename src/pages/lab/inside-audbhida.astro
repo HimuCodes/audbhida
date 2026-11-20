@@ -1,4 +1,5 @@
 ---
+import StudyLinks from '../../components/lab/StudyLinks.astro';
 import Base from '../../layouts/Base.astro';
 import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
 ---
@@ -19,4 +20,8 @@ import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
     Sound stays off until you enable it. With the controls focused, S switches
     between full and one-fifth speed; Escape pauses the run.
   </p>
+  <StudyLinks links={[
+    {href:'/signal/',label:'Audbhida',note:'See how the score grows as a living ink garden.'},
+    {href:'/sound/#auralis',label:'Auralis → Audbhida',note:'Earlier work on procedural composition.'},
+  ]}/>
 </Base>

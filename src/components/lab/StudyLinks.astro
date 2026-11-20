@@ -1,0 +1,16 @@
+---
+interface Props { links: Array<{ href:string; label:string; note:string }>; }
+const { links } = Astro.props;
+---
+<aside class="study-links" aria-label="Related studies">
+  <p class="study-links-title">keep exploring</p>
+  <ul>{links.map(link=><li><a href={link.href} data-astro-reload>{link.label} <span aria-hidden="true">→</span></a><p>{link.note}</p></li>)}</ul>
+</aside>
+<style>
+.study-links{max-width:850px;margin:48px auto;padding:24px 0 0;border-top:1px solid var(--hairline,#dcdcd5);font-family:Inter,'Helvetica Neue',sans-serif;color:var(--ink,#242523)}
+.study-links-title{margin:0 0 18px;font:10px var(--font-mono,monospace);letter-spacing:.08em;color:var(--ink-soft,#5f5d56)}
+.study-links ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:18px 48px}.study-links li{flex:1 1 220px;max-width:380px}
+.study-links a{font-size:14px;line-height:1.5;min-height:44px;display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.study-links a:hover{text-decoration:underline;text-underline-offset:4px}.study-links a:focus-visible{outline:2px solid var(--signal,#315bd6);outline-offset:5px}.study-links a span{font-size:12px}
+.study-links li p{margin:0;font-size:12px;line-height:1.7;color:var(--ink-soft,#5f5d56)}
+@media(max-width:650px){.study-links{margin:36px auto}.study-links ul{gap:18px}.study-links li{flex-basis:100%;max-width:none}}
+</style>

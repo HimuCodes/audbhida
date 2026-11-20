@@ -94,3 +94,26 @@ Silence freezes the field and lets vibration energy decay; pause freezes both.
 Seeking clears old ringing/transient evidence while preserving the same grains.
 The volume/mute path stays after analysis. The existing opt-in player, source
 switching, reduced-motion updates and visibility suspension remain in force.
+
+
+## Lab presentation — 20 November 2026
+
+The Lab shelf uses static, representative captures with a shared 4:3 frame,
+state captions and consistent open-study links. Memory Study keeps its real
+postcard; Inside Audbhida retains the genuine 4C2A wide/compact prints. The
+other three captures come from the current renderers: seed73F2 at 180 seconds,
+a 28-second Sunprint exposure with a moved fern, and 7,000 grains at 510Hz.
+The shelf adds no live canvas or audio. Full-document entry releases previous
+artwork resources. Individual studies keep their own material and interactions.
+
+Recreate the generated WebP captures with scripts/capture-lab-previews.mjs
+against a development origin. The ink input is the checked real-score capture
+in docs/verification/botanical-flowers/garden-desktop.png. No interface controls
+or external reference images are included. Existing Memory/Fara credits remain
+on its study page; generated botanical attribution remains in Sunprint's note.
+
+StudyLinks is a small semantic related-studies list, shared by the standalone
+artwork documents and Base pages. Relationships are light/memory, botanical
+form, shared musical events and the site's existing recordings/composition.
+Audbhida's info panel links its instrument and Auralis lineage. Home keeps its
+two specimens and links to the full Lab without implying a two-entry catalog.

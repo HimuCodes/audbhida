@@ -1,4 +1,5 @@
 ---
+import StudyLinks from '../../components/lab/StudyLinks.astro';
 import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/400.css';
 import '../../styles/sunprint.css';
@@ -51,6 +52,10 @@ import '../../styles/sunprint.css';
         </aside>
       </section>
       <section class="process" aria-label="About the process"><span class="process-index">A NOTE ON THE PROCESS</span><p>Borrowed from the sun.<br /><em>Kept by the paper.</em></p><div>Cyanotypes turn light into a lasting blue impression. This digital study uses generated botanical cutouts and a simplified exposure model: every moment of uncovered light deepens the final print. The wash reveals the history you made.<details><summary>How to make your print <span>+</span></summary><p>Drag a specimen or focus the paper and use the arrow keys (Shift moves farther). Select a specimen on the paper or in the menu, then rotate, resize or lift it with the sliders. Add leaves and flowers from the tray. Expose, then move it again to leave a second impression. Wash whenever you’re ready. Longer exposure gives deeper blue; unequal time in each position gives different tones. Switching tabs pauses the sunlight.</p></details></div></section>
+      <StudyLinks links={[
+        {href:'/lab/memory-study/',label:'Memory Study',note:'Passing shade and another way to remember light.'},
+        {href:'/signal/',label:'Audbhida',note:'Botanical shapes, this time growing in ink.'},
+      ]}/>
     </main>
     <footer><span>MATERIAL STUDIES <span class="footer-divider">/</span> 002</span><span>Made of light. Shaped by you.</span><span>A SMALL EXPERIMENT IN ATTENTION ↗</span></footer>
     <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>

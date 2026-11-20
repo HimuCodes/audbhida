@@ -19,7 +19,8 @@ const restored=async(page,original)=>{
   assert.ok(await page.locator(preview).evaluate(element=>document.activeElement===element),'focus returns to specimen');
   assert.equal(await page.evaluate(()=>document.querySelector('.page').getAnimations().length),0,'page fade is canceled');
 };
-const prepare=async(page,route='/lab/')=>{
+// The homepage retains immersive expansion; the Lab now opens the study page.
+const prepare=async(page,route='/')=>{
   await page.goto(origin+route);await page.locator(preview).scrollIntoViewIfNeeded();await page.locator(preview).focus();
   return {url:page.url(),title:await page.title(),scroll:await page.evaluate(()=>scrollY),inert:await page.locator('[inert]').count(),bodyState:await page.locator('body').getAttribute('data-memory-open')};
 };
@@ -135,7 +136,7 @@ try {
     WebGL2RenderingContext.prototype.drawArrays=function(...args){if(this.canvas.closest('[data-memory-overlay]'))window.memoryFrameCount++;return draw.apply(this,args);};
     window.addEventListener('pageshow',event=>{window.memoryRestore=event.persisted?'cached':'loaded';if(event.persisted)window.memoryResumeAt=window.memoryFrameCount;});
   });
-  const beforeCache=await prepare(cached,'/lab/');await cached.locator(preview).click();await cached.waitForSelector(`${overlay}[data-stage="open"]`);
+  const beforeCache=await prepare(cached,'/');await cached.locator(preview).click();await cached.waitForSelector(`${overlay}[data-stage="open"]`);
   await cached.waitForSelector(`${overlay} [data-memory-study][data-ready]`);
   await cached.evaluate(()=>{window.memoryRestore='pending';});
   await cached.goto(origin+'/about/');await cached.evaluate(()=>history.back());

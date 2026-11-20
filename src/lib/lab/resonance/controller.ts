@@ -9,7 +9,7 @@ function mount() {
   const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const canvas = el<HTMLCanvasElement>('plate');
   let renderer: PlateRenderer; try { renderer = new PlateRenderer(canvas); } catch { return; }
-  const sand = new Sand(matchMedia('(max-width:700px)').matches ? 8500 : 14000);
+  const sand = new Sand(matchMedia('(max-width:700px)').matches ? 4000 : 7000);
   const audio = new PlateAudio(el<HTMLAudioElement>('song-audio')), response = new SongResponse(), field = new SongField();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const frequency = el<HTMLInputElement>('frequency'), strengthInput = el<HTMLInputElement>('strength');

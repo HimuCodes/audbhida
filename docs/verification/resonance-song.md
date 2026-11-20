@@ -60,3 +60,26 @@ grains redistribute without respawning or changing the particle count.
 ![The same grains at nineteen seconds](resonance-song/journey-19s.png)
 
 Review this phase with personal music before proceeding to botanical growth.
+
+
+## Lighter display revision
+
+At Himu's request, desktop now uses 7,000 grains (previously 14,000), and compact
+screens use 4,000 (previously 8,500). Live backing resolution is 1x CSS pixels
+rather than up to 2x device density; the tone PNG export remains 1600 square.
+No changes to the musical form response or persistent grain identity.
+
+Profiling reproduced the lag: individual grain/shadow fillRect calls dominated
+CPU samples. A repeatable desktop/DPR2 synthetic-playback measurement, with
+4x CPU throttling, reduced p95 RAF callback work from 349ms to 85.1ms after the
+count/resolution reduction. At normal CPU speed, p95 callback work was 6.8ms
+and p95 RAF intervals were 16.7ms. These are local headless measurements, not
+physical-device performance guarantees; simulation/drawing still target 30Hz.
+Experimental batching/raster rewrites were discarded in favour of the requested
+simple reduction. No profiling hooks are shipped in the application.
+
+Production build and Astro check pass (zero errors/warnings, 45 existing hints).
+The final song browser suite passes desktop/mobile/reduced-motion playback,
+with new assertions for 7,000/4,000 grains and 1x backing resolution on a 2x
+screen. Earlier committed captures above predate this density reduction;
+current local captures are in ignored .verification/resonance-song/.

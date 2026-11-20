@@ -15,7 +15,8 @@ export class PlateRenderer {
     }
     m.putImageData(img, 0, 0);
   }
-  resize() { const dpr = Math.min(devicePixelRatio || 1, 2); const size = Math.round(this.canvas.clientWidth * dpr); this.canvas.width = size; this.canvas.height = size; }
+  // Live display uses CSS-pixel resolution; PNG export remains 1600 square.
+  resize() { const size = Math.round(this.canvas.clientWidth); this.canvas.width = size; this.canvas.height = size; }
   draw(sand: Sand, touch: { x: number; y: number } | null = null, target = this.canvas) {
     const ctx = target === this.canvas ? this.ctx : target.getContext('2d')!;
     const size = target.width; ctx.setTransform(size / 900, 0, 0, size / 900, 0, 0); ctx.drawImage(this.metal, 0, 0);

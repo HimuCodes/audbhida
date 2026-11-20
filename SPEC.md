@@ -682,4 +682,3 @@ Sunprint and Resonance are independent studies at `/lab/sunprint/` and
 full-document entry/exit keeps canvas and optional audio ownership local to
 each study. See `docs/specs/lab-material-studies.md` for the exposure model,
 botanical asset provenance, illustrative vibration model and lifecycle.
-

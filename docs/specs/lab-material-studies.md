@@ -73,3 +73,24 @@ after repeated transitions. It stops at zero drive and never respawns grains.
 Live Resonance now uses 7,000 grains on desktop and 4,000 on compact screens,
 with canvas backing resolution matching device pixel density, capped at 2x.
 The manual-tone PNG export stays 1600 square and uses the same current grains.
+
+
+## Hybrid song drive — 20 November 2026
+
+The song field now combines 55% evolving musical form with 45% normalized
+frequency-selective modal response. Six illustrative resonances at 65, 180,
+500, 1400, 3500 and 7000Hz use cached Lorentzian power-response kernels and
+40ms attack with 120–550ms release. These frequencies are chosen mappings,
+not measured eigenfrequencies of the drawn plate. This is a damped envelope
+model, not an audio-rate elastic plate or granular collision solver.
+
+Analysis includes the 20–120Hz sub-bass band. Low modal energy gives broader
+hops and a longer flight; upper modes add fine agitation with shorter flight.
+The six fields are still precomputed once and blended per simulation step.
+There is no new per-grain trigonometry or higher simulation/particle budget.
+Live rendering remains 7,000/4,000 grains with device density capped at 2x.
+
+Silence freezes the field and lets vibration energy decay; pause freezes both.
+Seeking clears old ringing/transient evidence while preserving the same grains.
+The volume/mute path stays after analysis. The existing opt-in player, source
+switching, reduced-motion updates and visibility suspension remain in force.

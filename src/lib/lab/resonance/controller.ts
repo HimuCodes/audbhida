@@ -80,7 +80,7 @@ function mount() {
     if (settled) response.settle();
     let form = 0; for (let i = 1; i < 6; i++) if (drive.weights[i] > drive.weights[form]) form = i;
     canvas.dataset.form = String(form);
-    field.blend(drive.weights); sand.stepDriven(field, drive.strength, drive.agitation, touch);
+    field.blend(drive.weights); sand.stepDriven(field, drive.strength, drive.agitation, touch, drive.vibration);
     const dominant = drive.dominantBand;
     el('song-band').textContent = drive.rms < .002 ? 'a quiet passage' : `${BAND_NAMES[dominant]} in the sand`;
   }

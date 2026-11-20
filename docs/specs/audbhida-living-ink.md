@@ -124,13 +124,13 @@ The port log records prior decisions.
 Stop at an unmerged review. Preserve historical branches and studies.
 
 
-## Botanical refinement — 29 October 2026
+## Botanical refinement â€” 29 October 2026
 
 Himu requested more flowers and a broader colour range. Keep the first minute's
 quiet cadence; later supported returns can transition every six seconds.
-Satellite flowers persist for 110–150 score seconds; primary heads retain their
-80–120 second renewal. There are nine desktop / seven compact
-ceilings and the existing spacing test. Satellites grow to 34–46 design units.
+Satellite flowers persist for 110â€“150 score seconds; primary heads retain their
+80â€“120 second renewal. There are nine desktop / seven compact
+ceilings and the existing spacing test. Satellites grow to 34â€“46 design units.
 The palette adds dusty plum, terracotta, sea glass and oat; returning satellites
 rotate through related pigments. Primary pink, blue and pollen anchors remain.
 Donor-addressed petal shoulders and fine leaf veins enrich the painter without

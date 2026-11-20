@@ -338,3 +338,26 @@ test('elapsed support alone cannot bloom; related returns make a modest multicol
     assert.ok(memories>0&&memories<=4);
   }
 });
+
+
+test('a bloom captures musical passage energy once, with richer faster opening on stronger notes',()=>{
+  function firstBloom(velocity:number){
+    const state=initialState('73F2'),model=createInkGarden(state.seed),step=60/state.bpm/4;
+    for(let cycle=0;cycle<12;cycle++)for(const original of generatePhrase(state,Math.floor(cycle/3),cycle)){
+      const at=(cycle*64+original.step)*step;
+      model.feed({...original,velocity},at,state,`score:${cycle*64+original.step}:${original.id}`);
+      const flower=model.organs.find(o=>o.kind==='flower'&&o.node===4);
+      if(flower)return{model,state,flower:{...flower},at};
+    }
+    throw new Error('Expected the primary flower to open');
+  }
+  const quiet=firstBloom(.1),strong=firstBloom(.9);
+  assert.equal(quiet.flower.born,strong.flower.born,'musical strength must not accelerate flowering readiness');
+  assert.equal(quiet.flower.length,strong.flower.length);
+  assert.ok(strong.flower.musicalEnergy!>quiet.flower.musicalEnergy!);
+  assert.ok(strong.flower.opening!>quiet.flower.opening!);
+  assert.ok(strong.flower.opacity>quiet.flower.opacity);
+  assert.ok(strong.flower.duration<quiet.flower.duration);
+  for(let i=0;i<20;i++)strong.model.feed(note(`late-body-${i}`,{layer:'body',motif:undefined,velocity:.1}),strong.at+.1+i*.15,strong.state,`input:${10000+i}:body`);
+  assert.deepEqual(strong.model.organs.find(o=>o.id===strong.flower.id),strong.flower,'later notes must not repaint an opened flower');
+});

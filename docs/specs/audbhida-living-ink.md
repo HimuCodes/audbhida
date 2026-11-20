@@ -135,3 +135,34 @@ The palette adds dusty plum, terracotta, sea glass and oat; returning satellites
 rotate through related pigments. Primary pink, blue and pollen anchors remain.
 Donor-addressed petal shoulders and fine leaf veins enrich the painter without
 changing audio, event identity, memory morphology or the historical study.
+
+
+## Botanical silhouette review — 20 November 2026
+
+Keep the original diffuse, abstract ink material: soft washes, irregular pooled
+pigment, translucent overlaps and incomplete folds. Sunprint's cosmos/poppy
+influence is structural, not a clean botanical illustration or photographic
+cutout. The original open and cup heads retain their reviewed brush painter.
+New clusters and slender sprays arrange several smaller addressed ink heads
+with faint connected stems, using that same painter. All donor randomness,
+including individual heads and memory impressions, stays reproducible.
+
+The anchor remains open; companions introduce a cup and cluster. Other sites
+vary across all four families using a separate addressed stream. Existing
+readiness, spacing, flower lifetime, timing and resource ceilings are retained.
+The diffuse still direction is approved for the next sound/growth refinement.
+
+## Musical flower character
+
+Accepted body notes accumulate bounded local support energy. On opening, a
+flower captures that passage's support and note velocity once. Stronger
+passages produce slightly fuller opening, richer translucent pigment and a
+6–8.5 second unfurl; weaker passages remain softer. Existing readiness,
+spacing, birth cooldowns and lifetimes remain intact. This uses the shared
+score events, not a separate audio analyser or wall-clock animation.
+
+Satellite families follow their related motif rather than changing arbitrarily
+on every generation. Clusters/sprays unfurl in small donor-addressed staggers.
+After opening, later notes do not mutate that bloom's captured character;
+its memory retains the donor's exact shape, opening and pigment. New musical
+returns can grow new flowers through the existing bounded renewal model.

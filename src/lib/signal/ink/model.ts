@@ -12,13 +12,13 @@ export interface InkOrgan {
   born:number; duration:number; angle:number; length:number; width:number;
   color:string; opacity:number; exposure?:'current'|'recent'|'ghost';
   anchor?:{x:number;y:number}; sourceId?:string;
-  flowerKind?:'open'|'cup'|'spray'; opening?:number; role?:'anchor'|'companion'|'satellite'; life?:number; focus?:number;
+  flowerKind?:'open'|'cup'|'cluster'|'spray'; opening?:number; musicalEnergy?:number; role?:'anchor'|'companion'|'satellite'; life?:number; focus?:number;
 }
 export interface InkEcho { id:string; runId:string; born:number; life:number; dx:number; dy:number; opacity:number; }
 interface Site {
   node:number; generation:number; kind:'leaf'|'bud'|'flower'; born:number; leafBorn:number;
   motif?:string; returns:number; support:number; lastCycle:number; colorIndex:number;
-  bloomBorn?:number; bloomLifetime?:number; lean?:number;
+  bloomBorn?:number; bloomLifetime?:number; bloomEnergy?:number; supportEnergy?:number; lean?:number;
 }
 const clamp=(value:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,value));
 const organLimit=96, accentLimit=24, memoryLimit=4, recentLimit=512, recentSeconds=120;
@@ -99,11 +99,14 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
     const length=(site.node===4?96:site.node===7?90:site.node===9?86:34+random()*12)*(returning&&[4,7,9].includes(site.node)?1.08:1);
     const role:InkOrgan['role']=site.node===4?'anchor':site.node===7||site.node===9?'companion':'satellite';
     const palette=flowerPigments?.[(site.colorIndex+(site.node>=10?site.generation*3:0))%flowerPigments.length]??blueSpring.blush;
-    const flowerKind:NonNullable<InkOrgan['flowerKind']>=[4,7,9].includes(site.node)?'open':random()<.34?'cup':random()<.5?'spray':'open';
-    const flower={...common,id:`site:${site.node}:${site.generation}:flower`,kind:'flower' as const,
+    // A separate addressed stream preserves growth/music randomness and donor identity.
+    const family=stream(seed,'ink-botanical-family',site.motif??`site:${site.node}`);
+    const flowerKind:NonNullable<InkOrgan['flowerKind']>=site.node===4?'open':site.node===7?'cup':site.node===9?'cluster':(['open','cup','cluster','spray'] as const)[Math.floor(family()*4)];
+    const energy=site.bloomEnergy??.5;
+    const flower={...common,opacity:.76+energy*.13,id:`site:${site.node}:${site.generation}:flower`,kind:'flower' as const,
       angle:node.angle+(random()-.5)*.5+(site.lean??0),length,width:length*.93,color:palette,
-      flowerKind,opening:flowerKind==='open'?1:flowerKind==='cup'?.65:.9,role,focus:role==='anchor'?1.16:role==='companion'?1.06:1,
-      born:site.bloomBorn??site.born,duration:7};
+      flowerKind,musicalEnergy:energy,opening:flowerKind==='cup'?.5+energy*.28:.82+energy*.18,role,focus:role==='anchor'?1.16:role==='companion'?1.06:1,
+      born:site.bloomBorn??site.born,duration:8.5-energy*2.5};
     return [...leaves,flower];
   };
   function refreshOrgans(){organs=sites.flatMap(siteMarks).slice(0,organLimit);}
@@ -140,7 +143,7 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
           const donor=siteMarks(site).find(mark=>mark.kind==='flower');
           if(donor)remember(donor,at);
         }
-        site.kind='leaf';site.born=at;site.generation++;site.bloomBorn=undefined;site.bloomLifetime=undefined;site.returns=0;
+        site.kind='leaf';site.born=at;site.generation++;site.bloomBorn=undefined;site.bloomLifetime=undefined;site.bloomEnergy=undefined;site.supportEnergy=0;site.returns=0;
       }
     }
     afterimages=afterimages.filter(mark=>at-mark.born<(mark.life??35));
@@ -158,7 +161,10 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
       Math.hypot(node.x-garden.nodes[other.node].x,(node.y-garden.nodes[other.node].y)*1.5)>(diameter(site)+diameter(other))*.32+6);
   }
   function noteOccurrence(event:SignalEvent,at:number,id:string){
-    if(event.layer==='body'&&activeSite)activeSite.support++;
+    if(event.layer==='body'&&activeSite){
+      activeSite.support++;
+      activeSite.supportEnergy=(activeSite.supportEnergy??0)*.7+clamp(event.velocity,0,1)*.3;
+    }
     if(!event.motif)return{site:activeSite,returned:false,mature:false};
     const cycle=motifCycle(id,at),previous=motifReturns.get(event.motif);
     if(previous){motifReturns.delete(event.motif);motifReturns.set(event.motif,previous);}
@@ -195,6 +201,9 @@ export function createInkGarden(inputSeed:string,options:{cap?:number;glyphCap?:
       if(site.kind==='leaf')site.kind='bud';
       else if(site.kind==='bud'){
         site.kind='flower';site.bloomBorn=at;
+        // Capture the accepted musical passage once: later notes cannot repaint
+        // this flower or its eventual remembered impression.
+        site.bloomEnergy=clamp(clamp(event.velocity,0,1)*.65+(site.supportEnergy??0)*.35,0,1);
         site.bloomLifetime=([4,7,9].includes(site.node)?80:110)+stream(seed,'ink-bloom-life',`${site.node}:${site.generation}`)()*40;
         site.lean=garden.wind*.12;
         flowerBirths++;

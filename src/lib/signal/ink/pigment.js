@@ -1,3 +1,4 @@
+import { botanicalFlowerPlan } from './botanical-flowers.js';
 import { stream } from '../prng.ts';
 import { blueSpring } from './palettes.js';
 
@@ -439,6 +440,25 @@ function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1
 }
 
 function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
+  // New silhouettes use the original diffuse ink painter, not clean vector petals.
+  if (mark.botanical && ['cluster', 'spray'].includes(mark.flowerKind)) {
+    const plan = botanicalFlowerPlan(mark), d = mark.length || 96;
+    for (const head of plan.heads) {
+      const reveal = clamp((progress - head.lag) / (1 - head.lag));
+      if (!reveal) continue;
+      const x = head.x * d, y = head.y * d;
+      const stem = [0, 0, x * .25, y * .18, x * .7, y * .8, x, y];
+      line(ctx, stem, 0, reveal, .7, alpha * .2, palette.moss);
+      line(ctx, stem, 0, reveal, 1.5, alpha * .045, palette.moss);
+      const sourceId = `${mark.sourceId || mark.id}:head:${head.index}`;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(head.twist);
+      flower(ctx, { ...mark, sourceId, flowerKind: 'open', length: d * head.radius * 2,
+        width: d * head.radius * 1.86 }, reveal, color, alpha * .94,
+        stream(sourceId, 'pigment', 'flower'), palette, surface);
+      ctx.restore();
+    }
+    return;
+  }
   const diameter = mark.length || 105, across = mark.width || diameter;
   // Only selected live heads ask for a little more concentration. Unspecified
   // marks keep the reviewed painter's exact commands and open morphology.

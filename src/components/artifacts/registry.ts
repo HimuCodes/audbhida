@@ -1,3 +1,4 @@
+import Trace from './Trace.astro';
 import Ginti from './Ginti.astro';
 import Tracker from '../lab/anatomy/LightToMotion.astro';
 import ReflectionStudy from '../lab/anatomy/ReflectionBench.astro';
@@ -13,4 +14,4 @@ import Dirac from '../lab/anatomy/Dirac.astro';
 import Samsara from '../lab/anatomy/Samsara.astro';
 import Auralis from '../lab/anatomy/RulesBecomeMusic.astro';
 import type {ArtifactName} from '../../data/artifacts';
-export const artifactComponents={terminal:Ginti,tracker:Tracker,reflectometer:CableScope,radio:RadioLayers,capture:SlipperZero,privacy:PrivacyPi,pid:PID,selene:Selene,dirac:Dirac,samsara:Samsara,auralis:Auralis,'reflection-study':ReflectionStudy,'capture-study':CaptureStudy,'privacy-study':PrivacyStudy} satisfies Record<ArtifactName,typeof Ginti>;
+export const artifactComponents={trace:Trace,terminal:Ginti,tracker:Tracker,reflectometer:CableScope,radio:RadioLayers,capture:SlipperZero,privacy:PrivacyPi,pid:PID,selene:Selene,dirac:Dirac,samsara:Samsara,auralis:Auralis,'reflection-study':ReflectionStudy,'capture-study':CaptureStudy,'privacy-study':PrivacyStudy} satisfies Record<ArtifactName,typeof Ginti>;

@@ -1,5 +1,6 @@
 export interface ArtifactDefinition { label: string; layout?: 'compact' | 'wide' }
 export const artifactDefinitions = {
+  trace: { label: 'Trace silent signal studies', layout: 'wide' },
   tracker: { label: 'Fire tracking control loop', layout: 'wide' },
   terminal: { label: 'Word counter' },
   reflectometer: { label: 'CableScope hardware and pulse reflection', layout: 'wide' },

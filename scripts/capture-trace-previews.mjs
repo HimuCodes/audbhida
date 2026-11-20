@@ -1,0 +1,6 @@
+import {chromium} from 'playwright';import {writeFile} from 'node:fs/promises';
+const origin=process.env.PREVIEW_URL||'http://127.0.0.1:4355';const browser=await chromium.launch({headless:true});
+try{const page=await browser.newPage();await page.goto(origin+'/lab/');await page.evaluate(()=>document.fonts.ready);
+for(const preset of ['trace','phase','memory'])for(const orientation of ['landscape','portrait']){
+const data=await page.evaluate(async({preset,orientation})=>{const {renderStudy}=await import('/src/lib/trace/render.ts');const {demoAudioView}=await import('/src/lib/trace/demo.ts');const {demoSettings}=await import('/src/lib/trace/types.ts');const c=document.createElement('canvas');c.width=orientation==='landscape'?960:540;c.height=orientation==='landscape'?540:960;renderStudy(c.getContext('2d'),{time:6,width:c.width,height:c.height,settings:demoSettings(preset,orientation),audio:demoAudioView()});return c.toDataURL('image/webp',.92);},{preset,orientation});await writeFile(`public/trace-assets/${preset}-${orientation}.webp`,Buffer.from(data.split(',')[1],'base64'));}
+console.log('Captured six static posters with the original Trace/Phase/Memory geometry and synthetic signals.');}finally{await browser.close();}

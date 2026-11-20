@@ -1,0 +1,23 @@
+import type {Preset} from './types.ts';
+export function mountTrace(root:HTMLElement){
+ const canvas=root.querySelector('canvas')!,stage=root.querySelector<HTMLElement>('.trace-stage')!,picture=root.querySelector('picture')!,image=picture.querySelector('img')!,source=picture.querySelector('source')!;
+ const play=root.querySelector<HTMLButtonElement>('[data-play]')!,reset=root.querySelector<HTMLButtonElement>('[data-restart]')!,status=root.querySelector<HTMLElement>('[data-trace-status]')!;
+ const sitePaper=getComputedStyle(root).getPropertyValue('--paper').trim()||'#fbfbfb';
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:650px)'),abort=new AbortController();
+ const on=(target:EventTarget,event:string,fn:EventListener)=>target.addEventListener(event,fn,{signal:abort.signal});
+ let preset:Preset='trace',time=6,running=false,frame=0,last=0,disposed=false,visible=true,ticket=0,frames=0;
+ let engine:Awaited<ReturnType<typeof load>>|undefined;
+ async function load(){const [r,a,s]=await Promise.all([import('./render.ts'),import('./demo.ts'),import('./types.ts')]);return {render:r.renderStudy,audio:a.demoAudioView(),settings:s.demoSettings};}
+ function ui(){root.querySelector<HTMLElement>('[data-trace-description]')!.textContent={trace:'A waveform, read from left to right.',phase:'Two stereo channels, drawn against each other.',memory:'The present waveform and its recent history.'}[preset];root.dataset.running=String(running);root.dataset.preset=preset;play.textContent=reduced.matches?'Update frame':running?'Pause demo':'Play demo';for(const b of root.querySelectorAll<HTMLButtonElement>('[data-preset]'))b.setAttribute('aria-pressed',String(b.dataset.preset===preset));}
+ function stop(){const wasRunning=running;running=false;ticket++;last=0;cancelAnimationFrame(frame);frame=0;ui();if(wasRunning)status.textContent='Demo paused.';}
+ function draw(){if(!engine||disposed)return;const width=Math.round(Math.min(stage.clientWidth*Math.min(devicePixelRatio||1,1.5),1200)),height=Math.round(width*(small.matches?16/9:9/16));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}const ctx=canvas.getContext('2d');if(!ctx)return;engine.render(ctx,{time,width,height,settings:engine.settings(preset,small.matches?'portrait':'landscape',sitePaper),audio:engine.audio});canvas.hidden=false;picture.hidden=true;canvas.setAttribute('aria-label',`${preset} study with synthetic signals`);root.dataset.frames=String(++frames);}
+ function tick(now:number){frame=0;if(!running||disposed)return;if(!last)last=now;if(now-last>=1000/30){time=Math.min(240,time+Math.min(.1,(now-last)/1000));last=now;draw();}if(time>=240){stop();status.textContent='Demo complete.';return;}frame=requestAnimationFrame(tick);}
+ on(play,'click',()=>{if(running){stop();status.textContent='Demo paused.';return;}const request=++ticket;play.disabled=true;void(async()=>{try{if(!canvas.getContext('2d'))throw new Error('Canvas2D unavailable');const loaded=engine??await load();if(disposed||request!==ticket||document.hidden||!visible)return;engine=loaded;if(reduced.matches){time=Math.min(240,time+.5);draw();status.textContent='Static frame updated.';}else{if(time>=240)time=6;running=true;draw();frame=requestAnimationFrame(tick);status.textContent='Silent synthetic demo playing.';}}catch{stop();canvas.hidden=true;picture.hidden=false;status.textContent='Preview unavailable. The still remains below.';}finally{if(!disposed){play.disabled=false;ui();}}})();});
+ on(reset,'click',()=>{stop();time=6;draw();status.textContent='Returned to the starting frame.';});
+ for(const b of root.querySelectorAll<HTMLButtonElement>('[data-preset]')){b.disabled=false;on(b,'click',()=>{preset=b.dataset.preset as Preset;image.src=`/trace-assets/${preset}-landscape.webp`;source.srcset=`/trace-assets/${preset}-portrait.webp`;image.alt=`${preset} study with synthetic signals`;draw();ui();status.textContent=`${preset} selected.`;});}
+ on(document,'visibilitychange',()=>{if(document.hidden)stop();});on(reduced,'change',()=>stop());on(window,'pagehide',event=>{if((event as PageTransitionEvent).persisted)stop();else dispose();});
+ const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)stop();});observer.observe(root);
+ const resize=new ResizeObserver(()=>draw());resize.observe(stage);
+ function dispose(){if(disposed)return;stop();disposed=true;abort.abort();observer.disconnect();resize.disconnect();canvas.width=canvas.height=0;engine=undefined;}
+ play.disabled=false;reset.disabled=false;ui();return dispose;
+}

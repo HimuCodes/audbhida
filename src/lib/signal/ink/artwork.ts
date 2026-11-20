@@ -9,6 +9,7 @@ import type { InstrumentArtwork } from '../runtime.ts';
 /** One musical organism, rendered with the reviewed ink materials. The private
  * graph is shared by pigment, spatial gestures, and travelling glyphs. */
 export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArtwork {
+  const sitePaper = (typeof getComputedStyle === 'function' && document.documentElement ? getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() : '') || '#fbfbfb';
   const painting = document.createElement('canvas');
   let model: ReturnType<typeof createInkGarden> | undefined;
   let renderer: ReturnType<typeof createInkGardenRenderer> | undefined;
@@ -76,7 +77,7 @@ export function createInkArtwork(seed: string, root: HTMLElement): InstrumentArt
       const presentationAt = reduced ? Math.max(at, acceptedAt) : at;
       renderer.draw(presentationAt, reduced, small);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-      ctx.fillStyle = blueSpring.paper; ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = sitePaper; ctx.fillRect(0, 0, width, height);
       ctx.drawImage(painting, view.left, view.top, view.width, view.height);
       if (aim) {
         const point = view.point({ x: 65 + aim.step / 63 * 850, y: 280 - (aim.midi - 72) * 8 });

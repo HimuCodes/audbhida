@@ -219,6 +219,22 @@ function brush(ctx, mark, progress, color, alpha, r, leaf = false, surface = { d
   pooledDeposits(ctx, curve, width, r, progress, alpha * (.4 + .6 * surface.detail) * (1 + surface.wet * .55), color, leaf);
   deposits(ctx, curve, width, r, progress, alpha * .5 * surface.detail, color, leaf ? 28 : 15, leaf);
   if (leaf) {
+    if (mark.botanical) {
+      const tissue = botanicalForm(mark);
+      // Alternate curved veins stop inside the wet shoulder rather than outlining it.
+      for (let i = 0; i < tissue.ribs; i++) for (const side of [-1, 1]) {
+        const t = .2 + i / tissue.ribs * .52 + (side > 0 ? .035 : 0);
+        const start = point(curve, t), end = point(curve, Math.min(.92, t + .16));
+        const d = Math.hypot(end.dx, end.dy) || 1;
+        const reach = side * width * .31 * Math.sin(Math.PI * t);
+        const x = end.x - end.dy / d * reach, y = end.y + end.dx / d * reach;
+        ctx.beginPath(); ctx.moveTo(start.x, start.y);
+        ctx.quadraticCurveTo(end.x, end.y, x, y);
+        ctx.strokeStyle = color; ctx.lineWidth = .25;
+        ctx.globalAlpha = alpha * .17 * surface.detail * clamp((progress - t - .12) * 10);
+        ctx.stroke();
+      }
+    }
     // One incomplete shoulder has a narrow concentration; the opposite edge
     // stays pale. This gives ink a side without drawing an icon-like outline.
     line(ctx, curve, .26, Math.min(progress, .46), .5, alpha * .23 * surface.detail, color, width * .29);
@@ -390,15 +406,26 @@ export function flowerForm(mark) {
     : { petalCount, opening, flowerKind, petals };
 }
 
-function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1, asymmetry = 0) {
+/** Stable tissue characteristics belong to the donor, including its memories.
+ * This separate addressed stream cannot consume musical or growth randomness. */
+export function botanicalForm(mark) {
+  const r = stream(String(mark.sourceId || mark.id || 'unaddressed'), 'pigment', 'botanical-tissue');
+  const family = Math.floor(r() * 3);
+  return { family, shoulder: [.38, .62, .85][family],
+    notch: family === 1 ? .08 + r() * .06 : 0,
+    ribs: 3 + Math.floor(r() * 3), lean: (r() - .5) * .18 };
+}
+
+function petalRibbon(ctx, curve, width, shape, progress, alpha, color, swell = 1, asymmetry = 0, tissue = null) {
   if (progress <= 0 || alpha <= 0) return;
   const left = [], right = [], steps = Math.max(3, Math.ceil(28 * progress));
   for (let i = 0; i <= steps; i++) {
     const t = progress * i / steps, p = point(curve, t), d = Math.hypot(p.dx, p.dy) || 1;
     const f = t * 28, a = Math.floor(f), b = Math.min(28, a + 1);
     const pressure = mix(shape[a], shape[b], f - a);
-    const envelope = Math.max(.012, Math.sin(Math.PI * t) ** .49);
-    const w = width * .5 * envelope * pressure * swell;
+    const envelope = Math.max(.012, Math.sin(Math.PI * t) ** (tissue?.shoulder ?? .49));
+    const cleft = tissue ? 1 - tissue.notch * Math.exp(-(((t - .88) / .07) ** 2)) : 1;
+    const w = width * .5 * envelope * pressure * swell * cleft;
     const nx = -p.dy / d, ny = p.dx / d;
     left.push([p.x + nx * w * (1 + asymmetry), p.y + ny * w * (1 + asymmetry)]);
     right.push([p.x - nx * w * (1 - asymmetry), p.y - ny * w * (1 - asymmetry)]);
@@ -417,6 +444,7 @@ function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
   // marks keep the reviewed painter's exact commands and open morphology.
   const focus = Math.max(1, Math.min(1.2, mark.focus ?? 1));
   const target = flowerForm(mark);
+  const tissue = mark.botanical ? botanicalForm(mark) : null;
   // New morphologies unfurl with their brush gesture. Historical open heads
   // retain their exact original progress-independent form.
   const form = !['cup', 'spray'].includes(mark.flowerKind) ? target : flowerForm({
@@ -438,9 +466,9 @@ function flower(ctx, mark, progress, color, alpha, r, palette, surface) {
     ctx.save();
     ctx.translate(diameter * petal.x, across * petal.y);
     ctx.rotate(petal.angle);
-    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * .055, tone, 1.22 + surface.breadth * .65, petal.asymmetry);
-    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * .17, tone, 1.01, petal.asymmetry);
-    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * (.15 + surface.wet * .1), tone, .77, petal.asymmetry - .09);
+    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * .055, tone, 1.22 + surface.breadth * .65, petal.asymmetry, tissue);
+    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * .17, tone, 1.01, petal.asymmetry, tissue);
+    petalRibbon(ctx, curve, petalWidth, shape, reveal, weight * (.15 + surface.wet * .1), tone, .77, petal.asymmetry - .09, tissue);
     pooledDeposits(ctx, curve, petalWidth, r, reveal,
       weight * (.38 + surface.detail * .38) * (1 + surface.wet * .45), tone, true);
     deposits(ctx, curve, petalWidth, r, reveal, weight * .3 * surface.detail, tone, 14, true);

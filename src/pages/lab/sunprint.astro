@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../../styles/sunprint.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="An intimate study of light and time. Arrange leaves and flowers, expose the paper, and wash your own cyanotype-inspired print." />
+    <meta name="theme-color" content="#eeede6" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <link rel="canonical" href={new URL("/lab/sunprint/", Astro.site).href} /><meta property="og:type" content="website" /><meta property="og:title" content="Sunprint / himu" /><meta property="og:url" content={new URL("/lab/sunprint/", Astro.site).href} /><meta property="og:image" content={new URL("/social.png?v=2", Astro.site).href} /><meta name="twitter:card" content="summary_large_image" /><meta property="og:image:type" content="image/png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:image" content={new URL("/social.png?v=2", Astro.site).href} /><meta name="twitter:image:alt" content="hey, I’m himu. life is just dreams turning into entropy." /><title>Sunprint — Material Studies</title>
+  </head>
+  <body>
+    <header class="masthead"><a href="/lab/" aria-label="Back to Lab"><span class="mark">m.</span> BACK TO LAB</a><span class="edition">A STUDY OF LIGHT & BOTANICALS</span><span class="study-index">002 / LIGHT</span></header>
+    <main>
+      <section class="introduction" aria-labelledby="title">
+        <p class="eyebrow">BOTANICAL CONTACT PRINTING</p>
+        <h1 id="title">Sunprint<span class="title-dot">.</span></h1>
+        <p class="subtitle">The paper remembers the light.</p>
+        <p class="description">Arrange, expose, move, and wash. Let time leave a trace.</p>
+      </section>
+      <section class="workspace" aria-label="Sunprint studio">
+        <div class="artwork-column">
+          <div class="sheet-meta"><span>NO. 002 <span class="meta-divider">/</span> CYANOTYPE</span><span id="paper-state">SENSITIZED PAPER</span></div>
+          <div class="paper-wrap">
+            <img id="fallback" src={`/lab-assets/sunprint-fallback.svg`} alt="A delicate ivory fern preserved on a deep blue cyanotype sheet" width="768" height="1024" />
+            <canvas id="paper" width="768" height="1024" tabindex="0" role="img" aria-label="Fern on sensitized paper. Drag a specimen to move it, or focus here and use arrow keys. Hold Shift for larger steps." aria-describedby="placement-help" hidden></canvas>
+          </div>
+          <div class="under-sheet"><span id="placement-help">↗ &nbsp; Drag a specimen to arrange it</span><span>LIGHT · TIME · WATER</span></div>
+        </div>
+        <aside class="studio-panel" aria-label="Print controls">
+          <div class="step-label"><span class="step-number" id="step-number">01</span><span id="step-label">ARRANGE & EXPLORE</span></div>
+          <h2 id="stage-title">A small herbarium.</h2>
+          <p class="stage-copy" id="stage-copy">Place a specimen on the paper. Where each rests, the light cannot reach.</p>
+          <div id="interactive-controls" hidden>
+            <section class="specimen-tray" aria-label="Add botanical specimens"><div class="tray-heading">From the herbarium <span>add up to 8</span></div><div class="specimen-grid">{['Fern', 'Eucalyptus', 'Cosmos', 'Poppy'].map((name, i) => <button data-add={i} aria-label={`Add ${name}`}><span class={`specimen-thumb specimen-${i}`} style={`background-image:url(/lab-assets/botanical-atlas.png)`}></span><span>{name} <b>+</b></span></button>)}</div></section>
+            <div class="selected-row"><label for="plant-selection">On the paper</label><select id="plant-selection" data-botanical aria-label="Select a specimen"></select><button id="remove-plant" data-botanical aria-label="Remove selected specimen">Remove</button></div>
+            <div class="rotation-control"><label for="rotation">Rotation <output id="angle-output" for="rotation">18°</output></label><input type="range" id="rotation" min="-180" max="180" step="1" value="18" /><div class="range-ends"><span>−180°</span><span>+180°</span></div></div>
+            <div class="material-controls"><label for="plant-size">Size<input id="plant-size" data-botanical type="range" min="0.45" max="1.2" step="0.05" value="1" /></label><label for="plant-lift">Lift from paper<input id="plant-lift" data-botanical type="range" min="0" max="1" step="0.05" value="0" /></label><p>Lift makes a softer impression. Petals let a little light through.</p></div>
+            <div class="exposure-panel"><div class="exposure-label"><span><span class="sun-icon">☼</span> EXPOSURE</span><span id="exposure-status">READY FOR LIGHT</span></div><div class="timer"><span id="time">00</span><span class="seconds">s</span><span class="suggestion">~30s suggested</span></div><div class="dose-track" aria-hidden="true"><div id="dose-progress"></div><span></span></div><div class="speed-row"><span>Let time pass</span><div class="speed-switch" role="group" aria-label="Exposure speed"><button id="speed-one" aria-pressed="true">1×</button><button id="speed-four" aria-pressed="false">4×</button></div></div></div>
+            <button id="expose" class="primary"><span>☼</span> Expose to sunlight <span class="button-arrow">↗</span></button>
+            <button id="wash" class="secondary" disabled><span>≈</span> Wash the print</button>
+            <button id="download" class="primary" hidden>Download print <span class="button-arrow">↓</span></button>
+            <button id="reset" class="reset">↺ &nbsp; Start again</button>
+          </div>
+          <p id="fallback-note" class="fallback-note">This is a static specimen. Enable JavaScript and Canvas2D to make your own print.</p>
+          <div class="field-note"><span class="note-symbol">✳</span><p id="field-note">Try moving a specimen while the paper is exposed. The light will remember where it has been.</p></div>
+        </aside>
+      </section>
+      <section class="process" aria-label="About the process"><span class="process-index">A NOTE ON THE PROCESS</span><p>Borrowed from the sun.<br /><em>Kept by the paper.</em></p><div>Cyanotypes turn light into a lasting blue impression. This digital study uses generated botanical cutouts and a simplified exposure model: every moment of uncovered light deepens the final print. The wash reveals the history you made.<details><summary>How to make your print <span>+</span></summary><p>Drag a specimen or focus the paper and use the arrow keys (Shift moves farther). Select a specimen on the paper or in the menu, then rotate, resize or lift it with the sliders. Add leaves and flowers from the tray. Expose, then move it again to leave a second impression. Wash whenever you’re ready. Longer exposure gives deeper blue; unequal time in each position gives different tones. Switching tabs pauses the sunlight.</p></details></div></section>
+    </main>
+    <footer><span>MATERIAL STUDIES <span class="footer-divider">/</span> 002</span><span>Made of light. Shaped by you.</span><span>A SMALL EXPERIMENT IN ATTENTION ↗</span></footer>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="quick-controls" class="quick-controls" aria-label="Quick print controls" hidden>
+      <button id="quick-expose" class="primary">Expose to sunlight</button>
+      <button id="quick-wash" class="secondary" disabled>Wash</button>
+    </div>
+    <script>import '../../lib/lab/sunprint/controller';</script>
+  </body>
+</html>

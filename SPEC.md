@@ -539,3 +539,12 @@ and measures isolated 60–70-second animation-frame profiles.
 No infrastructure, R2, Workers, new musical engine, MIDI, microphone, accounts,
 cloud saving, canonical-domain cutover, Made/Notes redesign or unapproved
 content migration. Stop at the v0.9.6 PR for human visual review; do not merge.
+
+
+## Lab material studies
+
+Sunprint and Resonance are independent studies at `/lab/sunprint/` and
+`/lab/resonance/`, linked from the Lab index with static previews. Their
+full-document entry/exit keeps canvas and optional audio ownership local to
+each study. See `docs/specs/lab-material-studies.md` for the exposure model,
+botanical asset provenance, illustrative vibration model and lifecycle.

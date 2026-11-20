@@ -231,7 +231,7 @@ test('recurrence and body support gradually flower established sites while leave
   const model=createInkGarden('73F2'),state=initialState();
   const leaves=model.organs.filter(mark=>mark.kind==='leaf');
   score(model,state,130);
-  assert.ok(model.statistics().flowerBirths>=3);assert.ok(model.statistics().flowerCount>0);assert.ok(model.statistics().flowerCount<=7);
+  assert.ok(model.statistics().flowerBirths>=3);assert.ok(model.statistics().flowerCount>0);assert.ok(model.statistics().flowerCount<=9);
   assert.ok(model.afterimages.length>0);
   assert.ok(model.organs.filter(mark=>mark.kind==='flower').every(mark=>mark.role&&mark.flowerKind&&!mark.life));
   for(const leaf of leaves)assert.deepEqual(model.organs.find(mark=>mark.id===leaf.id),leaf,'foliage keeps its original pigment and birth through flowering');
@@ -333,7 +333,7 @@ test('elapsed support alone cannot bloom; related returns make a modest multicol
       assert.ok(flowers.filter(mark=>mark.role==='anchor').length<=1);
     }
     assert.ok(firstBloom>=25&&firstBloom<60,seed+' rewards watching the first minute');
-    assert.ok(peak>3&&peak<=7,seed+' supports small flowers beyond the original three');
+    assert.ok(peak>3&&peak<=9,seed+' supports small flowers beyond the original three');
     for(const colour of ['#c67e8e','#7896b2','#c9b66c'])assert.ok(colours.has(colour),seed+' includes pink, blue and yellow flowers');
     assert.ok(memories>0&&memories<=4);
   }

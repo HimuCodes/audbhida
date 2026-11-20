@@ -4,8 +4,8 @@ import AudbhidaPortal from '../../components/signal/AudbhidaPortal.astro';
 import MemoryStudy from '../../components/lab/MemoryStudy.astro';
 import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
 ---
-<Base title="lab / himu" description="A signal garden, a sun-washed study in memory, and the instrument inside the garden.">
-  <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Three experiments. Each with its own rules.</p></header>
+<Base title="lab / himu" description="A signal garden, a sun-washed study in memory, the instrument inside the garden, botanical sunprints, and vibrating sand.">
+  <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Five experiments. Each with its own rules.</p></header>
   <div class="specimens">
     <article class="specimen">
       <div class="specimen-frame"><AudbhidaPortal/></div>
@@ -28,10 +28,21 @@ import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
       <p>The garden, cut open: a seed becomes timing, tone and ink on one bench.</p>
       <a class="text-link meta" href="/lab/inside-audbhida/">read the instrument <span class="link-arrow" aria-hidden="true">→</span></a>
     </article>
+    <article class="specimen">
+      <a class="specimen-frame still-study sunprint-still" href="/lab/sunprint/" data-astro-reload><img src="/lab-assets/sunprint-fallback.svg" alt="A pale fern impression on cyanotype blue paper" width="768" height="1024" loading="lazy" /></a>
+      <p class="meta">04 / light and time</p><h2><a href="/lab/sunprint/" data-astro-reload>Sunprint</a></h2>
+      <p>Arrange leaves and flowers. Expose the paper, move them, and wash the light into blue.</p><a class="text-link meta" href="/lab/sunprint/" data-astro-reload>make a print <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="specimen">
+      <a class="specimen-frame still-study resonance-still" href="/lab/resonance/" data-astro-reload><img src="/lab-assets/resonance-still.svg" alt="Sand gathered into nodal lines on a dark vibrating plate" width="768" height="1024" loading="lazy" /></a>
+      <p class="meta">05 / vibration</p><h2><a href="/lab/resonance/" data-astro-reload>Resonance</a></h2>
+      <p>A plate, a little sand, and a frequency. Tune it and watch the same grains find new patterns.</p><a class="text-link meta" href="/lab/resonance/" data-astro-reload>play the plate <span aria-hidden="true">→</span></a>
+    </article>
   </div>
   <p class="meta lab-index">Finished projects: <a href="/made/">made</a><br/>Things I kept: <a href="/drawer/">drawer</a><br/>Earlier study: <a href="/lab/rhythm/">rhythm spacing</a></p>
 </Base>
 <style>
   .specimens{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,60px);max-width:1050px}.specimen{min-width:0;padding-top:24px}.specimen-frame{display:block;position:relative;width:100%;margin-bottom:22px}.specimen-button{padding:0;border:0;background:none;border-radius:0;min-height:0}.specimen-button:hover{border:0}.specimen-frame :global(.audbhida-portal){height:clamp(260px,26vw,320px)}.specimen .meta{margin:0 0 10px}.specimen h2{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.04em;margin:0 0 14px}.specimen h2 :global(span[lang=sa]){letter-spacing:0;font-weight:400}.specimen p{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.55;margin:0 0 16px}.lab-index{margin-top:56px}
+  .still-study{height:clamp(260px,26vw,320px);display:flex;align-items:center;justify-content:center;background:#eeeee7;overflow:hidden}.still-study img{display:block;height:88%;width:auto;max-width:90%;object-fit:contain}.resonance-still{background:#e8e9e3}.sunprint-still img{box-shadow:0 5px 18px #272b2322}
   @media(max-width:650px){.specimens{grid-template-columns:1fr;gap:44px}}
 </style>

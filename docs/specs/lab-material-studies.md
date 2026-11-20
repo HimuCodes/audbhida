@@ -117,3 +117,16 @@ artwork documents and Base pages. Relationships are light/memory, botanical
 form, shared musical events and the site's existing recordings/composition.
 Audbhida's info panel links its instrument and Auralis lineage. Home keeps its
 two specimens and links to the full Lab without implying a two-entry catalog.
+
+
+### Shared palette and floating previews
+
+Use TOKENS.css for study chrome: neutral paper/surfaces, graphite, hairline
+borders and cobalt focus. Standalone Sunprint/Resonance import those tokens;
+Trace and the live ink display read the shared paper colour. Regenerate both
+ink poster sizes and Trace posters when this presentation changes. Intrinsic
+cyanotype, ink pigments, sand/metal and documentary images keep their material.
+
+All five Lab frames use transparent surrounds and the same 1px hairline border.
+Reuse the existing 2px artwork lift with shared motion tokens, respecting reduced
+motion. Do not add coloured mats, blurred hover backing or image drop shadows.

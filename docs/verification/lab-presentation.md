@@ -21,7 +21,7 @@ Preview provenance:
   attribution and personal context remain on the study page.
 - Inside Audbhida: existing genuine seed4C2A wide/compact responsive prints.
 
-The three new WebP assets total 157,952 bytes. Reproduce them with
+The three new WebP assets total 158,070 bytes. Reproduce them with
 scripts/capture-lab-previews.mjs against a development origin. No UI controls
 or externally fetched artwork are baked into the new captures.
 
@@ -50,3 +50,9 @@ Checks:
 No study simulation, audio mapping or personal content was changed in this
 presentation phase. Trace's Made page and supplied Drawer photos remain later
 work; this branch is an unmerged review.
+
+
+Palette follow-up: transparent surrounds and a shared hairline border replace
+the coloured mats; artwork floats by the existing 2px hover amount without
+blur backing or image drop shadows. Ink captures use the shared site paper.
+See [cohesion correction](site-cohesion.md).

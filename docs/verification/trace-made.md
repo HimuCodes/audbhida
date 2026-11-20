@@ -49,3 +49,8 @@ Verification:
 Screenshots show the complete project page, including the site's existing
 viewport-focus treatment. This is an unmerged review; Trace remains a separate
 local application and its complete private source is not linked from the site.
+
+
+Palette follow-up: the live demo now reads the site paper token and posters
+use matching #fbfbfb. Actual local-export proof frames retain original colours.
+See [cohesion correction](site-cohesion.md).

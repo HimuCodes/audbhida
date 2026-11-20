@@ -147,6 +147,7 @@ function pigmentBounds(mark: PaintRecord) {
  * presents the model: no expiration, topology, random stream or lifecycle is
  * advanced by frames. A cold seek and paced playback therefore share a print. */
 export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkGarden) {
+  const sitePaper = (typeof getComputedStyle === 'function' && document.documentElement ? getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() : '') || '#fbfbfb';
   const ctx = painting.getContext('2d', { alpha: false });
   const dry = document.createElement('canvas'), dryCtx = dry.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!ctx || !dryCtx) throw new DOMException('Canvas2D is unavailable.', 'NotSupportedError');
@@ -276,7 +277,7 @@ export function createInkGardenRenderer(painting: HTMLCanvasElement, model: InkG
     if (key !== dryKey) {
       dry.width = painting.width; dry.height = painting.height;
       dryCtx.setTransform(1, 0, 0, 1, 0, 0); dryCtx.globalAlpha = 1;
-      dryCtx.fillStyle = blueSpring.paper; dryCtx.fillRect(0, 0, dry.width, dry.height);
+      dryCtx.fillStyle = sitePaper; dryCtx.fillRect(0, 0, dry.width, dry.height);
       dryCtx.setTransform(sx, 0, 0, sy, 0, 0); dryCtx.globalAlpha = .035; dryCtx.fillStyle = blueSpring.graphite;
       for (const dot of dots) dryCtx.fillRect(dot.x * fieldWidth, dot.y * fieldHeight, dot.size, dot.size);
       dryCtx.globalAlpha = 1;

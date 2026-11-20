@@ -8,8 +8,8 @@ export interface Settings {
 export interface FeatureFrame {rms:number;peak:number;low:number;mid:number;high:number;flux:number;correlation:number;spectrum:number[];waveL:number[];waveR:number[];}
 export interface AudioView {at:(time:number)=>FeatureFrame;waveformAt?:(endTime:number,duration:number,points:number)=>{left:number[];right:number[]};onsets:number[];bpm:number|null;beatOffset:number;duration:number;demo:boolean;}
 export interface RenderInput {time:number;width:number;height:number;settings:Settings;audio:AudioView;}
-export function demoSettings(preset:Preset,orientation:Settings['orientation']):Settings {
+export function demoSettings(preset:Preset,orientation:Settings['orientation'],background='#FBFBFB'):Settings {
  return {preset,orientation,title:preset[0].toUpperCase()+preset.slice(1),artist:'synthetic demo signal',
- background:'#F7F6F2',ink:'#171714',accent:'#315BD6',trackText:true,technical:false,
+ background,ink:'#171714',accent:'#315BD6',trackText:true,technical:false,
  sensitivity:1,bpm:null,composition:'classic',typography:'editorial'};
 }

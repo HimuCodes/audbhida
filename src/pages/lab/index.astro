@@ -56,12 +56,13 @@ const studies = [
 <style>
 .specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 48px;max-width:1050px}
 .specimen{min-width:0;padding-top:24px;display:flex;flex-direction:column;align-items:flex-start}
-.specimen figure{width:100%;margin:0 0 24px}.specimen-frame{display:flex;align-items:center;justify-content:center;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#f8f7f5}
-.specimen-frame picture{display:flex;width:100%;height:100%;align-items:center;justify-content:center}.specimen-frame img{display:block;width:100%;height:100%;object-fit:contain}.specimen-frame:focus-visible{outline:2px solid var(--signal);outline-offset:5px}
-.specimen-sunprint{background:#eeeee7;padding:18px}.specimen-sunprint img{width:auto;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 4px 14px #272b2322}
-.specimen-resonance{background:#e8e9e3;padding:18px}.specimen-resonance img{width:auto;max-width:100%;max-height:100%;box-shadow:0 3px 10px #17171418}
+.specimen figure{width:100%;margin:0 0 24px}.specimen-frame{display:flex;align-items:center;justify-content:center;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:transparent;border:1px solid var(--hairline)}
+.specimen-frame::before{display:none}.specimen-frame:hover{transform:none;box-shadow:none;background:transparent}.specimen-frame picture{transition:transform var(--artwork) var(--ease-out);display:flex;width:100%;height:100%;align-items:center;justify-content:center}.specimen-frame img{display:block;width:100%;height:100%;object-fit:contain}.specimen-frame:focus-visible{outline:2px solid var(--signal);outline-offset:5px}
+.specimen-sunprint{padding:18px}.specimen-sunprint img{width:auto;max-width:100%;max-height:100%;object-fit:contain}
+.specimen-resonance{padding:18px}.specimen-resonance img{width:auto;max-width:100%;max-height:100%}
 .specimen figcaption{font-size:.65rem;line-height:1.6;color:var(--ink-soft);margin-top:12px;letter-spacing:.02em}
 .specimen .specimen-index{margin:0 0 10px;font-size:.65rem;color:var(--ink-soft)}.specimen h2{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.04em;margin:0 0 14px}.specimen h2 span[lang=sa]{letter-spacing:0;font-weight:400}
 .specimen-description{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.65;margin:0 0 18px}.specimen-origin{font-size:.8rem;line-height:1.7;color:var(--ink-soft);max-width:430px;margin:0 0 18px}.specimen-open{margin-top:auto;min-height:44px;display:inline-flex;align-items:center;gap:10px}.lab-index{margin-top:64px;line-height:2}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.specimen-frame:hover picture{transform:translateY(-2px)}}
 @media(max-width:650px){.specimens{grid-template-columns:1fr;gap:36px}.specimen{padding-top:12px}.specimen figure{margin-bottom:22px}.specimen-frame{aspect-ratio:4/3}.specimen-sunprint,.specimen-resonance{padding:14px}}
 </style>

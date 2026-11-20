@@ -37,5 +37,7 @@ try {
    return c.toDataURL('image/webp',.9);
  },ink.toString('base64'));
  await writeFile(`${target}/audbhida-preview.webp`,Buffer.from(data.split(',')[1],'base64'));
+ const home=await page.evaluate(async base64=>{const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();const c=document.createElement('canvas');c.width=600;c.height=450;c.getContext('2d').drawImage(image,0,0,600,450);return c.toDataURL('image/webp',.9);},ink.toString('base64'));
+ await writeFile('public/images/audbhida-ink.webp',Buffer.from(home.split(',')[1],'base64'));
  console.log('Captured actual renderers: Sunprint 28s with fern movement, Resonance 510Hz / 7000 grains, Audbhida seed73F2 / 180s.');
 }finally{await browser.close();}

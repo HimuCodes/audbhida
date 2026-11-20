@@ -30,6 +30,7 @@
     "social": "node scripts/generate-social.mjs",
     "test:ink": "node scripts/verify-ink.mjs",
     "test:lab": "node scripts/verify-lab-studies.mjs",
+    "test:lab-presentation": "node scripts/verify-lab-presentation.mjs",
     "test:resonance": "node scripts/verify-resonance-song.mjs",
     "test:dev-watch": "node scripts/verify-dev-watch.mjs",
     "test:cinematic": "node scripts/verify-cinematic.mjs",

@@ -1,48 +1,67 @@
 ---
 import Base from '../../layouts/Base.astro';
-import MemoryStudy from '../../components/lab/MemoryStudy.astro';
-import InsideAudbhida from '../../components/lab/InsideAudbhida.astro';
+const studies = [
+  { title:'Audbhida', subtitle:'औद्भिद', href:'/signal/', material:'music / ink', frame:'ink',
+    image:'/lab-assets/audbhida-preview.webp', width:900, height:675,
+    alt:'A pale ink garden with branching stems, translucent pink and blue flowers, and small yellow blooms.',
+    caption:'Seed 73F2 · three minutes of growth',
+    description:'Plucked strings, soft chords, and an ink garden that grows from the same musical events.',
+    origin:'औद्भिद — springing forth. A name kept for things that grow from within.' },
+  { title:'Memory Study', href:'/lab/memory-study/', material:'light / shade', frame:'memory',
+    image:'/images/memory-study.webp', width:1000, height:746,
+    alt:'Pencil grass beneath green leaf shadows and warm afternoon light.',
+    caption:'Grass, passing shade, afternoon light',
+    description:'An afternoon of drifting light, still remembering itself.' },
+  { title:'Inside Audbhida', href:'/lab/inside-audbhida/', material:'composition / mechanism', frame:'instrument',
+    image:'/images/music-box/4c2a-wide.webp', compact:'/images/music-box/4c2a-compact.webp', width:900, height:660,
+    alt:'The botanical music box with its pinned drum, followers and seeded paper drawing.',
+    caption:'Seed 4C2A · the instrument at rest',
+    description:'The garden, cut open: a seed becomes timing, tone and ink on one bench.' },
+  { title:'Sunprint', href:'/lab/sunprint/', material:'light / paper', frame:'sunprint',
+    image:'/lab-assets/sunprint-preview.webp', width:768, height:1024,
+    alt:'A developed cyanotype sheet with pale fern, eucalyptus and flower impressions against deep blue.',
+    caption:'A botanical arrangement, washed into blue',
+    description:'Arrange leaves and flowers. Move them in the light, then wash the paper to reveal what it kept.' },
+  { title:'Resonance', href:'/lab/resonance/', material:'sound / sand', frame:'resonance',
+    image:'/lab-assets/resonance-preview.webp', width:900, height:900,
+    alt:'Natural sand gathered into curved nodal lines across a dark metal plate.',
+    caption:'A 510 Hz tone, held in sand',
+    description:'A metal plate, a little sand, and your song. Changing frequencies bring new forms into focus.' },
+];
 ---
-<Base title="lab / himu" description="A signal garden, a sun-washed study in memory, the instrument inside the garden, botanical sunprints, and vibrating sand.">
-  <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Five experiments. Each with its own rules.</p></header>
+<Base title="lab / himu" description="Five studies in music, ink, light and vibration. Open an experiment and spend a little time with it.">
+  <header class="inner-header"><p class="eyebrow">i made this</p><h1>lab.</h1><p>Five experiments. Music, ink, light, and things that remember.</p></header>
   <div class="specimens">
-    <article class="specimen">
-      <a class="specimen-frame audbhida-still" href="/signal/" aria-label="Enter Audbhida — a signal garden"><img src="/images/audbhida-ink.webp" width="600" height="450" decoding="async" alt="A developed Audbhida garden: graphite stems, translucent flowers and small blue marks on warm paper."/></a>
-      <p class="meta">01 / signal garden</p>
-      <h2><a href="/signal/">Audbhida</a> <span lang="sa">औद्भिद</span></h2>
-      <p>Plucked strings, soft chords, and branches that keep what came before.</p><p class="name-origin"><span lang="sa">औद्भिद</span> — springing forth. A name kept for things that grow from within.</p>
-      <a class="text-link meta" href="/signal/">enter the garden <span class="link-arrow" aria-hidden="true">→</span></a>
-    </article>
-    <article class="specimen">
-      <button class="specimen-frame specimen-button" type="button" data-memory-preview aria-label="Open the Memory Study"><MemoryStudy preview/></button>
-      <p class="meta">02 / memory study</p>
-      <h2><a href="/lab/memory-study/">Memory Study</a></h2>
-      <p>An afternoon of drifting light, still remembering itself.</p>
-      <a class="text-link meta" href="/lab/memory-study/">open the study <span class="link-arrow" aria-hidden="true">→</span></a>
-    </article>
-    <article class="specimen">
-      <div class="specimen-frame specimen-inside"><a class="specimen-inside-link" href="/lab/inside-audbhida/" aria-label="Open Inside Audbhida — the instrument behind the signal garden"><InsideAudbhida preview/></a></div>
-      <p class="meta">03 / inside audbhida</p>
-      <h2><a href="/lab/inside-audbhida/">Inside Audbhida</a></h2>
-      <p>The garden, cut open: a seed becomes timing, tone and ink on one bench.</p>
-      <a class="text-link meta" href="/lab/inside-audbhida/">read the instrument <span class="link-arrow" aria-hidden="true">→</span></a>
-    </article>
-    <article class="specimen">
-      <a class="specimen-frame still-study sunprint-still" href="/lab/sunprint/" data-astro-reload><img src="/lab-assets/sunprint-fallback.svg" alt="A pale fern impression on cyanotype blue paper" width="768" height="1024" loading="lazy" /></a>
-      <p class="meta">04 / light and time</p><h2><a href="/lab/sunprint/" data-astro-reload>Sunprint</a></h2>
-      <p>Arrange leaves and flowers. Expose the paper, move them, and wash the light into blue.</p><a class="text-link meta" href="/lab/sunprint/" data-astro-reload>make a print <span aria-hidden="true">→</span></a>
-    </article>
-    <article class="specimen">
-      <a class="specimen-frame still-study resonance-still" href="/lab/resonance/" data-astro-reload><img src="/lab-assets/resonance-still.svg" alt="Sand gathered into nodal lines on a dark vibrating plate" width="768" height="1024" loading="lazy" /></a>
-      <p class="meta">05 / vibration</p><h2><a href="/lab/resonance/" data-astro-reload>Resonance</a></h2>
-      <p>A metal plate, a little sand, and your song. Its changing frequencies move the same grains into new patterns.</p><a class="text-link meta" href="/lab/resonance/" data-astro-reload>play the plate <span aria-hidden="true">→</span></a>
-    </article>
+    {studies.map((study,index)=><article class="specimen">
+      <figure>
+        <a class:list={['specimen-frame',`specimen-${study.frame}`]} href={study.href} data-astro-reload aria-label={`Open ${study.title}`}>
+          <picture>
+            {study.compact&&<source media="(max-width:650px)" srcset={study.compact}/>}
+          <img src={study.image} width={study.width} height={study.height} alt={study.alt} loading={index<2?'eager':'lazy'} decoding="async"
+            srcset={study.frame==='memory'?'/images/memory-study-640.webp 640w, /images/memory-study.webp 1000w':undefined}
+            sizes={study.frame==='memory'?'(max-width:650px) 90vw, 500px':undefined}/>
+          </picture>
+        </a>
+        <figcaption class="meta">{study.caption}</figcaption>
+      </figure>
+      <p class="meta specimen-index">{String(index+1).padStart(2,'0')} / {study.material}</p>
+      <h2><a href={study.href} data-astro-reload>{study.title}</a>{study.subtitle&&<> <span lang="sa">{study.subtitle}</span></>}</h2>
+      <p class="specimen-description">{study.description}</p>
+      {study.origin&&<p class="specimen-origin">{study.origin}</p>}
+      <a class="text-link meta specimen-open" href={study.href} data-astro-reload aria-label={`Explore ${study.title}`}>open study <span class="link-arrow" aria-hidden="true">→</span></a>
+    </article>)}
   </div>
   <p class="meta lab-index">Finished projects: <a href="/made/">made</a><br/>Things I kept: <a href="/drawer/">drawer</a><br/>Earlier study: <a href="/lab/rhythm/">rhythm spacing</a></p>
 </Base>
 <style>
-.specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--section-gap) 48px;max-width:1050px}.specimen{min-width:0;padding-top:24px}.specimen-frame{display:block;position:relative;width:100%;margin-bottom:22px}.specimen-button{padding:0;border:0;background:none;border-radius:0;min-height:0}.specimen-button:hover{border:0}.audbhida-still img{display:block;width:100%;height:auto}.audbhida-still:focus-visible{outline-offset:5px}.specimen .meta{margin:0 0 10px}.specimen h2{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.04em;margin:0 0 14px}.specimen h2 :global(span[lang=sa]){letter-spacing:0;font-weight:400}.specimen p{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.55;margin:0 0 16px}.lab-index{margin-top:56px}
-  .specimen .name-origin{font-size:.8rem;line-height:1.7}.name-origin [lang]{font-size:1.1em;letter-spacing:0}@media(max-width:650px){.specimens{grid-template-columns:1fr}}
-  .still-study{height:clamp(260px,26vw,320px);display:flex;align-items:center;justify-content:center;background:#eeeee7;overflow:hidden}.still-study img{display:block;height:88%;width:auto;max-width:90%;object-fit:contain}.resonance-still{background:#e8e9e3}.sunprint-still img{box-shadow:0 5px 18px #272b2322}
-
+.specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 48px;max-width:1050px}
+.specimen{min-width:0;padding-top:24px;display:flex;flex-direction:column;align-items:flex-start}
+.specimen figure{width:100%;margin:0 0 24px}.specimen-frame{display:flex;align-items:center;justify-content:center;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#f8f7f5}
+.specimen-frame picture{display:flex;width:100%;height:100%;align-items:center;justify-content:center}.specimen-frame img{display:block;width:100%;height:100%;object-fit:contain}.specimen-frame:focus-visible{outline:2px solid var(--signal);outline-offset:5px}
+.specimen-sunprint{background:#eeeee7;padding:18px}.specimen-sunprint img{width:auto;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 4px 14px #272b2322}
+.specimen-resonance{background:#e8e9e3;padding:18px}.specimen-resonance img{width:auto;max-width:100%;max-height:100%;box-shadow:0 3px 10px #17171418}
+.specimen figcaption{font-size:.65rem;line-height:1.6;color:var(--ink-soft);margin-top:12px;letter-spacing:.02em}
+.specimen .specimen-index{margin:0 0 10px;font-size:.65rem;color:var(--ink-soft)}.specimen h2{font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.04em;margin:0 0 14px}.specimen h2 span[lang=sa]{letter-spacing:0;font-weight:400}
+.specimen-description{max-width:430px;color:var(--ink-soft);font-size:.95rem;line-height:1.65;margin:0 0 18px}.specimen-origin{font-size:.8rem;line-height:1.7;color:var(--ink-soft);max-width:430px;margin:0 0 18px}.specimen-open{margin-top:auto;min-height:44px;display:inline-flex;align-items:center;gap:10px}.lab-index{margin-top:64px;line-height:2}
+@media(max-width:650px){.specimens{grid-template-columns:1fr;gap:36px}.specimen{padding-top:12px}.specimen figure{margin-bottom:22px}.specimen-frame{aspect-ratio:4/3}.specimen-sunprint,.specimen-resonance{padding:14px}}
 </style>

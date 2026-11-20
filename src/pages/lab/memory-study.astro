@@ -1,4 +1,5 @@
 ---
+import StudyLinks from '../../components/lab/StudyLinks.astro';
 import Base from '../../layouts/Base.astro';
 import MemoryStudy from '../../components/lab/MemoryStudy.astro';
 ---
@@ -10,6 +11,7 @@ import MemoryStudy from '../../components/lab/MemoryStudy.astro';
     <p class="memory-reference">A local adaptation of <a href="https://farayan.me/garden">Garden</a> by <a href="https://farayan.me/">Fara Yan</a>, after her <a href="https://farayan.me/dappled">Dappled light</a>.<br/>Grass drawing and leaf silhouettes by Fara Yan.</p>
     <p class="memory-note">A small study in gratitude to Fara Yan, whose work helped me find its starting point. It also carries the feeling of a quiet lunch in a park in the south of France, on 17 July 2025 — a soft afternoon I wanted to keep.</p>
   </details>
+  <StudyLinks links={[{href:'/lab/sunprint/',label:'Sunprint',note:'Another study of light and memory, this time held in blue paper.'}]}/>
 </Base>
 <style>
   .memory-about{width:100%;max-width:850px;margin:32px auto 0;font-size:.8rem;line-height:1.8}.memory-about summary{width:fit-content;min-height:44px;padding-block:12px}.memory-about p{max-width:42rem;margin:14px 0 0}.memory-about a{text-decoration:underline}

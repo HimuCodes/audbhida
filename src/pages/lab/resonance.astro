@@ -1,4 +1,5 @@
 ---
+import StudyLinks from '../../components/lab/StudyLinks.astro';
 import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/400.css';
 import '../../styles/resonance.css';
@@ -55,6 +56,10 @@ import '../../styles/resonance.css';
       <p id="no-canvas" class="fallback-message">A still of the plate. Enable JavaScript and Canvas2D to explore its patterns.</p>
     </section>
     <section class="explanation"><span class="overline">A LITTLE CONTEXT</span><p>Sound moves things.<br/><span>Stillness gives them shape.</span></p><div><p>On a vibrating plate, sand moves away from the lively regions and gathers along quieter lines. These are called Chladni figures.</p><details><summary>About this experiment <span>+</span></summary><p>This is an illustrative model: persistent grains move toward the nodal lines of blended mathematical vibration modes. The frequency scale and damping gesture are artistic approximations, not measurements of a particular metal plate.</p><p>Choose a local audio file and press Play. Its spectrum excites a small bank of illustrative plate resonances, with a short natural decay. Low frequencies produce broader grain hops; highs add finer movement. Musical changes also bring contrasting forms into focus, so the sound-driven field keeps evolving. This is an artistic mapping, rather than a prediction for a particular physical plate. Volume changes listening, not the visual response. Files stay in this page and are never uploaded.</p><p>Pause keeps the current grains. Seeking changes the sound without rebuilding an earlier arrangement. Changing tabs or scrolling away pauses playback; press Play to resume. Reduced motion keeps the plate static until you choose Update pattern. Explore tones retains the manual frequency study, with optional sine audio. Hold the plate to damp it, or focus it and hold Space.</p><a href="https://sciencedemonstrations.fas.harvard.edu/presentations/chladni-plates" target="_blank" rel="noreferrer">The physical experiment ↗</a></details></div></section>
+    <StudyLinks links={[
+      {href:'/signal/',label:'Audbhida',note:'Music grows a drawing from its own shared score.'},
+      {href:'/sound/',label:'Recordings and releases',note:'Music and textures from the rest of the site.'},
+    ]}/>
   </main><footer><a href="/">himu</a><span>signals, sound, and things that settle.</span><a href="/lab/sunprint/">sunprint ↗</a></footer>
   <p class="sr-only" role="status" aria-live="polite" id="status"></p>
   <script>import '../../lib/lab/resonance/controller';</script>

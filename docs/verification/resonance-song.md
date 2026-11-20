@@ -27,3 +27,36 @@ in PR #24. This pass adds browser-local song playback and spectral sand response
 ## Mobile
 
 ![Mobile song chooser, plate and playback controls](resonance-song/mobile.png)
+
+
+## Musical form revision — 20 November 2026
+
+The first song mapping blended all six bands continuously, often leaving a
+similar field throughout a song. The revised response accumulates spectrum,
+brightness, energy and onset changes, selects contrasting forms with recent-form
+and repetition avoidance, and transitions about 95% in one second. Forms have
+at least three seconds to develop; quiet sustained input does not advance them
+on a timer. A short release and restrained tangential sliding help persistent
+grains redistribute without respawning or changing the particle count.
+
+- All 171 unit tests pass, including steady tone stability, several forms from
+  one dominant rhythmic band, within-band spectral change, deterministic replay,
+  silence retention and nodal convergence after six successive form changes.
+- Astro check: zero errors/warnings (45 existing hints). Production build:
+  40 pages. Full static gate and content/link integrity passed before the last
+  movement refinement; the production build and all unit tests were rerun after it.
+- Final song browser suite passes desktop, mobile and reduced motion, actual
+  WAV playback, source switching, stereo analysis, pause/seek, muted visuals,
+  replacement/disposal, unsupported media, visibility/offscreen suspension,
+  completion, URL release and no uploads/external requests.
+- A continuous 24-second original rhythmic fixture stays in the low-mid band
+  but produces at least four distinct forms. Captures below are actual Canvas
+  output at 3, 11 and 19 seconds; they are not reconstructed previews.
+- Desktop/mobile captures were visually reviewed. Physical-device frame rates
+  and codec support across every browser are not claimed.
+
+![Rhythmic study at three seconds](resonance-song/journey-3s.png)
+![The same grains at eleven seconds](resonance-song/journey-11s.png)
+![The same grains at nineteen seconds](resonance-song/journey-19s.png)
+
+Review this phase with personal music before proceeding to botanical growth.

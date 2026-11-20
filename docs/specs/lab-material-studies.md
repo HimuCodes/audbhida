@@ -33,8 +33,10 @@ opposite-phase recordings; monitor volume/mute follows analysis. No file data
 is uploaded, decoded into a whole-track JS buffer, persisted or exported.
 
 Six bands (40–120, 120–300, 300–800, 800–2000, 2000–5000, 5000–12000 Hz)
-map artistically to the six existing modes. Band amplitude weights follow a
-one-second time constant; energy uses 40ms attack and 250ms release. Energy,
+feed an artistic form selector using band changes, spectral brightness,
+energy shifts and onset evidence. Contrasting forms emerge after 3-6 seconds
+when musical change accumulates; elapsed time alone never advances them.
+Sustained tones settle. Weights follow a one-second time constant; energy uses 40ms attack and 250ms release. Energy,
 bass and spectral flux drive bounded displacement, lift and agitation. Fixed
 129-square mode caches avoid per-particle trigonometry. Grains retain their
 identity across song changes, seeking and field changes. Silence decays force;
@@ -52,3 +54,18 @@ page disposal stops sources, closes the context and releases the current URL.
 Run test:resonance for actual synthetic WAV playback, desktop/mobile layout,
 source switching, mute, seek, cancellation, object-URL release, unsupported media,
 visibility, offscreen pause, reduced motion and a network upload guard.
+
+
+### Musical form revision
+
+SongForms is a browser-independent musical response layer between measured
+features and the cached six-mode field. It accumulates spectral and rhythmic
+change, avoids the current and preceding forms when selecting a contrast, and
+releases a short bounded agitation envelope on transitions. No grain buffers
+are recreated. Silence freezes the field and decays forces; seeking primes
+change detection without introducing a false beat. The band caption reports
+measured spectral dominance, independently of the artistic form selection.
+Reduced-motion Update pattern settles the explicitly sampled form directly.
+
+A restrained grain-specific slide along nodal lines reduces intersection clumping
+after repeated transitions. It stops at zero drive and never respawns grains.

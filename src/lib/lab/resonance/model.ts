@@ -78,8 +78,11 @@ export class Sand {
         const jitter = ((inBank ? .0007 : .001 + Math.min(1, Math.abs(v)) * .006) + agitation * .035) * force;
         const mx = inBank ? 0 : Math.max(-.012, Math.min(.012, -.19 * force * v * dx / norm));
         const my = inBank ? 0 : Math.max(-.012, Math.min(.012, -.19 * force * v * dy / norm));
-        this.x[i] = Math.max(.012, Math.min(.988, x + mx + (this.random() - .5) * jitter));
-        this.y[i] = Math.max(.012, Math.min(.988, y + my + (this.random() - .5) * jitter));
+        // A small grain-specific slide along the node prevents repeated changes
+        // from collapsing the whole bank into shared intersections. No respawning.
+        const slide = (.0008 + agitation * .008) * force * (i % 2 ? 1 : -1) / Math.sqrt(norm);
+        this.x[i] = Math.max(.012, Math.min(.988, x + mx - dy * slide + (this.random() - .5) * jitter));
+        this.y[i] = Math.max(.012, Math.min(.988, y + my + dx * slide + (this.random() - .5) * jitter));
       }
       this.lift[i] -= .0018;
       this.height[i] = Math.max(0, this.height[i] + this.lift[i]);

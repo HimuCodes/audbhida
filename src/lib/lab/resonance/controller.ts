@@ -74,11 +74,14 @@ function mount() {
     hz = targetHz; for (let i = 0; i < 110; i++) sand.step(hz, strength, touch);
     draw(); ui(); announce(`Sand settled at ${targetHz} hertz.`);
   }
-  function musicStep(dt: number) {
+  function musicStep(dt: number, settled = false) {
     const sample = audio.sample(); if (!sample) return;
     const drive = response.update(sample.spectrum, sample.waveform, sample.sampleRate, dt, sensitivity);
+    if (settled) response.settle();
+    let form = 0; for (let i = 1; i < 6; i++) if (drive.weights[i] > drive.weights[form]) form = i;
+    canvas.dataset.form = String(form);
     field.blend(drive.weights); sand.stepDriven(field, drive.strength, drive.agitation, touch);
-    let dominant = 0; for (let i = 1; i < 6; i++) if (drive.weights[i] > drive.weights[dominant]) dominant = i;
+    const dominant = drive.dominantBand;
     el('song-band').textContent = drive.rms < .002 ? 'a quiet passage' : `${BAND_NAMES[dominant]} in the sand`;
   }
   function schedule() { if (!frame && running && !reduced.matches && visible && !document.hidden) frame = requestAnimationFrame(tick); }
@@ -150,7 +153,7 @@ function mount() {
   on(el('song-volume'), 'input', () => { audio.setVolume(Number(el<HTMLInputElement>('song-volume').value) / 100); el('volume-value').textContent = `${Math.round(audio.volume * 100)}%`; });
   on(el('song-mute'), 'click', () => { audio.setMuted(!audio.muted); ui(); });
   on(el('response'), 'input', () => { sensitivity = Number(el<HTMLInputElement>('response').value) / 100; ui(); });
-  on(el('update-pattern'), 'click', () => { musicStep(1 / 30); for (let i = 0; i < 90; i++) sand.stepDriven(field, .65, 0, touch); draw(); announce('Pattern updated from the current sound.'); });
+  on(el('update-pattern'), 'click', () => { musicStep(1 / 30, true); for (let i = 0; i < 90; i++) sand.stepDriven(field, .65, 0, touch); draw(); announce('Pattern updated from the current sound.'); });
   on(el('play'), 'click', () => { if (running) stop('Plate at rest.'); else playTone(); });
   on(frequency, 'input', () => tune(Number(frequency.value)));
   on(el('sequence'), 'click', () => {

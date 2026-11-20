@@ -78,6 +78,28 @@ try {
   await page.locator('#update-pattern').click();assert.ok(Number((await state(page)).renders)>Number(before.renders));
   await page.locator('#song-seek').press('End');await page.waitForFunction(()=>document.querySelector('#song-audio').ended || document.querySelector('#song-audio').paused);assert.equal((await state(page)).running,'false');
   await page.screenshot({path:out+'/reduced-motion.png',fullPage:true});await reduced.close();
+  // Same dominant band throughout: changing rhythm must still yield distinct forms.
+  const rhythmic=Buffer.alloc(44+rate*24*2);wav.copy(rhythmic,0,0,44);
+  rhythmic.writeUInt32LE(rhythmic.length-8,4);rhythmic.writeUInt32LE(rhythmic.length-44,40);
+  for(let i=0;i<rate*24;i++){
+    const t=i/rate, amplitude=.025+.3*Math.exp(-(t*2%1)*7);
+    rhythmic.writeInt16LE(Math.round(Math.sin(t*500*Math.PI*2)*amplitude*32767),44+i*2);
+  }
+  const journeyContext=await browser.newContext({viewport:{width:1280,height:900}}),journey=await instrument(journeyContext);
+  await journey.locator('#song-file').setInputFiles({name:'rhythmic-study.wav',mimeType:'audio/wav',buffer:rhythmic});
+  await journey.waitForFunction(()=>!document.querySelector('#song-play').disabled);await journey.locator('#song-play').click();
+  const forms=new Set(), captures=[];
+  await journey.evaluate(()=>{window.seenForms=new Set();new MutationObserver(()=>window.seenForms.add(document.querySelector('#plate').dataset.form)).observe(document.querySelector('#plate'),{attributes:true,attributeFilter:['data-form']});});
+  for(const seconds of [3,7,11,15,19,23]){
+    await journey.waitForFunction(t=>document.querySelector('#song-audio').currentTime>=t,seconds);
+    const form=await journey.locator('#plate').getAttribute('data-form');forms.add(form);
+    await journey.locator('#plate').screenshot({path:out+`/journey-${seconds}s.png`});
+    captures.push({seconds,form});
+  }
+  const seen=await journey.evaluate(()=>Array.from(window.seenForms));
+  assert.ok(seen.length>=4,`Only ${seen.length} distinct forms during rhythmic playback`);
+  await writeFile(out+'/journey.json',JSON.stringify(captures,null,2));
+  await journeyContext.close();
   const stereo=Buffer.alloc(44+48000*2*4);wav.copy(stereo,0,0,44);
   stereo.writeUInt32LE(stereo.length-8,4);stereo.writeUInt16LE(2,22);stereo.writeUInt32LE(48000*4,28);stereo.writeUInt16LE(4,32);stereo.writeUInt32LE(stereo.length-44,40);
   for(let i=0;i<96000;i++){const v=Math.round(Math.sin(i/48000*500*Math.PI*2)*.26*32767);stereo.writeInt16LE(v,44+i*4);stereo.writeInt16LE(-v,46+i*4);}

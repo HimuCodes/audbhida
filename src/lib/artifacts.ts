@@ -1,3 +1,4 @@
+export const gintiExample = 'I build systems, write things down,\nand make a little noise.';
 export function countText(text: string) {
   return { words: text.trim() ? text.trim().split(/\s+/u).length : 0, lines: text.length ? text.split(/\r\n|\r|\n/u).length : 0, characters: Array.from(text).length };
 }

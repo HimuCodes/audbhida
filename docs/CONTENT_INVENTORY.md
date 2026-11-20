@@ -196,3 +196,8 @@ bins in src/data/waveforms.json. No fabricated waveform, audio remix or asset
 replacement is introduced. 73F2 remains the authored Sound specimen, while public
 unseeded routes and Home/Lab portals receive fresh seeds. Rhythm remains reachable
 at /lab/rhythm/; Afterimage adds /lab/afterimage/. See the phase verification record.
+# Unified Made catalog — current disposition
+
+The approved unified-site pass supersedes earlier held/side-quest dispositions for Privacy Pi, P&ID Vision, Selene, Dirac, Samsara and Auralis. All six now have concise Made pages; the original five URLs remain. Metadata overview paragraphs precede the primary figure, unknown years remain absent, and internal related references are build-validated. Privacy Pi's external-only side quest is replaced by its page; other side quests remain.
+
+New stories use the canonical profile's public facts and public Privacy-Pi, Selene and Samsara repositories. P&ID's example is synthetic; Dirac's response and Auralis's phrase are clean demonstrations. No private engine code, private recordings, operational material or invented measurements are added. Auralis credits Pranav Karawale's cellular-automata contribution separately from Himu's generator work.

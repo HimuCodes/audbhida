@@ -234,3 +234,6 @@ Auralis material, project claim or invented photo context is introduced. The exa
 canonical SVG primitives supply the six authored hero forms and existing artwork
 glyphs. Visual palettes/material models use independent addressed RNG streams;
 composition-v0.9 fingerprints and unchanged core music hashes remain release gates.
+# Unified project pages
+
+Current public copy for the six added Made pages is grounded in `docs/identity/00A_CANONICAL_PROFILE_SOURCE_OF_TRUTH.md` and the source notes in `docs/verification/project-svgs.md`. Public repository evidence is linked directly on Privacy Pi, Selene and Samsara. Dirac/Auralis descriptions use approved architecture facts, not private source publication. Demonstrations are schematic/synthetic and make no accuracy, hardware-latency or cryptographic-completeness claims. The isometric package's source and MIT notices are redistributed in the downloadable archive.

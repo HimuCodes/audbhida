@@ -1,0 +1,122 @@
+---
+import '../../../styles/anatomy-plates.css';
+import { TERMINATIONS, FAULT_POSITIONS, settledTracePath, markerX, TRACE, formatRho, type TerminationKey, type FaultPosition } from '../../../lib/anatomy/reflection-bench';
+const initial: TerminationKey = 'open';
+const positions = Object.keys(FAULT_POSITIONS) as FaultPosition[];
+const terms = Object.keys(TERMINATIONS) as TerminationKey[];
+---
+<figure class="plate reflection-bench artifact" data-bench aria-label="CableScope reflection bench">
+  <header class="plate-head"><h3>Reflection bench</h3><span>pulse → fault → return</span></header>
+  <div class="plate-body plate-wide">
+    <div>
+      <div class="cable-row" aria-hidden="true">
+        <svg class="generator" viewBox="0 0 80 96">
+          <path d="M5 20 25 10H67L47 20Z" class="face top"/><path d="M5 20H47V64H5Z" class="face"/><path d="M47 20 67 10V54L47 64Z" class="face side"/>
+          <circle cx="15" cy="29" r="2" class="screw"/><circle cx="38" cy="56" r="2" class="screw"/>
+          <path d="M13 41h6v-8h10v8h11" class="signal-line"/>
+          <path d="M67 32h13v8H67Z" class="connector"/>
+        </svg>
+        <div class="cable-span">
+          <svg class="cable-view" viewBox="0 0 620 96" preserveAspectRatio="none">
+            <path d="M0 28H600V44H0" class="jacket"/>
+            {Array.from({length:27}, (_,i)=><path d={`M${10+i*22} 28l-8 16`} class="braid"/>)}
+            <path d="M0 36H600" class="core"/>
+            <ellipse cx="0" cy="36" rx="2.5" ry="6" class="terminal"/>
+            <path d="M0 72H600M0 72v8M150 72v4M300 72v8M450 72v4M600 72v8" class="ruler"/>
+            <g data-fault-mark transform="translate(600 0)"><path d="M0 20V52" class="fault"/><circle cx="0" cy="36" r="5" class="terminal"/></g>
+            <path data-pulse-out d="M0 36H30" class="pulse" display="none"/>
+            <path data-pulse-ret d="M0 36H30" class="pulse return" display="none"/>
+          </svg>
+          <div class="cable-labels"><span>launch</span><span data-load-label>open · end</span></div>
+        </div>
+      </div>
+      <div class="plot-heading"><span>source voltage / incident + reflection</span><span>relative time →</span></div>
+      <div class="trace-area" role="img" aria-label={TERMINATIONS[initial].description} data-scene>
+        <div class="voltage-labels" aria-hidden="true"><span>2</span><span>1</span><span>0</span><span>−1</span></div>
+        <svg viewBox="36 218 672 144" preserveAspectRatio="none" aria-hidden="true">
+          {[228,268,308,348].map(y=><path d={`M36 ${y}H708`} class:list={['grid', {zero:y===308}]}/>)}
+          <line x1={TRACE.xLaunch} x2={TRACE.xLaunch} y1="218" y2="356" class="launch-line"/>
+          <line data-marker x1={markerX(1)} x2={markerX(1)} y1="218" y2="356" class="marker"/>
+          <path data-trace d={settledTracePath(initial,1)} class="trace"/>
+        </svg>
+        <span class="return-label" data-marker-label style={`left:${(markerX(1)-TRACE.x0)/(TRACE.xEnd-TRACE.x0)*100}%`}>return</span>
+      </div>
+      <p class="plate-hint timing-key">Nearer fault → earlier return. The matched line has no return.</p>
+    </div>
+    <div class="plate-footer">
+      <div class="plate-side">
+        <div class="plate-controls" role="group" aria-label="Load">
+          {terms.map(key=><button type="button" data-term={key} aria-pressed={key===initial} disabled>{key==='resistance'?'3× Z₀':key==='matched'?'matched Z₀':key}</button>)}
+        </div>
+        <div class="plate-controls" role="group" aria-label="Fault position"><span>fault at</span>
+          {positions.map(key=><button type="button" data-fault={key} aria-pressed={key==='end'} disabled>{key}</button>)}
+          <button type="button" data-replay disabled>replay ↻</button>
+        </div>
+      </div>
+      <dl class="plate-readout" aria-live="polite">
+        <dt>load</dt><dd data-r-term>open circuit · end of line</dd>
+        <dt>reflection Γ</dt><dd data-r-rho>{formatRho(1)}</dd>
+        <dt>return</dt><dd data-r-note>{TERMINATIONS.open.note}</dd>
+        <dt>arrival</dt><dd data-r-arrival>1.0 × full-length return time</dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption>Send a pulse, then inspect what returns. Load sets the reflection; distance sets its delay. This is an idealised source-voltage trace, not a measured scan or a model prediction. <span class="fallback-only">Enable JavaScript to change the load and replay the pulse.</span></figcaption>
+</figure>
+<script>
+  import { onArtifactPageLoad as onPageLoad } from '../../../lib/page-lifecycle';
+  import { createPlateAnimation } from '../../../lib/anatomy/plate-lifecycle';
+  import { TERMINATIONS, FAULT_POSITIONS, CABLE, PULSE_LENGTH, TRACE, benchFrame, tracePath, markerX, formatRho, SEQUENCE_MS, type TerminationKey, type FaultPosition } from '../../../lib/anatomy/reflection-bench';
+  onPageLoad('[data-bench]', () => {
+    const disposers: Array<() => void> = [];
+    document.querySelectorAll<HTMLElement>('[data-bench]').forEach(root => {
+      const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+      let term: TerminationKey = 'open', pos: FaultPosition = 'end';
+      const trace = find<SVGPathElement>('[data-trace]');
+      const outgoing = find<SVGPathElement>('[data-pulse-out]');
+      const returning = find<SVGPathElement>('[data-pulse-ret]');
+      const marker = find<SVGLineElement>('[data-marker]');
+      const label = find<HTMLElement>('[data-marker-label]');
+      const fault = find<SVGGElement>('[data-fault-mark]');
+      const hidden = (el: Element, value: boolean) => value ? el.setAttribute('display','none') : el.removeAttribute('display');
+      const animation = createPlateAnimation(root, progress => {
+        const frac = FAULT_POSITIONS[pos].frac;
+        const frame = benchFrame(term, frac, progress);
+        trace.setAttribute('d',tracePath(term,frac,frame.drawX));
+        for (const [el, x, offset] of [[outgoing,frame.outgoing,-PULSE_LENGTH],[returning,frame.returning,0]] as const) {
+          hidden(el, x===null || progress===1);
+          if (x!==null) el.setAttribute('d',`M${Math.max(CABLE.x1,x+offset)} 36H${Math.min(CABLE.x2,x+offset+PULSE_LENGTH)}`);
+        }
+      });
+      const update = (replay = true) => {
+        const selected = TERMINATIONS[term], frac = FAULT_POSITIONS[pos].frac, matched = selected.rho===0;
+        root.querySelectorAll<HTMLButtonElement>('[data-term]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.term===term)));
+        root.querySelectorAll<HTMLButtonElement>('[data-fault]').forEach(b=>{b.disabled=matched;b.setAttribute('aria-pressed',String(b.dataset.fault===pos));});
+        fault.setAttribute('transform',`translate(${600*frac} 0)`);
+        hidden(fault,matched); hidden(marker,matched); label.hidden=matched;
+        marker.setAttribute('x1',String(markerX(frac)));marker.setAttribute('x2',String(markerX(frac)));
+        label.style.left=`${(markerX(frac)-TRACE.x0)/(TRACE.xEnd-TRACE.x0)*100}%`;
+        find<HTMLElement>('[data-load-label]').textContent=matched?'matched · absorbed':`${term==='resistance'?'3× Z₀':term} · ${pos}`;
+        find<HTMLElement>('[data-r-term]').textContent=selected.label+(matched?'':` · ${FAULT_POSITIONS[pos].label}`);
+        find<HTMLElement>('[data-r-rho]').textContent=formatRho(selected.rho);
+        find<HTMLElement>('[data-r-note]').textContent=selected.note;
+        find<HTMLElement>('[data-r-arrival]').textContent=matched?'no reflected arrival':`${frac.toFixed(1)} × full-length return time`;
+        find<HTMLElement>('[data-scene]').setAttribute('aria-label',selected.description);
+        returning.classList.toggle('inverted',selected.rho<0);
+        if(replay) animation.run(SEQUENCE_MS); else animation.settle();
+      };
+      root.querySelectorAll<HTMLButtonElement>('[data-term]').forEach(b=>b.addEventListener('click',()=>{term=b.dataset.term as TerminationKey;update();},{signal:animation.signal}));
+      root.querySelectorAll<HTMLButtonElement>('[data-fault]').forEach(b=>b.addEventListener('click',()=>{pos=b.dataset.fault as FaultPosition;update();},{signal:animation.signal}));
+      find<HTMLButtonElement>('[data-replay]').addEventListener('click',()=>update(),{signal:animation.signal});
+      update(false);
+      root.querySelectorAll<HTMLButtonElement>('button').forEach(b=>{b.disabled=b.hasAttribute('data-fault')&&TERMINATIONS[term].rho===0;});
+      root.classList.add('js-ready');
+      disposers.push(()=>animation.dispose());
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .cable-row{display:flex;align-items:start;gap:0;margin:6px 0 30px}.generator{flex:0 0 80px;width:80px!important;height:96px!important}.cable-span{flex:1;min-width:0;padding-top:0}.cable-view{height:96px!important}.cable-labels{display:flex;justify-content:space-between;font:11px/1.5 var(--font-mono);color:var(--ink-soft);margin-top:-10px}.face{fill:var(--paper-2);stroke:var(--ink-soft);stroke-width:1}.face.top,.face.side{fill:var(--surface)}.screw{fill:var(--surface);stroke:var(--ink-soft);stroke-width:.7}.signal-line{fill:none;stroke:var(--signal);stroke-width:1.5}.connector{fill:var(--paper-2);stroke:var(--ink-soft)}.jacket{fill:var(--paper-2);stroke:var(--ink-soft);stroke-width:1}.braid{fill:none;stroke:var(--hairline);stroke-width:.7}.core,.ruler{fill:none;stroke:var(--ink-soft);stroke-width:.8}.fault{stroke:var(--signal);stroke-width:1.2}.terminal{stroke:var(--ink);fill:var(--surface)}.pulse{fill:none;stroke:var(--signal);stroke-width:3}.pulse.return{stroke:var(--ink);stroke-width:2}.pulse.inverted{stroke-dasharray:3 2}.plot-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font:11px/1.7 var(--font-mono);color:var(--ink-soft);margin-bottom:22px}.trace-area{position:relative;margin-left:26px;height:200px}.trace-area svg{height:100%!important;overflow:hidden}.voltage-labels{position:absolute;inset:0 auto 0 -26px;width:18px;display:flex;flex-direction:column;justify-content:space-around;font:11px/1 var(--font-mono);text-align:right;color:var(--ink-soft)}.grid{stroke:var(--hairline);stroke-width:.8;fill:none}.grid.zero{stroke:var(--ink-soft)}.launch-line{stroke:var(--hairline);stroke-width:1}.marker{stroke:var(--signal);stroke-dasharray:3 4;stroke-width:.8}.trace{stroke:var(--signal);stroke-width:1.8;fill:none;stroke-linejoin:round}.return-label{position:absolute;top:-20px;transform:translateX(-50%);font:11px/1.4 var(--font-mono);color:var(--signal)}.timing-key{margin:14px 0 8px!important}
+  @container(max-width:719px){.generator{width:58px!important;flex-basis:58px}.trace-area{height:170px}.cable-row{margin-bottom:26px}.plot-heading{display:block}.plot-heading span{display:block}.plate-footer .plate-controls{gap:6px}.plate-controls button{padding-inline:10px}}
+</style>

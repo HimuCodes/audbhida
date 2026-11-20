@@ -19,6 +19,17 @@ export function onScrollActivity(listener: (active: boolean) => void): () => voi
   return () => { listeners.delete(listener); };
 }
 
+/** Keep authored prints visible during travel; commit cold geometry at rest. */
+export function createScrollIdleQueue() {
+  const pending=new Set<()=>void>();let active=false,disposed=false;
+  const flush=()=>{if(disposed||active)return;for(const task of pending){pending.delete(task);task();}};
+  const release=onScrollActivity(value=>{active=value;flush();});
+  return {
+    add(task:()=>void){if(!disposed){pending.add(task);flush();}},
+    dispose(){disposed=true;pending.clear();release();},
+  };
+}
+
 export function installScrollActivity(): void {
   if (installed) return;
   installed = true;

@@ -25,11 +25,11 @@ async function home(page) {
   await page.goto(origin);
   await page.evaluate(async () => { await document.fonts.ready; });
   assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements => elements.map(element => element.className)), [
-    'home-intro', 'transmissions', 'home-lab', 'writing-interruption', 'home-made', 'home-drawer', 'about-fragment',
+    'home-intro', 'home-poem', 'home-made', 'home-lab', 'writing-interruption', 'home-drawer', 'about-fragment',
   ], 'homepage keeps its section order');
-  assert.equal(await page.locator('.continue').getAttribute('href'), '#transmissions');
+  assert.equal(await page.locator('.continue').getAttribute('href'), '#poem');
   assert.deepEqual(await page.locator('.home-lab .specimen h2 a').allTextContents(), ['Audbhida', 'Memory Study']);
-  assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(), ['Nirvanagni', 'Ginti']);
+  assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(), ['CableScope', 'Slipper Zero']);
   const layout = await page.evaluate(() => {
     const box = selector => {
       const b = document.querySelector(selector).getBoundingClientRect();
@@ -75,7 +75,7 @@ try {
   await page.locator('.continue').focus();
   assert.equal(await focusBackdrop.evaluate(element=>getComputedStyle(element).visibility),'hidden','keyboard focus immediately clears the homepage backdrop');
   await page.keyboard.press('Enter');
-  assert.equal(new URL(page.url()).hash,'#transmissions');
+  assert.equal(new URL(page.url()).hash,'#poem');
   const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');
   assert.equal(await meaning.getAttribute('aria-expanded'),'true');
   assert.equal(await page.locator('#water-gloss').textContent(),'one whose rays are cool like snow.');
@@ -87,7 +87,7 @@ try {
   assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)');
   assert.match(await page.locator('[data-ist-clock]').textContent(),/^IST · \d{2}:\d{2}$/,'footer shows compact IST time');
   assert.equal(await page.locator('.site-footer a[href="https://himu.me"]').count(),0,'footer has one home mark');
-  assert.deepEqual(await page.locator('.site-footer a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/'],'footer keeps only its compact home link');
+  assert.deepEqual(await page.locator('.site-footer a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/','mailto:tiwari.himanshu@proton.me'],'footer keeps a compact home mark and contact link');
   const utility=page.locator('.utility>summary');await utility.focus();await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   assert.ok(await page.locator('.utility-menu a').first().evaluate(link=>link===document.activeElement),'menu links are immediately reachable by keyboard');
@@ -96,10 +96,10 @@ try {
   const link=page.locator('.text-link').first();await link.hover();
   assert.deepEqual(await link.evaluate(a=>({decoration:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderBottomStyle})),{decoration:'none',border:'solid'},'text links have one underline treatment');
 
-  await page.locator('.site-nav a[href="/made/"]').click();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry a[href="/made/ginti/"]');
-  await page.locator('.list-entry a[href="/made/ginti/"]').click();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
+  await page.locator('.site-nav a[href="/made/"]').click();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry h2 a[href="/made/ginti/"]');
+  await page.locator('.list-entry h2 a[href="/made/ginti/"]').click();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
   assert.equal(await page.locator('[data-ginti] textarea').count(),1,'Ginti mounts after client navigation');
-  await page.goBack();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry a[href="/made/ginti/"]');
+  await page.goBack();await page.waitForURL('**/made/');await page.waitForSelector('.list-entry h2 a[href="/made/ginti/"]');
   await page.goForward();await page.waitForURL('**/made/ginti/');await page.waitForSelector('[data-ginti] textarea');
   assert.equal(await page.locator('[data-ginti] textarea').count(),1,'Ginti survives browser Forward');
   await page.locator('.site-nav .brand').click();await page.waitForURL(origin+'/');

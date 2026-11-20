@@ -13,6 +13,7 @@ const run = (name, args) => new Promise(resolve => {
 });
 // Units only read sources/fixtures. Build waits for validation: Astro check
 // and build both sync content/types and must not write .astro concurrently.
+if(await run('Portable figure exports', ['scripts/prepare-project-figures.mjs']))process.exit(1);
 const validation = await Promise.all([
   run('Astro/type validation', ['node_modules/astro/astro.js', 'check']),
   run('Unit tests', ['--test', ...tests]),

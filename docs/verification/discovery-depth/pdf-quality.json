@@ -1,0 +1,173 @@
+{
+  "original_bytes": 17227536,
+  "candidate_bytes": 6933254,
+  "source_sha256": "489ed9c5382f0c50f09a769be87055b1a1e6f612ed86414df082b46397c1caa5",
+  "candidate_sha256": "4c39a54d0b678d739b876aa37455a5b781201432c4b612faab81de76120bf7cd",
+  "pages": 7,
+  "changed_images": [
+    {
+      "page": 3,
+      "name": "Im2.jpg",
+      "size": [
+        2816,
+        1536
+      ],
+      "psnr_db": 47.7658844630373
+    },
+    {
+      "page": 3,
+      "name": "Im3.jpg",
+      "size": [
+        2816,
+        1536
+      ],
+      "psnr_db": 47.79458200991566
+    }
+  ],
+  "text_identical": true,
+  "page_boxes_identical": true,
+  "original_untouched": true,
+  "raster_comparisons": [
+    {
+      "dpi": 72,
+      "page": 1,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 72,
+      "page": 2,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 72,
+      "page": 3,
+      "identical_pixels": false,
+      "rms": [
+        0.20597546678206363,
+        0.1753058988828915,
+        0.21208982098032125
+      ]
+    },
+    {
+      "dpi": 72,
+      "page": 4,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 72,
+      "page": 5,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 72,
+      "page": 6,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 72,
+      "page": 7,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 144,
+      "page": 1,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 144,
+      "page": 2,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 144,
+      "page": 3,
+      "identical_pixels": false,
+      "rms": [
+        0.22458061345022065,
+        0.19567400483512912,
+        0.23334575590109952
+      ]
+    },
+    {
+      "dpi": 144,
+      "page": 4,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 144,
+      "page": 5,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 144,
+      "page": 6,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dpi": 144,
+      "page": 7,
+      "identical_pixels": true,
+      "rms": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "visual_review": "All pages compared at 100% and 200%; six pages are pixel-identical at both scales. Only page 3 changes; schematic labels, board markings and captions remain clear. Original text and page boxes match exactly. No raster downsampling."
+}

@@ -1,14 +1,14 @@
 [
   {
     "file": "public/fonts/noto-devanagari-names.woff2",
-    "bytes": 4692,
-    "sha256": "e8d8a19b55645f4cdd1924c6831d807458bc4d0c6dda274b817684c63ce520f0",
+    "bytes": 10904,
+    "sha256": "5fbef3083945f85506186948fb526b9b446ebabcee7171487234f1dcad97f7f4",
     "family": "Noto Sans Devanagari",
     "weight": 400,
-    "subset": "हिमांशु औद्भिद",
-    "source": "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400&text=%E0%A4%B9%E0%A4%BF%E0%A4%AE%E0%A4%BE%E0%A4%82%E0%A4%B6%E0%A5%81%20%E0%A4%94%E0%A4%A6%E0%A5%8D%E0%A4%AD%E0%A4%BF%E0%A4%A6",
+    "subset": "हिमांशु औद्भिद निर्वाण अग्नि संसार गिनती",
+    "source": "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400&text=%E0%A4%B9%E0%A4%BF%E0%A4%AE%E0%A4%BE%E0%A4%82%E0%A4%B6%E0%A5%81%20%E0%A4%94%E0%A4%A6%E0%A5%8D%E0%A4%AD%E0%A4%BF%E0%A4%A6%20%E0%A4%A8%E0%A4%BF%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A4%BE%E0%A4%A3%20%E0%A4%85%E0%A4%97%E0%A5%8D%E0%A4%A8%E0%A4%BF%20%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A4%BE%E0%A4%B0%20%E0%A4%97%E0%A4%BF%E0%A4%A8%E0%A4%A4%E0%A5%80",
     "metadata": "https://github.com/google/fonts/tree/main/ofl/notosansdevanagari",
     "license": "public/licenses/NotoSansDevanagari-OFL.txt",
-    "note": "Official Google Fonts generated subset for the two Devanagari names; served locally, requested only for those characters."
+    "note": "Official Google Fonts subset for the Sanskrit and Hindi names actually used on site; served locally for matching characters."
   }
 ]

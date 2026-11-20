@@ -10,11 +10,14 @@ const servers=[
 ];
 let browser;
 const results=[];
+const scrollOnly=process.argv.includes('--scroll-only');
+const loadOnly=process.argv.includes('--load-only');
+const auditRoutes=process.env.AUDIT_ROUTES?JSON.parse(process.env.AUDIT_ROUTES):['/','/notes/','/made/cablescope/'];
 try{
   for(const origin of [baseline,candidate])for(let i=0;i<100;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
   browser=await chromium.launch({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{})});
-  for(const device of ['desktop','mobile']){
-    for(const route of ['/','/notes/','/made/cablescope/']){
+  if(!scrollOnly)for(const device of ['desktop','mobile']){
+    for(const route of auditRoutes){
       for(let run=0;run<3;run++)for(const [variant,origin]of (run%2?[['candidate',candidate],['baseline',baseline]]:[['baseline',baseline],['candidate',candidate]])){
         const context=await browser.newContext({viewport:device==='mobile'?{width:390,height:844}:{width:1440,height:900},isMobile:device==='mobile',hasTouch:device==='mobile'});
         const page=await context.newPage(),cdp=await context.newCDPSession(page);
@@ -44,7 +47,7 @@ try{
           return {...window.perfAudit,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,dcl:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,jsBytes:resources.filter(r=>/\.m?js(?:[?#]|$)/.test(r.name)).reduce((s,r)=>s+r.encodedBodySize,0),totalBytes:performance.getEntriesByType('navigation')[0].encodedBodySize+resources.reduce((s,r)=>s+r.encodedBodySize,0),requests:resources.length,audioRequests:resources.filter(r=>/\.(mp3|wav)(?:[?#]|$)/.test(r.name)).length};
         });
         if(route==='/made/cablescope/'&&variant==='candidate'){
-          await page.locator('[data-termination]').focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+          await page.locator('[data-hardware]').scrollIntoViewIfNeeded();await page.locator('[data-model-state=principle]').click();
         }else{await page.locator('.utility>summary').click();}
         await page.waitForTimeout(150);
         const interactions=await page.evaluate(()=>window.perfAudit.interactions);
@@ -57,7 +60,7 @@ try{
   // Isolated scrolling: no network throttle, screenshots or concurrent tests.
   // Mobile retains 4x CPU throttling; desktop is unthrottled.
   const scrolling=[];
-  for(const device of ['desktop','mobile'])for(const [variant,origin]of [['baseline',baseline],['candidate',candidate]]){
+  if(!loadOnly)for(const device of ['desktop','mobile'])for(const [variant,origin]of [['baseline',baseline],['candidate',candidate]]){
     const page=await browser.newPage({viewport:device==='mobile'?{width:390,height:844}:{width:1440,height:900},isMobile:device==='mobile',hasTouch:device==='mobile'});
     if(device==='mobile'){const session=await page.context().newCDPSession(page);await session.send('Emulation.setCPUThrottlingRate',{rate:4});}
     for(const route of ['/notes/','/']){
@@ -86,10 +89,11 @@ try{
   await writeFile(out+'/notes-scroll-trace.json',trace);
   const median=values=>[...values].sort((a,b)=>a-b)[Math.floor(values.length/2)];
   const summary=[];
-  for(const device of ['desktop','mobile'])for(const route of ['/','/notes/','/made/cablescope/'])for(const variant of ['baseline','candidate']){
+  for(const device of ['desktop','mobile'])for(const route of auditRoutes)for(const variant of ['baseline','candidate']){
     const runs=results.filter(r=>r.device===device&&r.route===route&&r.variant===variant);
+    if(!runs.length)continue;
     summary.push({device,route,variant,lcp:median(runs.map(r=>r.lcp)),cls:Math.max(...runs.map(r=>r.cls)),jsBytes:median(runs.map(r=>r.jsBytes)),totalBytes:median(runs.map(r=>r.totalBytes)),loadBlockingMs:median(runs.map(r=>r.longTasks.reduce((s,t)=>s+Math.max(0,t-50),0))),interactionMax:Math.max(0,...runs.map(r=>r.interactionMax??0)),audioRequests:Math.max(...runs.map(r=>r.audioRequests))});
   }
-  const report={browser:browser.version(),conditions:{runs:3,desktop:'1440x900, unthrottled',mobile:'390x844, 4x CPU, 100ms latency, 1.6Mbps down, 750kbps up',cache:'disabled; fresh browser context for every load',baseline:process.env.AUDIT_BASELINE||'6d3590b5f55d824cd27b0ff2536b2f04bceca22f; built locally',notes:'Lab measurements, not field Core Web Vitals or Lighthouse scores. Event durations below the observer threshold may be absent.'},summary,scrolling,results};
+  const report={browser:browser.version(),conditions:{runs:scrollOnly?0:3,mode:scrollOnly?'scroll-only':loadOnly?'load-only':'full',desktop:'1440x900, unthrottled',mobile:'390x844, 4x CPU, 100ms latency, 1.6Mbps down, 750kbps up',cache:'disabled; fresh browser context for every load',baseline:process.env.AUDIT_BASELINE||'6d3590b5f55d824cd27b0ff2536b2f04bceca22f; built locally',notes:'Lab measurements, not field Core Web Vitals or Lighthouse scores. Event durations below the observer threshold may be absent.'},summary,scrolling,results};
   await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('SUMMARY',JSON.stringify(summary));await page.close();
 }finally{await browser?.close();servers.forEach(server=>server.kill());}

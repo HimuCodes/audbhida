@@ -11,16 +11,30 @@ const publicLinks = z.array(z.object({ label: text, href: publicUrl })).default(
 // description is the existing summary field; keep one name for it.
 export const projectSchema = z.object({
   title: text,
-  year,
+  year: year.optional(),
   date: date.optional(),
   description: text,
   status: text,
+  paper: z.object({
+    title: text,
+    kind: z.enum(['manuscript','camera-ready paper','research report']),
+    authors: z.array(text).min(1),
+    summary: text,
+    publication: z.object({venue:text,location:text,url:publicUrl}).optional(),
+    pdf: text.regex(/^\/papers\/[a-z0-9-]+\.pdf$/),
+  }).optional(),
+  nameNote: text.optional(),
+  nameScript: text.optional(),
+  nameLanguage: z.enum(['sa', 'hi']).optional(),
   type: z.enum(['system', 'tool', 'research', 'experiment']).optional(),
   tags: z.array(text).default([]),
   links: publicLinks,
   source: publicUrl.optional(),
   doi: text.regex(/^10\.\d{4,9}\/\S+$/, 'Use a DOI identifier, not a publication claim').optional(),
   artifact: z.custom<ArtifactName>(isArtifactName, 'Unknown artifact; register it in src/data/artifacts.ts').optional(),
+  overview: z.array(text).min(1),
+  technicalArtifact: z.custom<ArtifactName>(isArtifactName, 'Unknown technical artifact').optional(),
+  relatedProjects: z.array(text.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).default([]),
 });
 
 // Dates and summaries are optional: unknown metadata must stay unknown.

@@ -1,0 +1,32 @@
+---
+import {renderProjectFigure} from '../../../packages/project-anatomy/src/render.mjs';
+import {nativeFigureStyles} from '../../../packages/project-anatomy/styles.mjs';
+interface Props { project: 'cablescope' | 'privacy-pi' | 'slipper-zero'; }
+const {project}=Astro.props;
+const markup=renderProjectFigure(project,{headingLevel:2,instance:'project-'+project})
+  .replace('class="iso figure"','class="iso figure project-figure artifact" data-native-project');
+const css=await nativeFigureStyles(project);
+---
+<style is:inline set:html={css}/>
+<Fragment set:html={markup}/>
+<script>
+  import {mountProjectFigure} from '../../../packages/project-anatomy/src/mount.mjs';
+  import {onPageLoad} from '../../lib/page-lifecycle';
+  import {activateFigure} from '../../lib/figure-activity';
+  onPageLoad(()=>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-native-project]').forEach(root=>{
+      const lifetime=new AbortController();
+      root.dataset.figureOwner='';
+      try {
+        const controller=mountProjectFigure(root,{onActivate:()=>activateFigure(root)});
+        root.addEventListener('figure:pause',()=>controller.pause(),{signal:lifetime.signal});
+        disposers.push(()=>{lifetime.abort();controller.destroy();});
+      } catch {
+        lifetime.abort();root.dataset.enhancement='failed';
+        root.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(el=>el.disabled=true);
+      }
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>

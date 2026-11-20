@@ -9,8 +9,13 @@ const still = staticSpecimen(canonical);
 <figure class:list={['ia', { 'ia-preview': preview }]} data-ia-root data-seed={canonical} data-ia-state="idle">
   {!preview && <div class="ia-caption meta"><span>03 / inside audbhida</span><span>a botanical music box</span></div>}
   <div class="ia-stage" data-ia-stage>
-    <div class="ia-wide" set:html={buildFigure(still.specimen, 'wide', still.garden)} />
-    <div class="ia-compact" set:html={buildFigure(still.specimen, 'compact', still.garden)} />
+    {canonical === '4C2A' ? <picture>
+      <source media="(max-width:650px)" srcset="/images/music-box/4c2a-compact.webp"/>
+      <img class="ia-print" src="/images/music-box/4c2a-wide.webp" alt="Inside Audbhida: the botanical music box and seeded paper drawing, seed 4C2A." width="900" height="660" loading={preview?'lazy':'eager'} decoding="async"/>
+    </picture> : <>
+      <div class="ia-wide" set:html={buildFigure(still.specimen, 'wide', still.garden)} />
+      <div class="ia-compact" set:html={buildFigure(still.specimen, 'compact', still.garden)} />
+    </>}
   </div>
   {!preview && <>
     <figcaption class="ia-bench">
@@ -28,16 +33,37 @@ const still = staticSpecimen(canonical);
   </>}
 </figure>
 {!preview && <script>
-  import { mountInsideAudbhida } from '../../lib/inside-audbhida/music-box';
   import { onPageLoad } from '../../lib/page-lifecycle';
+  import {createScrollIdleQueue} from '../../lib/motion';
   onPageLoad(() => {
-    const instances = [...document.querySelectorAll<HTMLElement>('[data-ia-root]')]
-      .filter(root => root.querySelector('[data-ia-run]'))
-      .map(root => mountInsideAudbhida(root));
-    return () => instances.forEach(instance => instance.dispose());
+    let disposed=false;
+    const instances:Array<{dispose():void}>=[],pending=new WeakSet<HTMLElement>();
+    const lifetime=new AbortController();
+    const idle=createScrollIdleQueue();
+    async function initialize(root:HTMLElement){
+      if(pending.has(root))return;
+      pending.add(root);
+      try{
+        const {mountInsideAudbhida}=await import('../../lib/inside-audbhida/music-box');
+        idle.add(()=>{
+          if(disposed||!root.isConnected)return;
+          try{instances.push(mountInsideAudbhida(root));}catch{root.dataset.iaFailed='';}
+        });
+      }catch{if(!disposed)root.dataset.iaFailed='';}
+    }
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);void initialize(entry.target as HTMLElement);}
+    },{rootMargin:'320px'});
+    for(const root of document.querySelectorAll<HTMLElement>('[data-ia-root]')){
+      if(!root.querySelector('[data-ia-run]'))continue;
+      observer.observe(root);
+      root.addEventListener('focusin',()=>void initialize(root),{signal:lifetime.signal});
+    }
+    return ()=>{disposed=true;idle.dispose();observer.disconnect();lifetime.abort();instances.forEach(instance=>instance.dispose());};
   });
 </script>}
 <style>
+  .ia-print{display:block;width:100%;height:auto;aspect-ratio:900/660}@media(max-width:650px){.ia-print{aspect-ratio:1}}
   .ia{max-width:900px;margin:0 auto}.ia-caption{display:flex;justify-content:space-between;gap:20px;color:var(--soft);padding:0 10px}
   .ia-stage{position:relative;touch-action:pan-y;min-width:0}.ia-compact{display:none}.ia-preview .ia-stage{pointer-events:none}
   .ia-stage :global(svg){width:100%;height:auto;display:block}.ia-bench{border-top:1px solid var(--hairline);padding-top:16px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center}

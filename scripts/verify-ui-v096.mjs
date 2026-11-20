@@ -3,13 +3,13 @@ import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 const origin='http://127.0.0.1:4382';let browser;
-const homeSections=['home-intro','transmissions','home-lab','writing-interruption','home-made','home-drawer','about-fragment'];
+const homeSections=['home-intro','home-poem','home-made','home-lab','writing-interruption','home-drawer','about-fragment'];
 async function verifyHomeOrder(page){
   assert.deepEqual(await page.locator('#main > header, #main > section, #main > aside').evaluateAll(elements=>elements.map(element=>element.className)),homeSections,'rendered homepage keeps its editorial section order');
-  assert.equal(await page.locator('.continue').getAttribute('href'),'#transmissions','the hero points to the next section');
+  assert.equal(await page.locator('.continue').getAttribute('href'),'#poem','the hero points to the next section');
   assert.deepEqual(await page.locator('.home-lab .specimen h2 a').allTextContents(),['Audbhida','Memory Study']);
-  assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(),['Nirvanagni','Ginti']);
-  for(const id of['transmissions','lab'])assert.equal(await page.locator(`#${id}`).count(),1,`unique ${id} anchor`);
+  assert.deepEqual(await page.locator('.home-made .project h2 a').allTextContents(),['CableScope','Slipper Zero']);
+  for(const id of['poem','lab'])assert.equal(await page.locator(`#${id}`).count(),1,`unique ${id} anchor`);
   assert.equal(await page.locator('[data-memory-about]').count(),0,'the personal note stays off the homepage specimen');
   const closing=await page.evaluate(()=>{
     const box=selector=>{const b=document.querySelector(selector).getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width};};
@@ -30,7 +30,7 @@ try{
   const errors=[];
   const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',error=>errors.push(error.message));const audioRequests=[];page.on('request',request=>{if(/\.(mp3|wav)(?:[?#]|$)/.test(request.url()))audioRequests.push(request.url());});
   await page.goto(origin);await verifyHomeOrder(page);
-  await page.locator('.continue').focus();await page.keyboard.press('Enter');assert.equal(new URL(page.url()).hash,'#transmissions','keyboard continuation reaches Transmissions');
+  await page.locator('.continue').focus();await page.keyboard.press('Enter');assert.equal(new URL(page.url()).hash,'#poem','keyboard continuation reaches the poem');
   const meaning=page.locator('[data-water-meaning]');await meaning.focus();await page.keyboard.press('Enter');assert.equal(await meaning.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#water-gloss').textContent(),'one whose rays are cool like snow.');await page.keyboard.press('Space');assert.ok(await page.locator('#water-gloss').isHidden());
   assert.ok(!/hima\s*\(snow\)|anshu\s*\(ray\)|Fara Yan/.test(await page.locator('.hero-water-study').textContent()),'hero keeps the meaning without decomposition or visible reference');
   assert.equal(await page.locator('.site-nav .brand-dot').evaluate(dot=>getComputedStyle(dot).color),'rgb(49, 91, 214)','the wordmark dot uses signal blue');
@@ -61,7 +61,7 @@ try{
   await page.screenshot({path:'.verification/v096/drawer-open.png',fullPage:true});
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
   assert.ok(await page.locator('#grain-freeze audio').evaluate(audio=>audio.paused),'hidden tabs stop tracks');
-  const plain=await browser.newPage({javaScriptEnabled:false});await plain.goto(origin);await verifyHomeOrder(plain);await plain.locator('.continue').click();assert.equal(new URL(plain.url()).hash,'#transmissions','the next-section link works without JavaScript');await plain.goto(origin+'/sound/');assert.equal(await plain.locator('.releases audio[controls]').count(),5,'native no-JS fallback');await plain.close();
+  const plain=await browser.newPage({javaScriptEnabled:false});await plain.goto(origin);await verifyHomeOrder(plain);await plain.locator('.continue').click();assert.equal(new URL(plain.url()).hash,'#poem','the next-section link works without JavaScript');await plain.goto(origin+'/sound/');assert.equal(await plain.locator('.releases audio[controls]').count(),5,'native no-JS fallback');await plain.close();
   const normal=await browser.newPage();normal.on('pageerror',error=>errors.push(error.message));
   for(const[width,height]of[[320,568],[360,800],[390,844],[430,932],[768,1024],[1280,800],[1440,900],[1920,1080]]){
     await normal.setViewportSize({width,height});

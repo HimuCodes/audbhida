@@ -8,6 +8,7 @@ import { drumScore, reseedPose, RESEED_SECONDS, ScoreClock, clamp, pinLoad } fro
 import { Kinetics, mechanicalPose, WIND_ANGLE } from './kinetics.ts';
 import { smoothBetween } from './donor-motion.ts';
 import { followInput } from './reference-motion.ts';
+import { activateFigure } from '../figure-activity';
 
 export interface InsideAudbhida { dispose(): void; }
 const mounted = new WeakMap<HTMLElement, InsideAudbhida>();
@@ -27,7 +28,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   let state = specimenState(specimen.seed);
   let figure: ReturnType<typeof bindFigure>;
   let mode: 'idle' | 'running' | 'paused' | 'complete' | 'reseeding' = 'idle';
-  let visible = false, immersive = false, disposed = false, wantsRun = false, moving = false, ownsSound = false;
+  let visible = false, immersive = false, memory = false, disposed = false, wantsRun = false, moving = false, ownsSound = false;
   let fed = 0, frameId = 0, timer = 0, reseedFrame = 0, soundOn = soundState().enabled;
   let installed = false, pendingSeed = '', reseedAt = 0;
   let crankLifetime = new AbortController(), gestureFrame = 0;
@@ -38,7 +39,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   const clock = new ScoreClock(perf);
   const ticks = new Set<AudioBufferSourceNode>();
   let tickBuffer: AudioBuffer | undefined;
-  const active = () => visible && !document.hidden && !immersive && !disposed;
+  const active = () => visible && !document.hidden && !immersive && !memory && !disposed;
   const endTime = () => WIND_SECONDS + specimen.duration + SETTLE_SECONDS;
   const announce = (text: string) => { status.textContent = text; };
 
@@ -148,7 +149,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
       kinetics.reset(score);windStart=woundFrom??parkedCrank;windTarget=parkedCrank+WIND_ANGLE;
       clock.start(0); clock.pause(); renderStage(); mode='paused';draw(0, true);
     }
-    wantsRun = true; resume(); announce(`Running seed ${specimen.seed}. ${specimen.events.length} events. Sound ${soundOn ? 'enabled' : 'off'}.`);
+    activateFigure(root);wantsRun = true; resume(); announce(`Running seed ${specimen.seed}. ${specimen.events.length} events. Sound ${soundOn ? 'enabled' : 'off'}.`);
   }
   function toggleSlow() {
     if (mode === 'reseeding') return;
@@ -263,8 +264,11 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   });
   const intersection = new IntersectionObserver(entries => { visible = entries[entries.length - 1].isIntersecting; visibility(); }, { threshold: .05 });
   intersection.observe(stage);
+  root.dataset.figureOwner='';
+  root.addEventListener('figure:pause',()=>{wantsRun=false;pause();},options);
   document.addEventListener('visibilitychange', visibility, options);
   document.addEventListener('audbhida:visibility', event => { immersive = Boolean((event as CustomEvent<boolean>).detail); visibility(); }, options);
+  document.addEventListener('memory:visibility', event => { memory = Boolean((event as CustomEvent<boolean>).detail); visibility(); }, options);
   reduced.addEventListener('change', () => { if (mode === 'reseeding') finishReseed(); if (moving) { stopFrames(); tick(); } else draw(mode === 'idle' ? 0 : clock.read(), true); }, options);
   narrow.addEventListener('change', () => {
     profile = narrow.matches ? 'compact' : 'wide'; renderStage();
@@ -275,6 +279,7 @@ export function mountInsideAudbhida(root: HTMLElement): InsideAudbhida {
   renderStage(); draw(0, true); updateControls();
   function dispose() {
     if (disposed) return; disposed = true; wantsRun = false;
+    delete root.dataset.figureOwner;
     cancelCrankGesture();
     clock.pause(); moving = false; stopFrames(); cancelAnimationFrame(reseedFrame); reseedFrame = 0;
     crankLifetime.abort();cancelAnimationFrame(gestureFrame);gestureFrame=0;

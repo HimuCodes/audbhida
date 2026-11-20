@@ -1,0 +1,22 @@
+---
+// Public beacon identifier, supplied by Himu. This is not an account credential.
+const token = 'fe3510f555544270a2690b602d4a6482';
+const hostname = Astro.site?.hostname;
+---
+{import.meta.env.PROD && hostname && (
+  <script is:inline define:vars={{ token, hostname }}>
+    // The router can revisit this layout; install one beacon per browser document.
+    if (location.hostname === hostname && !window.__himuAnalyticsInstalled) {
+      window.__himuAnalyticsInstalled = true;
+      const beacon = document.createElement('script');
+      beacon.type = 'module';
+      beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      beacon.dataset.cfBeacon = JSON.stringify({ token });
+      beacon.id = 'himu-web-analytics';
+      document.addEventListener('astro:before-swap', event => {
+        event.newDocument.head.append(beacon);
+      });
+      document.head.append(beacon);
+    }
+  </script>
+)}

@@ -1,0 +1,77 @@
+---
+import '../../../styles/anatomy-plates.css';
+import { STACK_LAYERS, CRYPTO_NOTE, symbolDurationMs, symbolRamp } from '../../../lib/anatomy/below-abstraction';
+const initial = STACK_LAYERS[4];
+---
+<figure class="plate radio-depth artifact" data-stack aria-label="LoRaPwn research depth and radio timing">
+  <header class="plate-head"><h3>Below the abstraction</h3><span>one radio / different access</span></header>
+  <div class="plate-body plate-wide">
+    <div class="depth-layout">
+      <div class="plate-side">
+        <label class="depth-label">Inspect a layer <select data-depth disabled>{STACK_LAYERS.map((layer,i)=><option value={i} selected={i===4}>{layer.name}</option>)}</select></label>
+        <svg class="cutaway" viewBox="0 0 320 220" aria-hidden="true">
+          <path d="M24 16H296V204H24Z" class="case"/>
+          <path d="M36 28V192M284 28V192" class="support"/>
+          {[[36,28],[36,192],[284,28],[284,192]].map(([x,y])=><circle cx={x} cy={y} r="2" class="screw"/>)}
+          {[0,1,2,3,4].map(i=><g data-layer={i} class:list={['layer',{selected:i===4}]}><path d={`M36 ${40+i*30}H284v12H36Z`} class="board"/>{[0,1,2,3,4,5].map(n=><path d={`M${50+n*40} ${43+i*30}v6`} class="contact"/>)}<text x="44" y={37+i*30}>{STACK_LAYERS[i].code} / {STACK_LAYERS[i].name}</text></g>)}
+          {[[30,22],[290,22],[30,198],[290,198]].map(([x,y])=><circle cx={x} cy={y} r="2.5" class="screw"/>)}
+          <path d="M104 190H216V202H104Z" class="transceiver"/>
+        </svg>
+        <dl class="plate-readout" aria-live="polite"><dt>depth</dt><dd data-s-code>{initial.code}</dd><dt>access</dt><dd data-s-control>{initial.control}</dd></dl>
+        <p class="plate-hint" data-s-exposes>{initial.exposes}</p>
+      </div>
+      <div class="plate-side">
+        <p class="drawing-title">one symbol / frequency against time</p>
+        <svg class="chirp-plot" viewBox="0 0 336 140" role="img" aria-label="A schematic frequency sweep; increasing spreading factor lengthens the symbol at fixed bandwidth">
+          <path d="M24 16V112H312M24 68H312M96 108v8M168 108v8M240 108v8M312 108v8" class="axis"/>
+          <path d={symbolRamp(7)} class="reference"/>
+          <path d={symbolRamp(9)} data-symbol-ramp class="ramp"/><circle data-symbol-probe class="symbol-probe" cx="312" cy="24" r="3"/>
+        </svg>
+        <div class="axis-labels"><span>frequency ↑</span><span>time → / fixed scale</span></div>
+        <div class="plate-controls" role="group" aria-label="Spreading factor">{[7,8,9].map(sf=><button type="button" data-sf={sf} aria-pressed={sf===9} disabled>SF{sf}</button>)}<button type="button" data-symbol-replay disabled>Replay symbol</button></div>
+        <dl class="plate-readout" aria-live="polite"><dt>bandwidth</dt><dd>125 kHz</dd><dt>symbol time</dt><dd data-symbol-time>{symbolDurationMs(9).toFixed(3)} ms</dd><dt>relative to SF7</dt><dd data-symbol-ratio>4×</dd></dl>
+        <p class="plate-hint">The faint sweep is SF7. At a fixed bandwidth, each extra spreading-factor bit doubles symbol duration. Replay is slowed down so the sweep can be followed; the readout gives the actual symbol time.</p>
+      </div>
+    </div>
+  </div>
+  <figcaption>The research reached below the vendor stack to drivers and the radio. The cutaway is a schematic of access, not a hardware stack; cryptography is a research concern, not a replacement for LoRaWAN’s security layer. The sweep illustrates radio timing, not measured packets or research performance. <span class="fallback-only">Enable JavaScript to inspect another depth or spreading factor.</span></figcaption>
+  <details class="research-note"><summary>Reported research results</summary><p>{CRYPTO_NOTE}</p></details>
+</figure>
+<script>
+  import {onPageLoad} from '../../../lib/page-lifecycle';
+  import {STACK_LAYERS,symbolRamp,symbolDurationMs} from '../../../lib/anatomy/below-abstraction';
+  import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
+  onPageLoad(()=>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-stack]').forEach(root=>{
+      let sf=9;
+      const probe=root.querySelector<SVGCircleElement>('[data-symbol-probe]')!;
+      root.dataset.symbolProgress='1';
+      const animation=createPlateAnimation(root,p=>{const end=24+288*symbolDurationMs(sf)/symbolDurationMs(9);probe.setAttribute('cx',String(24+(end-24)*p));probe.setAttribute('cy',String(112-88*p));root.dataset.symbolProgress=p.toFixed(3);});
+      const depth=root.querySelector<HTMLSelectElement>('[data-depth]')!;
+      depth.addEventListener('change',()=>{
+        const layer=STACK_LAYERS[Number(depth.value)];
+        root.querySelectorAll<SVGGElement>('[data-layer]').forEach(el=>el.classList.toggle('selected',el.dataset.layer===depth.value));
+        root.querySelector('[data-s-code]')!.textContent=layer.code;
+        root.querySelector('[data-s-control]')!.textContent=layer.control;
+        root.querySelector('[data-s-exposes]')!.textContent=layer.exposes;
+      },{signal:animation.signal});
+      root.querySelectorAll<HTMLButtonElement>('[data-sf]').forEach(button=>button.addEventListener('click',()=>{
+        sf=Number(button.dataset.sf);
+        root.querySelectorAll('[data-sf]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+        root.querySelector('[data-symbol-ramp]')!.setAttribute('d',symbolRamp(sf));
+        root.querySelector('[data-symbol-time]')!.textContent=`${symbolDurationMs(sf).toFixed(3)} ms`;
+        root.querySelector('[data-symbol-ratio]')!.textContent=`${2**(sf-7)}×`;
+        animation.run(240*2**(sf-7));
+      },{signal:animation.signal}));
+      root.querySelector<HTMLButtonElement>('[data-symbol-replay]')!.addEventListener('click',()=>animation.run(240*2**(sf-7)),{signal:animation.signal});
+      root.querySelectorAll<HTMLButtonElement|HTMLSelectElement>('button,select').forEach(el=>el.disabled=false);
+      root.classList.add('js-ready');disposers.push(()=>animation.dispose());
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .depth-layout{display:grid;grid-template-columns:1fr 1.15fr;gap:48px}.depth-label{font-size:.8rem;color:var(--ink-soft)}.depth-label select{display:block;max-width:100%;width:100%;min-height:44px;margin-top:8px;padding:8px;font:12px var(--font-mono);color:var(--ink);background:var(--surface);border:1px solid var(--hairline)}.cutaway{height:200px!important}.case{fill:var(--paper-2);stroke:var(--ink-soft);stroke-width:1}.support{fill:none;stroke:var(--ink-soft);stroke-width:2}.board{fill:var(--surface);stroke:var(--hairline);stroke-width:1}.contact{stroke:var(--ink-soft);stroke-width:1}.layer.selected .board{stroke:var(--signal);fill:var(--paper-2)}.layer.selected .contact{stroke:var(--signal)}.layer text{font:9px var(--font-mono);fill:var(--ink-soft)}.layer.selected text{fill:var(--signal)}.symbol-probe{fill:var(--signal);stroke:var(--surface);stroke-width:1.5}.screw{fill:var(--surface);stroke:var(--ink-soft);stroke-width:.8}.transceiver{fill:var(--ink)}.axis{fill:none;stroke:var(--hairline);stroke-width:1}.ramp{stroke:var(--signal);fill:none;stroke-width:2}.reference{stroke:var(--ink-soft);stroke-width:1;fill:none;opacity:.4}.chirp-plot{height:180px!important}.axis-labels{display:flex;justify-content:space-between;font:11px var(--font-mono);color:var(--ink-soft)}.research-note{font-size:.8rem;color:var(--ink-soft);padding-bottom:20px;max-width:65ch}.research-note summary{min-height:44px;padding-block:12px}.research-note p{line-height:1.8;margin:0}
+  @container(max-width:719px){.depth-layout{grid-template-columns:1fr;gap:32px}.cutaway{height:160px!important}.chirp-plot{height:150px!important}}
+</style>

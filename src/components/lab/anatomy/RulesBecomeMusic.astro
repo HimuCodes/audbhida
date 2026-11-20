@@ -1,0 +1,74 @@
+---
+import '../../../styles/anatomy-plates.css';
+import { SCALES,RULES,phrase,noteName } from '../../../lib/anatomy/auralis';
+const initial=phrase(0,0),selected=initial.notes[0]?.step??0;
+const y=(degree:number,octave:number)=>118-(initial.scale.intervals[degree]+octave*12)*4;
+const cells=initial.rhythm.map((on,step)=>({on,step,label:initial.notes.find(note=>note.step===step)}));
+---
+<figure class="plate auralis artifact" data-auralis aria-label="Auralis rules become a silent phrase">
+  <header class="plate-head"><h3>Rules become music</h3><span>one cell / one onset / silent</span></header>
+  <div class="plate-body plate-wide">
+    <div class="phrase-controls">
+      <label>Harmonic world <select data-scale disabled>{SCALES.map((scale,i)=><option value={i}>{scale.root} {scale.name}</option>)}</select></label>
+      <label>Cellular rhythm <select data-rule disabled>{RULES.map((rule,i)=><option value={i}>{rule.label}</option>)}</select></label>
+    </div>
+    <div class="phrase-sheet">
+      <p class="drawing-title">pitch above selected root ↑ / step →</p>
+      <svg viewBox="0 0 320 132" preserveAspectRatio="none" role="img" aria-label="A silent phrase; each rhythm onset becomes one note" data-roll>
+        {Array.from({length:17},(_,i)=><path d={`M${i*20} 0V132`} class="roll-grid"/>)}
+        {[12,36,60,84,108,132].map(y=><path d={`M0 ${y}H320`} class="roll-grid"/>)}
+        <g data-notes>{initial.notes.map(note=><rect data-note-step={note.step} x={note.step*20+1} y={y(note.degree,note.octave)} width={note.length*20-2} height="6" class:list={['note',{chosen:note.step===selected}]}/>)}</g>
+      </svg>
+      <div class="rhythm-row" role="group" aria-label="Inspect rhythm steps">{cells.map(({on,step,label})=><button type="button" data-onset={step} class:list={[{on}]} aria-label={`Step ${step+1}: ${label?noteName(initial.scale,label):'rest'}`} aria-pressed={step===selected} disabled><span>{step+1}</span></button>)}</div>
+    </div>
+    <div class="phrase-summary"><p data-note-detail aria-live="polite">Step {selected+1} → {noteName(initial.scale,initial.notes[0])}</p><span data-note-count>{initial.notes.length} onsets = {initial.notes.length} notes</span></div>
+    <p class="plate-hint">Choose rules, then inspect a numbered step. A filled cell starts one note; its length reaches toward the next onset, up to four steps.</p>
+  </div>
+  <figcaption>A small deterministic study inspired by Auralis’s music-theory and cellular-automata work. Four generations of a fixed starting row choose onsets; the selected scale supplies pitches. This illustrates the relationship rather than replaying the original generator. It stays silent. <span class="fallback-only">Enable JavaScript to change the rules or inspect a note.</span></figcaption>
+</figure>
+<script>
+  import {onPageLoad} from '../../../lib/page-lifecycle';
+  import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
+  import {phrase,noteName} from '../../../lib/anatomy/auralis';
+  onPageLoad(()=>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-auralis]').forEach(root=>{
+      const scale=root.querySelector<HTMLSelectElement>('[data-scale]')!,rule=root.querySelector<HTMLSelectElement>('[data-rule]')!;
+      const notes=root.querySelector<SVGGElement>('[data-notes]')!;
+      const cells=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-onset]'));
+      let current=phrase(0,0),selected=current.notes[0]?.step??0;
+      const animation=createPlateAnimation(root,()=>{});
+      const inspect=(step:number)=>{
+        selected=step;
+        const note=current.notes.find(note=>note.step===step);
+        cells.forEach((cell,i)=>cell.setAttribute('aria-pressed',String(i===step)));
+        notes.querySelectorAll<SVGRectElement>('[data-note-step]').forEach(el=>el.classList.toggle('chosen',Number(el.dataset.noteStep)===step));
+        root.querySelector('[data-note-detail]')!.textContent=note?`Step ${step+1} → ${noteName(current.scale,note)} · ${note.length} ${note.length===1?'step':'steps'}`:`Step ${step+1} → rest / no new note`;
+      };
+      const update=()=>{
+        current=phrase(Number(scale.value),Number(rule.value));
+        const shapes=current.notes.map(note=>{
+          const el=document.createElementNS('http://www.w3.org/2000/svg','rect');
+          for(const [key,value] of Object.entries({x:note.step*20+1,y:118-(current.scale.intervals[note.degree]+note.octave*12)*4,width:note.length*20-2,height:6})) el.setAttribute(key,String(value));
+          el.dataset.noteStep=String(note.step);el.classList.add('note');return el;
+        });
+        notes.replaceChildren(...shapes);
+        cells.forEach((cell,step)=>{
+          const note=current.notes.find(note=>note.step===step);
+          cell.classList.toggle('on',!!note);cell.setAttribute('aria-label',`Step ${step+1}: ${note?noteName(current.scale,note):'rest'}`);
+        });
+        root.querySelector('[data-note-count]')!.textContent=`${current.notes.length} onsets = ${current.notes.length} notes`;
+        inspect(current.rhythm[selected]?selected:current.notes[0]?.step??0);
+      };
+      scale.addEventListener('change',update,{signal:animation.signal});rule.addEventListener('change',update,{signal:animation.signal});
+      cells.forEach((cell,step)=>cell.addEventListener('click',()=>inspect(step),{signal:animation.signal}));
+      root.querySelectorAll<HTMLButtonElement|HTMLSelectElement>('button,select').forEach(el=>el.disabled=false);root.classList.add('js-ready');
+      disposers.push(()=>animation.dispose());
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .phrase-controls{display:flex;flex-wrap:wrap;gap:20px 32px}.phrase-controls label{font-size:.8rem;color:var(--ink-soft)}.phrase-controls select{display:block;min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid var(--hairline);background:var(--surface);color:var(--ink);font:12px var(--font-mono)}.phrase-sheet{padding-top:6px}.phrase-sheet svg{height:200px!important;overflow:hidden}.roll-grid{stroke:var(--hairline);stroke-width:.8;fill:none}.phrase-sheet :global(.note){fill:var(--ink)}.phrase-sheet :global(.note.chosen){fill:var(--signal)}.rhythm-row{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin-top:12px}.rhythm-row button{min-width:0;min-height:44px;padding:0;border:0;border-top:4px solid var(--hairline);border-radius:0;font:11px var(--font-mono);color:var(--ink-soft)}.rhythm-row button.on{border-top-color:var(--ink)}.rhythm-row button[aria-pressed=true]{color:var(--signal);border-top-color:var(--signal);background:var(--paper-2)}.phrase-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font:12px/1.7 var(--font-mono)}.phrase-summary p{margin:0}.phrase-summary span{color:var(--ink-soft)}
+  @container(max-width:719px){.phrase-sheet svg{height:170px!important}.rhythm-row{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.rhythm-row button{min-height:44px}}
+</style>

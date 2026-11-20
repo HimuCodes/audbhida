@@ -1,0 +1,68 @@
+---
+import '../../../styles/anatomy-plates.css';
+import {SHEET_SYMBOLS,SHEET_CONNECTIONS,scanState} from '../../../lib/anatomy/pid-vision';
+const done=scanState(1);
+---
+<figure class="plate pid-drawing artifact" data-pid aria-label="P and ID symbols and extracted connections">
+  <header class="plate-head"><h3>Reading the drawing</h3><span>symbols + relationships</span></header>
+  <div class="plate-body plate-wide">
+    <p class="drawing-title">synthetic sheet / source stays visible</p>
+    <svg class="pid-sheet" viewBox="36 58 688 156" role="img" aria-label="A tank feeds a pump and valve, with an instrument sensing the outgoing line">
+      <g class="sheet-lines">
+        {SHEET_CONNECTIONS.map(link=><path d={link.path} data-link={link.id} class="connection known"/>)}
+        <g data-symbol="t02" class="symbol known"><path d="M76 88V190A20 12 0 0 0 116 190V88A20 12 0 0 1 76 88Z" class="part"/><ellipse cx="96" cy="88" rx="20" ry="12" class="part"/></g>
+        <g data-symbol="p101" class="symbol known"><circle cx="250" cy="150" r="24" class="part"/><path d="M244 138 262 150 244 162Z" class="filled"/></g>
+        <g data-symbol="v04" class="symbol known"><path d="M336 136V164L408 136V164Z" class="part"/><path d="M372 150V122M364 122H380" class="part"/></g>
+        <g data-symbol="pic" class="symbol known"><circle cx="486" cy="92" r="18" class="part"/><path d="M468 92H504" class="part"/></g>
+        <g data-symbol="j1" class="symbol known"><circle cx="594" cy="150" r="3.4" class="filled"/><path d="M594 150V112H640M700 144 712 150 700 156" class="detail-line"/><circle cx="640" cy="112" r="2" class="filled"/></g>
+        <line data-scan x1={done.scanX} x2={done.scanX} y1="60" y2="210" class="scan" display="none"/>
+      </g>
+    </svg>
+    <div class="recognition-output">
+      <div><p class="drawing-title">components</p><ul class="output-list">{SHEET_SYMBOLS.map(symbol=><li><button type="button" data-output-symbol={symbol.id} disabled>{symbol.tag} / {symbol.kind}</button></li>)}</ul></div>
+      <div><p class="drawing-title">connections</p><ul class="output-list">{SHEET_CONNECTIONS.map(link=><li><button type="button" data-output-link={link.id} disabled>{link.label}</button></li>)}</ul></div>
+    </div>
+    <div class="plate-controls"><button type="button" data-analyse disabled>analyse again ↻</button><span data-analysis-status aria-live="polite">5 components / 5 relationships</span></div>
+    <p class="plate-hint">Inspect an output row to locate its component or connection in the drawing.</p>
+  </div>
+  <figcaption>Recognition names the parts; connection extraction records how they relate. The instrument is a side tap, not a process-flow component in series. This fixed synthetic sheet illustrates the project’s task; it does not run a vision model or invent confidence scores. <span class="fallback-only">Enable JavaScript to replay the pass and inspect its output.</span></figcaption>
+</figure>
+<script>
+  import {onPageLoad} from '../../../lib/page-lifecycle';
+  import {createPlateAnimation} from '../../../lib/anatomy/plate-lifecycle';
+  import {scanState,SEQUENCE_MS} from '../../../lib/anatomy/pid-vision';
+  onPageLoad(()=>{
+    const disposers:Array<()=>void>=[];
+    document.querySelectorAll<HTMLElement>('[data-pid]').forEach(root=>{
+      const scan=root.querySelector<SVGLineElement>('[data-scan]')!;
+      const symbolButtons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-output-symbol]'));
+      const linkButtons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-output-link]'));
+      const animation=createPlateAnimation(root,p=>{
+        const state=scanState(p);
+        scan.setAttribute('x1',String(state.scanX));scan.setAttribute('x2',String(state.scanX));scan.setAttribute('display',p<1?'inline':'none');
+        root.querySelectorAll<SVGGElement>('[data-symbol]').forEach(el=>el.classList.toggle('known',state.recognized.includes(el.dataset.symbol!)));
+        root.querySelectorAll<SVGPathElement>('[data-link]').forEach(el=>el.classList.toggle('known',state.connections.includes(el.dataset.link!)));
+        symbolButtons.forEach(button=>button.disabled=!state.recognized.includes(button.dataset.outputSymbol!));
+        linkButtons.forEach(button=>button.disabled=!state.connections.includes(button.dataset.outputLink!));
+        if(p===1) root.querySelector('[data-analysis-status]')!.textContent=`${state.recognized.length} components / ${state.connections.length} relationships`;
+      });
+      const select=(id:string,isLink:boolean)=>{
+        root.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
+        root.querySelector(`[${isLink?'data-link':'data-symbol'}="${id}"]`)?.classList.add('selected');
+        root.querySelector(`[${isLink?'data-output-link':'data-output-symbol'}="${id}"]`)?.classList.add('selected');
+      };
+      for(const [buttons,isLink] of [[symbolButtons,false],[linkButtons,true]] as const) buttons.forEach(button=>{
+        const handler=()=>select((isLink?button.dataset.outputLink:button.dataset.outputSymbol)!,isLink);
+        button.addEventListener('focus',handler,{signal:animation.signal});button.addEventListener('pointerenter',handler,{signal:animation.signal});button.addEventListener('click',handler,{signal:animation.signal});
+      });
+      const analyse=root.querySelector<HTMLButtonElement>('[data-analyse]')!;
+      analyse.addEventListener('click',()=>{root.querySelector('[data-analysis-status]')!.textContent='analysing the synthetic sheet…';animation.run(SEQUENCE_MS);},{signal:animation.signal});
+      animation.settle();analyse.disabled=false;root.classList.add('js-ready');disposers.push(()=>animation.dispose());
+    });
+    return ()=>disposers.forEach(dispose=>dispose());
+  });
+</script>
+<style>
+  .pid-sheet{height:210px!important}.part{stroke:var(--ink-soft);fill:var(--surface);stroke-width:1.2}.detail-line{fill:none;stroke:var(--ink-soft);stroke-width:1.2}.symbol.known .detail-line{stroke:var(--ink)}.symbol.selected .detail-line{stroke:var(--signal);stroke-width:2}.filled{fill:var(--ink-soft)}.connection{stroke:var(--ink-soft);fill:none;stroke-width:1.2}.symbol.known .part{stroke:var(--ink)}.symbol.selected .part,.connection.selected{stroke:var(--signal);stroke-width:2}.scan{stroke:var(--signal);stroke-width:1;stroke-dasharray:3 4}.recognition-output{display:grid;grid-template-columns:1fr 1.2fr;gap:28px}.output-list{list-style:none;margin:0;padding:0}.output-list button{display:block;width:100%;text-align:left;min-height:44px;font:12px/1.6 var(--font-mono);padding:10px 0;border:0;border-bottom:1px solid var(--hairline);border-radius:0}.output-list button.selected{color:var(--signal)}
+  @container(max-width:719px){.pid-sheet{height:150px!important}.recognition-output{grid-template-columns:1fr;gap:24px}.output-list button{font-size:11px}}
+</style>
